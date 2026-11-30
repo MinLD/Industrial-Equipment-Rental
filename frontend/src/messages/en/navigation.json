@@ -1,0 +1,145 @@
+{
+  "languageSwitcher": {
+    "ariaLabel": "Select language",
+    "label": "Language",
+    "displayLanguage": "Display language",
+    "title": "Select language",
+    "searchPlaceholder": "Search language",
+    "closeAriaLabel": "Close language selector",
+    "emptySearch": "No matching language found"
+  },
+  "brand": {
+    "homeAriaLabel": "DPU Rental - Home",
+    "tagline": "Construction Equipment Marketplace",
+    "taglineUpper": "CONSTRUCTION EQUIPMENT MARKETPLACE"
+  },
+  "topBar": {
+    "tagline": "Construction equipment rental platform",
+    "orderLookup": "Track order",
+    "partnerRegister": "Register organization"
+  },
+  "main": {
+    "ariaLabel": "Main navigation",
+    "home": "Home",
+    "orderLookup": "Track order",
+    "support": "Support"
+  },
+  "auth": {
+    "register": "Sign up",
+    "login": "Sign in",
+    "loginOrRegister": "Sign up / Sign in",
+    "logout": "Sign out",
+    "loggingOut": "Signing out...",
+    "logoutSuccess": "Signed out successfully.",
+    "logoutError": "Unable to sign out. Please try again.",
+    "backToHome": "Back to Home"
+  },
+  "userMenu": {
+    "myAccount": "My account",
+    "myOrders": "My rental orders",
+    "manageOrganization": "Manage organization",
+    "registerOrganization": "Register organization",
+    "accountManagement": "Account settings",
+    "defaultAdminName": "Administrator",
+    "defaultAdminRole": "System Administrator"
+  },
+  "mobileMenu": {
+    "open": "Open menu",
+    "close": "Close menu",
+    "dialogAriaLabel": "Mobile menu",
+    "navAriaLabel": "Mobile navigation"
+  },
+  "catalog": {
+    "openAriaLabel": "Open equipment catalog",
+    "allButton": "All",
+    "sheetTitle": "Equipment Catalog",
+    "sheetDescription": "Browse equipment by category, equipment type, or brand.",
+    "triggerLabel": "EQUIPMENT CATALOG",
+    "categoriesHeading": "Equipment categories",
+    "equipmentTypesHeading": "Equipment types",
+    "brandsSectionAriaLabel": "Brands",
+    "brandsHeading": "Browse by brand",
+    "brandsSubtitle": "Explore equipment from each manufacturer",
+    "loadingBrands": "Loading brands",
+    "loadError": "Unable to load data right now.",
+    "emptyCategories": "No categories with available listings yet.",
+    "selectCategoryPrompt": "Select a category to view equipment types.",
+    "emptyEquipmentTypes": "No equipment types with available listings yet.",
+    "viewAllCategory": "View all {category}",
+    "emptyBrands": "No brands with available listings yet.",
+    "viewBrandEquipment": "View {brand} equipment"
+  },
+  "search": {
+    "formAriaLabel": "Search equipment",
+    "submitAriaLabel": "View equipment search results",
+    "placeholder": "What equipment do you need to rent?",
+    "clearAriaLabel": "Clear search keyword",
+    "recommendedTitle": "Recommended for you",
+    "suggestionsTitle": "Equipment suggestions",
+    "minLengthHint": "Enter at least {minLength} characters to search equipment.",
+    "loadingRecommendations": "Loading recommendations",
+    "searchingEquipment": "Searching equipment",
+    "loadSuggestionsError": "Unable to load equipment suggestions.",
+    "emptyRecommendations": "No recommendations for you yet.",
+    "emptyResults": "No matching equipment found.",
+    "modelLabel": "Model: {model}",
+    "viewAllResults": "View all results for “{keyword}”"
+  },
+  "area": {
+    "selectLocation": "Select location",
+    "nationwide": "Nationwide",
+    "ariaLabel": "Area: {label}",
+    "dialogTitle": "Select your search area",
+    "dialogDescription": "Choose a province or city to find equipment near warehouse locations.",
+    "featuredProvincesAriaLabel": "Popular provinces / cities",
+    "searchProvinceLabel": "Search province or city",
+    "searchProvincePlaceholder": "Search province or city...",
+    "provinceListAriaLabel": "Province / City",
+    "noProvinceFound": "No matching province or city found.",
+    "allWards": "All wards / communes",
+    "wardLabel": "Ward / Commune",
+    "confirm": "Confirm"
+  },
+  "footer": {
+    "description": "An equipment rental marketplace connecting renters and suppliers so you can easily find the right machinery for your job site.",
+    "supportHeading": "Policies & Support",
+    "partnerHeading": "For Partners",
+    "contactHeading": "Support Contact",
+    "supportEmailLabel": "Support email",
+    "legalNavAriaLabel": "Legal links",
+    "updatingTooltip": "Content is being updated",
+    "links": {
+      "rentalGuide": "Equipment Rental Guide",
+      "rentalPolicy": "Equipment Rental Policy",
+      "paymentPolicy": "Payment Policy",
+      "cancellationPolicy": "Cancellation & Refunds",
+      "complaintPolicy": "Dispute Resolution",
+      "becomeSupplier": "Become an Equipment Supplier",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
+    }
+  },
+  "dashboard": {
+    "portalBadge": "Operations & Admin Portal",
+    "items": {
+      "adminDashboard": "Dashboard",
+      "adminUsers": "User Management",
+      "adminOrganizations": "Organizations",
+      "adminCatalog": "Catalog Management",
+      "adminCatalogBrands": "Brands",
+      "adminCatalogCategories": "Categories",
+      "adminCatalogEquipmentTypes": "Equipment Types",
+      "adminOrders": "Rental Orders",
+      "adminOrdersAll": "All Rental Orders",
+      "adminReturnRequests": "Return Requests",
+      "adminRefunds": "Deposit Refunds",
+      "adminPayouts": "Supplier Payouts",
+      "ownDashboard": "Dashboard",
+      "ownAccount": "Organization",
+      "ownProducts": "Equipment Listings",
+      "ownProductsList": "Equipment List",
+      "ownProductsCalendar": "Usage Schedule",
+      "ownOrders": "Rental Orders"
+    }
+  }
+}

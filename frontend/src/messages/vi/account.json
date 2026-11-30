@@ -1,0 +1,420 @@
+{
+  "page": {
+    "title": "Tài khoản của tôi"
+  },
+  "breadcrumb": {
+    "home": "Trang chủ",
+    "myAccount": "Tài khoản của tôi"
+  },
+  "common": {
+    "notUpdated": "Chưa cập nhật",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "saving": "Đang lưu...",
+    "saveChanges": "Lưu thay đổi",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "default": "Mặc định",
+    "setDefault": "Đặt mặc định",
+    "retry": "Thử lại",
+    "retrying": "Đang thử lại...",
+    "close": "Đóng",
+    "update": "Cập nhật",
+    "updating": "Đang cập nhật..."
+  },
+  "sidebar": {
+    "navAriaLabel": "Quản lý tài khoản",
+    "updatePhoto": "Cập nhật ảnh",
+    "goToProfileToUpdatePhoto": "Đến thông tin tài khoản để cập nhật ảnh",
+    "menu": {
+      "profile": "Thông tin tài khoản",
+      "security": "Bảo mật",
+      "addresses": "Sổ địa chỉ",
+      "bankAccounts": "Tài khoản ngân hàng",
+      "reviews": "Đánh giá của tôi"
+    }
+  },
+  "profile": {
+    "title": "Thông tin cá nhân",
+    "description": "Cập nhật các trường có thể chỉnh sửa trong hồ sơ người dùng.",
+    "missingNoticeAriaLabel": "Lưu ý hoàn thiện thông tin",
+    "missingNotice": "Để thuê thiết bị hoặc đăng ký tổ chức, vui lòng bổ sung <bold>{fields}</bold> và lưu thông tin.",
+    "missingFields": {
+      "citizenId": "CCCD/CMND",
+      "dateOfBirth": "ngày sinh",
+      "phoneNumber": "SDT"
+    },
+    "fields": {
+      "fullName": "Họ và tên",
+      "email": "Email",
+      "phoneNumber": "Số điện thoại",
+      "dateOfBirth": "Ngày sinh",
+      "citizenId": "CCCD/CMND"
+    },
+    "citizenId": {
+      "loadingAriaLabel": "Đang tải CCCD/CMND",
+      "hideAriaLabel": "Ẩn số CCCD/CMND",
+      "showAriaLabel": "Hiện số CCCD/CMND",
+      "sessionExpiredError": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "revealError": "Không thể xem CCCD/CMND. Vui lòng thử lại."
+    }
+  },
+  "security": {
+    "title": "Bảo mật",
+    "description": "Quản lý mật khẩu và phương thức đăng nhập.",
+    "password": {
+      "title": "Mật khẩu",
+      "description": "Cập nhật mật khẩu đăng nhập của bạn.",
+      "changeButton": "Đổi mật khẩu",
+      "dialogTitle": "Đổi mật khẩu",
+      "dialogDescription": "Cập nhật mật khẩu đăng nhập cho tài khoản hiện tại.",
+      "currentPasswordLabel": "Mật khẩu hiện tại",
+      "currentPasswordPlaceholder": "Nhập mật khẩu hiện tại",
+      "newPasswordLabel": "Mật khẩu mới",
+      "newPasswordPlaceholder": "Tối thiểu 8 ký tự",
+      "confirmPasswordLabel": "Xác nhận mật khẩu mới",
+      "confirmPasswordPlaceholder": "Nhập lại mật khẩu mới"
+    },
+    "google": {
+      "connected": "Đã kết nối",
+      "linkedAt": "{email} · Liên kết lúc {date}",
+      "unlink": "Hủy liên kết",
+      "unlinking": "Đang hủy...",
+      "linkDescription": "Liên kết để đăng nhập bằng Google.",
+      "link": "Liên kết Google",
+      "linking": "Đang liên kết...",
+      "linkSuccess": "Đã liên kết Google.",
+      "unlinkSuccess": "Đã hủy liên kết Google.",
+      "unlinkError": "Không thể hủy liên kết Google.",
+      "unlinkDialogTitle": "Hủy liên kết Google?",
+      "unlinkDialogDescription": "Sau khi hủy liên kết, bạn sẽ không thể dùng tài khoản Google này để đăng nhập cho đến khi liên kết lại."
+    }
+  },
+  "addresses": {
+    "title": "Địa chỉ nhận hàng",
+    "description": "Lưu nơi giao thiết bị để chọn nhanh khi đặt hàng.",
+    "addButton": "Thêm địa chỉ",
+    "loadErrorFallback": "Không thể tải sổ địa chỉ.",
+    "loadErrorTitle": "Không tải được sổ địa chỉ",
+    "loadErrorDescription": "Địa chỉ của bạn đang tạm thời không hiển thị. Vui lòng thử lại.",
+    "emptyTitle": "Bạn chưa có địa chỉ nhận hàng",
+    "emptyDescription": "Thêm địa chỉ bằng nút phía trên để chọn nhanh khi đặt thuê thiết bị.",
+    "setDefaultSuccess": "Đã đặt làm địa chỉ mặc định.",
+    "setDefaultError": "Không thể đặt địa chỉ mặc định.",
+    "setDefaultAriaLabel": "Đặt địa chỉ của {name} làm mặc định",
+    "editAriaLabel": "Sửa địa chỉ của {name}",
+    "deleteAriaLabel": "Xóa địa chỉ của {name}",
+    "fields": {
+      "recipientName": "Tên người nhận",
+      "recipientPhone": "Số điện thoại",
+      "recipientPhonePlaceholder": "0xxxxxxxxx hoặc +84xxxxxxxxx",
+      "ward": "Phường / xã",
+      "wardPlaceholder": "Chọn phường / xã",
+      "addressDetail": "Địa chỉ chi tiết",
+      "addressDetailPlaceholder": "Số nhà, đường, phường / xã..."
+    },
+    "create": {
+      "title": "Thêm địa chỉ nhận hàng",
+      "description": "Thông tin này sẽ được dùng khi bạn chọn địa chỉ đã lưu để đặt hàng.",
+      "setDefaultLabel": "Đặt làm địa chỉ mặc định",
+      "firstAddressHint": "Địa chỉ đầu tiên sẽ là địa chỉ mặc định.",
+      "submit": "Lưu địa chỉ",
+      "success": "Đã thêm địa chỉ.",
+      "successDefault": "Đã thêm địa chỉ mặc định.",
+      "defaultFailed": "Đã thêm địa chỉ nhưng chưa đặt mặc định. Bạn có thể thử lại trong danh sách.",
+      "error": "Không thể thêm địa chỉ."
+    },
+    "edit": {
+      "title": "Sửa địa chỉ nhận hàng",
+      "description": "Cập nhật địa chỉ đã lưu để sử dụng khi đặt hàng.",
+      "success": "Đã cập nhật địa chỉ.",
+      "error": "Không thể cập nhật địa chỉ."
+    },
+    "delete": {
+      "title": "Xóa địa chỉ nhận hàng?",
+      "description": "Địa chỉ này sẽ bị xóa khỏi sổ địa chỉ của bạn.",
+      "confirmLabel": "Xóa địa chỉ",
+      "success": "Đã xóa địa chỉ.",
+      "error": "Không thể xóa địa chỉ."
+    }
+  },
+  "bankAccounts": {
+    "title": "Tài khoản ngân hàng",
+    "description": "Lưu tài khoản ngân hàng để nhận hoàn tiền cọc khi thuê thiết bị.",
+    "addButton": "Thêm tài khoản",
+    "bankFallback": "NGÂN HÀNG",
+    "loadErrorFallback": "Không thể tải sổ tài khoản ngân hàng.",
+    "loadErrorTitle": "Không tải được sổ tài khoản",
+    "loadErrorDescription": "Sổ tài khoản của bạn đang tạm thời không hiển thị. Vui lòng thử lại.",
+    "emptyTitle": "Bạn chưa có tài khoản ngân hàng",
+    "emptyDescription": "Thêm tài khoản ngân hàng bằng nút phía trên để nhận hoàn tiền cọc tự động khi thuê thiết bị.",
+    "setDefaultSuccess": "Đã đặt làm tài khoản mặc định.",
+    "setDefaultError": "Không thể đặt làm tài khoản mặc định.",
+    "editAriaLabel": "Sửa tài khoản {accountNumber}",
+    "setDefaultAriaLabel": "Đặt tài khoản {accountNumber} làm mặc định",
+    "deleteAriaLabel": "Xóa tài khoản {accountNumber}",
+    "fields": {
+      "bankCode": "Mã ngân hàng",
+      "bankCodePlaceholder": "Ví dụ: VCB, MB, TCB...",
+      "accountNumber": "Số tài khoản",
+      "accountNumberPlaceholder": "Nhập 6–20 chữ số",
+      "accountHolderName": "Tên chủ tài khoản",
+      "accountHolderNamePlaceholder": "Ví dụ: NGUYEN VAN A"
+    },
+    "create": {
+      "title": "Thêm tài khoản ngân hàng",
+      "description": "Tài khoản này dùng để nhận tiền hoàn cọc khi bạn thuê thiết bị.",
+      "setDefaultLabel": "Đặt làm tài khoản mặc định",
+      "submit": "Thêm tài khoản",
+      "success": "Đã thêm tài khoản ngân hàng.",
+      "error": "Không thể thêm tài khoản ngân hàng."
+    },
+    "edit": {
+      "title": "Sửa tài khoản ngân hàng",
+      "description": "Sửa thông tin tài khoản trong sổ tài khoản của bạn.",
+      "success": "Đã cập nhật tài khoản ngân hàng.",
+      "error": "Không thể cập nhật tài khoản ngân hàng."
+    },
+    "delete": {
+      "title": "Xóa tài khoản ngân hàng?",
+      "description": "Tài khoản {account} sẽ bị xóa khỏi sổ tài khoản. Các đơn đã đặt vẫn giữ tài khoản đã lưu lúc đặt.",
+      "descriptionFallback": "Tài khoản này sẽ bị xóa khỏi sổ tài khoản. Các đơn đã đặt vẫn giữ tài khoản đã lưu lúc đặt.",
+      "confirmLabel": "Xóa tài khoản",
+      "success": "Đã xóa tài khoản ngân hàng.",
+      "error": "Không thể xóa tài khoản ngân hàng."
+    }
+  },
+  "reviews": {
+    "title": "Đánh giá & Uy tín của tôi",
+    "description": "Quản lý các đánh giá thiết bị bạn đã gửi và theo dõi điểm uy tín khách thuê.",
+    "reputationLabel": "Điểm uy tín người thuê:",
+    "activeAccount": "Tài khoản tích cực",
+    "reputationFromPartners": "Dựa trên {count} đánh giá từ đối tác",
+    "writtenReviewsCount": "Đã viết {count} đánh giá thiết bị",
+    "filterAriaLabel": "Phân loại đánh giá",
+    "tabs": {
+      "written": "Đã đánh giá ({count})",
+      "pending": "Chờ đánh giá ({count})"
+    },
+    "pagination": {
+      "ariaLabel": "Phân trang đánh giá của tôi",
+      "previousAriaLabel": "Trang trước",
+      "previous": "Trước",
+      "pageOf": "Trang {page} / {total}",
+      "nextAriaLabel": "Trang sau",
+      "next": "Sau"
+    },
+    "emptyWritten": {
+      "title": "Bạn chưa viết đánh giá nào",
+      "description": "Sau khi hoàn tất đơn thuê thiết bị, bạn có thể chia sẻ trải nghiệm và đánh giá chất lượng tại đây.",
+      "viewPending": "Xem {count} mục chờ đánh giá",
+      "viewOrders": "Xem lịch sử đơn thuê"
+    },
+    "pendingItem": {
+      "fallbackName": "Thiết bị đơn #{orderCode}",
+      "details": "Chi tiết",
+      "orderCode": "Mã đơn: #{orderCode}",
+      "completed": "Hoàn tất {time}",
+      "writeReview": "Viết đánh giá",
+      "rentedEquipmentFallback": "Thiết bị đã thuê"
+    },
+    "emptyPending": {
+      "title": "Không có mục thuê nào đang chờ đánh giá",
+      "description": "Bạn đã đánh giá tất cả các thiết bị đã thuê hoặc chưa có đơn thuê mới hoàn tất."
+    }
+  },
+  "partner": {
+    "page": {
+      "title": "Đăng ký đối tác",
+      "breadcrumb": "Đối tác"
+    },
+    "loading": "Đang kiểm tra hồ sơ...",
+    "view": {
+      "loadEditError": "Không thể tải hồ sơ để chỉnh sửa. Vui lòng thử lại.",
+      "loadStatusError": "Không thể kiểm tra trạng thái hồ sơ. Vui lòng thử lại.",
+      "incompleteTitle": "Hoàn thiện hồ sơ trước khi đăng ký tổ chức",
+      "incompleteAction": "Hoàn thiện hồ sơ",
+      "incompleteWithFields": "Vui lòng bổ sung: {fields}.",
+      "incompleteDefault": "Vui lòng cập nhật đầy đủ thông tin hồ sơ cá nhân để tiếp tục.",
+      "checkingHeading": "Đang kiểm tra hồ sơ",
+      "loadErrorHeading": "Chưa thể tải hồ sơ",
+      "checkingButton": "Đang kiểm tra..."
+    },
+    "status": {
+      "progressAriaLabel": "Tiến trình xét duyệt hồ sơ",
+      "progressSteps": {
+        "businessProfile": "Hồ sơ doanh nghiệp",
+        "underReview": "Đang xét duyệt",
+        "supplierActivated": "Kích hoạt NCC"
+      },
+      "infoTitle": "Thông tin hồ sơ",
+      "applicationId": "ID hồ sơ",
+      "copyIdAriaLabel": "Sao chép ID hồ sơ đầy đủ",
+      "copySuccess": "Đã sao chép ID hồ sơ.",
+      "copyError": "Không thể sao chép. Bạn có thể chọn và sao chép ID đầy đủ trong thông tin hồ sơ.",
+      "submittedDate": "Ngày gửi",
+      "statusLabel": "Trạng thái",
+      "rejectionReason": "Lý do từ chối",
+      "missingRequirementsTitle": "Các thông tin còn thiếu cần bổ sung:",
+      "sessionRefreshError": "Phiên đăng nhập cần được cập nhật. Vui lòng đăng nhập lại.",
+      "actions": {
+        "continueDraft": "Tiếp tục hoàn thiện hồ sơ",
+        "editAndResubmit": "Chỉnh sửa và gửi lại hồ sơ",
+        "updatingPermissions": "Đang cập nhật quyền...",
+        "enterPortal": "Vào trang quản lý",
+        "refreshAndEnterPortal": "Làm mới quyền và vào trang quản lý",
+        "contactSupport": "Liên hệ hỗ trợ",
+        "checking": "Đang kiểm tra...",
+        "checkStatusAgain": "Kiểm tra lại trạng thái"
+      },
+      "states": {
+        "draft": {
+          "label": "Bản nháp",
+          "title": "Hồ sơ đang soạn nháp",
+          "subtitle": "Hồ sơ chưa được gửi xét duyệt",
+          "description": "Bạn đã lưu nháp hồ sơ doanh nghiệp. Vui lòng hoàn thiện các thông tin còn thiếu và gửi xét duyệt để kích hoạt tài khoản nhà cung cấp."
+        },
+        "pending": {
+          "label": "Đang xét duyệt",
+          "title": "Đã gửi hồ sơ",
+          "subtitle": "Hồ sơ của bạn đang được xét duyệt",
+          "description": "DPU Rental sẽ kiểm tra thông tin doanh nghiệp và giấy phép kinh doanh trước khi kích hoạt tài khoản nhà cung cấp."
+        },
+        "active": {
+          "label": "Đã được duyệt",
+          "title": "Hồ sơ đã được duyệt",
+          "subtitle": "Tổ chức của bạn đã được kích hoạt",
+          "description": "Bạn có thể tiếp tục sử dụng tài khoản nhà cung cấp đã được phê duyệt."
+        },
+        "activeNeedsRefresh": {
+          "label": "Đã được duyệt",
+          "title": "Hồ sơ đã được phê duyệt thành công!",
+          "subtitle": "Tổ chức của bạn đã được kích hoạt",
+          "description": "Tổ chức của bạn đã được xét duyệt thành công. Vui lòng làm mới phiên làm việc để cập nhật quyền quản lý tổ chức."
+        },
+        "rejected": {
+          "label": "Bị từ chối",
+          "title": "Hồ sơ bị từ chối",
+          "subtitle": "Vui lòng chỉnh sửa thông tin và gửi lại hồ sơ",
+          "description": "Bạn có thể cập nhật và gửi lại hồ sơ hiện tại để được xét duyệt."
+        },
+        "suspended": {
+          "label": "Tạm ngưng",
+          "title": "Tổ chức đang tạm ngưng",
+          "subtitle": "Vui lòng liên hệ hỗ trợ để được hướng dẫn",
+          "description": "Hồ sơ tổ chức của bạn vẫn được lưu. Liên hệ hỗ trợ để tìm hiểu nguyên nhân và cách xử lý."
+        },
+        "unknown": {
+          "label": "Trạng thái chưa xác định",
+          "title": "Chưa thể hiển thị trạng thái hồ sơ",
+          "subtitle": "Vui lòng kiểm tra lại trạng thái hoặc liên hệ hỗ trợ",
+          "description": "Hồ sơ của bạn đã tồn tại. Hệ thống cần xác nhận trạng thái trước khi bạn tiếp tục."
+        }
+      }
+    },
+    "registration": {
+      "steps": {
+        "business": {
+          "title": "Thông tin doanh nghiệp",
+          "description": "Cung cấp các thông tin cơ bản về doanh nghiệp của bạn."
+        },
+        "legal": {
+          "title": "Thông tin pháp lý",
+          "description": "Các thông tin này được sử dụng để xác minh doanh nghiệp trước khi cho phép đăng thiết bị."
+        },
+        "contact": {
+          "title": "Địa chỉ & liên hệ",
+          "heading": "Địa chỉ & thông tin liên hệ",
+          "description": "Thông tin này giúp DPU Rental và khách hàng có thể liên hệ với doanh nghiệp khi cần thiết."
+        },
+        "confirmation": {
+          "title": "Xác nhận",
+          "heading": "Xác nhận thông tin",
+          "description": "Kiểm tra lại thông tin trước khi gửi hồ sơ xét duyệt."
+        }
+      },
+      "uploadedLicenseFileName": "Giấy phép kinh doanh đã tải lên",
+      "draftNameRequired": "Vui lòng nhập tên doanh nghiệp để lưu nháp.",
+      "draftSaveSuccess": "Đã lưu nháp hồ sơ thành công!",
+      "missingRequirementsTitle": "Các thông tin còn thiếu cần bổ sung để gửi duyệt:",
+      "genericError": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+      "actions": {
+        "back": "Quay lại",
+        "cancelEdit": "Hủy chỉnh sửa",
+        "saveDraft": "Lưu nháp",
+        "continue": "Tiếp tục",
+        "submitting": "Đang gửi hồ sơ...",
+        "submit": "Gửi hồ sơ xét duyệt"
+      }
+    },
+    "businessStep": {
+      "logoHeading": "Logo doanh nghiệp",
+      "logoHint": "JPG, PNG hoặc WEBP. Không bắt buộc.",
+      "removeLogo": "Xóa logo",
+      "nameLabel": "Tên doanh nghiệp",
+      "namePlaceholder": "Ví dụ: Công ty TNHH Thiết Bị ABC",
+      "taxCodeLabel": "Mã số thuế",
+      "taxCodePlaceholder": "0312345678 hoặc 0312345678-001",
+      "establishedDateLabel": "Ngày thành lập",
+      "websiteLabel": "Website",
+      "descriptionLabel": "Giới thiệu doanh nghiệp",
+      "descriptionPlaceholder": "Mô tả ngắn về doanh nghiệp, lĩnh vực hoạt động và các loại thiết bị cung cấp...",
+      "errors": {
+        "invalidLogoFormat": "Logo chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.",
+        "invalidLogoMediaId": "Không nhận được mã ảnh logo hợp lệ.",
+        "logoNotReady": "Ảnh logo chưa sẵn sàng sử dụng. Vui lòng thử lại sau."
+      }
+    },
+    "legalStep": {
+      "licenseHeading": "Giấy phép kinh doanh",
+      "licenseNumberLabel": "Số giấy phép kinh doanh",
+      "licenseNumberPlaceholder": "Ví dụ: GP-123456",
+      "issuedDateLabel": "Ngày cấp",
+      "issuedPlaceLabel": "Nơi cấp",
+      "issuedPlacePlaceholder": "Nhập tên cơ quan cấp giấy phép kinh doanh",
+      "representativeHeading": "Người đại diện pháp luật",
+      "representativeNameLabel": "Họ và tên người đại diện",
+      "representativeNamePlaceholder": "Nguyễn Văn A",
+      "citizenIdLabel": "CCCD/CMND",
+      "citizenIdPlaceholder": "Nhập 12 chữ số",
+      "verificationDocumentHeading": "Giấy tờ xác minh",
+      "uploadLicenseLabel": "Tải giấy phép kinh doanh",
+      "errors": {
+        "invalidLicenseMediaId": "Không nhận được mã tài liệu giấy phép kinh doanh hợp lệ.",
+        "documentNotReady": "Tài liệu chưa sẵn sàng sử dụng. Vui lòng thử lại sau."
+      }
+    },
+    "contactStep": {
+      "contactHeading": "Thông tin liên hệ",
+      "contactEmailLabel": "Email liên hệ",
+      "contactPhoneLabel": "Số điện thoại",
+      "addressHeading": "Địa chỉ doanh nghiệp",
+      "addressDetailLabel": "Địa chỉ chi tiết",
+      "addressDetailPlaceholder": "Số nhà, tên đường, khu phố..."
+    },
+    "confirmation": {
+      "businessCardTitle": "Thông tin doanh nghiệp",
+      "logoAlt": "Logo doanh nghiệp",
+      "logoFallback": "DN",
+      "supplierBadge": "Nhà cung cấp thiết bị",
+      "taxCode": "Mã số thuế",
+      "establishedDate": "Ngày thành lập",
+      "website": "Website",
+      "description": "Giới thiệu",
+      "legalCardTitle": "Thông tin pháp lý",
+      "representative": "Người đại diện",
+      "citizenId": "CCCD / CMND",
+      "useAccountCitizenId": "Sử dụng CCCD của tài khoản",
+      "licenseNumber": "Số giấy phép kinh doanh",
+      "issuedDate": "Ngày cấp",
+      "issuedPlace": "Nơi cấp",
+      "uploaded": "Đã tải lên",
+      "contactCardTitle": "Địa chỉ & liên hệ",
+      "email": "Email",
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ",
+      "confirmLabel": "Tôi xác nhận các thông tin trên là chính xác và chịu trách nhiệm về thông tin đã cung cấp.",
+      "confirmHint": "Sau khi gửi, hồ sơ sẽ được DPU Rental xét duyệt trước khi doanh nghiệp có thể đăng thiết bị cho thuê."
+    }
+  }
+}

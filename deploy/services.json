@@ -1,0 +1,156 @@
+[
+  {
+    "name": "AnalyticsService",
+    "id": "analytics",
+    "project": "AnalyticsService/src/Api/AnalyticsService.Api.csproj",
+    "domain": "AnalyticsService/src/Domain/AnalyticsService.Domain.csproj",
+    "dll": "AnalyticsService.Api.dll",
+    "solution": "AnalyticsService.sln",
+    "tests": [
+      "AnalyticsService/tests/Api.Tests/AnalyticsService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "AnalyticsServiceDbContext"
+    ]
+  },
+  {
+    "name": "AuthService",
+    "id": "auth",
+    "project": "AuthService/src/Api/AuthService.Api.csproj",
+    "domain": "AuthService/src/Domain/AuthService.Domain.csproj",
+    "dll": "AuthService.Api.dll",
+    "solution": "AuthService.sln",
+    "tests": [
+      "AuthService/tests/Api.Tests/AuthService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "AuthDbContext"
+    ]
+  },
+  {
+    "name": "CatalogService",
+    "id": "catalog",
+    "project": "CatalogService/src/Api/CatalogService.Api.csproj",
+    "domain": "CatalogService/src/Domain/CatalogService.Domain.csproj",
+    "dll": "CatalogService.Api.dll",
+    "solution": "CatalogService.sln",
+    "tests": [
+      "CatalogService/tests/Api.Tests/CatalogService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "CatalogServiceDbContext"
+    ]
+  },
+  {
+    "name": "Gateway",
+    "id": "gateway",
+    "project": "Gateway/Gateway/Gateway.csproj",
+    "domain": "",
+    "dll": "Gateway.Api.dll",
+    "solution": "Gateway/Gateway.sln",
+    "tests": [
+      "Gateway/tests/ApiGateway.Tests/ApiGateway.Tests.csproj"
+    ],
+    "contexts": []
+  },
+  {
+    "name": "InventoryService",
+    "id": "inventory",
+    "project": "InventoryService/src/Api/InventoryService.Api.csproj",
+    "domain": "InventoryService/src/Domain/InventoryService.Domain.csproj",
+    "dll": "InventoryService.Api.dll",
+    "solution": "InventoryService.sln",
+    "tests": [
+      "InventoryService/tests/Api.Tests/InventoryService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "InventoryServiceDbContext"
+    ]
+  },
+  {
+    "name": "MediaService",
+    "id": "media",
+    "project": "MediaService/src/Api/MediaService.Api.csproj",
+    "domain": "MediaService/src/Domain/MediaService.Domain.csproj",
+    "dll": "MediaService.Api.dll",
+    "solution": "MediaService.sln",
+    "tests": [
+      "MediaService/tests/Api.Tests/MediaService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "MediaDbContext"
+    ],
+    "migration_startup": "MediaService/src/Domain/MediaService.Domain.csproj"
+  },
+  {
+    "name": "NotificationService",
+    "id": "notification",
+    "project": "NotificationService/src/Api/NotificationService.Api.csproj",
+    "domain": "NotificationService/src/Domain/NotificationService.Domain.csproj",
+    "dll": "NotificationService.Api.dll",
+    "solution": "NotificationService.sln",
+    "tests": [
+      "NotificationService/tests/Api.Tests/NotificationService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "NotificationServiceDbContext"
+    ]
+  },
+  {
+    "name": "PaymentService",
+    "id": "payment",
+    "project": "PaymentService/src/Api/PaymentService.Api.csproj",
+    "domain": "PaymentService/src/Domain/PaymentService.Domain.csproj",
+    "dll": "PaymentService.Api.dll",
+    "solution": "PaymentService.sln",
+    "tests": [
+      "PaymentService/tests/Api.Tests/PaymentService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "IntegrityDbContext",
+      "PaymentServiceDbContext"
+    ]
+  },
+  {
+    "name": "RecommendationService",
+    "id": "recommendation",
+    "project": "RecommendationService/src/Api/RecommendationService.Api.csproj",
+    "domain": "RecommendationService/src/Domain/RecommendationService.Domain.csproj",
+    "dll": "RecommendationService.Api.dll",
+    "solution": "RecommendationService.sln",
+    "tests": [
+      "RecommendationService/tests/Api.Tests/RecommendationService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "RecommendationServiceDbContext"
+    ]
+  },
+  {
+    "name": "RentalService",
+    "id": "rental",
+    "project": "RentalService/src/Api/RentalService.Api.csproj",
+    "domain": "RentalService/src/Domain/RentalService.Domain.csproj",
+    "dll": "RentalService.Api.dll",
+    "solution": "RentalService.sln",
+    "tests": [
+      "RentalService/tests/Api.Tests/RentalService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "RentalServiceDbContext"
+    ]
+  },
+  {
+    "name": "ReviewService",
+    "id": "review",
+    "project": "ReviewService/src/Api/ReviewService.Api.csproj",
+    "domain": "ReviewService/src/Domain/ReviewService.Domain.csproj",
+    "dll": "ReviewService.Api.dll",
+    "solution": "ReviewService.sln",
+    "tests": [
+      "ReviewService/tests/Api.Tests/ReviewService.Api.Tests.csproj"
+    ],
+    "contexts": [
+      "ReviewServiceDbContext"
+    ]
+  }
+]

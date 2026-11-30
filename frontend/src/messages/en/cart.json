@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "title": "Cart"
+  },
+  "breadcrumb": {
+    "navLabel": "Cart breadcrumb",
+    "home": "Home",
+    "current": "Cart"
+  },
+  "trigger": {
+    "ariaLabel": "Cart, {count, plural, one {# item} other {# items}}",
+    "heading": "Your cart",
+    "loading": "Loading cart...",
+    "empty": "Your cart is empty",
+    "itemMeta": "{quantity, plural, one {# unit} other {# units}} · {start} → {end}",
+    "removeAria": "Remove {name}",
+    "moreItems": "And {count, plural, one {# more item} other {# more items}}",
+    "viewCart": "View cart"
+  },
+  "page": {
+    "loading": "Loading cart...",
+    "loadErrorTitle": "Unable to load cart",
+    "loadErrorDescription": "Your cart is temporarily unavailable. Please try again.",
+    "retry": "Retry",
+    "emptyTitle": "Your cart is empty!",
+    "emptyDescription": "Browse our equipment and add items to your cart to plan your rental.",
+    "browseEquipment": "Browse rental equipment",
+    "heading": "Your cart",
+    "selectAll": "Select all ({count, plural, one {# item} other {# items}})",
+    "clearAll": "Clear all",
+    "multiSupplierTitle": "Note on ordering by supplier:",
+    "multiSupplierBody": "Each rental order is processed and dispatched directly by a single supplier/warehouse. Your cart has been automatically grouped by supplier. Please review and checkout each group below.",
+    "supplierFallback": "Supplier #{id}",
+    "supplierUnspecified": "Unspecified supplier",
+    "selectGroupAria": "Select all items from {supplier}",
+    "groupItemsCount": "{count, plural, one {# item} other {# items}}",
+    "warehousePrefix": "Warehouse: {warehouse}",
+    "selectedValidCount": "Selected {selected}/{total} eligible items",
+    "columns": {
+      "equipment": "Equipment",
+      "quantity": "Quantity",
+      "rentalPeriod": "Rental period",
+      "subtotal": "Subtotal"
+    },
+    "unpricedNotice": "* Some items do not have an estimated rental price yet.",
+    "approvalNotice": "The supplier will review the order within 24 hours after payment.",
+    "groupSubtotal": "Group subtotal:",
+    "checkoutGroup": "Rent this group ({count})",
+    "continueBrowsing": "Continue browsing equipment"
+  },
+  "row": {
+    "selectAria": "Select {name}",
+    "ratePerDay": "{rate} / day",
+    "durationAndDates": "{days, plural, one {# day} other {# days}} · {start} - {end}",
+    "pendingSync": "Not synced to account yet",
+    "statusReadOnly": "This equipment is no longer available or belongs to your account.",
+    "statusInsufficientQuantity": "Not enough units available for the selected dates.",
+    "statusDatePassed": "The rental dates have passed. Please select new dates.",
+    "statusDisabled": "This equipment is temporarily paused or unavailable.",
+    "statusOther": "Please recheck this equipment's rental availability.",
+    "statusLeadTime": "Start date must be at least 3 days from today for delivery. Please choose another date.",
+    "quantityMobileLabel": "Quantity",
+    "decreaseQuantityAria": "Decrease quantity of {name}",
+    "quantityInputAria": "Quantity of {name}",
+    "increaseQuantityAria": "Increase quantity of {name}",
+    "fromDate": "Start date",
+    "startDateAria": "Start date for {name}",
+    "toDate": "End date",
+    "endDateAria": "End date for {name}",
+    "inlineDatePassed": "* Rental dates have passed. Please select new dates.",
+    "inlineLeadTime": "* At least 3 days required for preparation and delivery.",
+    "removeAria": "Remove {name} from cart",
+    "notSelected": "Not selected"
+  },
+  "provider": {
+    "updateError": "Unable to update cart. Please try again.",
+    "syncTransferError": "Unable to transfer this item to your account cart.",
+    "syncNotSyncedError": "Unable to sync with your account cart yet.",
+    "syncPartialFailure": "{count, plural, one {# item} other {# items}} could not be synced. {reason}",
+    "onlyAvailableError": "Only {available, plural, one {# unit} other {# units}} available for these dates.",
+    "addedSuccess": "Equipment added to cart.",
+    "validationInvalidQuantity": "Invalid equipment quantity.",
+    "validationLeadTime": "Rental start date must be at least 3 days from today (for equipment preparation and delivery).",
+    "validationMaxStart": "Rental start date cannot be more than 6 months ahead.",
+    "validationInvalidDuration": "Rental duration must be between 1 and 365 days."
+  }
+}

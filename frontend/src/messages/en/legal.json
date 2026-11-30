@@ -1,0 +1,698 @@
+{
+  "ui": {
+    "breadcrumbAriaLabel": "Breadcrumb",
+    "home": "Home",
+    "sectionBreadcrumb": "Policies & Legal",
+    "lastUpdated": "Last updated: {date}",
+    "policySwitcherAriaLabel": "Policy categories",
+    "tocAriaLabel": "Table of contents",
+    "tocHeading": "Quick navigation:",
+    "coreHighlightsHeading": "Key Takeaways",
+    "operatorHeading": "Responsible Operating Entity: DP UNITY CO., LTD.",
+    "supportPrompt": "For support requests, policy feedback & staff contact:",
+    "officialWebsite": "Official website:"
+  },
+  "pages": {
+    "rental-guide": {
+      "navLabel": "Equipment Rental Guide",
+      "metaTitle": "Equipment Rental Guide",
+      "metaDescription": "A streamlined 5-step process to search, sign contracts, and receive construction site equipment safely and accurately on DP Rental.",
+      "title": "Equipment Rental Guide",
+      "lastUpdated": "November 20, 2026",
+      "shortDescription": "A streamlined 5-step process to search, sign contracts, and receive construction site equipment safely and accurately.",
+      "introParagraph": "This document provides step-by-step instructions for renting construction machinery and job-site equipment on DP Rental. We maintain transparent standards to protect the interests of both renters and equipment suppliers.",
+      "coreHighlights": [
+        {
+          "title": "Streamlined 5-step workflow",
+          "description": "Find equipment → Escrow deposit → On-site handover → Safe operation → Return inspection & deposit release."
+        },
+        {
+          "title": "Mandatory condition inspection",
+          "description": "Take multi-angle photos and videos and sign the digital Handover Report before operating the equipment."
+        },
+        {
+          "title": "Care & safekeeping responsibility",
+          "description": "Renters are responsible for safeguarding equipment, using approved fuel grades, and complying with occupational safety rules."
+        },
+        {
+          "title": "Technical breakdown support",
+          "description": "In case of an on-site malfunction, notify DP Rental and the supplier within 2 hours for immediate assistance."
+        }
+      ],
+      "sections": [
+        {
+          "id": "buoc-1-tim-thiet-bi",
+          "title": "1. Step 1: Search & Select Equipment",
+          "items": [
+            {
+              "title": "Browse by category",
+              "content": "Search by equipment type (excavators, cranes, vibratory rollers, generators, scaffolding, surveying tools) and project location."
+            },
+            {
+              "title": "Filter by distance",
+              "content": "Prioritize suppliers located close to your job site to optimize transport costs and mobilization lead time."
+            },
+            {
+              "title": "Verify technical specifications",
+              "content": "Review lifting capacity, bucket reach, engine output, and whether the rental package includes an operator or is self-operated."
+            }
+          ]
+        },
+        {
+          "id": "buoc-2-dat-coc",
+          "title": "2. Step 2: Confirm Order & Escrow Deposit",
+          "items": [
+            {
+              "title": "Set the rental period",
+              "content": "Select your start and end dates; the platform automatically calculates shift, daily, or monthly rates."
+            },
+            {
+              "title": "Pay deposit via escrow account",
+              "content": "Complete your security deposit through our integrated payment gateway. Funds are securely held by DP Rental until final settlement."
+            }
+          ]
+        },
+        {
+          "id": "buoc-3-nhan-ban-giao",
+          "title": "3. Step 3: On-Site Equipment Handover",
+          "items": [
+            {
+              "title": "Physical technical check",
+              "content": "Verify operating hours (hour meter/odometer), inspect for hydraulic leaks, and test brakes and safety mechanisms."
+            },
+            {
+              "title": "Sign the Digital Handover Report",
+              "content": "Upload condition photos to the platform and confirm the handover record. This serves as the primary baseline upon return."
+            }
+          ]
+        },
+        {
+          "id": "buoc-4-van-hanh",
+          "title": "4. Step 4: Operation & Routine Maintenance",
+          "items": [
+            {
+              "title": "Certified operators",
+              "content": "Anyone operating the machinery must hold valid vocational licenses and occupational safety certificates as required by construction law."
+            },
+            {
+              "title": "Fuel & lubrication",
+              "content": "Use manufacturer-specified diesel fuel, lubricants, and coolant that meet OEM standards."
+            }
+          ]
+        },
+        {
+          "id": "buoc-5-nghiem-thu-hoan-coc",
+          "title": "5. Step 5: Return Inspection & Deposit Release",
+          "items": [
+            {
+              "title": "Condition sign-off",
+              "content": "Both parties inspect the returned machinery against the initial handover report to verify normal wear and tear."
+            },
+            {
+              "title": "Deposit refund within 24–48 hours",
+              "content": "Once the return report is signed with no active disputes, your security deposit is automatically refunded to your account."
+            }
+          ]
+        }
+      ]
+    },
+    "rental-policy": {
+      "navLabel": "Equipment Rental Policy",
+      "metaTitle": "Equipment Rental Policy",
+      "metaDescription": "Standards for equipment technical inspection, wear-and-tear liability allocation, and legal obligations on DP Rental.",
+      "title": "Equipment Rental Policy",
+      "lastUpdated": "November 20, 2026",
+      "shortDescription": "Standards for equipment technical quality, wear-and-tear liability allocation, and legal obligations between parties.",
+      "introParagraph": "This policy establishes equipment quality standards and clearly defines the rights and obligations of Renters and Suppliers on the DP Rental platform.",
+      "coreHighlights": [
+        {
+          "title": "Mandatory technical inspection",
+          "description": "100% of equipment listed on DP Rental must hold a valid technical safety inspection certificate."
+        },
+        {
+          "title": "Clear liability boundaries",
+          "description": "Suppliers cover normal wear and tear; Renters are liable for damage resulting from improper operation."
+        },
+        {
+          "title": "Replacement within 12–24 hours",
+          "description": "If equipment fails due to an inherent technical defect, the Supplier must repair it or provide an equivalent replacement."
+        },
+        {
+          "title": "Legally binding digital records",
+          "description": "Electronic rental agreements and handover reports created on the platform are legally binding under the Law on Electronic Transactions."
+        }
+      ],
+      "sections": [
+        {
+          "id": "tieu-chuan-thiet-bi",
+          "title": "1. Equipment Quality Standards",
+          "items": [
+            {
+              "title": "Safety inspection documentation",
+              "content": "Machinery must bear valid technical safety inspection stamps and certificates issued by agencies licensed by the Ministry of Construction or Ministry of Transport."
+            },
+            {
+              "title": "Full operational readiness",
+              "content": "Controls, braking systems, overload protection, hydraulics, and audible warning alarms must function accurately."
+            },
+            {
+              "title": "Manufacturing year & provenance",
+              "content": "Model numbers, chassis numbers, serial numbers, and year of manufacture must exactly match the platform listing."
+            }
+          ]
+        },
+        {
+          "id": "nghia-vu-ben-thue",
+          "title": "2. Renter Obligations",
+          "items": [
+            {
+              "title": "Proper operational use",
+              "content": "Do not exceed rated load capacities, misuse equipment beyond its intended design, or violate job-site safety regulations."
+            },
+            {
+              "title": "Asset protection",
+              "content": "Safeguard rented equipment against flooding, fire, landslides, or theft at the construction site."
+            },
+            {
+              "title": "No unauthorized sub-leasing",
+              "content": "Renters may not transfer usage rights, sub-lease, or relocate machinery away from the registered job-site address."
+            }
+          ]
+        },
+        {
+          "id": "nghia-vu-ben-cho-thue",
+          "title": "3. Supplier Obligations",
+          "items": [
+            {
+              "title": "On-time delivery",
+              "content": "Deliver the exact listed equipment with all required accessories and attachments to the job site at the agreed time."
+            },
+            {
+              "title": "Rapid technical resolution",
+              "content": "Dispatch technical support within 2 hours of an incident report and replace equipment within 24 hours for equipment-related failures."
+            }
+          ]
+        },
+        {
+          "id": "hao-mon-va-den-bu",
+          "title": "4. Normal Wear & Tear vs. Damage Compensation",
+          "items": [
+            {
+              "title": "Acceptable wear and tear",
+              "content": "Normal tire or track wear, bucket tooth wear, or minor paint fading during regular site operation incurs no compensation fees."
+            },
+            {
+              "title": "Operator-caused damage",
+              "content": "Broken glass, cracked booms from collisions, or electrical shorts from unauthorized wiring must be compensated with OEM parts plus downtime losses."
+            }
+          ]
+        }
+      ]
+    },
+    "payment-policy": {
+      "navLabel": "Payment Policy",
+      "metaTitle": "Payment Policy",
+      "metaDescription": "Secure escrow payment mechanism, VietQR and bank card payment channels, and electronic VAT invoicing on DP Rental.",
+      "title": "Payment Policy",
+      "lastUpdated": "November 20, 2026",
+      "shortDescription": "Secure escrow payment mechanism, diverse bank transfer channels, and electronic VAT invoicing.",
+      "introParagraph": "DP Rental employs a protected escrow payment framework to ensure financial security across every construction equipment rental transaction.",
+      "coreHighlights": [
+        {
+          "title": "Protected Escrow Mechanism",
+          "description": "Security deposits and rental fees are held securely by DP Rental and released only when services are fulfilled as agreed."
+        },
+        {
+          "title": "24/7 Automated Payments",
+          "description": "Instant reconciliation via dynamic VietQR bank transfers, domestic ATM cards, and international payment cards."
+        },
+        {
+          "title": "Compliant VAT E-Invoices",
+          "description": "Valid electronic VAT invoices are emailed to business customers upon completion of each billing cycle."
+        },
+        {
+          "title": "Fast Deposit Release",
+          "description": "Escrow deposits are refunded to the source account within 24–48 business hours after return sign-off."
+        }
+      ],
+      "sections": [
+        {
+          "id": "phuong-thuc-thanh-toan",
+          "title": "1. Accepted Payment Methods",
+          "items": [
+            {
+              "title": "VietQR Bank Transfer",
+              "content": "Scan dynamic QR codes with pre-filled amount and payment reference for instant confirmation within 5 seconds."
+            },
+            {
+              "title": "Bank Cards & Payment Gateways",
+              "content": "Supports domestic Napas ATM cards and Visa/Mastercard/JCB cards secured with international PCI-DSS encryption."
+            },
+            {
+              "title": "Corporate Bank Transfer",
+              "content": "Available for enterprise contractors on long-term rentals under master agreements signed directly with DP UNITY."
+            }
+          ]
+        },
+        {
+          "id": "quy-dinh-tien-coc",
+          "title": "2. Security Deposit (Escrow) Rules",
+          "items": [
+            {
+              "title": "Deposit calculation",
+              "content": "Deposit amounts are calculated automatically based on equipment value, rental duration, and the renter's account trust history."
+            },
+            {
+              "title": "Purpose of deposit",
+              "content": "Secures equipment care obligations and covers fuel shortages or unapproved late returns."
+            },
+            {
+              "title": "Refund timeline",
+              "content": "Deposits are released to your account within 24–48 business hours from completion of the final return inspection report."
+            }
+          ]
+        },
+        {
+          "id": "bieu-phi-va-phu-phi",
+          "title": "3. Rate Structure & Transport Fees",
+          "items": [
+            {
+              "title": "Listed rental rates",
+              "content": "Displayed rates include platform service fees and clearly specify whether an operator is included or excluded."
+            },
+            {
+              "title": "Two-way freight charges",
+              "content": "Costs for crane trucks or specialized flatbed transport are displayed transparently prior to checkout."
+            },
+            {
+              "title": "Overtime surcharges",
+              "content": "Night shifts or hours exceeding the standard shift (7–8 hours) are billed at the overtime rate specified in the contract."
+            }
+          ]
+        },
+        {
+          "id": "xuat-hoa-don-vat",
+          "title": "4. Electronic VAT Invoicing",
+          "items": [
+            {
+              "title": "Tax details submission",
+              "content": "Enter your Company Name, Tax ID, and Invoice Email during order checkout."
+            },
+            {
+              "title": "Issuance timeline",
+              "content": "Valid e-invoices are delivered via email within 3–5 business days after order settlement."
+            }
+          ]
+        }
+      ]
+    },
+    "cancellation-policy": {
+      "navLabel": "Cancellation & Refunds",
+      "metaTitle": "Cancellation & Refunds",
+      "metaDescription": "Rental cancellation policy, free cancellation windows, and mobilization transport reimbursement rules on DP Rental.",
+      "title": "Cancellation & Refunds",
+      "lastUpdated": "November 20, 2026",
+      "shortDescription": "Rental order cancellation terms, free cancellation windows, and transport mobilization cost rules.",
+      "introParagraph": "To ensure fairness and compensate suppliers for equipment preparation and dispatch costs, DP Rental enforces the following cancellation and refund policy.",
+      "coreHighlights": [
+        {
+          "title": "Free cancellation ≥ 24 hours in advance",
+          "description": "Receive a 100% refund of deposit and rental fees when canceling at least 24 hours prior to scheduled delivery."
+        },
+        {
+          "title": "Transport mobilization protection",
+          "description": "Last-minute cancellations or cancellations after transport dispatch are subject to actual freight cost deductions."
+        },
+        {
+          "title": "Force Majeure exemption",
+          "description": "No penalties apply if a job site is suspended due to severe storms, natural disasters, or government orders."
+        },
+        {
+          "title": "Prompt refund processing",
+          "description": "Approved refunds are disbursed back to the original payment account within 1–3 business days."
+        }
+      ],
+      "sections": [
+        {
+          "id": "huy-don-ben-thue",
+          "title": "1. Cancellation by the Renter",
+          "items": [
+            {
+              "title": "Canceled ≥ 24 hours before delivery",
+              "content": "100% refund of paid deposit and rental fees with zero cancellation penalty."
+            },
+            {
+              "title": "Canceled 6–24 hours before delivery",
+              "content": "A 20% fee of the first rental day applies to cover supplier maintenance and equipment scheduling costs."
+            },
+            {
+              "title": "Canceled after transport dispatch",
+              "content": "The renter covers 100% of incurred two-way transport charges plus 50% of the first rental day's fee."
+            }
+          ]
+        },
+        {
+          "id": "huy-don-ben-cho-thue",
+          "title": "2. Cancellation by the Supplier",
+          "items": [
+            {
+              "title": "Unexpected equipment breakdown",
+              "content": "The supplier must dispatch an equivalent replacement within 6 hours; otherwise, 100% of the deposit must be refunded immediately."
+            },
+            {
+              "title": "Unjustified cancellation",
+              "content": "Suppliers face a reduction in platform reliability rating and compensation penalties under our Partner Operating Standards."
+            }
+          ]
+        },
+        {
+          "id": "bat-kha-khang",
+          "title": "3. Force Majeure Events",
+          "items": [
+            {
+              "title": "Natural disasters & hazardous weather",
+              "content": "When official natural disaster warnings are issued for storms or flooding, either party may postpone or cancel without penalty."
+            },
+            {
+              "title": "Government stop-work orders",
+              "content": "Upon official inspection or site suspension notices, 100% of unused rental days are refunded."
+            }
+          ]
+        },
+        {
+          "id": "quy-trinh-hoan-tien",
+          "title": "4. Refund Procedure & Timeline",
+          "items": [
+            {
+              "title": "Submit cancellation online",
+              "content": "Click 'Cancel order' in Order Management and select a reason for immediate automated reconciliation."
+            },
+            {
+              "title": "Refund settlement time",
+              "content": "Bank accounts and VietQR receive refunds within 24 hours; international cards take 3–7 business days depending on the issuing bank."
+            }
+          ]
+        }
+      ]
+    },
+    "complaint-policy": {
+      "navLabel": "Dispute Resolution",
+      "metaTitle": "Dispute Resolution",
+      "metaDescription": "Independent intake, arbitration, and mediation process for technical defects, equipment damage, and delivery delays on DP Rental.",
+      "title": "Dispute Resolution",
+      "lastUpdated": "November 20, 2026",
+      "shortDescription": "Independent intake, arbitration, and mediation process for technical issues, equipment damage, and delivery delays.",
+      "introParagraph": "DP Rental provides a fair, transparent dispute resolution mechanism grounded in objective technical evidence and digital handover records.",
+      "coreHighlights": [
+        {
+          "title": "2-hour golden reporting rule",
+          "description": "Report issues with clear photos/videos within 2 hours of receiving equipment or encountering a technical fault."
+        },
+        {
+          "title": "Immediate payment freeze",
+          "description": "DP Rental freezes rental payouts and escrow deposits until both parties agree on a resolution."
+        },
+        {
+          "title": "Evidence-based decisions",
+          "description": "Assessments rely on Digital Handover Reports, site inspection media, and independent technical engineer reviews."
+        },
+        {
+          "title": "Guaranteed turnaround",
+          "description": "Initial response within 30 minutes and final resolution within a maximum of 48 business hours."
+        }
+      ],
+      "sections": [
+        {
+          "id": "cac-truong-hop-kieu-nai",
+          "title": "1. Eligible Dispute Cases",
+          "items": [
+            {
+              "title": "Non-conforming equipment",
+              "content": "Wrong model or capacity delivered, missing safety gear or attachments, or equipment failing to start."
+            },
+            {
+              "title": "Delivery delays",
+              "content": "Equipment delivery delayed by more than 3 hours past the scheduled window without valid prior notice."
+            },
+            {
+              "title": "Return damage disputes",
+              "content": "Disagreements regarding the cause of cracked attachments, cabin dents, or abnormal mechanical wear upon return."
+            }
+          ]
+        },
+        {
+          "id": "quy-trinh-3-buoc",
+          "title": "2. 3-Step Dispute Resolution Process",
+          "items": [
+            {
+              "title": "Step 1 — Submit on-site evidence",
+              "content": "Capture clear site photos/videos and submit a complaint from the order detail page or via our support hotline."
+            },
+            {
+              "title": "Step 2 — Direct negotiation (Up to 24h)",
+              "content": "Renter and Supplier discuss remedies: equipment swap, rental fee reduction, or shared repair costs."
+            },
+            {
+              "title": "Step 3 — Binding DP Rental arbitration",
+              "content": "If no agreement is reached, DP Rental's technical specialists review the evidence and issue a binding determination."
+            }
+          ]
+        },
+        {
+          "id": "thoi-han-giai-quyet",
+          "title": "3. Resolution Timelines",
+          "items": [
+            {
+              "title": "Case intake",
+              "content": "Our support team acknowledges the claim and contacts you within 30 business minutes of submission."
+            },
+            {
+              "title": "Final decision deadline",
+              "content": "No later than 48 business hours from receiving complete documentation, records, and comparative photos."
+            }
+          ]
+        },
+        {
+          "id": "tham-quyen-khoi-kien",
+          "title": "4. Right to Legal Action",
+          "items": [
+            {
+              "title": "Final legal recourse",
+              "content": "If either party disagrees with the platform's mediation outcome, the dispute may be brought before a competent People's Court in accordance with Vietnamese law."
+            }
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "navLabel": "Terms of Service",
+      "metaTitle": "Terms of Service",
+      "metaDescription": "Legally binding agreement governing user rights, obligations, and conduct on the DP Rental platform.",
+      "title": "Terms of Service",
+      "lastUpdated": "November 20, 2026",
+      "shortDescription": "Legally binding terms governing user rights, obligations, and rules of conduct on the DP Rental platform.",
+      "introParagraph": "Welcome to DP Rental. By accessing, creating an account, or using services on DP UNITY's platform, you confirm that you have read, understood, and agreed to be bound by these Terms of Service.",
+      "coreHighlights": [
+        {
+          "title": "Eligible legal users",
+          "description": "Open to individuals aged 18 or older and legally established businesses under Vietnamese law."
+        },
+        {
+          "title": "Independent marketplace platform",
+          "description": "DP Rental provides technology to connect parties, coordinate escrow payments, and uphold service standards."
+        },
+        {
+          "title": "Strict ban on off-platform deals",
+          "description": "Circumventing the platform to conduct off-platform transactions to avoid escrow protection or service fees is strictly prohibited."
+        },
+        {
+          "title": "Occupational safety compliance",
+          "description": "All on-site equipment operations must strictly comply with National Technical Regulations on construction safety."
+        }
+      ],
+      "sections": [
+        {
+          "id": "dieu-kien-tham-gia",
+          "title": "1. Eligibility & Account Registration",
+          "items": [
+            {
+              "title": "Accurate registration details",
+              "content": "Users warrant that all registration information (National ID, Business Registration, Phone Number) is genuine and valid."
+            },
+            {
+              "title": "Account security",
+              "content": "You are solely responsible for safeguarding your password and for all activities performed under your registered account."
+            }
+          ]
+        },
+        {
+          "id": "quy-tac-giao-dich",
+          "title": "2. Listing & Transaction Standards",
+          "items": [
+            {
+              "title": "Honest listings",
+              "content": "Equipment owners must provide authentic photos, accurate specifications, and truthful maintenance records."
+            },
+            {
+              "title": "Binding rental orders",
+              "content": "Once an order is confirmed and the deposit is paid, the electronic rental contract takes binding legal effect between the parties."
+            }
+          ]
+        },
+        {
+          "id": "hanh-vi-nghiem-cam",
+          "title": "3. Prohibited Conduct",
+          "items": [
+            {
+              "title": "Technical fraud",
+              "content": "Tampering with hour meters/odometers, swapping machine components, or forging safety inspection certificates is strictly prohibited."
+            },
+            {
+              "title": "Platform circumvention",
+              "content": "Using platform listings to negotiate off-platform agreements to evade fees or risk protections is prohibited."
+            },
+            {
+              "title": "System abuse",
+              "content": "Distributing malware, launching denial-of-service attacks, or unauthorized data scraping/crawling is strictly forbidden."
+            }
+          ]
+        },
+        {
+          "id": "gioi-han-trach-nhiem",
+          "title": "4. Limitation of Liability",
+          "items": [
+            {
+              "title": "Job-site occupational accidents",
+              "content": "DP Rental is not liable for workplace accidents caused by the Renter's violation of safe operating procedures."
+            },
+            {
+              "title": "Telecommunications outages",
+              "content": "DP Rental strives for 99.9% uptime but is exempt from liability for international fiber outages or force majeure events."
+            }
+          ]
+        },
+        {
+          "id": "luat-ap-dung",
+          "title": "5. Governing Law & Dispute Jurisdiction",
+          "items": [
+            {
+              "title": "Governing law",
+              "content": "These Terms are governed by and construed exclusively in accordance with the laws of the Socialist Republic of Vietnam."
+            }
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "navLabel": "Privacy Policy",
+      "metaTitle": "Privacy Policy",
+      "metaDescription": "Commitment to safeguarding personal data, project information, and transaction history under Decree 13/2023/ND-CP on DP Rental.",
+      "title": "Privacy Policy",
+      "lastUpdated": "November 20, 2026",
+      "shortDescription": "Our commitment to protecting personal data, project site details, and transaction history under Decree 13/2023/ND-CP.",
+      "introParagraph": "This policy explains how DP UNITY ('we' or 'DP Rental') collects, uses, and protects your personal information when you use our construction equipment rental platform.",
+      "coreHighlights": [
+        {
+          "title": "Project data confidentiality",
+          "description": "Job-site locations, equipment records, and contract values are encrypted and shared only with designated suppliers."
+        },
+        {
+          "title": "Zero data commercialization",
+          "description": "DP Rental never sells or monetizes users' personal information to any third party."
+        },
+        {
+          "title": "Transparent usage purposes",
+          "description": "Data is used strictly for identity verification, delivery coordination, and secure escrow payment processing."
+        },
+        {
+          "title": "You stay in control",
+          "description": "You have the right to access, update, or request deletion of your personal data once all financial obligations are settled."
+        }
+      ],
+      "sections": [
+        {
+          "id": "thong-tin-thu-thap",
+          "title": "1. Information We Collect",
+          "items": [
+            {
+              "title": "Account & identity information",
+              "content": "Full name, phone number, email, National ID, or Business Registration Certificate used for KYC verification."
+            },
+            {
+              "title": "Transaction & site records",
+              "content": "Job-site delivery addresses, rental history, and pre-/post-rental equipment handover photos."
+            },
+            {
+              "title": "Technical & access logs",
+              "content": "IP address, device type, browser information, and system logs used to prevent cyberattacks and payment fraud."
+            }
+          ]
+        },
+        {
+          "id": "muc-dich-su-dung",
+          "title": "2. How We Use Your Data",
+          "items": [
+            {
+              "title": "Rental fulfillment",
+              "content": "Generating digital rental contracts, coordinating equipment delivery, and automating escrow deposit refunds."
+            },
+            {
+              "title": "Technical support & incident resolution",
+              "content": "Contacting parties promptly during mechanical breakdowns or on-site damage assessments."
+            },
+            {
+              "title": "Legal & tax compliance",
+              "content": "Retaining accounting records and issuing electronic VAT invoices in accordance with tax authority regulations."
+            }
+          ]
+        },
+        {
+          "id": "chia-se-thong-tin",
+          "title": "3. Controlled Information Sharing",
+          "items": [
+            {
+              "title": "Assigned equipment suppliers",
+              "content": "Sharing contact phone numbers and site addresses with the assigned supplier so transport drivers can deliver on time."
+            },
+            {
+              "title": "Licensed payment gateways",
+              "content": "Transmitting order IDs and payment amounts to bank payment gateways licensed by the State Bank of Vietnam."
+            },
+            {
+              "title": "Law enforcement authorities",
+              "content": "Disclosed only upon formal written request from competent police or prosecutorial authorities as required by law."
+            }
+          ]
+        },
+        {
+          "id": "bien-phap-bao-ve",
+          "title": "4. Data Storage & Security Measures",
+          "items": [
+            {
+              "title": "Industry-standard encryption",
+              "content": "Data in transit is secured via SSL/TLS protocols; data at rest is encrypted using AES-256."
+            },
+            {
+              "title": "Strict access controls",
+              "content": "Only authorized personnel directly handling your order are permitted to access customer records."
+            }
+          ]
+        },
+        {
+          "id": "quyen-nguoi-dung",
+          "title": "5. Your Rights & Privacy Contact",
+          "items": [
+            {
+              "title": "Access & correction",
+              "content": "You may review and update your personal details at any time in your Account Profile settings."
+            },
+            {
+              "title": "Data deletion requests",
+              "content": "Submit account closure and data deletion requests via hotro@dprental.vn after completing equipment returns and deposit settlement."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

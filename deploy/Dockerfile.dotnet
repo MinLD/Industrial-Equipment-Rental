@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+ARG PROJECT
+COPY . .
+RUN test -n "$PROJECT" && dotnet restore "$PROJECT"
+RUN dotnet publish "$PROJECT" --configuration Release --no-restore --output /app/publish
+
+FROM build AS migrator
+ARG DOMAIN_PROJECT
+ARG PROJECT
+ENV MIGRATION_PROJECT=$DOMAIN_PROJECT MIGRATION_STARTUP=$PROJECT
+RUN dotnet tool install --tool-path /tools dotnet-ef --version 10.0.12
+COPY <<'SCRIPT' /usr/local/bin/migrate
+#!/bin/sh
+set -eu
+exec /tools/dotnet-ef database update --project "$MIGRATION_PROJECT" --startup-project "$MIGRATION_STARTUP" --configuration Release --no-build --context "$MIGRATION_CONTEXT"
+SCRIPT
+RUN chmod +x /usr/local/bin/migrate
+ENTRYPOINT ["/usr/local/bin/migrate"]
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=build --chown=app:app /app/publish ./
+ARG DLL
+ENV APP_DLL=$DLL ASPNETCORE_URLS=http://+:8080 HEALTH_PATH=/health/ready
+USER $APP_UID
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 CMD curl --fail --silent "http://127.0.0.1:8080${HEALTH_PATH}" > /dev/null || exit 1
+ENTRYPOINT ["sh", "-c", "exec dotnet \"$APP_DLL\" \"$@\"", "--"]

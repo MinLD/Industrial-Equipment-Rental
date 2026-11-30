@@ -1,0 +1,120 @@
+{
+  "common": {
+    "required": "Please enter this field.",
+    "invalidValue": "Please select a valid value.",
+    "invalidId": "Invalid ID.",
+    "invalidMediaId": "Media ID must be a valid UUID.",
+    "invalidNumber": "Please enter a valid number.",
+    "integerRequired": "Value must be an integer.",
+    "nonNegative": "Value must be 0 or greater.",
+    "invalidDate": "Date must be a valid YYYY-MM-DD date.",
+    "endDateBeforeStartDate": "End date must be on or after the start date.",
+    "maxSearchLength": "Search must be at most 200 characters.",
+    "maxNoteLength": "Note must be at most 2,000 characters.",
+    "maxReasonLength": "Reason must be at most 500 characters.",
+    "reasonRequired": "Please enter a reason."
+  },
+  "auth": {
+    "emailRequired": "Please enter your email.",
+    "emailInvalid": "Invalid email address.",
+    "passwordRequired": "Please enter a password.",
+    "passwordMinLength": "Password must be at least 8 characters.",
+    "confirmPasswordRequired": "Please confirm your password.",
+    "confirmNewPasswordRequired": "Please confirm your new password.",
+    "currentPasswordRequired": "Please enter your current password.",
+    "newPasswordMinLength": "New password must be at least 8 characters.",
+    "passwordMismatch": "Confirmation password does not match.",
+    "newPasswordSameAsCurrent": "New password must be different from your current password.",
+    "acceptTermsRequired": "Please agree to the terms of service.",
+    "nameOrBusinessRequired": "Please enter your full name or business name.",
+    "identifierRequired": "Please enter your email or phone number."
+  },
+  "profile": {
+    "fullNameRequired": "Please enter your full name.",
+    "citizenIdFormat": "Citizen ID must be 12 digits.",
+    "phoneInvalid": "Invalid phone number.",
+    "dateOfBirthInvalid": "Invalid date of birth.",
+    "updateSuccess": "Personal information updated successfully.",
+    "changePasswordSuccess": "Password changed successfully."
+  },
+  "address": {
+    "provinceRequired": "Please select a province/city.",
+    "provinceInvalid": "Invalid province/city.",
+    "wardRequired": "Please select a ward/commune.",
+    "wardMismatch": "Ward/commune does not belong to the selected province/city.",
+    "detailRequired": "Please enter a detailed address.",
+    "detailMinLength": "Detailed address must be at least 5 characters.",
+    "recipientNameRequired": "Please enter the recipient's name.",
+    "recipientPhoneFormat": "Phone number must start with 0 or +84 followed by 9 digits."
+  },
+  "bankAccount": {
+    "bankCodeRequired": "Please enter the bank code.",
+    "bankCodeMax": "Bank code must be at most 50 characters.",
+    "accountNumberFormat": "Account number must be 6–20 digits.",
+    "accountHolderMin": "Account holder name must be at least 2 characters.",
+    "accountHolderMax": "Account holder name must be at most 100 characters."
+  },
+  "checkout": {
+    "bankAccountRequired": "Please select a refund bank account.",
+    "termsRequired": "Please agree to the rental terms.",
+    "addressRequired": "Please select a delivery address.",
+    "pickupRecipientNameRequired": "Please enter the pickup recipient's full name.",
+    "pickupRecipientPhoneRequired": "Please enter the pickup recipient's phone number.",
+    "indeterminateConflict": "The previous order submission has an unknown outcome and the request content has changed. Please reconcile your order before submitting a new request."
+  },
+  "cart": {
+    "invalidQuantity": "Invalid equipment quantity.",
+    "minLeadTime": "Rental start date must be at least 3 days from today (to allow equipment preparation and delivery).",
+    "maxAdvanceBooking": "Rental start date cannot be more than 6 months ahead.",
+    "durationRange": "Rental duration must be between 1 and 365 days."
+  },
+  "inventory": {
+    "productNameRequired": "Please enter a product name.",
+    "productModelRequired": "Please enter a product model.",
+    "rateNonNegative": "Rental rate must be a number of 0 or greater.",
+    "depositNonNegative": "Deposit amount must be a number of 0 or greater.",
+    "manufactureYearInvalid": "Invalid manufacture year.",
+    "maxImages": "Maximum 10 product images.",
+    "statusInvalid": "Please select a valid status.",
+    "calendarBlockReasonRequired": "Please select a calendar block reason."
+  },
+  "warehouse": {
+    "latitudeInvalid": "Please enter a valid latitude.",
+    "longitudeInvalid": "Please enter a valid longitude.",
+    "coordinatesPairRequired": "Please enter both latitude and longitude.",
+    "openTimeFormat": "Opening time must be in HH:mm format (e.g., 08:00).",
+    "closeTimeFormat": "Closing time must be in HH:mm format (e.g., 18:00).",
+    "openBeforeClose": "Opening time must be before closing time.",
+    "duplicateDeliveryZone": "Duplicate delivery zone."
+  },
+  "returnsAndDeductions": {
+    "returnTimeRequired": "Please select the equipment return time.",
+    "unitsRequired": "Please select at least one equipment unit to return.",
+    "unitPhotosRequired": "Each unit requires at least one return condition photo.",
+    "damagedDescriptionRequired": "Description is required when the equipment is damaged.",
+    "damagedPhotosRequired": "At least one condition photo is required when the equipment is damaged.",
+    "damageDescriptionRequired": "Please enter a damage description.",
+    "disputeReasonRequired": "Please enter a reason to dispute the deposit deduction proposal.",
+    "deductionPositive": "Deduction amount must be greater than 0.",
+    "deductionNonNegative": "Deduction amount cannot be negative."
+  },
+  "reviews": {
+    "ratingInteger": "Rating must be an integer.",
+    "ratingMin": "Please select at least 1 star.",
+    "ratingMax": "Maximum rating is 5 stars.",
+    "commentMax": "Comment must be at most 1000 characters.",
+    "imageOnly": "Only image files can be attached to a review."
+  },
+  "apiErrors": {
+    "badRequest": "Submitted data is invalid.",
+    "unauthorized": "Your session is invalid or has expired.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "The requested data was not found.",
+    "conflict": "Duplicate data or invalid state.",
+    "tooManyRequests": "Too many requests. Please try again later.",
+    "serverError": "Unable to process the request right now. Please try again.",
+    "backendUnavailable": "Unable to connect to the service. Please try again in a few minutes.",
+    "payloadTooLarge": "Request payload exceeds the 25 MiB limit.",
+    "loadFailed": "Unable to load data."
+  }
+}

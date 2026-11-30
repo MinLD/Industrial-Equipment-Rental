@@ -1,0 +1,57 @@
+import base64
+import contextlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from env import generate, read_env
+from preflight import validate
+
+
+class DeploymentTests(unittest.TestCase):
+    def test_generation_creates_distinct_keys_and_cannot_replace_existing_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / '.env'
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                generate(target)
+            values = read_env(target)
+            secret = values['POSTGRES_PASSWORD']
+            self.assertNotIn(secret, output.getvalue())
+            self.assertEqual(len(secret), 64)
+            self.assertNotEqual(secret, values['PAYMENT_RENTAL_API_KEY'])
+            self.assertNotEqual(values['PAYMENT_RENTAL_API_KEY'], values['PAYMENT_INTEGRITY_API_KEY'])
+            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+            encryption = base64.b64decode((Path(directory) / 'secrets/payment-encryption.b64').read_text())
+            self.assertEqual(len(encryption), 32)
+            self.assertTrue(any('firebase-service-account.json' in error for error in validate(target)))
+            self.assertFalse(any('do not match' in error or 'Invalid payment key' in error for error in validate(target)))
+            original = target.read_bytes()
+            with self.assertRaises(SystemExit):
+                generate(target)
+            self.assertEqual(target.read_bytes(), original)
+
+    def test_image_plan_covers_all_api_migration_and_integrity_images(self):
+        plan = json.loads(subprocess.check_output([sys.executable, ROOT / 'scripts/image-plan.py']))['include']
+        ids = [image['id'] for image in plan]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), 23)
+        self.assertIn('notification', ids)
+        self.assertIn('review', ids)
+        self.assertIn('analytics', ids)
+        self.assertIn('payment-integrity', ids)
+        self.assertIn('payment-migrator', ids)
+        for image in plan:
+            self.assertTrue((ROOT / image['dockerfile']).is_file())
+            if image['project']:
+                self.assertTrue((ROOT / image['context'] / image['project']).is_file())
+
+
+if __name__ == '__main__':
+    unittest.main()

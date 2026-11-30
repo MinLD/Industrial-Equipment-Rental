@@ -1,0 +1,120 @@
+{
+  "common": {
+    "required": "Vui lòng nhập trường này.",
+    "invalidValue": "Vui lòng chọn một giá trị hợp lệ.",
+    "invalidId": "ID không hợp lệ.",
+    "invalidMediaId": "Media ID phải là UUID hợp lệ.",
+    "invalidNumber": "Vui lòng nhập một số hợp lệ.",
+    "integerRequired": "Giá trị phải là số nguyên.",
+    "nonNegative": "Giá trị phải từ 0 trở lên.",
+    "invalidDate": "Ngày không hợp lệ theo định dạng YYYY-MM-DD.",
+    "endDateBeforeStartDate": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "maxSearchLength": "Tìm kiếm tối đa 200 ký tự.",
+    "maxNoteLength": "Ghi chú tối đa 2.000 ký tự.",
+    "maxReasonLength": "Lý do tối đa 500 ký tự.",
+    "reasonRequired": "Vui lòng nhập lý do."
+  },
+  "auth": {
+    "emailRequired": "Vui lòng nhập email.",
+    "emailInvalid": "Email không hợp lệ.",
+    "passwordRequired": "Vui lòng nhập mật khẩu.",
+    "passwordMinLength": "Mật khẩu phải có ít nhất 8 ký tự.",
+    "confirmPasswordRequired": "Vui lòng xác nhận mật khẩu.",
+    "confirmNewPasswordRequired": "Vui lòng xác nhận mật khẩu mới.",
+    "currentPasswordRequired": "Vui lòng nhập mật khẩu hiện tại.",
+    "newPasswordMinLength": "Mật khẩu mới phải có ít nhất 8 ký tự.",
+    "passwordMismatch": "Mật khẩu xác nhận không khớp.",
+    "newPasswordSameAsCurrent": "Mật khẩu mới phải khác mật khẩu hiện tại.",
+    "acceptTermsRequired": "Vui lòng đồng ý với điều khoản sử dụng.",
+    "nameOrBusinessRequired": "Vui lòng nhập họ và tên hoặc tên doanh nghiệp.",
+    "identifierRequired": "Vui lòng nhập email hoặc số điện thoại."
+  },
+  "profile": {
+    "fullNameRequired": "Vui lòng nhập họ và tên.",
+    "citizenIdFormat": "CCCD/CMND phải gồm 12 chữ số.",
+    "phoneInvalid": "Số điện thoại không hợp lệ.",
+    "dateOfBirthInvalid": "Ngày sinh không hợp lệ.",
+    "updateSuccess": "Cập nhật thông tin cá nhân thành công.",
+    "changePasswordSuccess": "Đổi mật khẩu thành công."
+  },
+  "address": {
+    "provinceRequired": "Vui lòng chọn tỉnh / thành phố.",
+    "provinceInvalid": "Tỉnh / thành phố không hợp lệ.",
+    "wardRequired": "Vui lòng chọn phường / xã.",
+    "wardMismatch": "Phường / xã không thuộc tỉnh / thành phố đã chọn.",
+    "detailRequired": "Vui lòng nhập địa chỉ chi tiết.",
+    "detailMinLength": "Địa chỉ chi tiết cần ít nhất 5 ký tự.",
+    "recipientNameRequired": "Vui lòng nhập tên người nhận.",
+    "recipientPhoneFormat": "Số điện thoại phải bắt đầu bằng 0 hoặc +84 và có 9 chữ số phía sau."
+  },
+  "bankAccount": {
+    "bankCodeRequired": "Vui lòng nhập mã ngân hàng.",
+    "bankCodeMax": "Mã ngân hàng tối đa 50 ký tự.",
+    "accountNumberFormat": "Số tài khoản phải gồm 6–20 chữ số.",
+    "accountHolderMin": "Tên chủ tài khoản cần ít nhất 2 ký tự.",
+    "accountHolderMax": "Tên chủ tài khoản tối đa 100 ký tự."
+  },
+  "checkout": {
+    "bankAccountRequired": "Vui lòng chọn tài khoản nhận hoàn tiền.",
+    "termsRequired": "Vui lòng đồng ý điều khoản thuê.",
+    "addressRequired": "Vui lòng chọn địa chỉ nhận thiết bị.",
+    "pickupRecipientNameRequired": "Vui lòng nhập họ và tên người đến nhận máy.",
+    "pickupRecipientPhoneRequired": "Vui lòng nhập số điện thoại người đến nhận máy.",
+    "indeterminateConflict": "Lần gửi đơn trước chưa rõ kết quả và nội dung yêu cầu đã thay đổi. Vui lòng đối soát đơn hàng trước khi gửi yêu cầu mới."
+  },
+  "cart": {
+    "invalidQuantity": "Số lượng thiết bị không hợp lệ.",
+    "minLeadTime": "Ngày bắt đầu thuê phải cách hôm nay ít nhất 3 ngày (thời gian chuẩn bị và vận chuyển thiết bị).",
+    "maxAdvanceBooking": "Ngày bắt đầu thuê không được quá 6 tháng tới.",
+    "durationRange": "Thời gian thuê phải từ 1 đến 365 ngày."
+  },
+  "inventory": {
+    "productNameRequired": "Vui lòng nhập tên sản phẩm.",
+    "productModelRequired": "Vui lòng nhập model sản phẩm.",
+    "rateNonNegative": "Giá thuê phải là số từ 0 trở lên.",
+    "depositNonNegative": "Tiền cọc phải là số từ 0 trở lên.",
+    "manufactureYearInvalid": "Năm sản xuất không hợp lệ.",
+    "maxImages": "Tối đa 10 ảnh sản phẩm.",
+    "statusInvalid": "Vui lòng chọn trạng thái hợp lệ.",
+    "calendarBlockReasonRequired": "Vui lòng chọn lý do chặn lịch."
+  },
+  "warehouse": {
+    "latitudeInvalid": "Vui lòng nhập vĩ độ hợp lệ.",
+    "longitudeInvalid": "Vui lòng nhập kinh độ hợp lệ.",
+    "coordinatesPairRequired": "Vui lòng nhập đủ cặp tọa độ.",
+    "openTimeFormat": "Giờ mở cửa phải theo định dạng HH:mm (ví dụ 08:00).",
+    "closeTimeFormat": "Giờ đóng cửa phải theo định dạng HH:mm (ví dụ 18:00).",
+    "openBeforeClose": "Giờ mở cửa phải trước giờ đóng cửa.",
+    "duplicateDeliveryZone": "Vùng giao hàng bị trùng lặp."
+  },
+  "returnsAndDeductions": {
+    "returnTimeRequired": "Vui lòng chọn thời điểm trả thiết bị.",
+    "unitsRequired": "Vui lòng chọn ít nhất một thiết bị cần trả.",
+    "unitPhotosRequired": "Mỗi máy cần ít nhất một ảnh hiện trạng lúc trả.",
+    "damagedDescriptionRequired": "Bắt buộc nhập mô tả khi thiết bị bị hư hỏng.",
+    "damagedPhotosRequired": "Bắt buộc tải lên ít nhất một ảnh chụp hiện trạng khi thiết bị bị hư hỏng.",
+    "damageDescriptionRequired": "Vui lòng nhập mô tả hư hại.",
+    "disputeReasonRequired": "Vui lòng nhập lý do khiếu nại đề nghị trừ cọc.",
+    "deductionPositive": "Số tiền khấu trừ phải lớn hơn 0.",
+    "deductionNonNegative": "Số tiền khấu trừ không được âm."
+  },
+  "reviews": {
+    "ratingInteger": "Điểm đánh giá phải là số nguyên.",
+    "ratingMin": "Vui lòng chọn tối thiểu 1 sao.",
+    "ratingMax": "Đánh giá tối đa 5 sao.",
+    "commentMax": "Bình luận tối đa 1000 ký tự.",
+    "imageOnly": "Chỉ chấp nhận đính kèm tệp hình ảnh vào đánh giá."
+  },
+  "apiErrors": {
+    "badRequest": "Dữ liệu gửi lên không hợp lệ.",
+    "unauthorized": "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.",
+    "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+    "notFound": "Không tìm thấy dữ liệu yêu cầu.",
+    "conflict": "Dữ liệu bị trùng hoặc trạng thái không phù hợp.",
+    "tooManyRequests": "Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau.",
+    "serverError": "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại.",
+    "backendUnavailable": "Chưa thể kết nối đến dịch vụ. Vui lòng thử lại sau ít phút.",
+    "payloadTooLarge": "Dung lượng yêu cầu vượt quá giới hạn 25 MiB.",
+    "loadFailed": "Không thể tải dữ liệu."
+  }
+}

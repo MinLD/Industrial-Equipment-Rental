@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1848;CA1873</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AdaptiveBackgroundProcessing.PostgreSql" />
+    <PackageReference Include="Confluent.Kafka" />
+    <PackageReference Include="MeiliSearch" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Domain/InventoryService.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Locations/vietnam-divisions.json" />
+    <InternalsVisibleTo Include="InventoryService.Api.Tests" />
+  </ItemGroup>
+</Project>

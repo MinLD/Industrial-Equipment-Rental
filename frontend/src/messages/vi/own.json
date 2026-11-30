@@ -1,0 +1,880 @@
+{
+  "metadata": {
+    "dashboardTitle": "Dashboard Nhà cung cấp | DPRental",
+    "dashboardDescription": "Tổng quan kinh doanh, doanh số cho thuê thiết bị và tiền nhận Payout.",
+    "accountTitle": "Quản lý tài khoản chủ thiết bị",
+    "notificationsTitle": "Thông báo - Nhà cung cấp",
+    "ordersTitle": "Quản lý đơn thuê",
+    "productDetailFallbackTitle": "Chi tiết sản phẩm | DPRental",
+    "productDetailTitle": "{name} - Chi tiết & Máy vật lý | DPRental",
+    "productDetailDescription": "Quản lý thông tin và máy vật lý cho {name}."
+  },
+  "common": {
+    "retry": "Thử lại",
+    "reload": "Tải lại",
+    "close": "Đóng",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "saving": "Đang lưu...",
+    "saveChanges": "Lưu thay đổi",
+    "cancelChanges": "Hủy thay đổi",
+    "details": "Chi tiết",
+    "continue": "Tiếp tục",
+    "addPhoto": "Thêm ảnh",
+    "deletePhotoAria": "Xóa ảnh {index}",
+    "deleteThisPhoto": "Xóa ảnh này",
+    "unnamedProduct": "Sản phẩm chưa có tên",
+    "rentalEquipment": "Thiết bị thuê",
+    "model": "Model",
+    "createdAt": "Ngày tạo",
+    "updatedAt": "Cập nhật",
+    "status": "Trạng thái",
+    "currencyVnd": "VND"
+  },
+  "account": {
+    "pageTitle": "Quản lý tài khoản",
+    "pageDescription": "Quản lý thông tin tổ chức, địa chỉ kho, chính sách giao nhận, tài khoản ngân hàng và bảo mật của chủ thiết bị.",
+    "navAriaLabel": "Quản lý tài khoản",
+    "rolePartner": "Đối tác nhà cung cấp",
+    "taxCodePrefix": "MST: {taxCode}",
+    "defaultOwnerName": "Chủ thiết bị",
+    "tabs": {
+      "organization": "Tổ chức & Trụ sở",
+      "warehouse": "Địa chỉ kho hàng",
+      "deliveryPolicy": "Chính sách giao nhận",
+      "bankAccounts": "Tài khoản ngân hàng",
+      "profile": "Thông tin cá nhân",
+      "security": "Bảo mật"
+    },
+    "emptyOrg": {
+      "title": "Chưa có thông tin tổ chức",
+      "description": "Tài khoản của bạn chưa được liên kết với hồ sơ tổ chức nào. Vui lòng hoàn tất đăng ký đối tác để cập nhật thông tin doanh nghiệp.",
+      "cta": "Đến trang Đăng ký đối tác"
+    },
+    "orgForm": {
+      "title": "Thông tin tổ chức & Địa chỉ",
+      "description": "Quản lý thông tin doanh nghiệp, địa chỉ trụ sở và thông tin pháp lý của chủ thiết bị.",
+      "currentLicenseFilename": "Giấy phép kinh doanh hiện tại",
+      "status": {
+        "pending": "Đang chờ duyệt",
+        "active": "Đã kích hoạt",
+        "rejected": "Bị từ chối",
+        "suspended": "Tạm ngưng"
+      },
+      "sections": {
+        "contactTitle": "Địa chỉ trụ sở & Thông tin liên hệ",
+        "contactDescription": "Địa chỉ hoạt động chính thức của tổ chức/doanh nghiệp.",
+        "businessTitle": "Thông tin doanh nghiệp",
+        "businessDescription": "Tên, mã số thuế, giới thiệu và nhận diện thương hiệu.",
+        "legalTitle": "Thông tin pháp lý & Người đại diện",
+        "legalDescription": "Giấy phép kinh doanh và thông tin người đại diện theo pháp luật."
+      },
+      "toastSuccess": "Cập nhật thông tin tổ chức thành công.",
+      "toastError": "Không thể cập nhật hồ sơ tổ chức."
+    }
+  },
+  "dashboard": {
+    "portalBadge": "Supplier Portal",
+    "title": "Tổng quan kinh doanh",
+    "description": "Theo dõi lượt thuê, doanh thu thiết bị, tiền sàn giải ngân (Payout) và danh mục kho của bạn.",
+    "kpi": {
+      "paidRentalsTitle": "Lượt thuê đã thanh toán",
+      "paidRentalsUnit": "lượt",
+      "paidRentalsMachines": "({count} máy)",
+      "paidRentalsSubtitle": "Tổng số dòng thuê của NCC trong các đơn đã trả tiền",
+      "grossRentalTitle": "Tổng tiền thuê",
+      "grossRentalSubtitle": "Tiền thuê từ các thiết bị của bạn (không gồm cọc)",
+      "payoutTitle": "Tiền đã nhận (Payout)",
+      "payoutSubtitle": "Tiền sàn đã chuyển khoản thành công về tài khoản của bạn",
+      "totalListingsTitle": "Tổng listing hiện có",
+      "totalListingsUnit": "bài đăng",
+      "totalListingsSubtitle": "Tổng số thiết bị đang niêm yết trong kho của bạn",
+      "activeOrders": "Đơn đang chạy",
+      "completedRentals": "Lượt hoàn tất",
+      "rentedMachines": "Máy đang cho thuê",
+      "rentedMachinesValue": "{count} máy",
+      "depositHeld": "Tiền cọc giữ",
+      "supplierPayable": "Sàn sắp trả NCC",
+      "rejectedItems": "Mục bị từ chối"
+    },
+    "chart": {
+      "title": "Biểu đồ Tiền thuê & Tiền đã nhận",
+      "description": "So sánh giữa doanh số tiền thuê phát sinh và số tiền thực tế sàn đã giải ngân (Payout)",
+      "granularity": {
+        "day": "Theo ngày",
+        "week": "Theo tuần",
+        "month": "Theo tháng"
+      },
+      "summary": {
+        "totalRental": "Tổng tiền thuê",
+        "payoutReceived": "Tiền đã nhận (Payout)",
+        "platformFee": "Phí sàn đã khấu trừ",
+        "totalRefund": "Tổng tiền hoàn"
+      },
+      "empty": "Chưa có dữ liệu doanh số trong khoảng thời gian này.",
+      "series": {
+        "grossRental": "Tiền thuê phát sinh",
+        "payout": "Tiền đã nhận (Payout)"
+      },
+      "tooltip": {
+        "month": "Tháng {month}/{year}",
+        "week": "Tuần từ ngày {date}",
+        "day": "Ngày {date}"
+      },
+      "axisMonth": "T{month}/{year}",
+      "shortUnits": {
+        "billion": "{value} tỷ",
+        "million": "{value} tr",
+        "thousand": "{value} k"
+      }
+    }
+  },
+  "warehouse": {
+    "pageTitle": "Quản lý địa chỉ kho",
+    "pageDescription": "Thiết lập địa chỉ kho dùng chung cho toàn bộ thiết bị cho thuê của bạn.",
+    "policyPageTitle": "Chính sách giao nhận",
+    "policyPageDescription": "Thiết lập phương thức nhận máy và lịch phục vụ của kho.",
+    "loadingAria": "Đang tải địa chỉ kho",
+    "loadingSrOnly": "Đang tải địa chỉ kho...",
+    "errorTitle": "Không thể tải địa chỉ kho",
+    "errorDescription": "Địa chỉ kho đang tạm thời không hiển thị. Vui lòng thử lại.",
+    "setupRequiredTitle": "Chính sách giao nhận",
+    "setupRequiredDescription": "Vui lòng hoàn tất địa chỉ kho trước khi thiết lập phương thức nhận máy và lịch phục vụ.",
+    "setupRequiredCta": "Thiết lập địa chỉ kho",
+    "summary": {
+      "titleExisting": "Kho của bạn",
+      "titleNew": "Thiết lập kho của bạn",
+      "statusValid": "Đã có địa chỉ",
+      "statusIncomplete": "Chưa hoàn tất địa chỉ",
+      "emptyAddress": "Bạn chưa thiết lập địa chỉ kho. Vui lòng điền đầy đủ thông tin bên dưới.",
+      "updatedAt": "Cập nhật: {date}"
+    },
+    "form": {
+      "sectionTitle": "Thông tin địa chỉ kho",
+      "provinceLabel": "Tỉnh / Thành phố",
+      "provincePlaceholder": "Chọn tỉnh / thành phố",
+      "wardLabel": "Phường / Xã",
+      "wardPlaceholder": "Chọn phường / xã",
+      "addressDetailLabel": "Địa chỉ chi tiết",
+      "addressDetailPlaceholder": "Số nhà, tên đường, thôn / xóm...",
+      "mapTitle": "Vị trí kho trên bản đồ",
+      "mapDescription": "Bấm vào bản đồ hoặc kéo ghim để chọn vị trí chính xác của kho.",
+      "mapAriaLabel": "Chọn vị trí kho trên bản đồ",
+      "latitudeLabel": "Vĩ độ",
+      "latitudePlaceholder": "Ví dụ: 21.025",
+      "longitudeLabel": "Kinh độ",
+      "longitudePlaceholder": "Ví dụ: 105.856",
+      "conflictTitle": "Địa chỉ kho đã thay đổi hoặc phiên bản không còn phù hợp. Hãy tải lại địa chỉ mới nhất trước khi chỉnh sửa và lưu lại.",
+      "conflictDescription": "Nội dung bạn nhập vẫn được giữ ở trên. Tải lại sẽ thay thế bằng thông tin mới nhất của kho.",
+      "reloadLatest": "Tải địa chỉ mới nhất",
+      "submitNew": "Thiết lập kho"
+    },
+    "mapMessages": {
+      "findingAddress": "Đang tìm địa chỉ tại vị trí đã chọn...",
+      "addressNotFound": "Không tra được địa chỉ ở vị trí này. Hãy kiểm tra tỉnh/phường và nhập địa chỉ chi tiết.",
+      "unmatchedProvince": "Chưa khớp được tỉnh/phường với danh sách hiện tại. Hãy chọn thủ công; ghim sẽ giữ nguyên vị trí.",
+      "unmatchedWard": "Đã nhận diện tỉnh/thành. Hãy chọn phường/xã; ghim sẽ giữ nguyên vị trí.",
+      "missingAddressDetail": "Đã nhận diện khu vực. Hãy nhập số nhà hoặc tên đường chi tiết.",
+      "findingWard": "Đang tìm vị trí phường/xã trên bản đồ...",
+      "wardNotFound": "Chưa tìm thấy vị trí phường/xã. Hãy bấm bản đồ hoặc kéo ghim tới vị trí kho."
+    },
+    "toast": {
+      "updated": "Đã cập nhật địa chỉ kho.",
+      "created": "Đã thiết lập địa chỉ kho.",
+      "saveError": "Không thể lưu địa chỉ kho. Vui lòng kiểm tra kết nối và thử lại."
+    },
+    "deliveryPolicy": {
+      "title": "Chính sách giao nhận",
+      "description": "Giao hàng và thu hồi miễn phí. Bạn có thể thiết lập giờ phục vụ và nhận máy tại kho.",
+      "loadErrorTitle": "Không thể tải chính sách giao nhận",
+      "pickupLabel": "Hỗ trợ nhận máy tại kho (Pickup)",
+      "pickupDescription": "Cho phép khách hàng chủ động đến kho của bạn để nhận máy và trả máy mà không tính phí vận chuyển.",
+      "hoursTitle": "Khung giờ phục vụ của kho",
+      "hoursDescription": "Khách hàng chỉ có thể đến nhận hoặc trả máy tại kho trong khung giờ và các ngày làm việc này.",
+      "openTimeLabel": "Giờ mở cửa (HH:mm)",
+      "closeTimeLabel": "Giờ đóng cửa (HH:mm)",
+      "closedDaysLabel": "Ngày nghỉ định kỳ hàng tuần:",
+      "closedDayAria": "Ngày nghỉ: {day}",
+      "closedBadge": "(Nghỉ)",
+      "days": {
+        "sunday": "Chủ nhật",
+        "monday": "Thứ hai",
+        "tuesday": "Thứ ba",
+        "wednesday": "Thứ tư",
+        "thursday": "Thứ năm",
+        "friday": "Thứ sáu",
+        "saturday": "Thứ bảy"
+      },
+      "reloadLatest": "Tải lại dữ liệu mới nhất",
+      "submitting": "Đang lưu chính sách...",
+      "submit": "Lưu chính sách giao nhận",
+      "toast": {
+        "reloadError": "Không thể tải lại dữ liệu kho.",
+        "conflictError": "Dữ liệu kho đã được thay đổi từ phiên khác. Vui lòng tải lại trước khi thử lại.",
+        "savedSuccess": "Đã cập nhật chính sách giao nhận thành công.",
+        "saveError": "Không thể lưu chính sách giao nhận.",
+        "validationError": "Vui lòng kiểm tra lại thông tin chính sách giao nhận."
+      }
+    }
+  },
+  "orders": {
+    "statuses": {
+      "PENDINGPAYMENT": "Chờ thanh toán",
+      "PAID": "Chờ xác nhận",
+      "PENDINGSUPPLIERCONFIRMATION": "Chờ xác nhận",
+      "AWAITINGHANDOVER": "Chờ bàn giao",
+      "INRENTAL": "Đang thuê",
+      "PENDINGSETTLEMENT": "Chờ quyết toán",
+      "COMPLETED": "Hoàn tất",
+      "REJECTED": "Đã từ chối",
+      "EXPIRED": "Hết hạn",
+      "CANCELLED": "Đã hủy",
+      "CANCELED": "Đã hủy"
+    },
+    "columns": {
+      "subOrderCode": "Mã đơn con",
+      "orderCode": "Mã đơn thuê",
+      "status": "Trạng thái",
+      "itemCount": "Dòng thiết bị",
+      "totalRentalAmount": "Tiền thuê",
+      "totalDepositAmount": "Tiền cọc",
+      "totalAmount": "Tổng tiền",
+      "createdAt": "Ngày đặt",
+      "paidAt": "Ngày thanh toán"
+    },
+    "table": {
+      "title": "Danh sách đơn thuê",
+      "description": "Xem thông tin và xác nhận các đơn thuê thiết bị của bạn",
+      "emptyState": "Chưa có đơn thuê phù hợp.",
+      "loadErrorTitle": "Không thể tải danh sách đơn thuê",
+      "filterStatusAria": "Lọc trạng thái đơn thuê",
+      "allStatuses": "Tất cả trạng thái",
+      "actions": {
+        "accept": "Nhận đơn",
+        "accepting": "Đang nhận...",
+        "acceptAria": "Nhận đơn {code}",
+        "acceptTitle": "Nhận đơn",
+        "reject": "Từ chối",
+        "rejecting": "Đang từ chối...",
+        "rejectAria": "Từ chối đơn {code}",
+        "rejectTitle": "Từ chối đơn",
+        "handover": "Bàn giao",
+        "handoverAria": "Bàn giao đơn {code}",
+        "handoverTitle": "Bằng chứng bàn giao",
+        "detailAria": "Xem chi tiết đơn {code}",
+        "detailTitle": "Xem chi tiết đơn thuê"
+      },
+      "toastHandoverLoadError": "Không thể tải thông tin thiết bị để bàn giao.",
+      "toastOrderLoadError": "Đã xảy ra lỗi khi tải đơn."
+    },
+    "controller": {
+      "loadDetailError": "Không thể tải chi tiết đơn thuê.",
+      "acceptSuccess": "Đã xác nhận nhận đơn thuê.",
+      "rejectSuccess": "Đã từ chối đơn thuê.",
+      "uncertainError": "Chưa xác định được kết quả. Vui lòng thử lại.",
+      "decisionReasons": {
+        "pendingPayment": "Đơn đang chờ người thuê thanh toán.",
+        "statusChanged": "Đơn thuê đã chuyển trạng thái, không còn chờ xác nhận.",
+        "unpaid": "Chưa có xác nhận thanh toán của người thuê. Vui lòng tải lại đơn.",
+        "itemsChanged": "Thông tin thiết bị đã thay đổi. Vui lòng tải lại đơn trước khi xác nhận.",
+        "expired": "Đơn thuê đã hết hạn xác nhận. Vui lòng tải lại trạng thái."
+      }
+    },
+    "decisionDialog": {
+      "rejectTitle": "Từ chối đơn thuê?",
+      "acceptTitle": "Nhận đơn thuê?",
+      "rejectDescription": "Từ chối toàn bộ thiết bị trong đơn con {orderCode}. Vui lòng cho người thuê biết lý do.",
+      "acceptDescription": "Nhận toàn bộ thiết bị trong đơn con {orderCode}. Các thiết bị sẽ chuyển sang trạng thái chờ bàn giao.",
+      "rejectReasonLabel": "Lý do từ chối",
+      "rejectReasonPlaceholder": "Ví dụ: Thiết bị đang cần bảo trì, chưa thể đáp ứng lịch thuê.",
+      "optionalNoteLabel": "Ghi chú thêm",
+      "optionalNotePlaceholder": "Thông tin bổ sung (không bắt buộc)",
+      "uncertainHint": "Chưa xác nhận được kết quả. Bấm thử lại để tiếp tục cùng yêu cầu.",
+      "processing": "Đang xử lý...",
+      "confirmReject": "Từ chối đơn",
+      "confirmAccept": "Xác nhận nhận đơn"
+    },
+    "detailDrawer": {
+      "title": "Chi tiết đơn thuê của tổ chức",
+      "defaultDescription": "Thông tin đơn thuê của bạn",
+      "tabs": {
+        "overview": "Tổng quan đơn",
+        "items": "Thiết bị & Bàn giao ({count})",
+        "returns": "Yêu cầu trả & Thu hồi ({count})",
+        "settlement": "Quyết toán & Cọc"
+      },
+      "actions": {
+        "handover": "Bàn giao",
+        "reject": "Từ chối",
+        "accept": "Nhận đơn"
+      },
+      "sla": {
+        "title": "Đơn thuê đang chờ bạn duyệt (SLA 24 giờ)",
+        "bodyPrefix": "Khách hàng đã thanh toán. Vui lòng kiểm tra lịch máy và phản hồi trước hạn",
+        "fallbackDeadline": "24 giờ sau thanh toán",
+        "bodySuffix": ". Quá thời hạn này, hệ thống sẽ hủy đơn và tạo yêu cầu hoàn tiền cho người thuê."
+      },
+      "header": {
+        "parentOrder": "Đơn cha:",
+        "orderedAt": "· Đặt lúc {date}",
+        "totalSubOrderPayment": "Tổng tiền thanh toán đơn con"
+      },
+      "delivery": {
+        "sectionTitle": "Thông tin giao nhận & công trình",
+        "method": "Hình thức nhận máy",
+        "pickupBadge": "Nhận tại kho NCC (Pickup)",
+        "deliveryBadge": "Giao tận nơi (Delivery)",
+        "paidAt": "Thời điểm thanh toán",
+        "unpaid": "Chưa thanh toán",
+        "responseDeadline": "Hạn phản hồi đơn",
+        "max24h": "{date} (Tối đa 24h)",
+        "recipientName": "Người nhận hàng",
+        "phone": "Số điện thoại",
+        "pickupPoint": "Điểm nhận máy",
+        "deliveryAddress": "Địa chỉ giao máy",
+        "pickupDefaultLocation": "Nhận trực tiếp tại kho của nhà cung cấp",
+        "deliveryNote": "Ghi chú giao hàng",
+        "supplierWarehouse": "Kho xuất máy của NCC"
+      },
+      "earnings": {
+        "sectionTitle": "Chi tiết thu nhập nhà cung cấp",
+        "platformFeeRate": "Phí sàn: 10% tiền thuê",
+        "rentalAmount": "1. Tiền thuê thiết bị",
+        "platformFee": "2. Phí nền tảng (10%)",
+        "deductions": "3. Khấu trừ cọc từ khách (thiệt hại)",
+        "shippingEarned": "4. Phí vận chuyển nhận về",
+        "zeroPickup": "{amount} (Nhận tại kho)",
+        "netPayable": "5. Thực nhận dự kiến",
+        "depositHold": "Tiền cọc thiết bị (hệ thống tạm giữ):"
+      },
+      "items": {
+        "rentalPeriodMeta": "{startDate} – {endDate} · {days} ngày · {quantity} máy",
+        "dailyRatePerUnit": "Giá thuê/ngày/máy:",
+        "lineRentalAmount": "Tiền thuê dòng:",
+        "depositPerUnit": "Cọc/máy:",
+        "lineDepositAmount": "Tiền cọc dòng:",
+        "handedOverAt": "Đã bàn giao cho bên thuê lúc {date}",
+        "actualRecipient": "Người nhận thực tế:",
+        "renterAcknowledgedAt": "Bên thuê đã xác nhận nhận thiết bị lúc {date}",
+        "waitingRenterAck": "Đang chờ bên thuê xác nhận đã nhận máy ngoài công trường.",
+        "handoverPhotosTitle": "Ảnh chụp hiện trạng lúc bàn giao máy",
+        "assignedUnitsTitle": "Danh sách máy đã gán ({count} máy):",
+        "machineNumber": "Máy #{index}",
+        "machineWithId": "Máy #{index} ({id})"
+      },
+      "returns": {
+        "empty": "Chưa có yêu cầu trả máy nào từ khách thuê cho dòng thiết bị này.",
+        "overdue24h": "Quá hạn 24h",
+        "recordReturn": "Thu hồi máy",
+        "declaredReturnAt": "Khách khai báo trả lúc:",
+        "submittedAt": "Gửi lúc:",
+        "confirmationDeadline": "Hạn xác nhận:",
+        "returnedUnitsTitle": "Máy khách trả ({count} máy):",
+        "renterReturnPhotosTitle": "Ảnh máy khách chụp khi khai báo trả",
+        "issueReportTitle": "Báo cáo sự cố ({role}): {reason}",
+        "issuePhotosTitle": "Ảnh bằng chứng sự cố",
+        "adminResolutionTitle": "Phán quyết từ Quản trị viên:",
+        "adminResolutionPhotosTitle": "Ảnh phân xử đối soát Admin",
+        "returnRecordsTitle": "Biên bản thu hồi máy đã lập ({count}):",
+        "returnRecordNumber": "Biên bản #{index} ({date})",
+        "returnedBadge": "Đã thu hồi",
+        "conditionDamaged": "Hư hỏng",
+        "conditionNormal": "Bình thường",
+        "returnRecordPhotosTitle": "Ảnh hiện trạng lúc thu hồi"
+      },
+      "settlement": {
+        "equipmentDeposit": "Tiền cọc thiết bị:",
+        "proposeDeduction": "Đề nghị khấu trừ",
+        "damagedAlertTitle": "Thiết bị có {count} máy bị hư hại khi thu hồi",
+        "damagedAlertDesc": "Vui lòng gửi đánh giá khấu trừ cọc trước thời hạn 48 giờ quy định.",
+        "timeRemainingLabel": "Thời gian còn lại:",
+        "deadlineLabel": "(Hạn chót: {date})",
+        "overdueTitle": "Đã quá hạn 48 giờ gửi đề nghị khấu trừ cọc",
+        "overdueDesc": "Thời hạn gửi đề xuất khấu trừ cọc đã kết thúc lúc {date}. Bạn không thể gửi đề nghị khấu trừ cho thiết bị này nữa.",
+        "submittedTitle": "Đã gửi đề nghị khấu trừ tiền cọc",
+        "submittedDescPrefix": "Số tiền đề xuất:",
+        "submittedDescSuffix": ". Đang chờ khách thuê phản hồi.",
+        "renterResponseDeadline": "Hạn khách phản hồi: {date}",
+        "disputedTitle": "Khách thuê đã khiếu nại đề xuất trừ cọc",
+        "disputedDesc": "Đề xuất đang chờ Quản trị viên (Admin) xem xét và phân xử.",
+        "resolvedTitle": "Admin đã giải quyết khấu trừ cọc",
+        "acceptedTitle": "Khách thuê đã đồng ý khấu trừ cọc",
+        "finalDeductionPrefix": "Số tiền khấu trừ chốt:",
+        "depositRefundSuffix": "Phần tiền cọc hoàn lại khách: {amount}.",
+        "allNormalTitle": "Toàn bộ thiết bị hoàn trả bình thường",
+        "allNormalPrefix": "Không ghi nhận thiết bị hư hại. Số tiền khấu trừ:",
+        "allNormalRefundSuffix": "Tiền cọc hoàn lại bên thuê: {amount}.",
+        "remainingDaysHours": "Còn {days} ngày {hours} giờ",
+        "remainingHoursMinutes": "Còn {hours} giờ {minutes} phút",
+        "remainingMinutes": "Còn {minutes} phút",
+        "overdueLabel": "Đã quá hạn 48 giờ"
+      },
+      "returnRequestStatus": {
+        "PENDINGSUPPLIERCONFIRMATION": "Chờ xác nhận",
+        "DISPUTED": "Có bất đồng",
+        "CONFIRMED": "Đã xác nhận",
+        "REJECTED": "Đã từ chối",
+        "RESOLVED": "Đã phân xử"
+      },
+      "assignmentStatus": {
+        "RETURNEDNORMAL": "Đã trả bình thường",
+        "RETURNEDDAMAGED": "Đã trả (Hư hại)",
+        "HANDEDOVER": "Đã bàn giao",
+        "ASSIGNED": "Đã gán máy",
+        "RELEASED": "Đã hoàn kho"
+      },
+      "unitCondition": {
+        "NORMAL": "Bình thường",
+        "DAMAGED": "Hư hại"
+      },
+      "returnDecision": {
+        "CONFIRMRECEIVED": "Xác nhận thực nhận thiết bị",
+        "REJECTREQUEST": "Bác yêu cầu trả máy"
+      }
+    },
+    "unitEvidence": {
+      "summary": "So sánh ảnh trước–sau của máy ({id})",
+      "loadError": "Chưa tải được ảnh đối chiếu của máy này.",
+      "loadingAria": "Đang tải ảnh đối chiếu",
+      "beforeRental": "Trước khi thuê",
+      "handoverPhotosTitle": "Ảnh lúc bàn giao",
+      "onReturn": "Khi trả máy",
+      "noRenterPhotos": "Người thuê chưa gửi ảnh trả máy.",
+      "renterReturnPhotosTitle": "Ảnh người thuê gửi trả",
+      "supplierInspectionTitle": "Nhà cung cấp kiểm tra khi thu hồi",
+      "supplierReturnPhotosTitle": "Ảnh nhà cung cấp thu hồi"
+    },
+    "handoverDrawer": {
+      "title": "Bàn giao thiết bị",
+      "descriptionWithCode": "Đơn con: {code} · Chọn các thiết bị và máy con cần bàn giao",
+      "descriptionDefault": "Gửi bằng chứng kiểm tra và bàn giao thiết bị cho người thuê",
+      "emptyItems": "Chưa có thiết bị nào trong đơn thuê này.",
+      "submitting": "Đang gửi...",
+      "confirmButton": "Xác nhận bàn giao ({count} máy)",
+      "actualHandoverAtLabel": "Thời điểm bàn giao thực tế",
+      "actualHandoverAtHelp": "Thời điểm máy được giao tại công trình hoặc bàn giao cho bên thuê (không được ở tương lai).",
+      "recipientSectionTitle": "Thông tin người nhận máy thực tế",
+      "substituteCheckbox": "Người khác nhận máy",
+      "recipientLabel": "Người nhận:",
+      "phoneLabel": "Số điện thoại:",
+      "noInfo": "Chưa có thông tin",
+      "defaultRecipientHint": "Mặc định theo thông tin người nhận của đơn thuê.",
+      "substituteHint": "Nhập thông tin người nhận thực tế tại công trường/kho. Việc này không thay đổi chủ tài khoản đơn thuê:",
+      "substituteNameLabel": "Họ và tên người nhận máy *",
+      "substituteNamePlaceholder": "Ví dụ: Trần Văn B",
+      "substitutePhoneLabel": "Số điện thoại người nhận *",
+      "substitutePhonePlaceholder": "Ví dụ: 0987654321",
+      "generalNoteLabel": "Ghi chú bàn giao chung (tùy chọn)",
+      "generalNotePlaceholder": "Ví dụ: Bàn giao đủ phụ kiện và tài liệu kỹ thuật tại cổng công trình...",
+      "equipmentListTitle": "Danh sách thiết bị trong đơn ({itemsCount} dòng · {unitsCount} máy chọn)",
+      "minOnePhotoHint": "Mỗi máy tối thiểu 1 ảnh",
+      "quantityLabel": "Số lượng:",
+      "quantityMachines": "{count} máy",
+      "rentalDaysSuffix": "· Thời hạn thuê: {days} ngày",
+      "handedOverBadge": "Đã bàn giao",
+      "noAssignedUnits": "Chưa có máy cụ thể nào được gán cho dòng thiết bị này.",
+      "machineLabel": "Máy #{index}",
+      "codePrefix": "Mã: {id}",
+      "conditionLabel": "Tình trạng máy:",
+      "conditionNormal": "Bình thường (NORMAL)",
+      "conditionDamaged": "Có trầy xước / hư hại",
+      "unitNoteLabel": "Ghi chú tình trạng máy",
+      "unitNotePlaceholder": "Ví dụ: Máy hoạt động tốt, đã nạp đủ nhiên liệu...",
+      "handoverPhotosLabel": "Ảnh chụp bàn giao ({count}/10)",
+      "photoAlt": "Ảnh bàn giao {index}",
+      "validation": {
+        "missingTime": "Vui lòng chọn thời điểm bàn giao thực tế.",
+        "futureTime": "Thời điểm bàn giao không được ở tương lai.",
+        "noUnitSelected": "Vui lòng tích chọn ít nhất một máy để bàn giao.",
+        "missingUnitPhoto": "Máy #{index} ({id}) của \"{name}\" cần ít nhất một ảnh chụp bằng chứng bàn giao.",
+        "missingSubName": "Vui lòng nhập họ và tên người nhận máy thực tế.",
+        "missingSubPhone": "Vui lòng nhập số điện thoại người nhận máy thực tế.",
+        "invalidSubPhone": "Số điện thoại không hợp lệ (VD: 0912345678).",
+        "checkSubInfo": "Vui lòng kiểm tra lại thông tin người nhận máy thực tế."
+      },
+      "toast": {
+        "error": "Không thể gửi bàn giao thiết bị.",
+        "success": "Đã gửi bàn giao thiết bị thành công! Đang chờ hệ thống xác nhận.",
+        "exception": "Đã xảy ra lỗi khi gửi bàn giao."
+      }
+    },
+    "returnDialog": {
+      "title": "Ghi nhận thu hồi thiết bị",
+      "descriptionPrefix": "Kiểm tra và xác nhận nhận lại máy cho:",
+      "actualReturnAtLabel": "Thời điểm thực nhận",
+      "unitsSectionLabel": "Kiểm tra & đánh giá tình trạng từng máy ({selected}/{total})",
+      "allReturned": "Tất cả máy trong dòng đã được ghi nhận thu hồi xong.",
+      "machineLabel": "Máy #{index}",
+      "codePrefix": "Mã: {id}",
+      "conditionLabel": "Tình trạng máy:",
+      "conditionNormal": "Bình thường (NORMAL)",
+      "conditionDamaged": "Hư hại (DAMAGED)",
+      "damageDescLabel": "Mô tả hư hỏng",
+      "damageDescPlaceholder": "Mô tả cụ thể hư hỏng (bể vỡ, móp méo, thiếu linh kiện...)",
+      "damagePhotosLabel": "Ảnh chụp hiện trạng hư hại ({count}/10)",
+      "damagePhotoAlt": "Ảnh hỏng {index}",
+      "noteLabel": "Ghi chú thu hồi (tùy chọn)",
+      "notePlaceholder": "Thông tin thêm khi nhận lại máy...",
+      "submitting": "Đang ghi nhận...",
+      "confirmButton": "Xác nhận thu hồi máy",
+      "validation": {
+        "noUnitSelected": "Vui lòng chọn ít nhất một máy để thu hồi.",
+        "missingTime": "Vui lòng chọn thời điểm thực nhận.",
+        "missingDamageDesc": "Máy bị hư hỏng bắt buộc phải nhập mô tả chi tiết hư hại.",
+        "missingDamagePhoto": "Máy bị hư hỏng bắt buộc phải tải lên ít nhất một ảnh chụp bằng chứng."
+      },
+      "toast": {
+        "error": "Không thể ghi nhận thu hồi thiết bị.",
+        "allReturnedSuccess": "Đã thu hồi đủ tất cả máy trong dòng! Đơn chuyển sang giai đoạn quyết toán.",
+        "partialReturnedSuccess": "Đã ghi nhận thu hồi {count} máy. Còn {remaining} máy chưa thu hồi.",
+        "exception": "Đã xảy ra lỗi khi ghi nhận thu hồi."
+      }
+    },
+    "deductionDialog": {
+      "title": "Đề nghị khấu trừ tiền cọc",
+      "descriptionPrefix": "Gửi yêu cầu trừ tiền cọc do phát sinh thiết bị hư hại cho:",
+      "maxDepositLabel": "Tiền cọc tối đa của dòng máy:",
+      "assessmentSectionLabel": "Đánh giá mức độ hư hại từng máy ({count} máy hỏng)",
+      "machineFallback": "Máy #{index} ({id})",
+      "damagedBadge": "Hỏng khi hoàn trả",
+      "damageLevelLabel": "Mức độ hư hại (bắt buộc ≥ mức 1):",
+      "levelOption": "Mức {level}: {name} ({percent}%)",
+      "damageDescLabel": "Mô tả hư hại & căn cứ khấu trừ",
+      "damageDescPlaceholder": "Mô tả cụ thể hiện trạng hư hỏng linh kiện, vết nứt vỡ, nguyên nhân...",
+      "evidencePhotosLabel": "Ảnh chụp bằng chứng hư hại ({count}/10)",
+      "evidencePhotoAlt": "Ảnh hỏng {index}",
+      "evidencePhotosHelp": "Bắt buộc tải lên ảnh chụp hiện trạng để bên thuê và quản trị viên đối soát.",
+      "systemCalcNote": "* Lưu ý: Số tiền khấu trừ chính thức sẽ do hệ sinh thái tính toán dựa trên mức độ hư hại đã chọn và tiền cọc theo hợp đồng thuê.",
+      "submitting": "Đang gửi đề nghị...",
+      "confirmButton": "Gửi đề nghị khấu trừ",
+      "validation": {
+        "noDamagedAssets": "Không tìm thấy thiết bị hư hại cần đề nghị khấu trừ.",
+        "invalidLevel": "Mức độ hư hại của máy hỏng bắt buộc phải từ mức 1 trở lên.",
+        "missingDesc": "Vui lòng nhập mô tả chi tiết hư hại cần cấn trừ cọc.",
+        "missingPhoto": "Cần ít nhất một ảnh chụp bằng chứng hư hại."
+      },
+      "toast": {
+        "error": "Không thể gửi đề nghị khấu trừ tiền cọc.",
+        "success": "Đã gửi đề nghị khấu trừ tiền cọc thành công ({amount})! Khách thuê có thời gian để phản hồi.",
+        "exception": "Đã xảy ra lỗi khi gửi đề nghị khấu trừ."
+      }
+    }
+  },
+  "products": {
+    "statuses": {
+      "draft": "Bản nháp",
+      "active": "Đang hoạt động",
+      "inactive": "Tạm dừng"
+    },
+    "columns": {
+      "product": "Tên sản phẩm",
+      "model": "Model",
+      "status": "Trạng thái",
+      "totalQuantity": "Số lượng",
+      "dailyRate": "Giá thuê / ngày",
+      "weeklyRate": "Giá thuê / tuần",
+      "monthlyRate": "Giá thuê / tháng",
+      "createdAt": "Ngày tạo",
+      "updatedAt": "Cập nhật",
+      "description": "Mô tả",
+      "currency": "Tiền tệ"
+    },
+    "table": {
+      "title": "Danh sách sản phẩm",
+      "description": "Quản lý danh sách thiết bị cho thuê của bạn",
+      "emptyState": "Bạn chưa có sản phẩm nào.",
+      "searchPlaceholder": "Tìm sản phẩm…",
+      "csvFilename": "danh-sach-san-pham.csv",
+      "filterStatusAria": "Lọc trạng thái sản phẩm",
+      "allStatuses": "Tất cả trạng thái",
+      "filterTypeAria": "Lọc loại thiết bị",
+      "allTypes": "Tất cả loại thiết bị",
+      "typeLabel": "loại thiết bị",
+      "filterBrandAria": "Lọc thương hiệu",
+      "allBrands": "Tất cả thương hiệu",
+      "brandLabel": "thương hiệu",
+      "viewDetailTitle": "Xem chi tiết sản phẩm",
+      "viewDetailAria": "Xem chi tiết sản phẩm {name}",
+      "addProduct": "Thêm sản phẩm",
+      "toast": {
+        "created": "Đã tạo sản phẩm.",
+        "createError": "Không thể tạo sản phẩm.",
+        "updatedSpecs": "Đã cập nhật thông số kỹ thuật.",
+        "updatedInfo": "Đã cập nhật thông tin sản phẩm.",
+        "updatedRate": "Đã cập nhật giá thuê.",
+        "updatedRateAndDeposit": "Đã cập nhật giá thuê và tiền cọc."
+      }
+    },
+    "detailView": {
+      "backTitle": "Quay lại danh sách sản phẩm",
+      "breadcrumbRoot": "Quản lý sản phẩm",
+      "physicalMachinesLabel": "Số máy vật lý:",
+      "physicalMachinesCount": "{count} máy",
+      "rentalRateLabel": "Giá thuê:",
+      "ratePerDay": "{rate} / ngày",
+      "editButton": "Sửa thông tin sản phẩm",
+      "tabs": {
+        "assets": "Máy vật lý ({count})",
+        "calendar": "Lịch sử dụng",
+        "info": "Thông tin chi tiết"
+      },
+      "generalInfo": {
+        "title": "Thông tin chung",
+        "edit": "Chỉnh sửa",
+        "productName": "Tên sản phẩm",
+        "model": "Model",
+        "equipmentType": "Loại thiết bị",
+        "brand": "Thương hiệu",
+        "manufactureYear": "Năm sản xuất",
+        "createdAt": "Ngày tạo",
+        "lastUpdated": "Cập nhật gần nhất"
+      },
+      "pricing": {
+        "title": "Giá thuê & Tiền cọc",
+        "daily": "Giá theo ngày",
+        "weekly": "Giá theo tuần",
+        "monthly": "Giá theo tháng",
+        "requiredDeposit": "Tiền cọc yêu cầu"
+      },
+      "descriptionTitle": "Mô tả sản phẩm"
+    },
+    "createDrawer": {
+      "title": "Thêm sản phẩm",
+      "description": "Thêm thiết bị vào danh sách sản phẩm cho thuê",
+      "creating": "Đang tạo...",
+      "createButton": "Tạo sản phẩm",
+      "tabs": {
+        "detail": "Thông tin",
+        "specs": "Thông số kỹ thuật",
+        "pricing": "Giá thuê"
+      },
+      "nameLabel": "Tên sản phẩm",
+      "namePlaceholder": "VD: Bộ micro không dây cho sự kiện",
+      "equipmentTypeLabel": "Loại thiết bị",
+      "loadingTypes": "Đang tải loại thiết bị...",
+      "selectType": "Chọn loại thiết bị",
+      "brandLabel": "Thương hiệu",
+      "loadingBrands": "Đang tải thương hiệu...",
+      "selectBrand": "Chọn thương hiệu",
+      "modelLabel": "Model sản phẩm",
+      "modelPlaceholder": "VD: Micro không dây Shure SLX24",
+      "serialLabel": "Số serial (không bắt buộc)",
+      "serialPlaceholder": "VD: MIC-SLX24-001 (để trống nếu không có)",
+      "yearLabel": "Năm sản xuất",
+      "yearPlaceholder": "VD: 2024",
+      "descriptionLabel": "Mô tả sản phẩm",
+      "descriptionPlaceholder": "Giới thiệu thiết bị, tình trạng và công dụng…",
+      "specsSelectTypePrompt": "Chọn loại thiết bị để xem thông số kỹ thuật.",
+      "specsTitle": "Thông số kỹ thuật",
+      "specsEmpty": "Loại thiết bị này không yêu cầu thông số bổ sung.",
+      "pricingTitle": "Giá thuê (VND)",
+      "dailyRate": "Giá / ngày",
+      "weeklyRate": "Giá / tuần",
+      "monthlyRate": "Giá / tháng",
+      "ratePlaceholder": "VD: 100.000",
+      "depositLabel": "Tiền cọc",
+      "depositPlaceholder": "Nhập 0 nếu không yêu cầu tiền cọc",
+      "errors": {
+        "invalidSchemaVersion": "Loại thiết bị chưa có phiên bản thông số hợp lệ. Vui lòng chọn loại thiết bị khác.",
+        "mismatchedTypeSchema": "Không thể tải đúng thông số của loại thiết bị. Vui lòng thử lại.",
+        "loadSpecsError": "Không thể tải thông số kỹ thuật.",
+        "createError": "Không thể tạo sản phẩm."
+      },
+      "catalogState": {
+        "loading": "Đang tải {label}...",
+        "empty": "Chưa có {label} để chọn."
+      },
+      "schemaState": {
+        "loadingAria": "Đang tải thông số kỹ thuật",
+        "reloadSpecs": "Tải lại thông số"
+      },
+      "images": {
+        "title": "Ảnh sản phẩm",
+        "maxReachedLabel": "Đã đạt tối đa {max} ảnh",
+        "addLabel": "Thêm ảnh sản phẩm",
+        "formatHint": "JPG, PNG hoặc WEBP. Tối đa {max} ảnh ({count}/{max}).",
+        "fullHint": "Đã đạt giới hạn tối đa {max} ảnh sản phẩm. Xóa bớt ảnh nếu muốn thêm mới.",
+        "remainingHint": "Có thể chọn thêm tối đa {remaining} ảnh. Chọn ngôi sao để đặt ảnh đại diện.",
+        "imageAlt": "Ảnh sản phẩm {index}",
+        "imageNumber": "Ảnh {index}",
+        "thumbnailBadge": "Ảnh đại diện",
+        "setThumbnailAria": "Chọn ảnh {index} làm ảnh đại diện",
+        "setThumbnailTitle": "Đặt làm ảnh đại diện",
+        "deleteAria": "Xóa ảnh {index}",
+        "deleteTitle": "Xóa ảnh",
+        "invalidFormatError": "Ảnh sản phẩm chỉ hỗ trợ JPG, PNG hoặc WEBP.",
+        "maxFilesError": "Chỉ được tải lên tối đa {max} ảnh sản phẩm trong một lần.",
+        "oversizedError": "Ảnh \"{name}\" vượt quá dung lượng tối đa cho phép (20MB).",
+        "notReadyError": "Ảnh sản phẩm chưa sẵn sàng sử dụng. Vui lòng thử lại sau."
+      }
+    },
+    "editDrawer": {
+      "title": "Sửa sản phẩm",
+      "loadingAria": "Đang tải chi tiết sản phẩm",
+      "tabs": {
+        "information": "Thông tin",
+        "specifications": "Thông số kỹ thuật",
+        "rentalRate": "Giá thuê"
+      },
+      "saveInfo": "Lưu thông tin",
+      "saveSpecs": "Lưu thông số",
+      "saveRate": "Lưu giá thuê",
+      "currentBrandFallback": "Thương hiệu hiện tại",
+      "missingRequirementsTitle": "Điều kiện còn thiếu để mở thuê (Active):",
+      "totalQuantity": "Số lượng thiết bị",
+      "errors": {
+        "updateInfoError": "Không thể cập nhật thông tin sản phẩm.",
+        "updateRateDepositError": "Không thể cập nhật giá thuê và tiền cọc.",
+        "mismatchedVersionError": "Không thể tải đúng phiên bản thông số của sản phẩm.",
+        "invalidSpecsError": "Thông số sản phẩm không hợp lệ.",
+        "loadSpecsError": "Không thể tải thông số kỹ thuật.",
+        "updateSpecsError": "Không thể cập nhật thông số kỹ thuật."
+      }
+    },
+    "assetsView": {
+      "title": "Danh sách máy vật lý",
+      "descriptionFixed": "Danh sách máy móc thực tế và số serial của sản phẩm \"{name}\"",
+      "descriptionAll": "Quản lý danh sách máy móc thực tế, số serial và trạng thái nhận khách",
+      "emptyState": "Không có máy vật lý nào phù hợp.",
+      "searchPlaceholder": "Tìm kiếm theo số serial...",
+      "csvFilename": "danh-sach-may-vat-ly.csv",
+      "columns": {
+        "product": "Sản phẩm",
+        "assetCode": "Mã máy",
+        "assetCodeCsv": "Mã máy (AssetCode)",
+        "serialNumber": "Số serial",
+        "noSerial": "Không có serial",
+        "manufactureYear": "Năm sản xuất",
+        "acceptingBookings": "Trạng thái nhận khách",
+        "acceptingBookingsCsv": "Nhận đặt thuê",
+        "createdAt": "Ngày tạo",
+        "updatedAt": "Cập nhật"
+      },
+      "bookingStatus": {
+        "accepting": "Nhận đặt thuê",
+        "paused": "Tạm ngừng nhận",
+        "pausedFilter": "Tạm ngừng nhận khách"
+      },
+      "filterProductAria": "Lọc theo sản phẩm",
+      "allProducts": "Tất cả sản phẩm",
+      "filterBookingAria": "Lọc trạng thái nhận khách",
+      "allBookingStatuses": "Tất cả trạng thái nhận khách",
+      "viewAssetAria": "Xem chi tiết và sửa máy vật lý",
+      "viewAssetTitle": "Xem chi tiết / Sửa máy",
+      "addAsset": "Thêm máy vật lý",
+      "defaultProductName": "Máy vật lý",
+      "pickDialog": {
+        "title": "Chọn sản phẩm",
+        "description": "Vui lòng chọn sản phẩm bạn muốn thêm máy vật lý (số serial) vào kho.",
+        "productLabel": "Sản phẩm:"
+      }
+    },
+    "assetDrawer": {
+      "titleCreate": "Thêm máy vật lý",
+      "titleEdit": "Chi tiết máy vật lý",
+      "tabs": {
+        "information": "Thông tin",
+        "bookings": "Nhận đặt thuê",
+        "calendar": "Lịch sử dụng"
+      },
+      "addButton": "Thêm máy",
+      "saveStatusButton": "Lưu trạng thái",
+      "infoTitle": "Thông tin máy vật lý",
+      "assetCodeLabel": "Mã máy",
+      "serialLabel": "Số serial (không bắt buộc)",
+      "serialPlaceholder": "VD: MIC-SLX24-002 (để trống nếu không có)",
+      "yearLabel": "Năm sản xuất",
+      "yearPlaceholder": "VD: 2024",
+      "addedDateLabel": "Ngày thêm",
+      "updatedDateLabel": "Cập nhật",
+      "acceptingBookingsLabel": "Nhận đặt thuê",
+      "acceptingDesc": "Máy đang nhận các yêu cầu đặt thuê mới.",
+      "pausedDesc": "Máy tạm ngừng nhận các yêu cầu đặt thuê mới.",
+      "suspensionReasonLabel": "Lý do tạm ngừng",
+      "suspensionReasonPlaceholder": "VD: Máy đang bảo trì hoặc cần kiểm tra.",
+      "toast": {
+        "created": "Đã thêm máy vật lý.",
+        "updated": "Đã cập nhật máy vật lý.",
+        "bookingsUpdated": "Đã cập nhật trạng thái nhận đặt thuê.",
+        "saveError": "Không thể lưu máy vật lý.",
+        "bookingsError": "Không thể cập nhật trạng thái nhận đặt thuê."
+      }
+    },
+    "calendarView": {
+      "emptyProducts": "Không có sản phẩm nào để hiển thị lịch sử dụng.",
+      "breadcrumbRoot": "Quản lý sản phẩm",
+      "breadcrumbCalendar": "Lịch sử dụng",
+      "totalMachines": "Tổng máy:",
+      "fallbackTitle": "Lịch sử dụng & khả dụng",
+      "kpi": {
+        "availableToday": "Khả dụng hôm nay",
+        "rentedOrHeld": "Đang thuê / Giữ chỗ",
+        "blocked": "Bị chặn lịch",
+        "totalPhysical": "Tổng máy vật lý"
+      },
+      "todayStatsError": "Chưa tải được thống kê hôm nay: {error}",
+      "selectProductAria": "Chọn sản phẩm",
+      "productOption": "{name} ({count} máy)"
+    },
+    "calendarPanel": {
+      "legend": {
+        "available": "Khả dụng",
+        "inUse": "Đang sử dụng / Giữ chỗ",
+        "blocked": "Bị chặn lịch"
+      },
+      "noData": "Chưa có dữ liệu",
+      "availableCount": "{count} khả dụng",
+      "rented": "Đang thuê",
+      "blocked": "Bị chặn",
+      "remaining": "Còn trống",
+      "outOfStock": "Hết máy",
+      "suspended": "Tạm ngừng: {count}"
+    },
+    "assetCalendar": {
+      "title": "Lịch sử dụng của máy",
+      "addBlock": "Thêm khoảng chặn",
+      "rangeText": "Từ {startDate} đến {endDate}",
+      "deleteBlockAria": "Xóa khoảng chặn",
+      "holdExpiresAt": "Hết hạn giữ chỗ: {date}",
+      "empty": "Máy chưa có lịch sử dụng trong khoảng thời gian này.",
+      "deleteDialog": {
+        "title": "Xóa khoảng chặn lịch?",
+        "description": "Xóa khoảng chặn từ {startDate} đến {endDate} của máy này.",
+        "confirm": "Xóa khoảng chặn",
+        "submitting": "Đang xóa..."
+      },
+      "form": {
+        "title": "Thêm khoảng chặn",
+        "startDate": "Ngày bắt đầu",
+        "endDate": "Ngày kết thúc",
+        "reasonLabel": "Lý do chặn lịch",
+        "reasonPlaceholder": "Chọn lý do",
+        "noteLabel": "Ghi chú",
+        "notePlaceholder": "Thông tin thêm về khoảng chặn lịch.",
+        "creating": "Đang tạo...",
+        "createButton": "Tạo khoảng chặn",
+        "createError": "Không thể tạo khoảng chặn lịch."
+      },
+      "entryTypes": {
+        "hold": "Giữ chỗ",
+        "allocation": "Lịch thuê",
+        "booking": "Lịch thuê",
+        "rental": "Lịch thuê",
+        "block": "Chặn lịch",
+        "calendarblock": "Chặn lịch",
+        "default": "Lịch sử dụng"
+      },
+      "blockReasons": {
+        "Maintenance": "Bảo trì",
+        "OwnerReserved": "Dùng nội bộ",
+        "Inspection": "Kiểm định",
+        "Other": "Khác"
+      },
+      "toast": {
+        "added": "Đã thêm khoảng chặn lịch.",
+        "deleted": "Đã xóa khoảng chặn lịch.",
+        "deleteError": "Không thể xóa khoảng chặn lịch."
+      }
+    }
+  }
+}

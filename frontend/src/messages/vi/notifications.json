@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "title": "Thông báo"
+  },
+  "categories": {
+    "all": "Tất cả danh mục",
+    "ORDER": "Đơn hàng",
+    "PAYMENT": "Thanh toán",
+    "HANDOVER": "Bàn giao",
+    "RETURN": "Trả thiết bị"
+  },
+  "severities": {
+    "INFO": "Thông tin",
+    "SUCCESS": "Thành công",
+    "WARNING": "Cảnh báo",
+    "ERROR": "Lỗi"
+  },
+  "statuses": {
+    "all": "Tất cả",
+    "unread": "Chưa đọc"
+  },
+  "dropdown": {
+    "ariaLabel": "Thông báo",
+    "ariaLabelUnread": "Thông báo ({count} chưa đọc)",
+    "title": "Thông báo",
+    "newCount": "{count} mới",
+    "markAllReadTitle": "Đánh dấu tất cả đã đọc",
+    "markAllReadShort": "Đã đọc tất cả",
+    "closeAria": "Đóng thông báo",
+    "loadingAria": "Đang tải thông báo",
+    "loadError": "Không thể tải danh sách thông báo.",
+    "retry": "Thử lại",
+    "unreadTitle": "Chưa đọc",
+    "empty": "Hiện tại bạn chưa có thông báo nào",
+    "loginPrompt": "Vui lòng đăng nhập để xem danh sách hoạt động",
+    "login": "Đăng nhập",
+    "register": "Đăng ký",
+    "viewAll": "Xem tất cả thông báo"
+  },
+  "inbox": {
+    "title": "Hộp thư thông báo",
+    "description": "Theo dõi tất cả cập nhật đơn thuê, thanh toán, bàn giao và hệ thống.",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "markReadError": "Không thể đánh dấu đã đọc thông báo.",
+    "markAllReadSuccess": "Đã đánh dấu tất cả thông báo là đã đọc.",
+    "markAllReadError": "Không thể đánh dấu tất cả đã đọc.",
+    "unreadBadge": "Chưa đọc",
+    "loadingAria": "Đang tải thông báo",
+    "loadErrorTitle": "Không thể tải danh sách thông báo",
+    "loadErrorDescription": "Đã xảy ra lỗi khi kết nối tới máy chủ thông báo.",
+    "retry": "Thử lại",
+    "emptyTitle": "Không có thông báo nào",
+    "emptyFiltered": "Không có thông báo nào phù hợp với bộ lọc hiện tại.",
+    "emptyDefault": "Hộp thư thông báo của bạn đang trống.",
+    "paginationSummary": "Trang {page} / {totalPages} ({totalCount} thông báo)",
+    "prevPage": "Trang trước",
+    "nextPage": "Trang sau"
+  }
+}

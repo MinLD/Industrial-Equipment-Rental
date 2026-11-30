@@ -1,0 +1,95 @@
+{
+  "hero": {
+    "ariaLabel": "Featured highlights",
+    "previousBanner": "Previous banner",
+    "nextBanner": "Next banner",
+    "slides": {
+      "construction-equipment": {
+        "title": "Construction Equipment Rental – Flexible solutions for every job site",
+        "ctaLabel": "Explore construction equipment"
+      },
+      "equipment-selection": {
+        "title": "Wide Range of Machinery – Built for every requirement",
+        "ctaLabel": "Discover rental equipment"
+      },
+      "cost-optimization": {
+        "title": "Optimize Costs – Maximize project efficiency",
+        "ctaLabel": "Find the right equipment"
+      },
+      "genuine-equipment": {
+        "title": "Genuine Machinery – Reliable site performance",
+        "ctaLabel": "Browse genuine equipment"
+      }
+    },
+    "promotions": {
+      "compactor": {
+        "title": "Plate & Soil Compactors"
+      },
+      "welding-and-cutting": {
+        "title": "Welding & Steel Cutting Machines"
+      }
+    }
+  },
+  "categories": {
+    "title": "Equipment Categories",
+    "carouselAriaLabel": "Equipment categories",
+    "previous": "Previous categories",
+    "next": "Next categories",
+    "errorTitle": "Unable to load equipment categories",
+    "errorDescription": "Please try reloading the equipment categories.",
+    "emptyTitle": "No equipment categories yet",
+    "loading": "Loading equipment categories"
+  },
+  "products": {
+    "sectionAriaLabel": "Rental equipment",
+    "tabsAriaLabel": "Equipment listings",
+    "tabs": {
+      "recommended": "For You",
+      "created_desc": "Newest"
+    },
+    "recommendedErrorTitle": "Unable to load recommended equipment",
+    "newestErrorTitle": "Unable to load newest equipment",
+    "errorDescription": "Please try reloading the equipment list.",
+    "recommendedEmptyTitle": "No recommendations yet",
+    "newestEmptyTitle": "No rental equipment available yet",
+    "recommendedEmptyDescription": "Relevant equipment for your projects will appear here.",
+    "newestEmptyDescription": "Newly listed equipment will appear here.",
+    "recommendedListAriaLabel": "Recommended equipment",
+    "newestListAriaLabel": "Newest equipment",
+    "loadMoreError": "Unable to load more equipment.",
+    "loadingMore": "Loading more...",
+    "loadMore": "Load more equipment",
+    "loadingEquipment": "Loading equipment",
+    "loadingEquipmentEllipsis": "Loading equipment...",
+    "loadingCategoryName": "Loading {name}",
+    "loadingCategoryProducts": "Loading category products",
+    "loadingProducts": "Loading products",
+    "loadingProductsEllipsis": "Loading products...",
+    "carouselAriaLabel": "{category} equipment",
+    "previousInCategory": "Previous equipment in {category}",
+    "nextInCategory": "Next equipment in {category}",
+    "filterTypesAriaLabel": "Filter equipment types in {category}",
+    "allTypes": "All",
+    "equipmentTypesError": "Unable to load equipment type filters.",
+    "categoryProductsErrorTitle": "Unable to load equipment",
+    "categoryProductsErrorDescription": "Please try reloading the equipment list.",
+    "categoryProductsEmptyTitle": "No equipment found",
+    "categoryProductsEmptyDescription": "No listings are currently available for this equipment type.",
+    "loadMoreCategoryError": "Unable to load more equipment.",
+    "loadingMoreCategoryProducts": "Loading more equipment...",
+    "viewAll": "View all"
+  },
+  "brands": {
+    "title": "Brands",
+    "carouselAriaLabel": "Equipment brands",
+    "previous": "Previous brands",
+    "next": "Next brands",
+    "errorTitle": "Unable to load brands",
+    "errorDescription": "Please try reloading brands.",
+    "emptyTitle": "No brands with available listings yet",
+    "loadMoreError": "Unable to load more brands.",
+    "loadingBrands": "Loading brands",
+    "loadingBrandsEllipsis": "Loading brands...",
+    "viewBrandEquipment": "View {brand} equipment"
+  }
+}

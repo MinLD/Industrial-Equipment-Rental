@@ -1,0 +1,95 @@
+{
+  "hero": {
+    "ariaLabel": "Nội dung nổi bật",
+    "previousBanner": "Banner trước",
+    "nextBanner": "Banner tiếp theo",
+    "slides": {
+      "construction-equipment": {
+        "title": "Thuê thiết bị công trường – Giải pháp linh hoạt cho mọi công trình",
+        "ctaLabel": "Xem thiết bị công trường"
+      },
+      "equipment-selection": {
+        "title": "Đa dạng thiết bị – Đáp ứng mọi nhu cầu",
+        "ctaLabel": "Khám phá các thiết bị cho thuê"
+      },
+      "cost-optimization": {
+        "title": "Tối ưu chi phí – Hiệu quả công trình",
+        "ctaLabel": "Tìm thiết bị phù hợp"
+      },
+      "genuine-equipment": {
+        "title": "Thiết bị chính hãng – Vận hành bền bỉ",
+        "ctaLabel": "Xem thiết bị chính hãng"
+      }
+    },
+    "promotions": {
+      "compactor": {
+        "title": "Máy đầm nền"
+      },
+      "welding-and-cutting": {
+        "title": "Máy hàn và cắt sắt"
+      }
+    }
+  },
+  "categories": {
+    "title": "Danh mục thiết bị",
+    "carouselAriaLabel": "Các danh mục thiết bị",
+    "previous": "Danh mục trước",
+    "next": "Danh mục tiếp theo",
+    "errorTitle": "Không thể tải danh mục thiết bị",
+    "errorDescription": "Vui lòng thử tải lại danh mục thiết bị.",
+    "emptyTitle": "Chưa có danh mục thiết bị",
+    "loading": "Đang tải danh mục thiết bị"
+  },
+  "products": {
+    "sectionAriaLabel": "Thiết bị cho thuê",
+    "tabsAriaLabel": "Danh sách thiết bị",
+    "tabs": {
+      "recommended": "Dành cho bạn",
+      "created_desc": "Mới nhất"
+    },
+    "recommendedErrorTitle": "Không thể tải thiết bị dành cho bạn",
+    "newestErrorTitle": "Không thể tải thiết bị mới nhất",
+    "errorDescription": "Vui lòng thử tải lại danh sách thiết bị.",
+    "recommendedEmptyTitle": "Chưa có gợi ý dành cho bạn",
+    "newestEmptyTitle": "Chưa có thiết bị cho thuê",
+    "recommendedEmptyDescription": "Các thiết bị phù hợp sẽ được hiển thị tại đây.",
+    "newestEmptyDescription": "Các thiết bị mới sẽ được hiển thị tại đây.",
+    "recommendedListAriaLabel": "Thiết bị dành cho bạn",
+    "newestListAriaLabel": "Thiết bị mới nhất",
+    "loadMoreError": "Không thể tải thêm thiết bị.",
+    "loadingMore": "Đang tải thêm...",
+    "loadMore": "Xem thêm thiết bị",
+    "loadingEquipment": "Đang tải thiết bị",
+    "loadingEquipmentEllipsis": "Đang tải thiết bị...",
+    "loadingCategoryName": "Đang tải {name}",
+    "loadingCategoryProducts": "Đang tải sản phẩm theo danh mục",
+    "loadingProducts": "Đang tải sản phẩm",
+    "loadingProductsEllipsis": "Đang tải sản phẩm...",
+    "carouselAriaLabel": "Sản phẩm {category}",
+    "previousInCategory": "Sản phẩm trước trong {category}",
+    "nextInCategory": "Sản phẩm tiếp theo trong {category}",
+    "filterTypesAriaLabel": "Lọc loại thiết bị trong {category}",
+    "allTypes": "Tất cả",
+    "equipmentTypesError": "Không thể tải bộ lọc loại thiết bị.",
+    "categoryProductsErrorTitle": "Không thể tải sản phẩm",
+    "categoryProductsErrorDescription": "Vui lòng thử tải lại sản phẩm.",
+    "categoryProductsEmptyTitle": "Chưa có sản phẩm",
+    "categoryProductsEmptyDescription": "Loại thiết bị này hiện chưa có sản phẩm.",
+    "loadMoreCategoryError": "Không thể tải thêm sản phẩm.",
+    "loadingMoreCategoryProducts": "Đang tải thêm sản phẩm...",
+    "viewAll": "Xem tất cả"
+  },
+  "brands": {
+    "title": "Thương hiệu",
+    "carouselAriaLabel": "Các thương hiệu thiết bị",
+    "previous": "Thương hiệu trước",
+    "next": "Thương hiệu tiếp theo",
+    "errorTitle": "Không thể tải thương hiệu",
+    "errorDescription": "Vui lòng thử tải lại thương hiệu.",
+    "emptyTitle": "Chưa có thương hiệu có sản phẩm",
+    "loadMoreError": "Không thể tải thêm thương hiệu.",
+    "loadingBrands": "Đang tải thương hiệu",
+    "loadingBrandsEllipsis": "Đang tải thương hiệu...",
+    "viewBrandEquipment": "Xem thiết bị {brand}"
+  }
+}

@@ -1,0 +1,880 @@
+{
+  "metadata": {
+    "dashboardTitle": "Supplier Dashboard | DPRental",
+    "dashboardDescription": "Business overview, equipment rental revenue, and payout disbursements.",
+    "accountTitle": "Equipment Owner Account Management",
+    "notificationsTitle": "Notifications - Supplier",
+    "ordersTitle": "Rental Order Management",
+    "productDetailFallbackTitle": "Product Details | DPRental",
+    "productDetailTitle": "{name} - Details & Physical Units | DPRental",
+    "productDetailDescription": "Manage product information and physical units for {name}."
+  },
+  "common": {
+    "retry": "Retry",
+    "reload": "Reload",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "saveChanges": "Save changes",
+    "cancelChanges": "Discard changes",
+    "details": "Details",
+    "continue": "Continue",
+    "addPhoto": "Add photo",
+    "deletePhotoAria": "Remove photo {index}",
+    "deleteThisPhoto": "Remove this photo",
+    "unnamedProduct": "Untitled equipment",
+    "rentalEquipment": "Rental equipment",
+    "model": "Model",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "status": "Status",
+    "currencyVnd": "VND"
+  },
+  "account": {
+    "pageTitle": "Account Management",
+    "pageDescription": "Manage your organization profile, warehouse address, delivery policy, bank accounts, and security settings.",
+    "navAriaLabel": "Account management",
+    "rolePartner": "Supplier Partner",
+    "taxCodePrefix": "Tax ID: {taxCode}",
+    "defaultOwnerName": "Equipment Owner",
+    "tabs": {
+      "organization": "Organization & HQ",
+      "warehouse": "Warehouse Address",
+      "deliveryPolicy": "Delivery Policy",
+      "bankAccounts": "Bank Accounts",
+      "profile": "Personal Profile",
+      "security": "Security"
+    },
+    "emptyOrg": {
+      "title": "No organization profile yet",
+      "description": "Your account is not linked to any organization profile yet. Please complete partner registration to update your business information.",
+      "cta": "Go to Partner Registration"
+    },
+    "orgForm": {
+      "title": "Organization & Headquarters",
+      "description": "Manage business details, headquarters address, and legal information for your supplier account.",
+      "currentLicenseFilename": "Current business license",
+      "status": {
+        "pending": "Pending review",
+        "active": "Active",
+        "rejected": "Rejected",
+        "suspended": "Suspended"
+      },
+      "sections": {
+        "contactTitle": "Headquarters Address & Contact Details",
+        "contactDescription": "Official operating address of your organization or business.",
+        "businessTitle": "Business Information",
+        "businessDescription": "Business name, tax ID, description, and brand identity.",
+        "legalTitle": "Legal Information & Representative",
+        "legalDescription": "Business license and legal representative details."
+      },
+      "toastSuccess": "Organization details updated successfully.",
+      "toastError": "Unable to update organization profile."
+    }
+  },
+  "dashboard": {
+    "portalBadge": "Supplier Portal",
+    "title": "Business Overview",
+    "description": "Track rental volume, equipment revenue, platform payouts, and your warehouse catalog.",
+    "kpi": {
+      "paidRentalsTitle": "Paid Rental Lines",
+      "paidRentalsUnit": "rentals",
+      "paidRentalsMachines": "({count} units)",
+      "paidRentalsSubtitle": "Total supplier rental lines across paid orders",
+      "grossRentalTitle": "Gross Rental Value",
+      "grossRentalSubtitle": "Rental fees from your equipment (excluding deposits)",
+      "payoutTitle": "Payout Received",
+      "payoutSubtitle": "Amount disbursed by the platform to your bank account",
+      "totalListingsTitle": "Total Listings",
+      "totalListingsUnit": "listings",
+      "totalListingsSubtitle": "Total equipment listings currently in your inventory",
+      "activeOrders": "Active orders",
+      "completedRentals": "Completed rentals",
+      "rentedMachines": "Units currently rented",
+      "rentedMachinesValue": "{count} units",
+      "depositHeld": "Deposits held",
+      "supplierPayable": "Pending payout",
+      "rejectedItems": "Rejected items"
+    },
+    "chart": {
+      "title": "Rental Revenue & Payouts",
+      "description": "Compare gross rental revenue against actual platform payout disbursements",
+      "granularity": {
+        "day": "Daily",
+        "week": "Weekly",
+        "month": "Monthly"
+      },
+      "summary": {
+        "totalRental": "Gross rental value",
+        "payoutReceived": "Payout received",
+        "platformFee": "Platform fee deducted",
+        "totalRefund": "Total refunds"
+      },
+      "empty": "No revenue data available for this period.",
+      "series": {
+        "grossRental": "Gross rental revenue",
+        "payout": "Payout received"
+      },
+      "tooltip": {
+        "month": "Month {month}/{year}",
+        "week": "Week of {date}",
+        "day": "Date {date}"
+      },
+      "axisMonth": "M{month}/{year}",
+      "shortUnits": {
+        "billion": "{value}B",
+        "million": "{value}M",
+        "thousand": "{value}k"
+      }
+    }
+  },
+  "warehouse": {
+    "pageTitle": "Warehouse Address Management",
+    "pageDescription": "Configure the shared warehouse address for all your rental equipment.",
+    "policyPageTitle": "Delivery & Pickup Policy",
+    "policyPageDescription": "Configure warehouse pickup options and operating hours.",
+    "loadingAria": "Loading warehouse address",
+    "loadingSrOnly": "Loading warehouse address...",
+    "errorTitle": "Unable to load warehouse address",
+    "errorDescription": "Warehouse address is temporarily unavailable. Please try again.",
+    "setupRequiredTitle": "Delivery & Pickup Policy",
+    "setupRequiredDescription": "Please complete your warehouse address before configuring pickup options and operating hours.",
+    "setupRequiredCta": "Set up warehouse address",
+    "summary": {
+      "titleExisting": "Your Warehouse",
+      "titleNew": "Set Up Your Warehouse",
+      "statusValid": "Address configured",
+      "statusIncomplete": "Address incomplete",
+      "emptyAddress": "You have not set up a warehouse address yet. Please complete the details below.",
+      "updatedAt": "Updated: {date}"
+    },
+    "form": {
+      "sectionTitle": "Warehouse Address Details",
+      "provinceLabel": "Province / City",
+      "provincePlaceholder": "Select province / city",
+      "wardLabel": "Ward / Commune",
+      "wardPlaceholder": "Select ward / commune",
+      "addressDetailLabel": "Street Address",
+      "addressDetailPlaceholder": "Building number, street name, hamlet...",
+      "mapTitle": "Warehouse Location on Map",
+      "mapDescription": "Click on the map or drag the pin to set the exact warehouse location.",
+      "mapAriaLabel": "Select warehouse location on map",
+      "latitudeLabel": "Latitude",
+      "latitudePlaceholder": "e.g., 21.025",
+      "longitudeLabel": "Longitude",
+      "longitudePlaceholder": "e.g., 105.856",
+      "conflictTitle": "The warehouse address has changed or its version is outdated. Please reload the latest address before editing and saving.",
+      "conflictDescription": "Your current inputs are still shown above. Reloading will replace them with the latest saved warehouse data.",
+      "reloadLatest": "Load latest address",
+      "submitNew": "Set up warehouse"
+    },
+    "mapMessages": {
+      "findingAddress": "Looking up address at the selected location...",
+      "addressNotFound": "Could not resolve an address at this location. Please check the province/ward and enter the street address manually.",
+      "unmatchedProvince": "Could not match province/ward to the current list. Please select manually; the map pin will remain in place.",
+      "unmatchedWard": "Province/city detected. Please select the ward/commune; the map pin will remain in place.",
+      "missingAddressDetail": "Area detected. Please enter the street number or street name.",
+      "findingWard": "Locating ward/commune on the map...",
+      "wardNotFound": "Ward/commune location not found. Click the map or drag the pin to your warehouse location."
+    },
+    "toast": {
+      "updated": "Warehouse address updated.",
+      "created": "Warehouse address configured.",
+      "saveError": "Unable to save warehouse address. Please check your connection and try again."
+    },
+    "deliveryPolicy": {
+      "title": "Delivery & Pickup Policy",
+      "description": "Delivery and return pickup are free of charge. You can configure warehouse operating hours and self-pickup availability.",
+      "loadErrorTitle": "Unable to load delivery policy",
+      "pickupLabel": "Allow warehouse self-pickup (Pickup)",
+      "pickupDescription": "Allow renters to pick up and return equipment directly at your warehouse with no shipping fee.",
+      "hoursTitle": "Warehouse Operating Hours",
+      "hoursDescription": "Renters can only pick up or return equipment at the warehouse during these operating hours and working days.",
+      "openTimeLabel": "Opening time (HH:mm)",
+      "closeTimeLabel": "Closing time (HH:mm)",
+      "closedDaysLabel": "Weekly closed days:",
+      "closedDayAria": "Closed day: {day}",
+      "closedBadge": "(Closed)",
+      "days": {
+        "sunday": "Sunday",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday"
+      },
+      "reloadLatest": "Reload latest data",
+      "submitting": "Saving policy...",
+      "submit": "Save delivery policy",
+      "toast": {
+        "reloadError": "Unable to reload warehouse data.",
+        "conflictError": "Warehouse data was modified in another session. Please reload before trying again.",
+        "savedSuccess": "Delivery policy updated successfully.",
+        "saveError": "Unable to save delivery policy.",
+        "validationError": "Please review your delivery policy information."
+      }
+    }
+  },
+  "orders": {
+    "statuses": {
+      "PENDINGPAYMENT": "Pending payment",
+      "PAID": "Pending confirmation",
+      "PENDINGSUPPLIERCONFIRMATION": "Pending confirmation",
+      "AWAITINGHANDOVER": "Awaiting handover",
+      "INRENTAL": "In rental",
+      "PENDINGSETTLEMENT": "Pending settlement",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled",
+      "CANCELED": "Cancelled"
+    },
+    "columns": {
+      "subOrderCode": "Sub-order Code",
+      "orderCode": "Order Code",
+      "status": "Status",
+      "itemCount": "Equipment Lines",
+      "totalRentalAmount": "Rental Fee",
+      "totalDepositAmount": "Deposit",
+      "totalAmount": "Total",
+      "createdAt": "Order Date",
+      "paidAt": "Paid Date"
+    },
+    "table": {
+      "title": "Rental Orders",
+      "description": "View and confirm equipment rental orders assigned to your organization",
+      "emptyState": "No matching rental orders found.",
+      "loadErrorTitle": "Unable to load rental orders",
+      "filterStatusAria": "Filter rental order status",
+      "allStatuses": "All statuses",
+      "actions": {
+        "accept": "Accept",
+        "accepting": "Accepting...",
+        "acceptAria": "Accept order {code}",
+        "acceptTitle": "Accept order",
+        "reject": "Reject",
+        "rejecting": "Rejecting...",
+        "rejectAria": "Reject order {code}",
+        "rejectTitle": "Reject order",
+        "handover": "Handover",
+        "handoverAria": "Hand over order {code}",
+        "handoverTitle": "Handover evidence",
+        "detailAria": "View details for order {code}",
+        "detailTitle": "View rental order details"
+      },
+      "toastHandoverLoadError": "Unable to load equipment details for handover.",
+      "toastOrderLoadError": "An error occurred while loading the order."
+    },
+    "controller": {
+      "loadDetailError": "Unable to load rental order details.",
+      "acceptSuccess": "Rental order confirmed.",
+      "rejectSuccess": "Rental order rejected.",
+      "uncertainError": "Result could not be determined. Please try again.",
+      "decisionReasons": {
+        "pendingPayment": "Order is awaiting payment from the renter.",
+        "statusChanged": "Order status has changed and is no longer awaiting confirmation.",
+        "unpaid": "Payment confirmation from the renter has not been received yet. Please reload the order.",
+        "itemsChanged": "Equipment details have changed. Please reload the order before confirming.",
+        "expired": "The confirmation deadline has expired. Please reload the order status."
+      }
+    },
+    "decisionDialog": {
+      "rejectTitle": "Reject rental order?",
+      "acceptTitle": "Accept rental order?",
+      "rejectDescription": "Reject all equipment in sub-order {orderCode}. Please let the renter know the reason.",
+      "acceptDescription": "Accept all equipment in sub-order {orderCode}. Items will move to awaiting handover.",
+      "rejectReasonLabel": "Rejection reason",
+      "rejectReasonPlaceholder": "e.g., Equipment requires maintenance and cannot meet the rental schedule.",
+      "optionalNoteLabel": "Additional note",
+      "optionalNotePlaceholder": "Additional information (optional)",
+      "uncertainHint": "Result could not be confirmed. Click Retry to continue the same request.",
+      "processing": "Processing...",
+      "confirmReject": "Reject order",
+      "confirmAccept": "Confirm acceptance"
+    },
+    "detailDrawer": {
+      "title": "Organization Rental Order Details",
+      "defaultDescription": "Your rental order details",
+      "tabs": {
+        "overview": "Order Overview",
+        "items": "Equipment & Handover ({count})",
+        "returns": "Returns & Retrieval ({count})",
+        "settlement": "Settlement & Deposit"
+      },
+      "actions": {
+        "handover": "Handover",
+        "reject": "Reject",
+        "accept": "Accept"
+      },
+      "sla": {
+        "title": "Order awaiting your confirmation (24-hour SLA)",
+        "bodyPrefix": "The customer has completed payment. Please check equipment availability and respond before",
+        "fallbackDeadline": "24 hours after payment",
+        "bodySuffix": ". After this deadline, the system will cancel the order and initiate a refund for the renter."
+      },
+      "header": {
+        "parentOrder": "Parent order:",
+        "orderedAt": "· Ordered {date}",
+        "totalSubOrderPayment": "Sub-order total payment"
+      },
+      "delivery": {
+        "sectionTitle": "Delivery & Jobsite Information",
+        "method": "Fulfillment method",
+        "pickupBadge": "Warehouse Self-Pickup",
+        "deliveryBadge": "Site Delivery",
+        "paidAt": "Payment timestamp",
+        "unpaid": "Unpaid",
+        "responseDeadline": "Response deadline",
+        "max24h": "{date} (Max 24h)",
+        "recipientName": "Recipient",
+        "phone": "Phone number",
+        "pickupPoint": "Pickup location",
+        "deliveryAddress": "Delivery address",
+        "pickupDefaultLocation": "Direct pickup at supplier warehouse",
+        "deliveryNote": "Delivery note",
+        "supplierWarehouse": "Supplier dispatch warehouse"
+      },
+      "earnings": {
+        "sectionTitle": "Supplier Earnings Breakdown",
+        "platformFeeRate": "Platform fee: 10% of rental",
+        "rentalAmount": "1. Equipment rental fee",
+        "platformFee": "2. Platform fee (10%)",
+        "deductions": "3. Deposit deductions (damages)",
+        "shippingEarned": "4. Shipping fee earned",
+        "zeroPickup": "{amount} (Warehouse pickup)",
+        "netPayable": "5. Estimated net payout",
+        "depositHold": "Equipment deposit (held by platform):"
+      },
+      "items": {
+        "rentalPeriodMeta": "{startDate} – {endDate} · {days} days · {quantity} units",
+        "dailyRatePerUnit": "Rate/day/unit:",
+        "lineRentalAmount": "Line rental fee:",
+        "depositPerUnit": "Deposit/unit:",
+        "lineDepositAmount": "Line deposit:",
+        "handedOverAt": "Handed over to renter at {date}",
+        "actualRecipient": "Actual recipient:",
+        "renterAcknowledgedAt": "Renter confirmed receipt at {date}",
+        "waitingRenterAck": "Waiting for renter to confirm receipt on site.",
+        "handoverPhotosTitle": "Handover condition photos",
+        "assignedUnitsTitle": "Assigned units ({count} units):",
+        "machineNumber": "Unit #{index}",
+        "machineWithId": "Unit #{index} ({id})"
+      },
+      "returns": {
+        "empty": "No return requests submitted by the renter for this equipment line yet.",
+        "overdue24h": "Overdue 24h",
+        "recordReturn": "Record return",
+        "declaredReturnAt": "Declared return time:",
+        "submittedAt": "Submitted at:",
+        "confirmationDeadline": "Confirmation deadline:",
+        "returnedUnitsTitle": "Units returned by renter ({count} units):",
+        "renterReturnPhotosTitle": "Photos uploaded by renter on return",
+        "issueReportTitle": "Issue report ({role}): {reason}",
+        "issuePhotosTitle": "Issue evidence photos",
+        "adminResolutionTitle": "Admin resolution:",
+        "adminResolutionPhotosTitle": "Admin review evidence photos",
+        "returnRecordsTitle": "Recorded return reports ({count}):",
+        "returnRecordNumber": "Report #{index} ({date})",
+        "returnedBadge": "Returned",
+        "conditionDamaged": "Damaged",
+        "conditionNormal": "Normal",
+        "returnRecordPhotosTitle": "Condition photos at return"
+      },
+      "settlement": {
+        "equipmentDeposit": "Equipment deposit:",
+        "proposeDeduction": "Propose deduction",
+        "damagedAlertTitle": "{count} unit(s) returned with damage",
+        "damagedAlertDesc": "Please submit your deposit deduction assessment within the 48-hour window.",
+        "timeRemainingLabel": "Time remaining:",
+        "deadlineLabel": "(Deadline: {date})",
+        "overdueTitle": "48-hour deposit deduction window has expired",
+        "overdueDesc": "The deadline to submit a deposit deduction proposal ended at {date}. You can no longer submit a deduction proposal for this item.",
+        "submittedTitle": "Deposit deduction proposal submitted",
+        "submittedDescPrefix": "Proposed amount:",
+        "submittedDescSuffix": ". Waiting for renter response.",
+        "renterResponseDeadline": "Renter response deadline: {date}",
+        "disputedTitle": "Renter disputed the deduction proposal",
+        "disputedDesc": "The proposal is awaiting Administrator review and resolution.",
+        "resolvedTitle": "Admin resolved the deposit deduction",
+        "acceptedTitle": "Renter accepted the deposit deduction",
+        "finalDeductionPrefix": "Final deduction amount:",
+        "depositRefundSuffix": "Deposit refunded to renter: {amount}.",
+        "allNormalTitle": "All equipment returned in normal condition",
+        "allNormalPrefix": "No damage recorded. Deduction amount:",
+        "allNormalRefundSuffix": "Deposit refunded to renter: {amount}.",
+        "remainingDaysHours": "{days}d {hours}h left",
+        "remainingHoursMinutes": "{hours}h {minutes}m left",
+        "remainingMinutes": "{minutes}m left",
+        "overdueLabel": "48h window expired"
+      },
+      "returnRequestStatus": {
+        "PENDINGSUPPLIERCONFIRMATION": "Pending confirmation",
+        "DISPUTED": "Disputed",
+        "CONFIRMED": "Confirmed",
+        "REJECTED": "Rejected",
+        "RESOLVED": "Resolved"
+      },
+      "assignmentStatus": {
+        "RETURNEDNORMAL": "Returned normal",
+        "RETURNEDDAMAGED": "Returned (Damaged)",
+        "HANDEDOVER": "Handed over",
+        "ASSIGNED": "Assigned",
+        "RELEASED": "Released to stock"
+      },
+      "unitCondition": {
+        "NORMAL": "Normal",
+        "DAMAGED": "Damaged"
+      },
+      "returnDecision": {
+        "CONFIRMRECEIVED": "Confirmed equipment received",
+        "REJECTREQUEST": "Rejected return request"
+      }
+    },
+    "unitEvidence": {
+      "summary": "Compare before & after photos for unit ({id})",
+      "loadError": "Unable to load comparison photos for this unit.",
+      "loadingAria": "Loading comparison photos",
+      "beforeRental": "Before rental",
+      "handoverPhotosTitle": "Handover photos",
+      "onReturn": "On return",
+      "noRenterPhotos": "Renter has not uploaded return photos yet.",
+      "renterReturnPhotosTitle": "Renter return photos",
+      "supplierInspectionTitle": "Supplier return inspection",
+      "supplierReturnPhotosTitle": "Supplier return photos"
+    },
+    "handoverDrawer": {
+      "title": "Equipment Handover",
+      "descriptionWithCode": "Sub-order: {code} · Select equipment and units to hand over",
+      "descriptionDefault": "Submit inspection evidence and hand over equipment to the renter",
+      "emptyItems": "No equipment items in this rental order.",
+      "submitting": "Submitting...",
+      "confirmButton": "Confirm handover ({count} units)",
+      "actualHandoverAtLabel": "Actual handover time",
+      "actualHandoverAtHelp": "Time when equipment was delivered to the jobsite or handed over to the renter (cannot be in the future).",
+      "recipientSectionTitle": "Actual Recipient Information",
+      "substituteCheckbox": "Someone else is receiving",
+      "recipientLabel": "Recipient:",
+      "phoneLabel": "Phone number:",
+      "noInfo": "Not provided",
+      "defaultRecipientHint": "Defaults to the order's designated recipient.",
+      "substituteHint": "Enter details of the actual on-site/warehouse recipient. This does not change the order account holder:",
+      "substituteNameLabel": "Recipient full name *",
+      "substituteNamePlaceholder": "e.g., Tran Van B",
+      "substitutePhoneLabel": "Recipient phone number *",
+      "substitutePhonePlaceholder": "e.g., 0987654321",
+      "generalNoteLabel": "General handover note (optional)",
+      "generalNotePlaceholder": "e.g., Handed over with all accessories and manuals at the site gate...",
+      "equipmentListTitle": "Order equipment ({itemsCount} lines · {unitsCount} units selected)",
+      "minOnePhotoHint": "At least 1 photo per unit",
+      "quantityLabel": "Quantity:",
+      "quantityMachines": "{count} units",
+      "rentalDaysSuffix": "· Rental period: {days} days",
+      "handedOverBadge": "Handed over",
+      "noAssignedUnits": "No physical units assigned to this equipment line yet.",
+      "machineLabel": "Unit #{index}",
+      "codePrefix": "ID: {id}",
+      "conditionLabel": "Unit condition:",
+      "conditionNormal": "Normal (NORMAL)",
+      "conditionDamaged": "Scratches / Damage",
+      "unitNoteLabel": "Unit condition note",
+      "unitNotePlaceholder": "e.g., Running smoothly, full fuel tank...",
+      "handoverPhotosLabel": "Handover photos ({count}/10)",
+      "photoAlt": "Handover photo {index}",
+      "validation": {
+        "missingTime": "Please select the actual handover time.",
+        "futureTime": "Handover time cannot be in the future.",
+        "noUnitSelected": "Please select at least one unit to hand over.",
+        "missingUnitPhoto": "Unit #{index} ({id}) of \"{name}\" requires at least one handover proof photo.",
+        "missingSubName": "Please enter the actual recipient's full name.",
+        "missingSubPhone": "Please enter the actual recipient's phone number.",
+        "invalidSubPhone": "Invalid phone number (e.g., 0912345678).",
+        "checkSubInfo": "Please review the actual recipient details."
+      },
+      "toast": {
+        "error": "Unable to submit equipment handover.",
+        "success": "Equipment handover submitted successfully! Waiting for confirmation.",
+        "exception": "An error occurred while submitting handover."
+      }
+    },
+    "returnDialog": {
+      "title": "Record Equipment Return",
+      "descriptionPrefix": "Inspect and confirm equipment return for:",
+      "actualReturnAtLabel": "Actual return time",
+      "unitsSectionLabel": "Inspect & assess each unit ({selected}/{total})",
+      "allReturned": "All units in this line have already been recorded as returned.",
+      "machineLabel": "Unit #{index}",
+      "codePrefix": "ID: {id}",
+      "conditionLabel": "Unit condition:",
+      "conditionNormal": "Normal (NORMAL)",
+      "conditionDamaged": "Damaged (DAMAGED)",
+      "damageDescLabel": "Damage description",
+      "damageDescPlaceholder": "Describe the specific damage (cracks, dents, missing parts...)",
+      "damagePhotosLabel": "Damage evidence photos ({count}/10)",
+      "damagePhotoAlt": "Damage photo {index}",
+      "noteLabel": "Return note (optional)",
+      "notePlaceholder": "Additional notes upon receiving the equipment...",
+      "submitting": "Recording...",
+      "confirmButton": "Confirm return",
+      "validation": {
+        "noUnitSelected": "Please select at least one unit to record return.",
+        "missingTime": "Please select the actual return time.",
+        "missingDamageDesc": "Damaged units require a detailed damage description.",
+        "missingDamagePhoto": "Damaged units require at least one evidence photo."
+      },
+      "toast": {
+        "error": "Unable to record equipment return.",
+        "allReturnedSuccess": "All units in this line have been returned! The order has moved to settlement.",
+        "partialReturnedSuccess": "Recorded return for {count} unit(s). {remaining} unit(s) remaining.",
+        "exception": "An error occurred while recording the return."
+      }
+    },
+    "deductionDialog": {
+      "title": "Propose Deposit Deduction",
+      "descriptionPrefix": "Submit a deposit deduction claim for damaged equipment:",
+      "maxDepositLabel": "Maximum deposit for this line:",
+      "assessmentSectionLabel": "Assess damage severity per unit ({count} damaged)",
+      "machineFallback": "Unit #{index} ({id})",
+      "damagedBadge": "Damaged on return",
+      "damageLevelLabel": "Damage severity level (must be ≥ level 1):",
+      "levelOption": "Level {level}: {name} ({percent}%)",
+      "damageDescLabel": "Damage description & basis for deduction",
+      "damageDescPlaceholder": "Describe component damage, cracks, breakages, and cause...",
+      "evidencePhotosLabel": "Damage evidence photos ({count}/10)",
+      "evidencePhotoAlt": "Damage photo {index}",
+      "evidencePhotosHelp": "Evidence photos are required for renter and admin verification.",
+      "systemCalcNote": "* Note: The final deduction amount is calculated by the platform based on the selected damage levels and the rental contract deposit.",
+      "submitting": "Submitting proposal...",
+      "confirmButton": "Submit deduction proposal",
+      "validation": {
+        "noDamagedAssets": "No damaged units found for a deduction proposal.",
+        "invalidLevel": "Damage severity for a damaged unit must be level 1 or higher.",
+        "missingDesc": "Please enter a detailed description of the damage.",
+        "missingPhoto": "At least one damage evidence photo is required."
+      },
+      "toast": {
+        "error": "Unable to submit deposit deduction proposal.",
+        "success": "Deposit deduction proposal submitted ({amount})! The renter has time to respond.",
+        "exception": "An error occurred while submitting the deduction proposal."
+      }
+    }
+  },
+  "products": {
+    "statuses": {
+      "draft": "Draft",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "columns": {
+      "product": "Product Name",
+      "model": "Model",
+      "status": "Status",
+      "totalQuantity": "Quantity",
+      "dailyRate": "Daily Rate",
+      "weeklyRate": "Weekly Rate",
+      "monthlyRate": "Monthly Rate",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "description": "Description",
+      "currency": "Currency"
+    },
+    "table": {
+      "title": "Product Listings",
+      "description": "Manage your rental equipment listings",
+      "emptyState": "You do not have any products yet.",
+      "searchPlaceholder": "Search products…",
+      "csvFilename": "product-listings.csv",
+      "filterStatusAria": "Filter by product status",
+      "allStatuses": "All statuses",
+      "filterTypeAria": "Filter by equipment type",
+      "allTypes": "All equipment types",
+      "typeLabel": "equipment types",
+      "filterBrandAria": "Filter by brand",
+      "allBrands": "All brands",
+      "brandLabel": "brands",
+      "viewDetailTitle": "View product details",
+      "viewDetailAria": "View details for {name}",
+      "addProduct": "Add product",
+      "toast": {
+        "created": "Product created.",
+        "createError": "Unable to create product.",
+        "updatedSpecs": "Technical specifications updated.",
+        "updatedInfo": "Product information updated.",
+        "updatedRate": "Rental rates updated.",
+        "updatedRateAndDeposit": "Rental rates and deposit updated."
+      }
+    },
+    "detailView": {
+      "backTitle": "Back to product list",
+      "breadcrumbRoot": "Products",
+      "physicalMachinesLabel": "Physical units:",
+      "physicalMachinesCount": "{count} units",
+      "rentalRateLabel": "Rental rate:",
+      "ratePerDay": "{rate} / day",
+      "editButton": "Edit product",
+      "tabs": {
+        "assets": "Physical Units ({count})",
+        "calendar": "Usage Calendar",
+        "info": "Detailed Info"
+      },
+      "generalInfo": {
+        "title": "General Information",
+        "edit": "Edit",
+        "productName": "Product Name",
+        "model": "Model",
+        "equipmentType": "Equipment Type",
+        "brand": "Brand",
+        "manufactureYear": "Manufacture Year",
+        "createdAt": "Created",
+        "lastUpdated": "Last Updated"
+      },
+      "pricing": {
+        "title": "Rental Rates & Deposit",
+        "daily": "Daily rate",
+        "weekly": "Weekly rate",
+        "monthly": "Monthly rate",
+        "requiredDeposit": "Required deposit"
+      },
+      "descriptionTitle": "Product Description"
+    },
+    "createDrawer": {
+      "title": "Add Product",
+      "description": "Add new equipment to your rental catalog",
+      "creating": "Creating...",
+      "createButton": "Create product",
+      "tabs": {
+        "detail": "Information",
+        "specs": "Specifications",
+        "pricing": "Rental Rates"
+      },
+      "nameLabel": "Product Name",
+      "namePlaceholder": "e.g., Portable Hydraulic Breaker",
+      "equipmentTypeLabel": "Equipment Type",
+      "loadingTypes": "Loading equipment types...",
+      "selectType": "Select equipment type",
+      "brandLabel": "Brand",
+      "loadingBrands": "Loading brands...",
+      "selectBrand": "Select brand",
+      "modelLabel": "Product Model",
+      "modelPlaceholder": "e.g., Shure SLX24 Wireless System",
+      "serialLabel": "Serial Number (optional)",
+      "serialPlaceholder": "e.g., MIC-SLX24-001 (leave blank if none)",
+      "yearLabel": "Manufacture Year",
+      "yearPlaceholder": "e.g., 2024",
+      "descriptionLabel": "Product Description",
+      "descriptionPlaceholder": "Describe the equipment, condition, and intended use…",
+      "specsSelectTypePrompt": "Select an equipment type to view technical specifications.",
+      "specsTitle": "Technical Specifications",
+      "specsEmpty": "This equipment type does not require additional specifications.",
+      "pricingTitle": "Rental Rates (VND)",
+      "dailyRate": "Daily rate",
+      "weeklyRate": "Weekly rate",
+      "monthlyRate": "Monthly rate",
+      "ratePlaceholder": "e.g., 100,000",
+      "depositLabel": "Security Deposit",
+      "depositPlaceholder": "Enter 0 if no deposit is required",
+      "errors": {
+        "invalidSchemaVersion": "This equipment type does not have a valid specification schema version. Please select another type.",
+        "mismatchedTypeSchema": "Unable to load matching specifications for this equipment type. Please try again.",
+        "loadSpecsError": "Unable to load technical specifications.",
+        "createError": "Unable to create product."
+      },
+      "catalogState": {
+        "loading": "Loading {label}...",
+        "empty": "No {label} available to select."
+      },
+      "schemaState": {
+        "loadingAria": "Loading technical specifications",
+        "reloadSpecs": "Reload specifications"
+      },
+      "images": {
+        "title": "Product Images",
+        "maxReachedLabel": "Maximum of {max} images reached",
+        "addLabel": "Add product images",
+        "formatHint": "JPG, PNG, or WEBP. Up to {max} images ({count}/{max}).",
+        "fullHint": "Maximum of {max} product images reached. Remove an image to add a new one.",
+        "remainingHint": "You can add up to {remaining} more image(s). Click the star to set the cover image.",
+        "imageAlt": "Product image {index}",
+        "imageNumber": "Image {index}",
+        "thumbnailBadge": "Cover image",
+        "setThumbnailAria": "Set image {index} as cover image",
+        "setThumbnailTitle": "Set as cover image",
+        "deleteAria": "Delete image {index}",
+        "deleteTitle": "Delete image",
+        "invalidFormatError": "Product images must be JPG, PNG, or WEBP.",
+        "maxFilesError": "You can upload a maximum of {max} product images at once.",
+        "oversizedError": "Image \"{name}\" exceeds the maximum allowed file size (20MB).",
+        "notReadyError": "Product images are not ready yet. Please try again later."
+      }
+    },
+    "editDrawer": {
+      "title": "Edit Product",
+      "loadingAria": "Loading product details",
+      "tabs": {
+        "information": "Information",
+        "specifications": "Specifications",
+        "rentalRate": "Rental Rates"
+      },
+      "saveInfo": "Save info",
+      "saveSpecs": "Save specs",
+      "saveRate": "Save rates",
+      "currentBrandFallback": "Current brand",
+      "missingRequirementsTitle": "Missing requirements to activate (Active):",
+      "totalQuantity": "Equipment quantity",
+      "errors": {
+        "updateInfoError": "Unable to update product information.",
+        "updateRateDepositError": "Unable to update rental rates and deposit.",
+        "mismatchedVersionError": "Unable to load the matching specification version for this product.",
+        "invalidSpecsError": "Invalid product specifications.",
+        "loadSpecsError": "Unable to load technical specifications.",
+        "updateSpecsError": "Unable to update technical specifications."
+      }
+    },
+    "assetsView": {
+      "title": "Physical Units",
+      "descriptionFixed": "Physical units and serial numbers for \"{name}\"",
+      "descriptionAll": "Manage physical units, serial numbers, and booking availability",
+      "emptyState": "No matching physical units found.",
+      "searchPlaceholder": "Search by serial number...",
+      "csvFilename": "physical-units.csv",
+      "columns": {
+        "product": "Product",
+        "assetCode": "Unit Code",
+        "assetCodeCsv": "Unit Code (AssetCode)",
+        "serialNumber": "Serial Number",
+        "noSerial": "No serial number",
+        "manufactureYear": "Manufacture Year",
+        "acceptingBookings": "Booking Status",
+        "acceptingBookingsCsv": "Accepting Bookings",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "bookingStatus": {
+        "accepting": "Accepting bookings",
+        "paused": "Paused",
+        "pausedFilter": "Paused bookings"
+      },
+      "filterProductAria": "Filter by product",
+      "allProducts": "All products",
+      "filterBookingAria": "Filter by booking status",
+      "allBookingStatuses": "All booking statuses",
+      "viewAssetAria": "View details and edit physical unit",
+      "viewAssetTitle": "View details / Edit unit",
+      "addAsset": "Add physical unit",
+      "defaultProductName": "Physical unit",
+      "pickDialog": {
+        "title": "Select Product",
+        "description": "Please choose the product you want to add a physical unit (serial number) to.",
+        "productLabel": "Product:"
+      }
+    },
+    "assetDrawer": {
+      "titleCreate": "Add Physical Unit",
+      "titleEdit": "Physical Unit Details",
+      "tabs": {
+        "information": "Information",
+        "bookings": "Booking Status",
+        "calendar": "Usage Calendar"
+      },
+      "addButton": "Add unit",
+      "saveStatusButton": "Save status",
+      "infoTitle": "Physical Unit Information",
+      "assetCodeLabel": "Unit Code",
+      "serialLabel": "Serial Number (optional)",
+      "serialPlaceholder": "e.g., MIC-SLX24-002 (leave blank if none)",
+      "yearLabel": "Manufacture Year",
+      "yearPlaceholder": "e.g., 2024",
+      "addedDateLabel": "Date Added",
+      "updatedDateLabel": "Updated",
+      "acceptingBookingsLabel": "Accepting bookings",
+      "acceptingDesc": "This unit is currently accepting new rental requests.",
+      "pausedDesc": "This unit is temporarily paused from accepting new rental requests.",
+      "suspensionReasonLabel": "Pause reason",
+      "suspensionReasonPlaceholder": "e.g., Unit is under maintenance or inspection.",
+      "toast": {
+        "created": "Physical unit added.",
+        "updated": "Physical unit updated.",
+        "bookingsUpdated": "Booking availability updated.",
+        "saveError": "Unable to save physical unit.",
+        "bookingsError": "Unable to update booking availability."
+      }
+    },
+    "calendarView": {
+      "emptyProducts": "No products available to display usage calendar.",
+      "breadcrumbRoot": "Products",
+      "breadcrumbCalendar": "Usage Calendar",
+      "totalMachines": "Total units:",
+      "fallbackTitle": "Usage & Availability Calendar",
+      "kpi": {
+        "availableToday": "Available today",
+        "rentedOrHeld": "Rented / Reserved",
+        "blocked": "Blocked",
+        "totalPhysical": "Total physical units"
+      },
+      "todayStatsError": "Could not load today's statistics: {error}",
+      "selectProductAria": "Select product",
+      "productOption": "{name} ({count} units)"
+    },
+    "calendarPanel": {
+      "legend": {
+        "available": "Available",
+        "inUse": "In use / Reserved",
+        "blocked": "Blocked"
+      },
+      "noData": "No data",
+      "availableCount": "{count} available",
+      "rented": "Rented",
+      "blocked": "Blocked",
+      "remaining": "Available",
+      "outOfStock": "Fully booked",
+      "suspended": "Paused: {count}"
+    },
+    "assetCalendar": {
+      "title": "Unit Usage Calendar",
+      "addBlock": "Add block",
+      "rangeText": "From {startDate} to {endDate}",
+      "deleteBlockAria": "Remove block",
+      "holdExpiresAt": "Hold expires: {date}",
+      "empty": "No usage entries for this unit during this period.",
+      "deleteDialog": {
+        "title": "Remove calendar block?",
+        "description": "Remove the block from {startDate} to {endDate} for this unit.",
+        "confirm": "Remove block",
+        "submitting": "Removing..."
+      },
+      "form": {
+        "title": "Add calendar block",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "reasonLabel": "Block reason",
+        "reasonPlaceholder": "Select reason",
+        "noteLabel": "Note",
+        "notePlaceholder": "Additional details about this calendar block.",
+        "creating": "Creating...",
+        "createButton": "Create block",
+        "createError": "Unable to create calendar block."
+      },
+      "entryTypes": {
+        "hold": "Hold",
+        "allocation": "Rental",
+        "booking": "Rental",
+        "rental": "Rental",
+        "block": "Blocked",
+        "calendarblock": "Blocked",
+        "default": "Usage"
+      },
+      "blockReasons": {
+        "Maintenance": "Maintenance",
+        "OwnerReserved": "Internal use",
+        "Inspection": "Inspection",
+        "Other": "Other"
+      },
+      "toast": {
+        "added": "Calendar block added.",
+        "deleted": "Calendar block removed.",
+        "deleteError": "Unable to remove calendar block."
+      }
+    }
+  }
+}

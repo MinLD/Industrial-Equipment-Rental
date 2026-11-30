@@ -1,0 +1,698 @@
+{
+  "ui": {
+    "breadcrumbAriaLabel": "Breadcrumb",
+    "home": "Trang chủ",
+    "sectionBreadcrumb": "Chính sách & Pháp lý",
+    "lastUpdated": "Cập nhật lần cuối: {date}",
+    "policySwitcherAriaLabel": "Danh mục chính sách",
+    "tocAriaLabel": "Mục lục nội dung",
+    "tocHeading": "Mục lục tra cứu nhanh:",
+    "coreHighlightsHeading": "Những điều cốt lõi",
+    "operatorHeading": "Đơn vị vận hành chịu trách nhiệm: CÔNG TY TNHH DP UNITY",
+    "supportPrompt": "Yêu cầu hỗ trợ, phản ánh chính sách & liên hệ nhân viên:",
+    "officialWebsite": "Trang web chính thức:"
+  },
+  "pages": {
+    "rental-guide": {
+      "navLabel": "Hướng dẫn thuê thiết bị",
+      "metaTitle": "Hướng dẫn thuê thiết bị",
+      "metaDescription": "Quy trình 5 bước tinh gọn giúp bạn tìm kiếm, ký hợp đồng và tiếp nhận thiết bị công trường đúng kỹ thuật và an toàn trên DP Rental.",
+      "title": "Hướng dẫn thuê thiết bị",
+      "lastUpdated": "ngày 20 tháng 11 năm 2026",
+      "shortDescription": "Quy trình 5 bước tinh gọn giúp bạn tìm kiếm, ký hợp đồng và tiếp nhận thiết bị công trường đúng kỹ thuật và an toàn.",
+      "introParagraph": "Tài liệu này hướng dẫn chi tiết quy trình thuê máy móc, thiết bị công trường trên nền tảng DP Rental. Chúng tôi thiết lập quy chuẩn minh bạch nhằm bảo đảm quyền lợi tối đa cho cả bên thuê và bên cung ứng thiết bị.",
+      "coreHighlights": [
+        {
+          "title": "Quy trình 5 bước tinh gọn",
+          "description": "Tìm máy → Ký quỹ đặt cọc → Nhận bàn giao hiện trường → Vận hành thi công → Nghiệm thu hoàn cọc."
+        },
+        {
+          "title": "Kiểm tra hiện trạng bắt buộc",
+          "description": "Chụp ảnh, quay video đa góc và ký Biên bản bàn giao điện tử trước khi vận hành máy."
+        },
+        {
+          "title": "Trách nhiệm bảo quản",
+          "description": "Bên thuê chịu trách nhiệm bảo quản máy, bảo đảm nguồn nhiên liệu chuẩn và tuân thủ an toàn lao động."
+        },
+        {
+          "title": "Hỗ trợ sự cố kỹ thuật",
+          "description": "Khi xảy ra sự cố máy hỏng tại hiện trường, thông báo ngay cho sàn và bên cho thuê trong vòng 2 giờ."
+        }
+      ],
+      "sections": [
+        {
+          "id": "buoc-1-tim-thiet-bi",
+          "title": "1. Bước 1: Tìm kiếm & Lựa chọn thiết bị",
+          "items": [
+            {
+              "title": "Tra cứu danh mục",
+              "content": "Tìm theo loại thiết bị (máy đào, xe cẩu, lu rung, máy phát điện, giàn giáo, thiết bị trắc địa) và địa bàn thi công."
+            },
+            {
+              "title": "Lọc theo khoảng cách",
+              "content": "Ưu tiên chọn nhà cung cấp gần công trình để tối ưu chi phí và thời gian điều động xe chuyên chở."
+            },
+            {
+              "title": "Đối chiếu thông số kỹ thuật",
+              "content": "Xem kỹ tải trọng nâng, tầm với gầu xúc, công suất động cơ và tùy chọn gói thuê kèm thợ lái hoặc tự vận hành."
+            }
+          ]
+        },
+        {
+          "id": "buoc-2-dat-coc",
+          "title": "2. Bước 2: Xác nhận đơn & Ký quỹ đặt cọc",
+          "items": [
+            {
+              "title": "Xác định thời gian thuê",
+              "content": "Lựa chọn thời gian bắt đầu và kết thúc; hệ thống tự động áp dụng biểu phí theo ca, theo ngày hoặc theo tháng."
+            },
+            {
+              "title": "Ký quỹ qua tài khoản bảo đảm",
+              "content": "Thanh toán tiền cọc qua cổng thanh toán tích hợp. Khoản cọc được DP Rental giữ an toàn đến khi hoàn tất thanh lý."
+            }
+          ]
+        },
+        {
+          "id": "buoc-3-nhan-ban-giao",
+          "title": "3. Bước 3: Tiếp nhận thiết bị tại công trường",
+          "items": [
+            {
+              "title": "Kiểm tra kỹ thuật thực tế",
+              "content": "Đối chiếu số giờ hoạt động (đồng hồ odo), kiểm tra rò rỉ dầu thủy lực, hệ thống phanh và cơ cấu an toàn."
+            },
+            {
+              "title": "Ký Biên bản bàn giao số",
+              "content": "Tải ảnh hiện trạng máy lên hệ thống và xác nhận biên bản. Đây là căn cứ đối soát quan trọng nhất khi trả máy."
+            }
+          ]
+        },
+        {
+          "id": "buoc-4-van-hanh",
+          "title": "4. Bước 4: Vận hành & Bảo dưỡng định kỳ",
+          "items": [
+            {
+              "title": "Chứng chỉ thợ vận hành",
+              "content": "Người trực tiếp lái máy phải có bằng nghề, chứng chỉ an toàn lao động theo quy định của pháp luật xây dựng."
+            },
+            {
+              "title": "Nhiên liệu & bôi trơn",
+              "content": "Sử dụng đúng chủng loại dầu Diesel, nhớt bôi trơn và nước làm mát đạt tiêu chuẩn của nhà sản xuất."
+            }
+          ]
+        },
+        {
+          "id": "buoc-5-nghiem-thu-hoan-coc",
+          "title": "5. Bước 5: Bàn giao hoàn trả & Giải tỏa tiền cọc",
+          "items": [
+            {
+              "title": "Nghiệm thu hiện trạng",
+              "content": "Hai bên cùng rà soát máy móc so với biên bản bàn giao ban đầu để xác nhận mức độ hao mòn hợp lý."
+            },
+            {
+              "title": "Hoàn cọc trong 24h - 48h",
+              "content": "Khi biên bản hoàn trả được ký duyệt và không có tranh chấp phát sinh, tiền cọc tự động hoàn về tài khoản của bạn."
+            }
+          ]
+        }
+      ]
+    },
+    "rental-policy": {
+      "navLabel": "Chính sách thuê thiết bị",
+      "metaTitle": "Chính sách thuê thiết bị",
+      "metaDescription": "Khung quy chuẩn về tiêu chuẩn kỹ thuật thiết bị, phân định trách nhiệm hao mòn và nghĩa vụ pháp lý trên DP Rental.",
+      "title": "Chính sách thuê thiết bị",
+      "lastUpdated": "ngày 20 tháng 11 năm 2026",
+      "shortDescription": "Khung quy chuẩn về tiêu chuẩn kỹ thuật thiết bị, phân định trách nhiệm hao mòn và nghĩa vụ pháp lý giữa các bên.",
+      "introParagraph": "Chính sách này xác lập tiêu chuẩn chất lượng thiết bị và ranh giới quyền hạn, nghĩa vụ giữa Bên thuê (Renter) và Bên cho thuê (Supplier) trên nền tảng DP Rental.",
+      "coreHighlights": [
+        {
+          "title": "Kiểm định kỹ thuật bắt buộc",
+          "description": "100% thiết bị niêm yết trên DP Rental phải có giấy chứng nhận kiểm định an toàn còn hiệu lực."
+        },
+        {
+          "title": "Phân định trách nhiệm rõ ràng",
+          "description": "Bên cho thuê chịu trách nhiệm hao mòn tự nhiên; Bên thuê bồi thường hư hỏng do vận hành sai kỹ thuật."
+        },
+        {
+          "title": "Đổi máy trong 12 - 24 giờ",
+          "description": "Nếu máy bị sự cố do lỗi kỹ thuật nội tại, Bên cho thuê có trách nhiệm sửa chữa hoặc đổi máy thay thế tương đương."
+        },
+        {
+          "title": "Ràng buộc pháp lý điện tử",
+          "description": "Hợp đồng và biên bản điện tử tạo lập trên sàn có đầy đủ giá trị pháp lý ràng buộc theo Luật Giao dịch điện tử."
+        }
+      ],
+      "sections": [
+        {
+          "id": "tieu-chuan-thiet-bi",
+          "title": "1. Tiêu chuẩn thiết bị cho thuê",
+          "items": [
+            {
+              "title": "Hồ sơ kiểm định an toàn",
+              "content": "Thiết bị phải có tem và chứng nhận kiểm định an toàn kỹ thuật của đơn vị được Bộ Xây dựng hoặc Bộ GTVT cấp phép."
+            },
+            {
+              "title": "Tình trạng hoạt động hoàn hảo",
+              "content": "Hệ thống điều khiển, hệ thống phanh, cơ cấu chống quá tải, thủy lực và cảnh báo âm thanh phải vận hành chuẩn xác."
+            },
+            {
+              "title": "Năm sản xuất & xuất xứ",
+              "content": "Thông tin model máy, số khung, số máy và năm sản xuất phải trùng khớp tuyệt đối với dữ liệu niêm yết trên hệ thống."
+            }
+          ]
+        },
+        {
+          "id": "nghia-vu-ben-thue",
+          "title": "2. Nghĩa vụ của Bên thuê",
+          "items": [
+            {
+              "title": "Vận hành đúng công năng",
+              "content": "Không vận hành quá tải trọng cho phép, không dùng sai mục đích thiết kế và tuân thủ nội quy công trường."
+            },
+            {
+              "title": "Bảo quản tài sản",
+              "content": "Bảo đảm an toàn cho thiết bị trước nguy cơ ngập nước, cháy nổ, sạt lở đất hoặc mất cắp tại mặt bằng thi công."
+            },
+            {
+              "title": "Không tự ý cho thuê lại",
+              "content": "Không được chuyển nhượng quyền sử dụng, cho thuê lại hoặc di chuyển máy ra khỏi địa chỉ công trình đã đăng ký."
+            }
+          ]
+        },
+        {
+          "id": "nghia-vu-ben-cho-thue",
+          "title": "3. Nghĩa vụ của Bên cho thuê",
+          "items": [
+            {
+              "title": "Bàn giao đúng lịch hẹn",
+              "content": "Cung cấp đúng thiết bị, đủ phụ tùng phụ kiện kèm theo tại địa chỉ công trường đúng giờ thỏa thuận."
+            },
+            {
+              "title": "Khắc phục sự cố nhanh chóng",
+              "content": "Cử kỹ sư hỗ trợ kỹ thuật trong vòng 2 giờ kể từ khi nhận báo sự cố; đổi máy trong 24 giờ nếu lỗi do thiết bị."
+            }
+          ]
+        },
+        {
+          "id": "hao-mon-va-den-bu",
+          "title": "4. Hao mòn tự nhiên & Đền bù thiệt hại",
+          "items": [
+            {
+              "title": "Hao mòn được chấp nhận",
+              "content": "Sự mòn lốp, mòn xích, giảm độ dày răng gầu hoặc giảm nhẹ lớp sơn trong điều kiện làm việc bình thường không tính phí bồi thường."
+            },
+            {
+              "title": "Hư hỏng do lỗi vận hành",
+              "content": "Vỡ kính, nứt gãy tay cần do va chạm, chập cháy điện do tự ý đấu nối phải được bồi thường bằng phụ tùng chính hãng kèm phí tổn thất ngày máy dừng."
+            }
+          ]
+        }
+      ]
+    },
+    "payment-policy": {
+      "navLabel": "Chính sách thanh toán",
+      "metaTitle": "Chính sách thanh toán",
+      "metaDescription": "Cơ chế thanh toán ký quỹ an toàn (Escrow), đa dạng kênh chuyển khoản VietQR và xuất hóa đơn giá trị gia tăng (VAT).",
+      "title": "Chính sách thanh toán",
+      "lastUpdated": "ngày 20 tháng 11 năm 2026",
+      "shortDescription": "Cơ chế thanh toán ký quỹ an toàn (Escrow), đa dạng kênh chuyển khoản và xuất hóa đơn giá trị gia tăng (VAT).",
+      "introParagraph": "DP Rental áp dụng cơ chế thanh toán bảo đảm nhằm giữ an toàn tài chính cho mọi giao dịch thuê thiết bị thi công xây dựng.",
+      "coreHighlights": [
+        {
+          "title": "Cơ chế ký quỹ bảo đảm (Escrow)",
+          "description": "Tiền cọc và tiền thuê được giữ trung gian tại DP Rental và chỉ giải ngân khi dịch vụ hoàn thành đúng cam kết."
+        },
+        {
+          "title": "Thanh toán tự động 24/7",
+          "description": "Quét mã VietQR chuyển khoản định danh khớp lệnh ngay lập tức, hỗ trợ thẻ ATM nội địa và thẻ quốc tế."
+        },
+        {
+          "title": "Xuất hóa đơn VAT hợp lệ",
+          "description": "Cung cấp hóa đơn điện tử giá trị gia tăng hợp lệ cho doanh nghiệp qua email sau khi hoàn tất kỳ thanh toán."
+        },
+        {
+          "title": "Hoàn cọc nhanh chóng",
+          "description": "Tiền ký quỹ được giải tỏa hoàn trả về tài khoản nguồn trong vòng 24 - 48 giờ làm việc sau khi nghiệm thu trả máy."
+        }
+      ],
+      "sections": [
+        {
+          "id": "phuong-thuc-thanh-toan",
+          "title": "1. Phương thức thanh toán chấp nhận",
+          "items": [
+            {
+              "title": "Chuyển khoản VietQR",
+              "content": "Quét mã QR động tự động điền số tiền và nội dung chuyển khoản, giao dịch hoàn tất tức thì trong 5 giây."
+            },
+            {
+              "title": "Thẻ ngân hàng & Cổng thanh toán",
+              "content": "Hỗ trợ thẻ ATM nội địa Napas, thẻ Visa/Mastercard/JCB với tiêu chuẩn mã hóa bảo mật quốc tế PCI-DSS."
+            },
+            {
+              "title": "Chuyển khoản doanh nghiệp",
+              "content": "Áp dụng cho các nhà thầu lớn thuê dài hạn theo hợp đồng khung ký kết trực tiếp với DP UNITY."
+            }
+          ]
+        },
+        {
+          "id": "quy-dinh-tien-coc",
+          "title": "2. Quy định về Tiền đặt cọc (Ký quỹ)",
+          "items": [
+            {
+              "title": "Mức ký quỹ",
+              "content": "Mức cọc tính tự động dựa trên giá trị máy, thời gian thuê và lịch sử tín nhiệm của tài khoản người thuê."
+            },
+            {
+              "title": "Mục đích cọc",
+              "content": "Bảo đảm trách nhiệm bảo quản máy móc, bù trừ chi phí nhiên liệu thiếu hụt hoặc chậm ngày trả máy ngoài hợp đồng."
+            },
+            {
+              "title": "Thời gian hoàn cọc",
+              "content": "Tiền cọc được giải ngân về tài khoản trong vòng 24 - 48 giờ làm việc kể từ thời điểm ký biên bản nghiệm thu hoàn tất."
+            }
+          ]
+        },
+        {
+          "id": "bieu-phi-va-phu-phi",
+          "title": "3. Biểu phí & Phí vận chuyển",
+          "items": [
+            {
+              "title": "Giá thuê niêm yết",
+              "content": "Giá thuê trên sàn đã bao gồm phí công nghệ; ghi rõ tình trạng gói thuê có thợ lái hoặc không kèm thợ."
+            },
+            {
+              "title": "Cước vận chuyển hai chiều",
+              "content": "Chi phí điều xe cẩu tự hành hoặc xe đầu kéo chuyên dụng được hiển thị minh bạch trước bước thanh toán."
+            },
+            {
+              "title": "Phụ phí làm ngoài giờ",
+              "content": "Các ca thi công ban đêm hoặc vượt số giờ tiêu chuẩn/ca (vượt 7-8h) tính theo đơn giá phụ trội quy định trên hợp đồng."
+            }
+          ]
+        },
+        {
+          "id": "xuat-hoa-don-vat",
+          "title": "4. Xuất hóa đơn GTGT (VAT)",
+          "items": [
+            {
+              "title": "Cung cấp thông tin thuế",
+              "content": "Khách hàng nhập Tên công ty, Mã số thuế và Email nhận hóa đơn tại bước thanh toán đơn hàng."
+            },
+            {
+              "title": "Thời hạn phát hành",
+              "content": "Hóa đơn điện tử hợp lệ gửi về hộp thư điện tử trong vòng 3 - 5 ngày làm việc sau khi đơn hoàn tất thanh lý."
+            }
+          ]
+        }
+      ]
+    },
+    "cancellation-policy": {
+      "navLabel": "Hủy đơn & hoàn tiền",
+      "metaTitle": "Hủy đơn & hoàn tiền",
+      "metaDescription": "Chính sách hủy lệnh thuê, khung thời gian miễn phí và quy định bồi hoàn chi phí điều động xe chuyên chở trên DP Rental.",
+      "title": "Hủy đơn & hoàn tiền",
+      "lastUpdated": "ngày 20 tháng 11 năm 2026",
+      "shortDescription": "Chính sách hủy lệnh thuê, khung thời gian miễn phí và quy định bồi hoàn chi phí điều động xe chuyên chở.",
+      "introParagraph": "Nhằm đảm bảo tính công bằng và bù đắp chi phí điều phối máy móc cho nhà cung ứng, DP Rental ban hành quy định hủy đơn và hoàn tiền dưới đây.",
+      "coreHighlights": [
+        {
+          "title": "Miễn phí hủy trước ≥ 24 giờ",
+          "description": "Hoàn trả 100% tiền cọc và tiền thuê khi thông báo hủy trước ít nhất 24 giờ so với giờ giao nhận dự kiến."
+        },
+        {
+          "title": "Bảo vệ chi phí điều động phương tiện",
+          "description": "Hủy sát giờ hoặc khi xe vận chuyển đã xuất phát sẽ áp dụng mức khấu trừ chi phí vận tải thực tế."
+        },
+        {
+          "title": "Miễn trừ do Bất khả kháng",
+          "description": "Miễn phạt vi phạm khi công trình bị đình chỉ do bão lũ, thiên tai hoặc chỉ đạo của cơ quan quản lý nhà nước."
+        },
+        {
+          "title": "Thời gian hoàn tiền nhanh",
+          "description": "Số tiền hoàn được tự động giải ngân về tài khoản nguồn trong vòng 1 - 3 ngày làm việc."
+        }
+      ],
+      "sections": [
+        {
+          "id": "huy-don-ben-thue",
+          "title": "1. Hủy đơn từ phía Bên thuê",
+          "items": [
+            {
+              "title": "Hủy trước ≥ 24 giờ",
+              "content": "Hoàn lại 100% tiền đặt cọc và tiền thuê đã thanh toán, không phát sinh bất kỳ khoản phí phạt nào."
+            },
+            {
+              "title": "Hủy trong khoảng 6 - 24 giờ",
+              "content": "Khấu trừ 20% giá trị ngày thuê đầu tiên để hỗ trợ đối tác chi phí bảo dưỡng, lên lịch chuẩn bị thiết bị."
+            },
+            {
+              "title": "Hủy khi xe chở máy đã xuất phát",
+              "content": "Bên thuê chịu 100% cước phí vận chuyển hai chiều phát sinh và 50% giá trị tiền thuê của ngày đầu tiên."
+            }
+          ]
+        },
+        {
+          "id": "huy-don-ben-cho-thue",
+          "title": "2. Hủy đơn từ phía Bên cho thuê",
+          "items": [
+            {
+              "title": "Máy hỏng đột xuất",
+              "content": "Bên cho thuê phải điều động thiết bị thay thế tương đương trong vòng 6 giờ; nếu không đáp ứng được phải hoàn cọc ngay 100%."
+            },
+            {
+              "title": "Hủy đơn không có lý do chính đáng",
+              "content": "Đối tác bị hạ bậc xếp hạng uy tín trên sàn và phải chịu mức phạt bồi thường theo Quy chế hoạt động đối tác."
+            }
+          ]
+        },
+        {
+          "id": "bat-kha-khang",
+          "title": "3. Tình huống Bất khả kháng",
+          "items": [
+            {
+              "title": "Thiên tai & Thời tiết nguy hiểm",
+              "content": "Trường hợp bão lũ có thông báo cảnh báo cấp độ rủi ro thiên tai, hai bên được hoãn hoặc hủy đơn mà không tính phí phạt."
+            },
+            {
+              "title": "Quyết định đình chỉ của cơ quan nhà nước",
+              "content": "Khi có văn bản thanh tra, đình chỉ thi công mặt bằng, số ngày thuê chưa sử dụng được hoàn lại 100%."
+            }
+          ]
+        },
+        {
+          "id": "quy-trinh-hoan-tien",
+          "title": "4. Quy trình & Thời gian nhận tiền hoàn",
+          "items": [
+            {
+              "title": "Yêu cầu hủy trực tiếp",
+              "content": "Bấm 'Hủy đơn hàng' trong trang Quản lý đơn hàng và chọn lý do để hệ thống ghi nhận đối soát tức thì."
+            },
+            {
+              "title": "Thời gian tiền về tài khoản",
+              "content": "Tài khoản ngân hàng/VietQR nhận tiền trong 24 giờ; thẻ quốc tế nhận tiền từ 3 - 7 ngày tùy ngân hàng phát hành."
+            }
+          ]
+        }
+      ]
+    },
+    "complaint-policy": {
+      "navLabel": "Giải quyết khiếu nại",
+      "metaTitle": "Giải quyết khiếu nại",
+      "metaDescription": "Quy trình tiếp nhận, phân xử và hòa giải độc lập các tranh chấp kỹ thuật, hư hại thiết bị và tiến độ giao hàng trên DP Rental.",
+      "title": "Giải quyết khiếu nại",
+      "lastUpdated": "ngày 20 tháng 11 năm 2026",
+      "shortDescription": "Quy trình tiếp nhận, phân xử và hòa giải độc lập các tranh chấp kỹ thuật, hư hại thiết bị và tiến độ giao hàng.",
+      "introParagraph": "DP Rental xây dựng cơ chế phân xử tranh chấp công bằng, minh bạch, dựa trên chứng cứ kỹ thuật khách quan và dữ liệu bàn giao điện tử.",
+      "coreHighlights": [
+        {
+          "title": "Quy tắc vàng 2 giờ",
+          "description": "Báo sự cố kèm hình ảnh/video clip trong vòng 2 giờ kể từ thời điểm nhận máy hoặc khi phát sinh sự cố kỹ thuật."
+        },
+        {
+          "title": "Đóng băng thanh toán tranh chấp",
+          "description": "DP Rental lập tức tạm giữ khoản thanh toán và tiền ký quỹ cho đến khi hai bên thống nhất phương án giải quyết."
+        },
+        {
+          "title": "Phán quyết dựa trên chứng cứ",
+          "description": "Căn cứ Biên bản bàn giao số, ảnh chụp nhật trình hiện trường và kết luận từ kỹ sư giám định độc lập."
+        },
+        {
+          "title": "Thời gian xử lý dứt điểm",
+          "description": "Cam kết phản hồi trong vòng 30 phút và đưa ra phương án giải quyết dứt điểm tối đa trong 48 giờ làm việc."
+        }
+      ],
+      "sections": [
+        {
+          "id": "cac-truong-hop-kieu-nai",
+          "title": "1. Các trường hợp tiếp nhận khiếu nại",
+          "items": [
+            {
+              "title": "Thiết bị không đúng hợp đồng",
+              "content": "Giao sai model, sai công suất cam kết, thiếu trang thiết bị an toàn, thiếu phụ tùng gầu cẩu hoặc máy không nổ."
+            },
+            {
+              "title": "Chậm trễ tiến độ giao máy",
+              "content": "Xe vận chuyển giao máy chậm quá 3 giờ so với khung giờ hẹn mà không thông báo lý do hợp lý."
+            },
+            {
+              "title": "Tranh chấp hư hỏng khi hoàn trả",
+              "content": "Bất đồng quan điểm về nguồn gốc nứt vỡ gầu cần, móp méo cabin hoặc hao mòn bất thường của máy móc."
+            }
+          ]
+        },
+        {
+          "id": "quy-trinh-3-buoc",
+          "title": "2. Quy trình xử lý khiếu nại 3 bước",
+          "items": [
+            {
+              "title": "Bước 1 - Gửi yêu cầu hiện trường",
+              "content": "Chụp hình ảnh, quay video hiện trường rõ nét và bấm Gửi khiếu nại tại chi tiết đơn hàng hoặc hotline 1900 xxxx."
+            },
+            {
+              "title": "Bước 2 - Thương lượng hai bên (Tối đa 24h)",
+              "content": "Bên thuê và Bên cho thuê trao đổi phương án xử lý: đổi máy mới, giảm trừ tiền thuê hoặc cùng chịu chi phí sửa chữa."
+            },
+            {
+              "title": "Bước 3 - DP Rental phân xử ràng buộc",
+              "content": "Nếu không đạt đồng thuận, chuyên viên kỹ thuật của DP Rental sẽ thẩm định và đưa ra phán quyết ràng buộc."
+            }
+          ]
+        },
+        {
+          "id": "thoi-han-giai-quyet",
+          "title": "3. Thời hạn giải quyết khiếu nại",
+          "items": [
+            {
+              "title": "Tiếp nhận thông tin",
+              "content": "Hệ thống xác nhận và liên hệ lại trong vòng 30 phút làm việc kể từ lúc tiếp nhận yêu cầu."
+            },
+            {
+              "title": "Thời hạn đưa ra quyết định",
+              "content": "Tối đa không quá 48 giờ làm việc kể từ thời điểm tiếp nhận đủ hồ sơ, chứng từ và hình ảnh đối soát."
+            }
+          ]
+        },
+        {
+          "id": "tham-quyen-khoi-kien",
+          "title": "4. Quyền khởi kiện tại Cơ quan có thẩm quyền",
+          "items": [
+            {
+              "title": "Biện pháp giải quyết cuối cùng",
+              "content": "Nếu một trong hai bên không đồng thuận với quyết định hòa giải của sàn, vụ việc có quyền được đưa ra Tòa án nhân dân có thẩm quyền theo quy định pháp luật Việt Nam."
+            }
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "navLabel": "Điều khoản sử dụng",
+      "metaTitle": "Điều khoản sử dụng",
+      "metaDescription": "Văn bản pháp lý ràng buộc điều chỉnh quyền, nghĩa vụ và quy tắc ứng xử của Người dùng trên nền tảng DP Rental.",
+      "title": "Điều khoản sử dụng",
+      "lastUpdated": "ngày 20 tháng 11 năm 2026",
+      "shortDescription": "Văn bản pháp lý ràng buộc điều chỉnh quyền, nghĩa vụ và quy tắc ứng xử của Người dùng trên nền tảng DP Rental.",
+      "introParagraph": "Chào mừng bạn đến với DP Rental. Bằng việc truy cập, tạo tài khoản hoặc sử dụng dịch vụ trên nền tảng của DP UNITY, bạn xác nhận đã đọc, hiểu và đồng ý chịu sự ràng buộc của bản Điều khoản sử dụng này.",
+      "coreHighlights": [
+        {
+          "title": "Tư cách người dùng hợp pháp",
+          "description": "Dành cho cá nhân từ đủ 18 tuổi hoặc doanh nghiệp được thành lập hợp pháp theo luật pháp Việt Nam."
+        },
+        {
+          "title": "Nền tảng kết nối độc lập",
+          "description": "DP Rental cung cấp giải pháp công nghệ kết nối, điều phối thanh toán bảo đảm và kiểm soát quy chuẩn dịch vụ."
+        },
+        {
+          "title": "Nghiêm cấm giao dịch ngoài sàn",
+          "description": "Nghiêm cấm móc nối giao dịch ngầm ngoài hệ thống nhằm né tránh nghĩa vụ bảo đảm và phí dịch vụ."
+        },
+        {
+          "title": "Tuân thủ an toàn lao động",
+          "description": "Mọi hoạt động vận hành thiết bị tại công trường phải chấp hành nghiêm ngặt Quy chuẩn kỹ thuật quốc gia về an toàn xây dựng."
+        }
+      ],
+      "sections": [
+        {
+          "id": "dieu-kien-tham-gia",
+          "title": "1. Điều kiện tham gia & Đăng ký tài khoản",
+          "items": [
+            {
+              "title": "Tính chính xác của hồ sơ",
+              "content": "Người dùng cam kết toàn bộ thông tin đăng ký (CCCD, Giấy phép kinh doanh, Số điện thoại) là có thật và còn hiệu lực."
+            },
+            {
+              "title": "Trách nhiệm bảo mật",
+              "content": "Bạn chịu hoàn toàn trách nhiệm bảo mật mật khẩu và mọi thao tác phát sinh từ tài khoản đã đăng ký của mình."
+            }
+          ]
+        },
+        {
+          "id": "quy-tac-giao-dich",
+          "title": "2. Quy chuẩn giao dịch & Niêm yết thiết bị",
+          "items": [
+            {
+              "title": "Niêm yết trung thực",
+              "content": "Chủ thiết bị phải cung cấp hình ảnh thật, thông số chuẩn xác và tình trạng bảo dưỡng của máy móc."
+            },
+            {
+              "title": "Ràng buộc đơn thuê",
+              "content": "Khi đơn thuê được xác nhận và nộp tiền cọc thành công, hợp đồng thuê điện tử có hiệu lực ràng buộc giữa các bên."
+            }
+          ]
+        },
+        {
+          "id": "hanh-vi-nghiem-cam",
+          "title": "3. Các hành vi bị nghiêm cấm",
+          "items": [
+            {
+              "title": "Gian lận kỹ thuật",
+              "content": "Tuyệt đối cấm can thiệp đồng hồ odo, tráo đổi phụ tùng linh kiện máy móc hoặc làm giả tem kiểm định an toàn."
+            },
+            {
+              "title": "Giao dịch ngầm",
+              "content": "Lợi dụng thông tin trên sàn để liên hệ thỏa thuận ngoài nhằm trốn phí hoặc trốn tránh bảo hiểm rủi ro."
+            },
+            {
+              "title": "Phá hoại hệ thống",
+              "content": "Nghiêm cấm phát tán mã độc, tấn công từ chối dịch vụ hoặc thu thập dữ liệu trái phép (scraping/crawling)."
+            }
+          ]
+        },
+        {
+          "id": "gioi-han-trach-nhiem",
+          "title": "4. Giới hạn trách nhiệm pháp lý",
+          "items": [
+            {
+              "title": "Tai nạn lao động công trường",
+              "content": "DP Rental không chịu trách nhiệm đối với các rủi ro tai nạn lao động phát sinh do vi phạm quy trình vận hành của Bên thuê."
+            },
+            {
+              "title": "Gián đoạn mạng viễn thông",
+              "content": "DP Rental nỗ lực duy trì vận hành ổn định 99.9%, nhưng được miễn trừ khi xảy ra sự cố cáp quang quốc tế hoặc thiên tai."
+            }
+          ]
+        },
+        {
+          "id": "luat-ap-dung",
+          "title": "5. Luật điều chỉnh & Giải quyết tranh chấp",
+          "items": [
+            {
+              "title": "Luật áp dụng",
+              "content": "Điều khoản này được điều chỉnh và giải thích hoàn toàn theo quy định của pháp luật nước Cộng hòa Xã hội Chủ nghĩa Việt Nam."
+            }
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "navLabel": "Chính sách bảo mật",
+      "metaTitle": "Chính sách bảo mật",
+      "metaDescription": "Cam kết bảo vệ dữ liệu cá nhân, thông tin công trình và lịch sử giao dịch theo Nghị định 13/2023/NĐ-CP trên DP Rental.",
+      "title": "Chính sách bảo mật",
+      "lastUpdated": "ngày 20 tháng 11 năm 2026",
+      "shortDescription": "Cam kết bảo vệ dữ liệu cá nhân, thông tin công trình và lịch sử giao dịch theo Nghị định 13/2023/NĐ-CP.",
+      "introParagraph": "Chính sách này giải thích cách DP UNITY ('chúng tôi' hoặc 'DP Rental') thu thập, sử dụng và bảo vệ thông tin cá nhân của bạn khi sử dụng nền tảng cho thuê thiết bị công trường.",
+      "coreHighlights": [
+        {
+          "title": "Bảo mật dữ liệu công trình",
+          "description": "Vị trí thi công, hồ sơ thiết bị và giá trị hợp đồng được mã hóa an toàn, chỉ chia sẻ cho đối tác cung ứng được chỉ định."
+        },
+        {
+          "title": "Tuyệt đối không kinh doanh thông tin",
+          "description": "DP Rental cam kết không bán, không thương mại hóa dữ liệu cá nhân của người dùng cho bất kỳ bên thứ ba nào."
+        },
+        {
+          "title": "Mục đích sử dụng minh bạch",
+          "description": "Dữ liệu chỉ phục vụ mục đích xác thực danh tính, điều phối giao nhận thiết bị và thực hiện thanh toán ký quỹ an toàn."
+        },
+        {
+          "title": "Quyền kiểm soát thuộc về bạn",
+          "description": "Bạn có quyền tra cứu, cập nhật hoặc yêu cầu xóa dữ liệu cá nhân khi hoàn thành toàn bộ nghĩa vụ tài chính."
+        }
+      ],
+      "sections": [
+        {
+          "id": "thong-tin-thu-thap",
+          "title": "1. Thông tin chúng tôi thu thập",
+          "items": [
+            {
+              "title": "Thông tin tài khoản & danh tính",
+              "content": "Họ tên, số điện thoại, email, số CCCD hoặc Giấy chứng nhận đăng ký doanh nghiệp phục vụ xác minh danh tính (KYC)."
+            },
+            {
+              "title": "Dữ liệu giao dịch & hiện trường",
+              "content": "Địa chỉ công trường tiếp nhận máy móc, lịch sử đơn thuê, biên bản bàn giao hình ảnh thiết bị trước và sau thuê."
+            },
+            {
+              "title": "Dữ liệu kỹ thuật & thiết bị truy cập",
+              "content": "Địa chỉ IP, loại thiết bị, trình duyệt và nhật ký hệ thống nhằm phòng ngừa tấn công mạng và gian lận thanh toán."
+            }
+          ]
+        },
+        {
+          "id": "muc-dich-su-dung",
+          "title": "2. Mục đích sử dụng dữ liệu",
+          "items": [
+            {
+              "title": "Vận hành giao dịch thuê",
+              "content": "Tạo lập hợp đồng thuê điện tử, điều phối phương tiện giao nhận và thực hiện cơ chế ký quỹ hoàn cọc tự động."
+            },
+            {
+              "title": "Hỗ trợ kỹ thuật & giải quyết sự cố",
+              "content": "Liên lạc kịp thời khi máy gặp trục trặc kỹ thuật hoặc khi phát sinh bất đồng về hư hỏng ngoài công trình."
+            },
+            {
+              "title": "Tuân thủ nghĩa vụ pháp luật",
+              "content": "Lưu trữ chứng từ kế toán, phát hành hóa đơn giá trị gia tăng (VAT) theo quy định của cơ quan Thuế."
+            }
+          ]
+        },
+        {
+          "id": "chia-se-thong-tin",
+          "title": "3. Chia sẻ thông tin có kiểm soát",
+          "items": [
+            {
+              "title": "Đối tác cung ứng trực tiếp",
+              "content": "Chia sẻ số điện thoại và địa chỉ công trình cho bên cung ứng máy móc để tài xế vận chuyển giao nhận thiết bị đúng hẹn."
+            },
+            {
+              "title": "Cổng thanh toán trung gian",
+              "content": "Truyền dữ liệu mã đơn và số tiền cần thanh toán sang cổng thanh toán ngân hàng được Ngân hàng Nhà nước cấp phép."
+            },
+            {
+              "title": "Cơ quan bảo vệ pháp luật",
+              "content": "Chỉ cung cấp khi có yêu cầu bằng văn bản chính thức từ cơ quan công an hoặc viện kiểm sát theo đúng trình tự pháp luật."
+            }
+          ]
+        },
+        {
+          "id": "bien-phap-bao-ve",
+          "title": "4. Lưu trữ & Biện pháp bảo vệ",
+          "items": [
+            {
+              "title": "Mã hóa tiêu chuẩn cao",
+              "content": "Dữ liệu đường truyền được bảo vệ bằng giao thức SSL/TLS; cơ sở dữ liệu tĩnh được mã hóa theo chuẩn AES-256."
+            },
+            {
+              "title": "Phân quyền truy cập nghiêm ngặt",
+              "content": "Chỉ nhân sự phụ trách trực tiếp đơn hàng mới được quyền truy cập thông tin khách hàng."
+            }
+          ]
+        },
+        {
+          "id": "quyen-nguoi-dung",
+          "title": "5. Quyền của bạn & Liên hệ bảo mật",
+          "items": [
+            {
+              "title": "Tra cứu & Điều chỉnh",
+              "content": "Bạn có thể xem và chỉnh sửa thông tin cá nhân bất cứ lúc nào trong mục Hồ sơ tài khoản."
+            },
+            {
+              "title": "Yêu cầu xóa dữ liệu",
+              "content": "Gửi yêu cầu đóng tài khoản và xóa dữ liệu qua email hotro@dprental.vn sau khi đã hoàn tất trả máy và quyết toán cọc."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

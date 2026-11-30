@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "title": "Notifications"
+  },
+  "categories": {
+    "all": "All categories",
+    "ORDER": "Orders",
+    "PAYMENT": "Payments",
+    "HANDOVER": "Handover",
+    "RETURN": "Equipment Return"
+  },
+  "severities": {
+    "INFO": "Info",
+    "SUCCESS": "Success",
+    "WARNING": "Warning",
+    "ERROR": "Error"
+  },
+  "statuses": {
+    "all": "All",
+    "unread": "Unread"
+  },
+  "dropdown": {
+    "ariaLabel": "Notifications",
+    "ariaLabelUnread": "Notifications ({count} unread)",
+    "title": "Notifications",
+    "newCount": "{count} new",
+    "markAllReadTitle": "Mark all as read",
+    "markAllReadShort": "Read all",
+    "closeAria": "Close notifications",
+    "loadingAria": "Loading notifications",
+    "loadError": "Unable to load notifications.",
+    "retry": "Retry",
+    "unreadTitle": "Unread",
+    "empty": "You have no notifications yet",
+    "loginPrompt": "Please sign in to view your activity",
+    "login": "Sign in",
+    "register": "Sign up",
+    "viewAll": "View all notifications"
+  },
+  "inbox": {
+    "title": "Notification Inbox",
+    "description": "Track all rental order, payment, handover, and system updates.",
+    "markAllRead": "Mark all as read",
+    "markReadError": "Unable to mark notification as read.",
+    "markAllReadSuccess": "All notifications marked as read.",
+    "markAllReadError": "Unable to mark all notifications as read.",
+    "unreadBadge": "Unread",
+    "loadingAria": "Loading notifications",
+    "loadErrorTitle": "Unable to load notifications",
+    "loadErrorDescription": "An error occurred while connecting to the notification server.",
+    "retry": "Retry",
+    "emptyTitle": "No notifications",
+    "emptyFiltered": "No notifications match the current filters.",
+    "emptyDefault": "Your notification inbox is empty.",
+    "paginationSummary": "Page {page} / {totalPages} ({totalCount} notifications)",
+    "prevPage": "Previous",
+    "nextPage": "Next"
+  }
+}

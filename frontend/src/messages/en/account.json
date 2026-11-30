@@ -1,0 +1,420 @@
+{
+  "page": {
+    "title": "My Account"
+  },
+  "breadcrumb": {
+    "home": "Home",
+    "myAccount": "My Account"
+  },
+  "common": {
+    "notUpdated": "Not updated",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "saveChanges": "Save changes",
+    "edit": "Edit",
+    "delete": "Delete",
+    "default": "Default",
+    "setDefault": "Set as default",
+    "retry": "Retry",
+    "retrying": "Retrying...",
+    "close": "Close",
+    "update": "Update",
+    "updating": "Updating..."
+  },
+  "sidebar": {
+    "navAriaLabel": "Account management",
+    "updatePhoto": "Update photo",
+    "goToProfileToUpdatePhoto": "Go to account information to update photo",
+    "menu": {
+      "profile": "Account Information",
+      "security": "Security",
+      "addresses": "Address Book",
+      "bankAccounts": "Bank Accounts",
+      "reviews": "My Reviews"
+    }
+  },
+  "profile": {
+    "title": "Personal Information",
+    "description": "Update editable fields in your user profile.",
+    "missingNoticeAriaLabel": "Profile completion notice",
+    "missingNotice": "To rent equipment or register an organization, please add <bold>{fields}</bold> and save your information.",
+    "missingFields": {
+      "citizenId": "Citizen ID",
+      "dateOfBirth": "date of birth",
+      "phoneNumber": "phone number"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email",
+      "phoneNumber": "Phone number",
+      "dateOfBirth": "Date of birth",
+      "citizenId": "Citizen ID"
+    },
+    "citizenId": {
+      "loadingAriaLabel": "Loading Citizen ID",
+      "hideAriaLabel": "Hide Citizen ID",
+      "showAriaLabel": "Show Citizen ID",
+      "sessionExpiredError": "Your session has expired. Please sign in again.",
+      "revealError": "Unable to view Citizen ID. Please try again."
+    }
+  },
+  "security": {
+    "title": "Security",
+    "description": "Manage your password and sign-in methods.",
+    "password": {
+      "title": "Password",
+      "description": "Update your sign-in password.",
+      "changeButton": "Change password",
+      "dialogTitle": "Change password",
+      "dialogDescription": "Update the sign-in password for your current account.",
+      "currentPasswordLabel": "Current password",
+      "currentPasswordPlaceholder": "Enter current password",
+      "newPasswordLabel": "New password",
+      "newPasswordPlaceholder": "At least 8 characters",
+      "confirmPasswordLabel": "Confirm new password",
+      "confirmPasswordPlaceholder": "Re-enter new password"
+    },
+    "google": {
+      "connected": "Connected",
+      "linkedAt": "{email} · Linked on {date}",
+      "unlink": "Unlink",
+      "unlinking": "Unlinking...",
+      "linkDescription": "Link your account to sign in with Google.",
+      "link": "Link Google",
+      "linking": "Linking...",
+      "linkSuccess": "Google account linked.",
+      "unlinkSuccess": "Google account unlinked.",
+      "unlinkError": "Unable to unlink Google account.",
+      "unlinkDialogTitle": "Unlink Google?",
+      "unlinkDialogDescription": "After unlinking, you will not be able to use this Google account to sign in until you link it again."
+    }
+  },
+  "addresses": {
+    "title": "Delivery Addresses",
+    "description": "Save delivery locations for quick selection at checkout.",
+    "addButton": "Add address",
+    "loadErrorFallback": "Unable to load address book.",
+    "loadErrorTitle": "Unable to load address book",
+    "loadErrorDescription": "Your addresses are temporarily unavailable. Please try again.",
+    "emptyTitle": "You have no delivery addresses yet",
+    "emptyDescription": "Add an address using the button above for quick selection when renting equipment.",
+    "setDefaultSuccess": "Set as default address.",
+    "setDefaultError": "Unable to set default address.",
+    "setDefaultAriaLabel": "Set {name}'s address as default",
+    "editAriaLabel": "Edit {name}'s address",
+    "deleteAriaLabel": "Delete {name}'s address",
+    "fields": {
+      "recipientName": "Recipient name",
+      "recipientPhone": "Phone number",
+      "recipientPhonePlaceholder": "0xxxxxxxxx or +84xxxxxxxxx",
+      "ward": "Ward / Commune",
+      "wardPlaceholder": "Select ward / commune",
+      "addressDetail": "Detailed address",
+      "addressDetailPlaceholder": "House number, street, ward..."
+    },
+    "create": {
+      "title": "Add delivery address",
+      "description": "This information will be used when you select a saved address at checkout.",
+      "setDefaultLabel": "Set as default address",
+      "firstAddressHint": "Your first address will be set as the default.",
+      "submit": "Save address",
+      "success": "Address added.",
+      "successDefault": "Default address added.",
+      "defaultFailed": "Address added, but could not be set as default. You can retry from the list.",
+      "error": "Unable to add address."
+    },
+    "edit": {
+      "title": "Edit delivery address",
+      "description": "Update your saved address for use at checkout.",
+      "success": "Address updated.",
+      "error": "Unable to update address."
+    },
+    "delete": {
+      "title": "Delete delivery address?",
+      "description": "This address will be removed from your address book.",
+      "confirmLabel": "Delete address",
+      "success": "Address deleted.",
+      "error": "Unable to delete address."
+    }
+  },
+  "bankAccounts": {
+    "title": "Bank Accounts",
+    "description": "Save bank accounts to receive deposit refunds when renting equipment.",
+    "addButton": "Add account",
+    "bankFallback": "BANK",
+    "loadErrorFallback": "Unable to load bank accounts.",
+    "loadErrorTitle": "Unable to load bank accounts",
+    "loadErrorDescription": "Your bank accounts are temporarily unavailable. Please try again.",
+    "emptyTitle": "You have no bank accounts yet",
+    "emptyDescription": "Add a bank account using the button above to receive automatic deposit refunds when renting equipment.",
+    "setDefaultSuccess": "Set as default account.",
+    "setDefaultError": "Unable to set as default account.",
+    "editAriaLabel": "Edit account {accountNumber}",
+    "setDefaultAriaLabel": "Set account {accountNumber} as default",
+    "deleteAriaLabel": "Delete account {accountNumber}",
+    "fields": {
+      "bankCode": "Bank code",
+      "bankCodePlaceholder": "e.g., VCB, MB, TCB...",
+      "accountNumber": "Account number",
+      "accountNumberPlaceholder": "Enter 6–20 digits",
+      "accountHolderName": "Account holder name",
+      "accountHolderNamePlaceholder": "e.g., NGUYEN VAN A"
+    },
+    "create": {
+      "title": "Add bank account",
+      "description": "This account is used to receive deposit refunds when you rent equipment.",
+      "setDefaultLabel": "Set as default account",
+      "submit": "Add account",
+      "success": "Bank account added.",
+      "error": "Unable to add bank account."
+    },
+    "edit": {
+      "title": "Edit bank account",
+      "description": "Edit bank account details in your saved accounts.",
+      "success": "Bank account updated.",
+      "error": "Unable to update bank account."
+    },
+    "delete": {
+      "title": "Delete bank account?",
+      "description": "Account {account} will be removed from your saved accounts. Existing orders will retain the account saved when placed.",
+      "descriptionFallback": "This account will be removed from your saved accounts. Existing orders will retain the account saved when placed.",
+      "confirmLabel": "Delete account",
+      "success": "Bank account deleted.",
+      "error": "Unable to delete bank account."
+    }
+  },
+  "reviews": {
+    "title": "My Reviews & Reputation",
+    "description": "Manage equipment reviews you've submitted and track your renter reputation score.",
+    "reputationLabel": "Renter reputation:",
+    "activeAccount": "Active account",
+    "reputationFromPartners": "Based on {count} partner reviews",
+    "writtenReviewsCount": "{count} equipment reviews written",
+    "filterAriaLabel": "Review categories",
+    "tabs": {
+      "written": "Reviewed ({count})",
+      "pending": "Pending ({count})"
+    },
+    "pagination": {
+      "ariaLabel": "My reviews pagination",
+      "previousAriaLabel": "Previous page",
+      "previous": "Previous",
+      "pageOf": "Page {page} / {total}",
+      "nextAriaLabel": "Next page",
+      "next": "Next"
+    },
+    "emptyWritten": {
+      "title": "You haven't written any reviews yet",
+      "description": "After completing a rental order, you can share your experience and rate the equipment here.",
+      "viewPending": "View {count} pending reviews",
+      "viewOrders": "View rental history"
+    },
+    "pendingItem": {
+      "fallbackName": "Order #{orderCode} equipment",
+      "details": "Details",
+      "orderCode": "Order ID: #{orderCode}",
+      "completed": "Completed {time}",
+      "writeReview": "Write review",
+      "rentedEquipmentFallback": "Rented equipment"
+    },
+    "emptyPending": {
+      "title": "No rentals pending review",
+      "description": "You have reviewed all rented equipment or have no newly completed orders."
+    }
+  },
+  "partner": {
+    "page": {
+      "title": "Partner Registration",
+      "breadcrumb": "Partner"
+    },
+    "loading": "Checking application...",
+    "view": {
+      "loadEditError": "Unable to load application for editing. Please try again.",
+      "loadStatusError": "Unable to check application status. Please try again.",
+      "incompleteTitle": "Complete your profile before registering an organization",
+      "incompleteAction": "Complete profile",
+      "incompleteWithFields": "Please provide: {fields}.",
+      "incompleteDefault": "Please complete your personal profile information to continue.",
+      "checkingHeading": "Checking application",
+      "loadErrorHeading": "Unable to load application",
+      "checkingButton": "Checking..."
+    },
+    "status": {
+      "progressAriaLabel": "Application review progress",
+      "progressSteps": {
+        "businessProfile": "Business profile",
+        "underReview": "Under review",
+        "supplierActivated": "Supplier active"
+      },
+      "infoTitle": "Application Details",
+      "applicationId": "Application ID",
+      "copyIdAriaLabel": "Copy full application ID",
+      "copySuccess": "Application ID copied.",
+      "copyError": "Unable to copy. You can select and copy the full ID from the application details.",
+      "submittedDate": "Submitted date",
+      "statusLabel": "Status",
+      "rejectionReason": "Rejection reason",
+      "missingRequirementsTitle": "Missing information required:",
+      "sessionRefreshError": "Your session needs to be refreshed. Please sign in again.",
+      "actions": {
+        "continueDraft": "Continue completing application",
+        "editAndResubmit": "Edit and resubmit application",
+        "updatingPermissions": "Updating permissions...",
+        "enterPortal": "Go to management portal",
+        "refreshAndEnterPortal": "Refresh permissions and enter portal",
+        "contactSupport": "Contact support",
+        "checking": "Checking...",
+        "checkStatusAgain": "Check status again"
+      },
+      "states": {
+        "draft": {
+          "label": "Draft",
+          "title": "Application draft",
+          "subtitle": "Your application has not been submitted yet",
+          "description": "You have saved a draft of your business application. Please complete the missing information and submit it for review to activate your supplier account."
+        },
+        "pending": {
+          "label": "Under review",
+          "title": "Application submitted",
+          "subtitle": "Your application is under review",
+          "description": "DPU Rental will verify your business information and business license before activating your supplier account."
+        },
+        "active": {
+          "label": "Approved",
+          "title": "Application approved",
+          "subtitle": "Your organization has been activated",
+          "description": "You can continue using your approved supplier account."
+        },
+        "activeNeedsRefresh": {
+          "label": "Approved",
+          "title": "Application approved successfully!",
+          "subtitle": "Your organization has been activated",
+          "description": "Your organization has been approved. Please refresh your session to update your organization management permissions."
+        },
+        "rejected": {
+          "label": "Rejected",
+          "title": "Application rejected",
+          "subtitle": "Please edit your information and resubmit",
+          "description": "You can update and resubmit your current application for review."
+        },
+        "suspended": {
+          "label": "Suspended",
+          "title": "Organization suspended",
+          "subtitle": "Please contact support for assistance",
+          "description": "Your organization profile is still saved. Contact support to learn the reason and next steps."
+        },
+        "unknown": {
+          "label": "Unknown status",
+          "title": "Unable to display application status",
+          "subtitle": "Please check your status again or contact support",
+          "description": "Your application exists. The system needs to confirm its status before you continue."
+        }
+      }
+    },
+    "registration": {
+      "steps": {
+        "business": {
+          "title": "Business Information",
+          "description": "Provide basic information about your business."
+        },
+        "legal": {
+          "title": "Legal Information",
+          "description": "This information is used to verify your business before listing equipment."
+        },
+        "contact": {
+          "title": "Address & Contact",
+          "heading": "Address & Contact Information",
+          "description": "This helps DPU Rental and customers contact your business when needed."
+        },
+        "confirmation": {
+          "title": "Confirmation",
+          "heading": "Confirm Information",
+          "description": "Review your details before submitting your application for approval."
+        }
+      },
+      "uploadedLicenseFileName": "Uploaded business license",
+      "draftNameRequired": "Please enter a business name to save a draft.",
+      "draftSaveSuccess": "Application draft saved successfully!",
+      "missingRequirementsTitle": "Missing information required for submission:",
+      "genericError": "An error occurred. Please try again.",
+      "actions": {
+        "back": "Back",
+        "cancelEdit": "Cancel editing",
+        "saveDraft": "Save draft",
+        "continue": "Continue",
+        "submitting": "Submitting application...",
+        "submit": "Submit for review"
+      }
+    },
+    "businessStep": {
+      "logoHeading": "Business Logo",
+      "logoHint": "JPG, PNG, or WEBP. Optional.",
+      "removeLogo": "Remove logo",
+      "nameLabel": "Business name",
+      "namePlaceholder": "e.g., ABC Equipment Co., Ltd.",
+      "taxCodeLabel": "Tax code",
+      "taxCodePlaceholder": "0312345678 or 0312345678-001",
+      "establishedDateLabel": "Established date",
+      "websiteLabel": "Website",
+      "descriptionLabel": "Business description",
+      "descriptionPlaceholder": "Briefly describe your business, industry, and the types of equipment you provide...",
+      "errors": {
+        "invalidLogoFormat": "Logo only supports JPG, PNG, or WEBP images.",
+        "invalidLogoMediaId": "Did not receive a valid logo image ID.",
+        "logoNotReady": "Logo image is not ready yet. Please try again later."
+      }
+    },
+    "legalStep": {
+      "licenseHeading": "Business License",
+      "licenseNumberLabel": "Business license number",
+      "licenseNumberPlaceholder": "e.g., GP-123456",
+      "issuedDateLabel": "Issue date",
+      "issuedPlaceLabel": "Issued by",
+      "issuedPlacePlaceholder": "Enter the business license issuing authority",
+      "representativeHeading": "Legal Representative",
+      "representativeNameLabel": "Representative full name",
+      "representativeNamePlaceholder": "Nguyen Van A",
+      "citizenIdLabel": "Citizen ID",
+      "citizenIdPlaceholder": "Enter 12 digits",
+      "verificationDocumentHeading": "Verification Documents",
+      "uploadLicenseLabel": "Upload business license",
+      "errors": {
+        "invalidLicenseMediaId": "Did not receive a valid business license document ID.",
+        "documentNotReady": "Document is not ready yet. Please try again later."
+      }
+    },
+    "contactStep": {
+      "contactHeading": "Contact Information",
+      "contactEmailLabel": "Contact email",
+      "contactPhoneLabel": "Phone number",
+      "addressHeading": "Business Address",
+      "addressDetailLabel": "Detailed address",
+      "addressDetailPlaceholder": "House number, street name, neighborhood..."
+    },
+    "confirmation": {
+      "businessCardTitle": "Business Information",
+      "logoAlt": "Business logo",
+      "logoFallback": "CO",
+      "supplierBadge": "Equipment Supplier",
+      "taxCode": "Tax code",
+      "establishedDate": "Established date",
+      "website": "Website",
+      "description": "Description",
+      "legalCardTitle": "Legal Information",
+      "representative": "Legal representative",
+      "citizenId": "Citizen ID",
+      "useAccountCitizenId": "Use account's Citizen ID",
+      "licenseNumber": "Business license number",
+      "issuedDate": "Issue date",
+      "issuedPlace": "Issued by",
+      "uploaded": "Uploaded",
+      "contactCardTitle": "Address & Contact",
+      "email": "Email",
+      "phone": "Phone number",
+      "address": "Address",
+      "confirmLabel": "I confirm that the above information is accurate and take responsibility for the information provided.",
+      "confirmHint": "After submission, your application will be reviewed by DPU Rental before your business can list equipment for rent."
+    }
+  }
+}

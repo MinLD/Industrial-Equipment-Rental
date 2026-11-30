@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "title": "Giỏ hàng"
+  },
+  "breadcrumb": {
+    "navLabel": "Đường dẫn giỏ hàng",
+    "home": "Trang chủ",
+    "current": "Giỏ hàng"
+  },
+  "trigger": {
+    "ariaLabel": "Giỏ hàng, {count} sản phẩm",
+    "heading": "Giỏ hàng của bạn",
+    "loading": "Đang tải giỏ hàng...",
+    "empty": "Giỏ hàng của bạn đang rỗng",
+    "itemMeta": "{quantity} thiết bị · {start} → {end}",
+    "removeAria": "Xóa {name}",
+    "moreItems": "Và {count} thiết bị khác",
+    "viewCart": "Xem giỏ hàng"
+  },
+  "page": {
+    "loading": "Đang tải giỏ hàng...",
+    "loadErrorTitle": "Không thể tải giỏ hàng",
+    "loadErrorDescription": "Giỏ hàng đang tạm thời không hiển thị. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "emptyTitle": "Giỏ hàng của bạn đang rỗng!",
+    "emptyDescription": "Hãy chọn thiết bị phù hợp và thêm vào giỏ hàng để lên kế hoạch thuê.",
+    "browseEquipment": "Xem thiết bị cho thuê",
+    "heading": "Giỏ hàng của bạn",
+    "selectAll": "Chọn tất cả ({count} mục)",
+    "clearAll": "Xóa toàn bộ",
+    "multiSupplierTitle": "Lưu ý về quy trình đặt thuê theo từng nhà cung cấp:",
+    "multiSupplierBody": "Mỗi đơn hàng được xử lý và điều phối trực tiếp bởi một nhà cung cấp/kho máy. Giỏ hàng của bạn đã được tự động phân nhóm theo nhà cung cấp. Vui lòng kiểm tra và tiến hành đặt thuê từng nhóm máy bên dưới.",
+    "supplierFallback": "Nhà cung cấp #{id}",
+    "supplierUnspecified": "Nhà cung cấp chưa xác định",
+    "selectGroupAria": "Chọn tất cả của {supplier}",
+    "groupItemsCount": "{count} thiết bị",
+    "warehousePrefix": "Kho: {warehouse}",
+    "selectedValidCount": "Đã chọn {selected}/{total} mục hợp lệ",
+    "columns": {
+      "equipment": "Thiết bị",
+      "quantity": "Số lượng",
+      "rentalPeriod": "Thời gian thuê",
+      "subtotal": "Tạm tính"
+    },
+    "unpricedNotice": "* Một số thiết bị chưa có giá thuê tạm tính.",
+    "approvalNotice": "Nhà cung cấp sẽ duyệt đơn trong tối đa 24 giờ sau thanh toán.",
+    "groupSubtotal": "Tạm tính nhóm này:",
+    "checkoutGroup": "Đặt thuê nhóm này ({count})",
+    "continueBrowsing": "Tiếp tục chọn thêm thiết bị"
+  },
+  "row": {
+    "selectAria": "Chọn {name}",
+    "ratePerDay": "{rate} / ngày",
+    "durationAndDates": "{days} ngày · {start} - {end}",
+    "pendingSync": "Chưa đồng bộ vào tài khoản",
+    "statusReadOnly": "Thiết bị không còn khả dụng hoặc thuộc sở hữu của bạn.",
+    "statusInsufficientQuantity": "Không đủ số lượng thiết bị khả dụng trong khoảng ngày này.",
+    "statusDatePassed": "Khoảng ngày thuê đã quá hạn. Vui lòng chọn lại ngày.",
+    "statusDisabled": "Thiết bị tạm ngưng cho thuê hoặc đã bị khóa.",
+    "statusOther": "Thiết bị cần được kiểm tra lại tình trạng thuê.",
+    "statusLeadTime": "Ngày bắt đầu thuê cần cách hôm nay ít nhất 3 ngày để vận chuyển. Vui lòng chọn lại ngày.",
+    "quantityMobileLabel": "Số lượng",
+    "decreaseQuantityAria": "Giảm số lượng {name}",
+    "quantityInputAria": "Số lượng {name}",
+    "increaseQuantityAria": "Tăng số lượng {name}",
+    "fromDate": "Từ ngày",
+    "startDateAria": "Ngày bắt đầu {name}",
+    "toDate": "Đến ngày",
+    "endDateAria": "Ngày kết thúc {name}",
+    "inlineDatePassed": "* Ngày thuê đã quá hạn. Vui lòng chọn lại ngày mới.",
+    "inlineLeadTime": "* Cần tối thiểu 3 ngày chuẩn bị vận chuyển.",
+    "removeAria": "Xóa {name} khỏi giỏ",
+    "notSelected": "Chưa chọn"
+  },
+  "provider": {
+    "updateError": "Không cập nhật được giỏ hàng. Vui lòng thử lại.",
+    "syncTransferError": "Không thể chuyển mục này vào giỏ tài khoản.",
+    "syncNotSyncedError": "Chưa thể đồng bộ vào giỏ tài khoản.",
+    "syncPartialFailure": "{count} thiết bị chưa đồng bộ được. {reason}",
+    "onlyAvailableError": "Chỉ còn {available} thiết bị cho khoảng ngày này.",
+    "addedSuccess": "Đã thêm thiết bị vào giỏ hàng.",
+    "validationInvalidQuantity": "Số lượng thiết bị không hợp lệ.",
+    "validationLeadTime": "Ngày bắt đầu thuê phải cách hôm nay ít nhất 3 ngày (thời gian chuẩn bị và vận chuyển thiết bị).",
+    "validationMaxStart": "Ngày bắt đầu thuê không được quá 6 tháng tới.",
+    "validationInvalidDuration": "Thời gian thuê phải từ 1 đến 365 ngày."
+  }
+}

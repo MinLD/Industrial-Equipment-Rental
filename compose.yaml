@@ -1,0 +1,1509 @@
+name: dprental
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?Set POSTGRES_IMAGE in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+    - postgres-data:/var/lib/postgresql/data
+    command:
+    - postgres
+    - -c
+    - shared_buffers=128MB
+    - -c
+    - max_connections=200
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d postgres
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  db-init:
+    image: ${POSTGRES_IMAGE:?Set POSTGRES_IMAGE in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ANALYTICS_DB_PASSWORD: ${ANALYTICS_DB_PASSWORD:?Set ANALYTICS_DB_PASSWORD in .env}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env}
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?Set CATALOG_DB_PASSWORD in .env}
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?Set INVENTORY_DB_PASSWORD in .env}
+      MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD:?Set MEDIA_DB_PASSWORD in .env}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Set NOTIFICATION_DB_PASSWORD in .env}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD in .env}
+      RECOMMENDATION_DB_PASSWORD: ${RECOMMENDATION_DB_PASSWORD:?Set RECOMMENDATION_DB_PASSWORD in .env}
+      RENTAL_DB_PASSWORD: ${RENTAL_DB_PASSWORD:?Set RENTAL_DB_PASSWORD in .env}
+      REVIEW_DB_PASSWORD: ${REVIEW_DB_PASSWORD:?Set REVIEW_DB_PASSWORD in .env}
+      INTEGRITY_DB_PASSWORD: ${INTEGRITY_DB_PASSWORD:?Set INTEGRITY_DB_PASSWORD in .env}
+    volumes:
+    - ./deploy/provision-databases.sh:/provision.sh:ro
+    entrypoint:
+    - sh
+    - /provision.sh
+    depends_on:
+      postgres:
+        condition: service_healthy
+  valkey:
+    image: ${VALKEY_IMAGE:?Set VALKEY_IMAGE in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env}
+    command:
+    - sh
+    - -ec
+    - exec valkey-server --requirepass "$$VALKEY_PASSWORD" --appendonly yes --maxmemory 96mb --maxmemory-policy noeviction
+    volumes:
+    - valkey-data:/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - VALKEYCLI_AUTH="$$VALKEY_PASSWORD" valkey-cli ping | grep -q PONG
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  kafka:
+    image: ${KAFKA_IMAGE:?Set KAFKA_IMAGE in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      KAFKA_NODE_ID: '1'
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: '1'
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: '1'
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: '0'
+      KAFKA_NUM_PARTITIONS: '1'
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx384m
+      KAFKA_LOG_RETENTION_HOURS: '168'
+      KAFKA_LOG_RETENTION_BYTES: '67108864'
+      KAFKA_LOG_SEGMENT_BYTES: '16777216'
+    volumes:
+    - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null
+      interval: 60s
+      timeout: 15s
+      start_period: 60s
+      retries: 5
+  minio:
+    image: ${MINIO_IMAGE:?Set MINIO_IMAGE in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    command:
+    - server
+    - /data
+    - --console-address
+    - :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+      MINIO_API_CORS_ALLOW_ORIGIN: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+    volumes:
+    - minio-data:/data
+    healthcheck:
+      test:
+      - CMD
+      - mc
+      - ready
+      - local
+      interval: 15s
+      timeout: 5s
+      retries: 12
+  minio-init:
+    image: ${MINIO_IMAGE:?Set MINIO_IMAGE in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    entrypoint:
+    - sh
+    - -ec
+    - mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; mc mb --ignore-existing local/dprental-media; mc anonymous
+      set none local/dprental-media
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+    depends_on:
+      minio:
+        condition: service_healthy
+  meilisearch:
+    image: ${MEILI_IMAGE:?Set MEILI_IMAGE in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?Set MEILI_MASTER_KEY in .env}
+      MEILI_NO_ANALYTICS: 'true'
+      MEILI_MAX_INDEXING_MEMORY: 128Mb
+      MEILI_MAX_INDEXING_THREADS: '1'
+    volumes:
+    - meili-data:/meili_data
+  analytics-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-analytics:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=analytics;Username=analytics;Password=${ANALYTICS_DB_PASSWORD:?Set ANALYTICS_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Kafka__ProofPublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
+      Kafka__ProofEnvironment: production
+      AnalyticsHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+    build:
+      context: ./backend/AnalyticsService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: AnalyticsService/src/Api/AnalyticsService.Api.csproj
+        DLL: AnalyticsService.Api.dll
+        DOMAIN_PROJECT: AnalyticsService/src/Domain/AnalyticsService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+  analytics-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-analytics-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/AnalyticsService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: AnalyticsService/src/Api/AnalyticsService.Api.csproj
+        DLL: AnalyticsService.Api.dll
+        DOMAIN_PROJECT: AnalyticsService/src/Domain/AnalyticsService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=analytics;Username=analytics;Password=${ANALYTICS_DB_PASSWORD:?Set ANALYTICS_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Kafka__ProofPublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
+      Kafka__ProofEnvironment: production
+      AnalyticsHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      MIGRATION_CONTEXT: AnalyticsServiceDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  auth-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-auth:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=auth;Username=auth;Password=${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env};Maximum
+        Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Auth__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Auth__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Auth__Jwt__ActiveKeyId: ${AUTH_JWT_KEY_ID:?Set AUTH_JWT_KEY_ID in .env}
+      Auth__Jwt__Keys__0__KeyId: ${AUTH_JWT_KEY_ID:?Set AUTH_JWT_KEY_ID in .env}
+      Auth__Jwt__Keys__0__PrivateKeyPem: /run/secrets/auth_jwt_private
+      Auth__Jwt__Keys__0__PublicKeyPem: /run/secrets/auth_jwt_public
+      Auth__Jwt__AccessTokenLifetimeMinutes: '15'
+      Auth__AdminBootstrap__CreationKey: ${AUTH_ADMIN_BOOTSTRAP_CREATION_KEY:?Set AUTH_ADMIN_BOOTSTRAP_CREATION_KEY in .env}
+      Auth__Firebase__Enabled: ${FIREBASE_ENABLED:?Set FIREBASE_ENABLED in .env}
+      Auth__Firebase__ProjectId: ${FIREBASE_PROJECT_ID:?Set FIREBASE_PROJECT_ID in .env}
+      Auth__Firebase__CredentialsPath: /run/secrets/firebase_credentials
+      MediaService__InternalBaseUrl: http://media-service:8080
+      MediaService__PublicGatewayUrl: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+    build:
+      context: ./backend/AuthService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: AuthService/src/Api/AuthService.Api.csproj
+        DLL: AuthService.Api.dll
+        DOMAIN_PROJECT: AuthService/src/Domain/AuthService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      valkey:
+        condition: service_healthy
+    secrets:
+    - auth_jwt_private
+    - auth_jwt_public
+    - firebase_credentials
+  auth-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-auth-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/AuthService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: AuthService/src/Api/AuthService.Api.csproj
+        DLL: AuthService.Api.dll
+        DOMAIN_PROJECT: AuthService/src/Domain/AuthService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=auth;Username=auth;Password=${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env};Maximum
+        Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Auth__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Auth__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Auth__Jwt__ActiveKeyId: ${AUTH_JWT_KEY_ID:?Set AUTH_JWT_KEY_ID in .env}
+      Auth__Jwt__Keys__0__KeyId: ${AUTH_JWT_KEY_ID:?Set AUTH_JWT_KEY_ID in .env}
+      Auth__Jwt__Keys__0__PrivateKeyPem: /run/secrets/auth_jwt_private
+      Auth__Jwt__Keys__0__PublicKeyPem: /run/secrets/auth_jwt_public
+      Auth__Jwt__AccessTokenLifetimeMinutes: '15'
+      Auth__AdminBootstrap__CreationKey: ${AUTH_ADMIN_BOOTSTRAP_CREATION_KEY:?Set AUTH_ADMIN_BOOTSTRAP_CREATION_KEY in .env}
+      Auth__Firebase__Enabled: ${FIREBASE_ENABLED:?Set FIREBASE_ENABLED in .env}
+      Auth__Firebase__ProjectId: ${FIREBASE_PROJECT_ID:?Set FIREBASE_PROJECT_ID in .env}
+      Auth__Firebase__CredentialsPath: /run/secrets/firebase_credentials
+      MediaService__InternalBaseUrl: http://media-service:8080
+      MediaService__PublicGatewayUrl: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      MIGRATION_CONTEXT: AuthDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    secrets:
+    - auth_jwt_private
+    - auth_jwt_public
+    - firebase_credentials
+  catalog-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-catalog:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=catalog;Username=catalog;Password=${CATALOG_DB_PASSWORD:?Set CATALOG_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Auth__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Auth__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Auth__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      MediaService__InternalBaseUrl: http://media-service:8080
+      MediaService__PublicGatewayUrl: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      Cors__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+    build:
+      context: ./backend/CatalogService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: CatalogService/src/Api/CatalogService.Api.csproj
+        DLL: CatalogService.Api.dll
+        DOMAIN_PROJECT: CatalogService/src/Domain/CatalogService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+  catalog-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-catalog-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/CatalogService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: CatalogService/src/Api/CatalogService.Api.csproj
+        DLL: CatalogService.Api.dll
+        DOMAIN_PROJECT: CatalogService/src/Domain/CatalogService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=catalog;Username=catalog;Password=${CATALOG_DB_PASSWORD:?Set CATALOG_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Auth__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Auth__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Auth__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      MediaService__InternalBaseUrl: http://media-service:8080
+      MediaService__PublicGatewayUrl: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      Cors__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      MIGRATION_CONTEXT: CatalogServiceDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  gateway:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-gateway:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+      private:
+        ipv4_address: ${GATEWAY_PRIVATE_IP:?Set GATEWAY_PRIVATE_IP in .env}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      Gateway__Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Gateway__Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Gateway__Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Gateway__Security__Cors__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      Gateway__Security__ForwardedHeaders__KnownProxies__0: ${CADDY_PRIVATE_IP:?Set CADDY_PRIVATE_IP in .env}
+      GlobalConfiguration__BaseUrl: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      Routes__0__DownstreamHostAndPorts__0__Host: analytics-service
+      Routes__0__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__0__DownstreamScheme: http
+      Routes__1__DownstreamHostAndPorts__0__Host: analytics-service
+      Routes__1__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__1__DownstreamScheme: ws
+      Routes__2__DownstreamHostAndPorts__0__Host: analytics-service
+      Routes__2__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__2__DownstreamScheme: http
+      Routes__3__DownstreamHostAndPorts__0__Host: analytics-service
+      Routes__3__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__3__DownstreamScheme: http
+      Routes__4__DownstreamHostAndPorts__0__Host: auth-service
+      Routes__4__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__4__DownstreamScheme: http
+      Routes__5__DownstreamHostAndPorts__0__Host: auth-service
+      Routes__5__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__5__DownstreamScheme: http
+      Routes__6__DownstreamHostAndPorts__0__Host: auth-service
+      Routes__6__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__6__DownstreamScheme: http
+      Routes__7__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__7__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__7__DownstreamScheme: http
+      Routes__8__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__8__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__8__DownstreamScheme: http
+      Routes__9__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__9__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__9__DownstreamScheme: http
+      Routes__10__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__10__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__10__DownstreamScheme: http
+      Routes__11__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__11__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__11__DownstreamScheme: http
+      Routes__12__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__12__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__12__DownstreamScheme: http
+      Routes__13__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__13__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__13__DownstreamScheme: http
+      Routes__14__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__14__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__14__DownstreamScheme: http
+      Routes__15__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__15__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__15__DownstreamScheme: http
+      Routes__16__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__16__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__16__DownstreamScheme: http
+      Routes__17__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__17__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__17__DownstreamScheme: http
+      Routes__18__DownstreamHostAndPorts__0__Host: catalog-service
+      Routes__18__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__18__DownstreamScheme: http
+      Routes__19__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__19__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__19__DownstreamScheme: http
+      Routes__20__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__20__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__20__DownstreamScheme: http
+      Routes__21__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__21__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__21__DownstreamScheme: http
+      Routes__22__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__22__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__22__DownstreamScheme: http
+      Routes__23__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__23__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__23__DownstreamScheme: http
+      Routes__24__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__24__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__24__DownstreamScheme: http
+      Routes__25__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__25__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__25__DownstreamScheme: http
+      Routes__26__DownstreamHostAndPorts__0__Host: media-service
+      Routes__26__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__26__DownstreamScheme: http
+      Routes__27__DownstreamHostAndPorts__0__Host: media-service
+      Routes__27__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__27__DownstreamScheme: http
+      Routes__28__DownstreamHostAndPorts__0__Host: media-service
+      Routes__28__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__28__DownstreamScheme: http
+      Routes__29__DownstreamHostAndPorts__0__Host: notification-service
+      Routes__29__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__29__DownstreamScheme: http
+      Routes__30__DownstreamHostAndPorts__0__Host: notification-service
+      Routes__30__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__30__DownstreamScheme: http
+      Routes__31__DownstreamHostAndPorts__0__Host: notification-service
+      Routes__31__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__31__DownstreamScheme: ws
+      Routes__32__DownstreamHostAndPorts__0__Host: notification-service
+      Routes__32__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__32__DownstreamScheme: http
+      Routes__33__DownstreamHostAndPorts__0__Host: notification-service
+      Routes__33__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__33__DownstreamScheme: http
+      Routes__34__DownstreamHostAndPorts__0__Host: payment-service
+      Routes__34__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__34__DownstreamScheme: http
+      Routes__35__DownstreamHostAndPorts__0__Host: payment-service
+      Routes__35__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__35__DownstreamScheme: ws
+      Routes__36__DownstreamHostAndPorts__0__Host: payment-service
+      Routes__36__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__36__DownstreamScheme: http
+      Routes__37__DownstreamHostAndPorts__0__Host: payment-service
+      Routes__37__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__37__DownstreamScheme: http
+      Routes__38__DownstreamHostAndPorts__0__Host: recommendation-service
+      Routes__38__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__38__DownstreamScheme: http
+      Routes__39__DownstreamHostAndPorts__0__Host: rental-service
+      Routes__39__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__39__DownstreamScheme: http
+      Routes__40__DownstreamHostAndPorts__0__Host: rental-service
+      Routes__40__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__40__DownstreamScheme: ws
+      Routes__41__DownstreamHostAndPorts__0__Host: rental-service
+      Routes__41__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__41__DownstreamScheme: http
+      Routes__42__DownstreamHostAndPorts__0__Host: rental-service
+      Routes__42__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__42__DownstreamScheme: http
+      Routes__43__DownstreamHostAndPorts__0__Host: review-service
+      Routes__43__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__43__DownstreamScheme: http
+      Routes__44__DownstreamHostAndPorts__0__Host: review-service
+      Routes__44__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__44__DownstreamScheme: http
+      Routes__45__DownstreamHostAndPorts__0__Host: review-service
+      Routes__45__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__45__DownstreamScheme: http
+      Routes__46__DownstreamHostAndPorts__0__Host: review-service
+      Routes__46__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__46__DownstreamScheme: http
+      Routes__47__DownstreamHostAndPorts__0__Host: review-service
+      Routes__47__DownstreamHostAndPorts__0__Port: '8080'
+      Routes__47__DownstreamScheme: http
+    build:
+      context: ./backend/Gateway
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: Gateway/Gateway/Gateway.csproj
+        DLL: Gateway.Api.dll
+        DOMAIN_PROJECT: ''
+    depends_on:
+      auth-service:
+        condition: service_healthy
+  inventory-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-inventory:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=inventory;Username=inventory;Password=${INVENTORY_DB_PASSWORD:?Set INVENTORY_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Authentication__Jwt__HumanAudience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__ServiceAudience: inventory-api
+      ConnectionStrings__RecommendationRedis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false,defaultDatabase=1
+      CatalogService__BaseUrl: http://catalog-service:8080
+      MediaService__InternalBaseUrl: http://media-service:8080
+      MediaService__PublicGatewayUrl: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      Meilisearch__Url: http://meilisearch:7700
+      Meilisearch__ApiKey: ${MEILI_MASTER_KEY:?Set MEILI_MASTER_KEY in .env}
+      InventoryCache__Enabled: 'true'
+    build:
+      context: ./backend/InventoryService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: InventoryService/src/Api/InventoryService.Api.csproj
+        DLL: InventoryService.Api.dll
+        DOMAIN_PROJECT: InventoryService/src/Domain/InventoryService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+  inventory-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-inventory-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/InventoryService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: InventoryService/src/Api/InventoryService.Api.csproj
+        DLL: InventoryService.Api.dll
+        DOMAIN_PROJECT: InventoryService/src/Domain/InventoryService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=inventory;Username=inventory;Password=${INVENTORY_DB_PASSWORD:?Set INVENTORY_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Authentication__Jwt__HumanAudience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__ServiceAudience: inventory-api
+      ConnectionStrings__RecommendationRedis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false,defaultDatabase=1
+      CatalogService__BaseUrl: http://catalog-service:8080
+      MediaService__InternalBaseUrl: http://media-service:8080
+      MediaService__PublicGatewayUrl: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      Meilisearch__Url: http://meilisearch:7700
+      Meilisearch__ApiKey: ${MEILI_MASTER_KEY:?Set MEILI_MASTER_KEY in .env}
+      InventoryCache__Enabled: 'true'
+      MIGRATION_CONTEXT: InventoryServiceDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  media-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-media:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=media;Username=media;Password=${MEDIA_DB_PASSWORD:?Set MEDIA_DB_PASSWORD in
+        .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      ObjectStorage__Endpoint: http://minio:9000
+      ObjectStorage__BrowserEndpoint: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      ObjectStorage__Bucket: dprental-media
+      ObjectStorage__AccessKey: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      ObjectStorage__SecretKey: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+      ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+    build:
+      context: ./backend/MediaService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: MediaService/src/Api/MediaService.Api.csproj
+        DLL: MediaService.Api.dll
+        DOMAIN_PROJECT: MediaService/src/Domain/MediaService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+  media-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-media-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/MediaService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: MediaService/src/Domain/MediaService.Domain.csproj
+        DLL: MediaService.Api.dll
+        DOMAIN_PROJECT: MediaService/src/Domain/MediaService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=media;Username=media;Password=${MEDIA_DB_PASSWORD:?Set MEDIA_DB_PASSWORD in
+        .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      ObjectStorage__Endpoint: http://minio:9000
+      ObjectStorage__BrowserEndpoint: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+      ObjectStorage__Bucket: dprental-media
+      ObjectStorage__AccessKey: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      ObjectStorage__SecretKey: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+      ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      MIGRATION_CONTEXT: MediaDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  notification-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-notification:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=notification;Username=notification;Password=${NOTIFICATION_DB_PASSWORD:?Set
+        NOTIFICATION_DB_PASSWORD in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Services__AuthService__BaseUrl: http://auth-service:8080
+      Kafka__Topics__0: rental.events.v1
+      Kafka__Topics__1: payment.analytics.v1
+      Smtp__Host: ${SMTP_HOST:?Set SMTP_HOST in .env}
+      Smtp__Port: ${SMTP_PORT:?Set SMTP_PORT in .env}
+      Smtp__Username: ${SMTP_USERNAME:?Set SMTP_USERNAME in .env}
+      Smtp__Password: ${SMTP_PASSWORD:?Set SMTP_PASSWORD in .env}
+      Smtp__EnableSsl: ${SMTP_ENABLE_SSL:?Set SMTP_ENABLE_SSL in .env}
+      Smtp__SenderEmail: ${SMTP_SENDER_EMAIL:?Set SMTP_SENDER_EMAIL in .env}
+      Smtp__SenderName: ${SMTP_SENDER_NAME:?Set SMTP_SENDER_NAME in .env}
+    build:
+      context: ./backend/NotificationService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: NotificationService/src/Api/NotificationService.Api.csproj
+        DLL: NotificationService.Api.dll
+        DOMAIN_PROJECT: NotificationService/src/Domain/NotificationService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+  notification-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-notification-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/NotificationService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: NotificationService/src/Api/NotificationService.Api.csproj
+        DLL: NotificationService.Api.dll
+        DOMAIN_PROJECT: NotificationService/src/Domain/NotificationService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=notification;Username=notification;Password=${NOTIFICATION_DB_PASSWORD:?Set
+        NOTIFICATION_DB_PASSWORD in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Services__AuthService__BaseUrl: http://auth-service:8080
+      Kafka__Topics__0: auth.events.v1
+      Kafka__Topics__1: rental.events.v1
+      Kafka__Topics__2: payment.events.v1
+      NotificationHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      Smtp__Host: ${SMTP_HOST:?Set SMTP_HOST in .env}
+      Smtp__Port: ${SMTP_PORT:?Set SMTP_PORT in .env}
+      Smtp__Username: ${SMTP_USERNAME:?Set SMTP_USERNAME in .env}
+      Smtp__Password: ${SMTP_PASSWORD:?Set SMTP_PASSWORD in .env}
+      Smtp__EnableSsl: ${SMTP_ENABLE_SSL:?Set SMTP_ENABLE_SSL in .env}
+      Smtp__SenderEmail: ${SMTP_SENDER_EMAIL:?Set SMTP_SENDER_EMAIL in .env}
+      Smtp__SenderName: ${SMTP_SENDER_NAME:?Set SMTP_SENDER_NAME in .env}
+      MIGRATION_CONTEXT: NotificationServiceDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  payment-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-payment:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=payment;Username=payment;Password=${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Authentication__Jwt__ClientAudience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__ServiceAudience: payment-api
+      InternalAuthentication__RentalApiKey: ${PAYMENT_RENTAL_API_KEY:?Set PAYMENT_RENTAL_API_KEY in .env}
+      IntegrityHost__BaseUrl: http://payment-integrity:8080
+      IntegrityHost__InternalApiKey: ${PAYMENT_INTEGRITY_API_KEY:?Set PAYMENT_INTEGRITY_API_KEY in .env}
+      IntegrityVerification__ActiveKeyId: ${PAYMENT_SIGNING_KEY_ID:?Set PAYMENT_SIGNING_KEY_ID in .env}
+      IntegrityVerification__PublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
+      IntegrityVerification__Environment: production
+      PaymentEncryption__ActiveKeyId: ${PAYMENT_ENCRYPTION_KEY_ID:?Set PAYMENT_ENCRYPTION_KEY_ID in .env}
+      PaymentEncryption__KeyFilePath: /run/secrets/payment_encryption
+      Payment__Merchant__Bank: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
+      Payment__Merchant__Account: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__Gateway: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
+      Payment__SePay__AccountNumber: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__ApiKey: ${PAYMENT_SEPAY_WEBHOOK_KEY:?Set PAYMENT_SEPAY_WEBHOOK_KEY in .env}
+      PaymentHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      Security__ForwardedHeaders__KnownProxies__0: ${GATEWAY_PRIVATE_IP:?Set GATEWAY_PRIVATE_IP in .env}
+    build:
+      context: ./backend/PaymentService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: PaymentService/src/Api/PaymentService.Api.csproj
+        DLL: PaymentService.Api.dll
+        DOMAIN_PROJECT: PaymentService/src/Domain/PaymentService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      payment-integrity:
+        condition: service_healthy
+    secrets:
+    - payment_encryption
+  integrity-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-payment-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/PaymentService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: PaymentService/src/Api/PaymentService.Api.csproj
+        DLL: PaymentService.Api.dll
+        DOMAIN_PROJECT: PaymentService/src/Domain/PaymentService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=payment;Username=payment;Password=${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Authentication__Jwt__ClientAudience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__ServiceAudience: payment-api
+      InternalAuthentication__RentalApiKey: ${PAYMENT_RENTAL_API_KEY:?Set PAYMENT_RENTAL_API_KEY in .env}
+      IntegrityHost__BaseUrl: http://payment-integrity:8080
+      IntegrityHost__InternalApiKey: ${PAYMENT_INTEGRITY_API_KEY:?Set PAYMENT_INTEGRITY_API_KEY in .env}
+      IntegrityVerification__ActiveKeyId: ${PAYMENT_SIGNING_KEY_ID:?Set PAYMENT_SIGNING_KEY_ID in .env}
+      IntegrityVerification__PublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
+      IntegrityVerification__Environment: production
+      PaymentEncryption__ActiveKeyId: ${PAYMENT_ENCRYPTION_KEY_ID:?Set PAYMENT_ENCRYPTION_KEY_ID in .env}
+      PaymentEncryption__KeyFilePath: /run/secrets/payment_encryption
+      Payment__Merchant__Bank: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
+      Payment__Merchant__Account: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__Gateway: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
+      Payment__SePay__AccountNumber: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__ApiKey: ${PAYMENT_SEPAY_WEBHOOK_KEY:?Set PAYMENT_SEPAY_WEBHOOK_KEY in .env}
+      PaymentHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      Security__ForwardedHeaders__KnownProxies__0: ${GATEWAY_PRIVATE_IP:?Set GATEWAY_PRIVATE_IP in .env}
+      MIGRATION_CONTEXT: IntegrityDbContext
+      ConnectionStrings__IntegrityPostgres: Host=postgres;Port=5432;Database=integrity;Username=integrity;Password=${INTEGRITY_DB_PASSWORD:?Set
+        INTEGRITY_DB_PASSWORD in .env};Maximum Pool Size=20
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    secrets:
+    - payment_encryption
+  payment-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-payment-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/PaymentService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: PaymentService/src/Api/PaymentService.Api.csproj
+        DLL: PaymentService.Api.dll
+        DOMAIN_PROJECT: PaymentService/src/Domain/PaymentService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=payment;Username=payment;Password=${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Authentication__Jwt__ClientAudience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__ServiceAudience: payment-api
+      InternalAuthentication__RentalApiKey: ${PAYMENT_RENTAL_API_KEY:?Set PAYMENT_RENTAL_API_KEY in .env}
+      IntegrityHost__BaseUrl: http://payment-integrity:8080
+      IntegrityHost__InternalApiKey: ${PAYMENT_INTEGRITY_API_KEY:?Set PAYMENT_INTEGRITY_API_KEY in .env}
+      IntegrityVerification__ActiveKeyId: ${PAYMENT_SIGNING_KEY_ID:?Set PAYMENT_SIGNING_KEY_ID in .env}
+      IntegrityVerification__PublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
+      IntegrityVerification__Environment: production
+      PaymentEncryption__ActiveKeyId: ${PAYMENT_ENCRYPTION_KEY_ID:?Set PAYMENT_ENCRYPTION_KEY_ID in .env}
+      PaymentEncryption__KeyFilePath: /run/secrets/payment_encryption
+      Payment__Merchant__Bank: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
+      Payment__Merchant__Account: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__Gateway: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
+      Payment__SePay__AccountNumber: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__ApiKey: ${PAYMENT_SEPAY_WEBHOOK_KEY:?Set PAYMENT_SEPAY_WEBHOOK_KEY in .env}
+      PaymentHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      Security__ForwardedHeaders__KnownProxies__0: ${GATEWAY_PRIVATE_IP:?Set GATEWAY_PRIVATE_IP in .env}
+      MIGRATION_CONTEXT: PaymentServiceDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    secrets:
+    - payment_encryption
+  recommendation-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-recommendation:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=recommendation;Username=recommendation;Password=${RECOMMENDATION_DB_PASSWORD:?Set
+        RECOMMENDATION_DB_PASSWORD in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false,defaultDatabase=1
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+    build:
+      context: ./backend/RecommendationService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: RecommendationService/src/Api/RecommendationService.Api.csproj
+        DLL: RecommendationService.Api.dll
+        DOMAIN_PROJECT: RecommendationService/src/Domain/RecommendationService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+  recommendation-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-recommendation-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/RecommendationService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: RecommendationService/src/Api/RecommendationService.Api.csproj
+        DLL: RecommendationService.Api.dll
+        DOMAIN_PROJECT: RecommendationService/src/Domain/RecommendationService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=recommendation;Username=recommendation;Password=${RECOMMENDATION_DB_PASSWORD:?Set
+        RECOMMENDATION_DB_PASSWORD in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false,defaultDatabase=1
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      MIGRATION_CONTEXT: RecommendationServiceDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  rental-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-rental:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=rental;Username=rental;Password=${RENTAL_DB_PASSWORD:?Set RENTAL_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Services__Auth__BaseUrl: http://auth-service:8080
+      Services__Inventory__BaseUrl: http://inventory-service:8080
+      Services__Payment__BaseUrl: http://payment-service:8080
+      Services__Payment__ApiKey: ${PAYMENT_RENTAL_API_KEY:?Set PAYMENT_RENTAL_API_KEY in .env}
+      Services__Media__BaseUrl: http://media-service:8080
+      Services__Review__BaseUrl: http://review-service:8080
+      Rental__Terms__CurrentVersion: ${RENTAL_TERMS_VERSION:?Set RENTAL_TERMS_VERSION in .env}
+      Rental__Terms__DocumentRef: ${RENTAL_TERMS_DOCUMENT_REF:?Set RENTAL_TERMS_DOCUMENT_REF in .env}
+      Rental__Terms__ContentHash: ${RENTAL_TERMS_CONTENT_HASH:?Set RENTAL_TERMS_CONTENT_HASH in .env}
+      OrderHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      Kafka__PaymentProofPublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
+      Kafka__PaymentProofEnvironment: production
+    build:
+      context: ./backend/RentalService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: RentalService/src/Api/RentalService.Api.csproj
+        DLL: RentalService.Api.dll
+        DOMAIN_PROJECT: RentalService/src/Domain/RentalService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+  rental-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-rental-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/RentalService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: RentalService/src/Api/RentalService.Api.csproj
+        DLL: RentalService.Api.dll
+        DOMAIN_PROJECT: RentalService/src/Domain/RentalService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=rental;Username=rental;Password=${RENTAL_DB_PASSWORD:?Set RENTAL_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Services__Auth__BaseUrl: http://auth-service:8080
+      Services__Inventory__BaseUrl: http://inventory-service:8080
+      Services__Payment__BaseUrl: http://payment-service:8080
+      Services__Payment__ApiKey: ${PAYMENT_RENTAL_API_KEY:?Set PAYMENT_RENTAL_API_KEY in .env}
+      Services__Media__BaseUrl: http://media-service:8080
+      Services__Review__BaseUrl: http://review-service:8080
+      Rental__Terms__CurrentVersion: ${RENTAL_TERMS_VERSION:?Set RENTAL_TERMS_VERSION in .env}
+      Rental__Terms__DocumentRef: ${RENTAL_TERMS_DOCUMENT_REF:?Set RENTAL_TERMS_DOCUMENT_REF in .env}
+      Rental__Terms__ContentHash: ${RENTAL_TERMS_CONTENT_HASH:?Set RENTAL_TERMS_CONTENT_HASH in .env}
+      OrderHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      Kafka__PaymentProofPublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
+      Kafka__PaymentProofEnvironment: production
+      MIGRATION_CONTEXT: RentalServiceDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  review-service:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-review:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=review;Username=review;Password=${REVIEW_DB_PASSWORD:?Set REVIEW_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      RentalService__BaseUrl: http://rental-service:8080
+      RentalService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      MediaService__BaseUrl: http://media-service:8080
+      MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+    build:
+      context: ./backend/ReviewService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: ReviewService/src/Api/ReviewService.Api.csproj
+        DLL: ReviewService.Api.dll
+        DOMAIN_PROJECT: ReviewService/src/Domain/ReviewService.Domain.csproj
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+  review-migrate:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-review-migrator:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: 'no'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    profiles:
+    - migration
+    build:
+      context: ./backend/ReviewService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: migrator
+      args:
+        PROJECT: ReviewService/src/Api/ReviewService.Api.csproj
+        DLL: ReviewService.Api.dll
+        DOMAIN_PROJECT: ReviewService/src/Domain/ReviewService.Domain.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_gcServer: '0'
+      Logging__LogLevel__Default: Warning
+      InternalAuthentication__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=review;Username=review;Password=${REVIEW_DB_PASSWORD:?Set REVIEW_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__Redis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__Enabled: 'true'
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
+      Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      RentalService__BaseUrl: http://rental-service:8080
+      RentalService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      MediaService__BaseUrl: http://media-service:8080
+      MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      MIGRATION_CONTEXT: ReviewServiceDbContext
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  payment-integrity:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-payment-integrity:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      HEALTH_PATH: /health
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=payment;Username=payment;Password=${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD
+        in .env};Maximum Pool Size=20
+      ConnectionStrings__IntegrityPostgres: Host=postgres;Port=5432;Database=integrity;Username=integrity;Password=${INTEGRITY_DB_PASSWORD:?Set
+        INTEGRITY_DB_PASSWORD in .env};Maximum Pool Size=20
+      IntegrityHost__InternalApiKey: ${PAYMENT_INTEGRITY_API_KEY:?Set PAYMENT_INTEGRITY_API_KEY in .env}
+      IntegrityHost__SigningKeyId: ${PAYMENT_SIGNING_KEY_ID:?Set PAYMENT_SIGNING_KEY_ID in .env}
+      IntegrityHost__PrivateKeyFilePath: /run/secrets/payment_signing
+      IntegrityHost__Environment: production
+      PaymentEncryption__ActiveKeyId: ${PAYMENT_ENCRYPTION_KEY_ID:?Set PAYMENT_ENCRYPTION_KEY_ID in .env}
+      PaymentEncryption__KeyFilePath: /run/secrets/payment_encryption
+      Kafka__BootstrapServers: kafka:9092
+    secrets:
+    - payment_encryption
+    - payment_signing
+    depends_on:
+      postgres:
+        condition: service_healthy
+    build:
+      context: ./backend/PaymentService
+      dockerfile: ../../deploy/Dockerfile.dotnet
+      target: runtime
+      args:
+        PROJECT: PaymentService/src/IntegrityHost/PaymentService.IntegrityHost.csproj
+        DLL: PaymentService.IntegrityHost.dll
+  frontend:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-frontend:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+    - private
+    environment:
+      NODE_ENV: production
+      BACKEND_API_URL: http://gateway:8080
+      FRONTEND_ORIGIN: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      RENTAL_TERMS_VERSION: ${RENTAL_TERMS_VERSION:?Set RENTAL_TERMS_VERSION in .env}
+    depends_on:
+      gateway:
+        condition: service_healthy
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN:?Set API_DOMAIN in .env}
+        PAYMENT_API_BASE_URL: http://gateway:8080
+        NOTIFICATION_API_BASE_URL: http://gateway:8080
+        ANALYTICS_API_BASE_URL: http://gateway:8080
+        NEXT_PUBLIC_SIGNALR_HUB_URL: /api/v1/payment/hubs/payments
+        NEXT_PUBLIC_NOTIFICATION_HUB_URL: /api/v1/notifications/hubs/inbox
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:?Set NEXT_PUBLIC_FIREBASE_API_KEY in .env}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:?Set NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN in .env}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?Set FIREBASE_PROJECT_ID in .env}
+        NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:?Set NEXT_PUBLIC_FIREBASE_APP_ID in .env}
+  caddy:
+    image: ${CADDY_IMAGE:?Set CADDY_IMAGE in .env}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+      private:
+        ipv4_address: ${CADDY_PRIVATE_IP:?Set CADDY_PRIVATE_IP in .env}
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+    ports:
+    - 80:80
+    - 443:443
+    - 443:443/udp
+    volumes:
+    - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    - caddy-data:/data
+    - caddy-config:/config
+    depends_on:
+      frontend:
+        condition: service_started
+      gateway:
+        condition: service_started
+secrets:
+  auth_jwt_private:
+    file: ${SECRETS_DIR:?Set SECRETS_DIR in .env}/auth-jwt-private.pem
+  auth_jwt_public:
+    file: ${SECRETS_DIR:?Set SECRETS_DIR in .env}/auth-jwt-public.pem
+  payment_encryption:
+    file: ${SECRETS_DIR:?Set SECRETS_DIR in .env}/payment-encryption.b64
+  payment_signing:
+    file: ${SECRETS_DIR:?Set SECRETS_DIR in .env}/payment-signing-private.b64
+  firebase_credentials:
+    file: ${SECRETS_DIR:?Set SECRETS_DIR in .env}/firebase-service-account.json
+volumes:
+  postgres-data: {}
+  valkey-data: {}
+  kafka-data: {}
+  minio-data: {}
+  meili-data: {}
+  caddy-data: {}
+  caddy-config: {}
+networks:
+  private:
+    ipam:
+      config:
+      - subnet: ${PRIVATE_NETWORK_CIDR:?Set PRIVATE_NETWORK_CIDR in .env}

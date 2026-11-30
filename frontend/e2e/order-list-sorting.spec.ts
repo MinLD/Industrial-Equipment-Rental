@@ -1,0 +1,96 @@
+import { expect, test } from "@playwright/test";
+
+test.skip(!process.env.E2E_ORDER_SORTING, "Uses the isolated backend from playwright.order-sorting.config.ts");
+
+const backend = "http://127.0.0.1:3016";
+type RecordedRequest = { path: string; query: Record<string, string> };
+
+test.beforeEach(async ({ request }) => {
+  await request.post(`${backend}/__reset`);
+});
+
+for (const [view, path] of [
+  ["supplier", "/api/v1/rental/supplier/sub-orders"],
+  ["admin", "/api/v1/rental/admin/orders"],
+]) {
+  test(`${view}: NEWEST default, page reset and filters preserved on both sort directions`, async ({ page, request }) => {
+    const latest = async () => ((await (await request.get(`${backend}/__requests`)).json()) as RecordedRequest[]).filter((entry) => entry.path === path).at(-1)?.query;
+    await page.goto(`/test-order-lists?view=${view}`);
+    const table = page.getByRole("table");
+    const sort = page.getByRole("combobox", { name: "Sắp xếp theo thời gian" });
+    await expect(sort).toHaveValue("NEWEST");
+    await expect(table.getByRole("row").nth(1)).toContainText("24");
+    await expect.poll(async () => (await latest())?.sort).toBe("NEWEST");
+    await page.getByRole("combobox", { name: "Lọc trạng thái đơn thuê" }).selectOption("COMPLETED");
+    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect.poll(async () => (await latest())?.page ?? (await latest())?.Page).toBe("2");
+    await sort.selectOption("OLDEST");
+    await expect.poll(async () => (await latest())?.sort).toBe("OLDEST");
+    await expect.poll(async () => (await latest())?.page ?? (await latest())?.Page).toBe("1");
+    await expect.poll(async () => (await latest())?.status ?? (await latest())?.Status).toBe("COMPLETED");
+    await expect(table.getByRole("row").nth(1)).toContainText(view === "supplier" ? "DH-SUPPLIER-01" : "DH-SORT-01");
+    await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+    await expect.poll(async () => (await latest())?.page ?? (await latest())?.Page).toBe("2");
+    await sort.selectOption("NEWEST");
+    await expect.poll(async () => (await latest())?.sort).toBe("NEWEST");
+    await expect.poll(async () => (await latest())?.page ?? (await latest())?.Page).toBe("1");
+    await expect(table.getByRole("row").nth(1)).toContainText("24");
+  });
+}
+
+test("renter: real server page sends sort, preserves status/refund filters and URL through pagination", async ({ page, request }) => {
+  const latest = async () => ((await (await request.get(`${backend}/__requests`)).json()) as RecordedRequest[]).filter((entry) => entry.path === "/api/v1/rental/orders").at(-1)?.query;
+  await page.goto("/orders?status=COMPLETED&refundState=PENDING&page=2");
+  await expect(page.getByRole("combobox", { name: "Sắp xếp theo thời gian" })).toHaveValue("NEWEST");
+  await expect.poll(async () => (await latest())?.sort).toBe("NEWEST");
+  await page.getByRole("combobox", { name: "Sắp xếp theo thời gian" }).selectOption("OLDEST");
+  await expect.poll(async () => (await latest())?.sort).toBe("OLDEST");
+  await expect.poll(async () => (await latest())?.page).toBe("1");
+  expect(new URL(page.url()).searchParams.get("status")).toBe("COMPLETED");
+  expect(new URL(page.url()).searchParams.get("refundState")).toBe("PENDING");
+  await expect(page.getByRole("article").first()).toContainText("DH-SORT-01");
+  await page.getByRole("link", { name: "Sau", exact: true }).click();
+  await expect.poll(async () => (await latest())?.page).toBe("2");
+  expect(new URL(page.url()).searchParams.get("sort")).toBe("OLDEST");
+  await page.getByRole("link", { name: "Đang thuê", exact: true }).click();
+  await expect.poll(async () => (await latest())?.page).toBe("1");
+  expect(new URL(page.url()).searchParams.get("sort")).toBe("OLDEST");
+});
+
+for (const [view, path, code] of [
+  ["payouts", "/api/v1/payment/admin/payouts", "PAYOUT-24"],
+  ["refunds", "/api/v1/payment/admin/manual-refunds", "REFUND-24"],
+]) {
+  test(`Payment ${path}: retains newest-first server order without adding sort or using cursor fallback`, async ({ page, request }) => {
+    await page.goto(`/test-order-lists?view=${view}`);
+    await expect(page.getByRole("table").getByRole("row").nth(1)).toContainText(code);
+    await expect(page.getByRole("combobox", { name: "Sắp xếp theo thời gian" })).toHaveCount(0);
+    const requests: RecordedRequest[] = await (await request.get(`${backend}/__requests`)).json();
+    const query = requests.find((entry) => entry.path === path)?.query;
+    expect(query).toBeDefined();
+    expect(query?.sort ?? query?.Sort).toBeUndefined();
+    expect(requests.some((entry) => entry.path === "/api/v1/payment/manual-refunds")).toBe(false);
+    if (view === "refunds") {
+      await expect(page.getByRole("tab")).toHaveCount(0);
+      await expect(page.getByRole("columnheader", { name: "Thao tác", exact: true })).toBeVisible();
+      await expect(page.getByRole("table").getByRole("row").nth(1).getByRole("button", { name: "Xem chi tiết hoàn cọc", exact: true })).toBeVisible();
+      expect(requests.some((entry) => entry.path === "/api/v1/rental/admin/refunds")).toBe(false);
+    }
+    if (view === "payouts") {
+      await page.getByRole("table").getByRole("row").nth(1).getByRole("button", { name: "Xem chi tiết chi trả", exact: true }).click();
+      const drawer = page.getByRole("dialog");
+      await expect(drawer.getByText("Phí sàn khấu trừ:", { exact: true }).locator("..")).toContainText("- 1.000 VND");
+      await expect(drawer.getByText("Khấu trừ bồi thường/phạt:", { exact: true }).locator("..")).toContainText("+ 2.000 VND");
+      await expect(drawer.getByText("Thực nhận chuyển khoản:", { exact: true }).locator("..")).toContainText("11.000 VND");
+    }
+  });
+}
+
+test("Payment errors remain visible instead of falling back to the cursor list with different ordering", async ({ page, request }) => {
+  await request.post(`${backend}/__fail-manual-refunds`);
+  await page.goto("/test-order-lists?view=refunds");
+  await expect(page.getByText("Chưa thể tải danh sách hoàn tiền thử nghiệm.", { exact: true })).toBeVisible();
+  const requests: RecordedRequest[] = await (await request.get(`${backend}/__requests`)).json();
+  expect(requests.some((entry) => entry.path === "/api/v1/payment/admin/manual-refunds")).toBe(true);
+  expect(requests.some((entry) => entry.path === "/api/v1/payment/manual-refunds")).toBe(false);
+});

@@ -1,0 +1,554 @@
+# Local DPRENTAL stack. This file deliberately replaces neither service-owned
+# Compose file; run it from this directory with `docker compose up --build`.
+name: dprental
+
+services:
+  gateway:
+    build:
+      context: ./Gateway
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_PORT:-5050}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Gateway__Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:-dprental-authservice-dev}
+      Gateway__Authentication__Jwt__Audience: ${AUTH_JWT_AUDIENCE:-dprental-clients}
+      Gateway__Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Gateway__Authentication__Jwt__InventoryAudience: inventory-api
+      Routes__0__DownstreamHostAndPorts__0__Host: auth-service
+      Routes__0__DownstreamHostAndPorts__0__Port: 8080
+      Routes__1__DownstreamHostAndPorts__0__Host: auth-service
+      Routes__1__DownstreamHostAndPorts__0__Port: 8080
+      Routes__2__DownstreamHostAndPorts__0__Host: auth-service
+      Routes__2__DownstreamHostAndPorts__0__Port: 8080
+      Routes__3__DownstreamHostAndPorts__0__Host: media-service
+      Routes__3__DownstreamHostAndPorts__0__Port: 8080
+      Routes__4__DownstreamHostAndPorts__0__Host: media-service
+      Routes__4__DownstreamHostAndPorts__0__Port: 8080
+      Routes__5__DownstreamHostAndPorts__0__Host: media-service
+      Routes__5__DownstreamHostAndPorts__0__Port: 8080
+      Routes__6__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__6__DownstreamHostAndPorts__0__Port: 8080
+      Routes__7__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__7__DownstreamHostAndPorts__0__Port: 8080
+      Routes__14__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__14__DownstreamHostAndPorts__0__Port: 8080
+      Routes__15__DownstreamHostAndPorts__0__Host: inventory-service
+      Routes__15__DownstreamHostAndPorts__0__Port: 8080
+      Routes__16__DownstreamHostAndPorts__0__Host: rental-service
+      Routes__16__DownstreamHostAndPorts__0__Port: 8080
+      Routes__17__DownstreamHostAndPorts__0__Host: rental-service
+      Routes__17__DownstreamHostAndPorts__0__Port: 8080
+      Gateway__Security__Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN_0:-http://localhost:3000}
+      Gateway__Security__Cors__AllowedOrigins__1: ${CORS_ALLOWED_ORIGIN_1:-http://localhost:5173}
+      Gateway__Security__Cors__AllowedOrigins__2: http://localhost:${GATEWAY_PORT:-5050}
+      Gateway__Security__Cors__AllowedOrigins__3: http://127.0.0.1:${GATEWAY_PORT:-5050}
+      Gateway__Security__RequestSize__MaxRequestBodySizeBytes: ${MAX_REQUEST_BODY_SIZE_BYTES:-10485760}
+      Gateway__Traffic__Resilience__DefaultTimeoutSeconds: ${DEFAULT_TIMEOUT_SECONDS:-10}
+      Gateway__Traffic__RateLimiting__Anonymous__PermitLimit: ${RATE_LIMIT_ANONYMOUS_PERMIT:-20}
+      Gateway__Traffic__RateLimiting__Authenticated__PermitLimit: ${RATE_LIMIT_AUTHENTICATED_PERMIT:-100}
+      Gateway__Traffic__RateLimiting__Sensitive__PermitLimit: ${RATE_LIMIT_SENSITIVE_PERMIT:-5}
+      Telemetry__Tracing__SamplingRatio: ${TRACING_SAMPLING_RATIO:-1.0}
+      Telemetry__Otlp__TracesEndpoint: ${OTLP_TRACES_ENDPOINT:-}
+    depends_on:
+      inventory-service:
+        condition: service_started
+      auth-service:
+        condition: service_started
+      media-service:
+        condition: service_healthy
+      rental-service:
+        condition: service_started
+      analytics-service:
+        condition: service_started
+    networks:
+      - dprental
+  auth-service:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+        WORKDIR /src
+        COPY AuthService/AuthService.sln AuthService/Directory.Build.props AuthService/Directory.Packages.props ./
+        COPY AuthService/AuthService/src/Common/AuthService.Common.csproj AuthService/src/Common/
+        COPY AuthService/AuthService/src/Domain/AuthService.Domain.csproj AuthService/src/Domain/
+        COPY AuthService/AuthService/src/Application/AuthService.Application.csproj AuthService/src/Application/
+        COPY AuthService/AuthService/src/Api/AuthService.Api.csproj AuthService/src/Api/
+        COPY AuthService/AuthService/tests/Api.Tests/AuthService.Api.Tests.csproj AuthService/tests/Api.Tests/
+        RUN dotnet restore AuthService.sln
+        COPY AuthService/AuthService/ AuthService/
+        RUN dotnet publish AuthService/src/Api/AuthService.Api.csproj --configuration Release --output /app/publish --no-restore
+
+        FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+        WORKDIR /app
+        COPY --from=build /app/publish .
+        ENV ASPNETCORE_URLS=http://+:8080
+        EXPOSE 8080
+        USER 1654
+        ENTRYPOINT ["dotnet", "AuthService.Api.dll"]
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export Auth__Jwt__Keys__0__PublicKeyPem="$$(cat /run/dprental-jwt/public.pem)"
+        export Auth__Jwt__Keys__0__PrivateKeyPem="$$(cat /run/dprental-jwt/private.pem)"
+        exec dotnet AuthService.Api.dll
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:-authservice};Username=${POSTGRES_USER:-authservice};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ConnectionStrings__Redis: valkey:6379
+      Auth__Jwt__Issuer: ${AUTH_JWT_ISSUER:-dprental-authservice-dev}
+      Auth__Jwt__Audience: ${AUTH_JWT_AUDIENCE:-dprental-clients}
+      Auth__Jwt__AccessTokenLifetimeMinutes: ${AUTH_JWT_ACCESS_TOKEN_LIFETIME_MINUTES:-15}
+      Auth__AdminBootstrap__CreationKey: ${AUTH_ADMIN_BOOTSTRAP_CREATION_KEY:?Set AUTH_ADMIN_BOOTSTRAP_CREATION_KEY in .env}
+      Auth__Jwt__ActiveKeyId: ${AUTH_JWT_ACTIVE_KEY_ID:?Set AUTH_JWT_ACTIVE_KEY_ID in .env}
+      Auth__Jwt__Keys__0__KeyId: ${AUTH_JWT_ACTIVE_KEY_ID:?Set AUTH_JWT_ACTIVE_KEY_ID in .env}
+      MediaService__InternalBaseUrl: http://media-service:8080
+      MediaService__PublicGatewayUrl: http://localhost:${GATEWAY_PORT:-5050}
+      MediaService__ApiKey: ${AUTH_ADMIN_BOOTSTRAP_CREATION_KEY:?Set AUTH_ADMIN_BOOTSTRAP_CREATION_KEY in .env}
+      Telemetry__Tracing__SamplingRatio: ${TRACING_SAMPLING_RATIO:-1.0}
+      Telemetry__Otlp__TracesEndpoint: ${OTLP_TRACES_ENDPOINT:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      jwt-keys:
+        condition: service_completed_successfully
+      auth-migrate:
+        condition: service_completed_successfully
+    volumes:
+      - jwt-keys:/run/dprental-jwt:ro
+    networks:
+      - dprental
+
+  jwt-keys:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    restart: "no"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -s /keys/private.pem ] || [ ! -s /keys/public.pem ]; then
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out /keys/private.pem
+          openssl pkey -in /keys/private.pem -pubout -out /keys/public.pem
+          chown 1654:1654 /keys/private.pem /keys/public.pem
+        fi
+    volumes:
+      - jwt-keys:/keys
+    networks:
+      - dprental
+
+  auth-migrate:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM mcr.microsoft.com/dotnet/sdk:10.0
+        WORKDIR /src
+        COPY AuthService/AuthService.sln AuthService/Directory.Build.props AuthService/Directory.Packages.props ./
+        COPY AuthService/AuthService/ AuthService/
+        RUN dotnet restore AuthService.sln \
+          && dotnet tool install --tool-path /tools dotnet-ef --version 10.0.12
+    restart: "no"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export Auth__Jwt__Keys__0__PublicKeyPem="$$(cat /run/dprental-jwt/public.pem)"
+        export Auth__Jwt__Keys__0__PrivateKeyPem="$$(cat /run/dprental-jwt/private.pem)"
+        exec /tools/dotnet-ef database update \
+          --project AuthService/src/Domain/AuthService.Domain.csproj \
+          --startup-project AuthService/src/Api/AuthService.Api.csproj
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:-authservice};Username=${POSTGRES_USER:-authservice};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      Auth__Jwt__Issuer: ${AUTH_JWT_ISSUER:-dprental-authservice-dev}
+      Auth__Jwt__Audience: ${AUTH_JWT_AUDIENCE:-dprental-clients}
+      Auth__Jwt__AccessTokenLifetimeMinutes: ${AUTH_JWT_ACCESS_TOKEN_LIFETIME_MINUTES:-15}
+      Auth__Jwt__ActiveKeyId: ${AUTH_JWT_ACTIVE_KEY_ID:?Set AUTH_JWT_ACTIVE_KEY_ID in .env}
+      Auth__Jwt__Keys__0__KeyId: ${AUTH_JWT_ACTIVE_KEY_ID:?Set AUTH_JWT_ACTIVE_KEY_ID in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      jwt-keys:
+        condition: service_completed_successfully
+    volumes:
+      - jwt-keys:/run/dprental-jwt:ro
+    networks:
+      - dprental
+
+  media-service:
+    build:
+      context: ./MediaService
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Postgres: Host=media-postgres;Port=5432;Database=mediaservice;Username=mediaservice;Password=${MEDIA_POSTGRES_PASSWORD:?Set MEDIA_POSTGRES_PASSWORD in .env}
+      ObjectStorage__Endpoint: http://media-minio:9000
+      ObjectStorage__BrowserEndpoint: http://localhost:${MEDIA_MINIO_API_PORT:-9002}
+      ObjectStorage__Bucket: dprental-media
+      ObjectStorage__AccessKey: ${MEDIA_MINIO_ROOT_USER:-mediaadmin}
+      ObjectStorage__SecretKey: ${MEDIA_MINIO_ROOT_PASSWORD:?Set MEDIA_MINIO_ROOT_PASSWORD in .env}
+      Jwt__Issuer: ${AUTH_JWT_ISSUER:-dprental-authservice-dev}
+      Jwt__Audience: ${AUTH_JWT_AUDIENCE:-dprental-clients}
+      Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      ApiKey: ${AUTH_ADMIN_BOOTSTRAP_CREATION_KEY:?Set AUTH_ADMIN_BOOTSTRAP_CREATION_KEY in .env}
+    depends_on:
+      media-postgres:
+        condition: service_healthy
+      media-minio-init:
+        condition: service_completed_successfully
+      media-migrate:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_started
+    networks:
+      - dprental
+
+  media-migrate:
+    build:
+      context: ./MediaService
+      dockerfile_inline: |
+        FROM mcr.microsoft.com/dotnet/sdk:10.0
+        WORKDIR /src
+        COPY Directory.Build.props Directory.Packages.props ./
+        COPY MediaService/ MediaService/
+        RUN dotnet restore MediaService/src/Domain/MediaService.Domain.csproj \
+          && dotnet tool install --tool-path /tools dotnet-ef --version 10.0.12
+    restart: "no"
+    entrypoint:
+      - /tools/dotnet-ef
+      - database
+      - update
+      - --project
+      - MediaService/src/Domain/MediaService.Domain.csproj
+    environment:
+      ConnectionStrings__Postgres: Host=media-postgres;Port=5432;Database=mediaservice;Username=mediaservice;Password=${MEDIA_POSTGRES_PASSWORD:?Set MEDIA_POSTGRES_PASSWORD in .env}
+    depends_on:
+      media-postgres:
+        condition: service_healthy
+    networks:
+      - dprental
+
+  media-postgres:
+    image: postgres:17.11-alpine3.24
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mediaservice
+      POSTGRES_USER: mediaservice
+      POSTGRES_PASSWORD: ${MEDIA_POSTGRES_PASSWORD:?Set MEDIA_POSTGRES_PASSWORD in .env}
+    volumes:
+      - media-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=$$POSTGRES_USER --dbname=$$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - dprental
+
+  media-minio:
+    image: ${MEDIA_MINIO_IMAGE:-ghcr.io/coollabsio/minio:latest}
+    command: ["server", "/data", "--console-address", ":9001"]
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MEDIA_MINIO_ROOT_USER:-mediaadmin}
+      MINIO_ROOT_PASSWORD: ${MEDIA_MINIO_ROOT_PASSWORD:?Set MEDIA_MINIO_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${MEDIA_MINIO_API_PORT:-9002}:9000"
+      - "127.0.0.1:${MEDIA_MINIO_CONSOLE_PORT:-9003}:9001"
+    volumes:
+      - media-minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - dprental
+
+  media-minio-init:
+    image: ${MEDIA_MINIO_IMAGE:-ghcr.io/coollabsio/minio:latest}
+    restart: "no"
+    depends_on:
+      media-minio:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        mc alias set local http://media-minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
+        mc mb --ignore-existing local/dprental-media
+        mc anonymous set none local/dprental-media
+    environment:
+      MINIO_ROOT_USER: ${MEDIA_MINIO_ROOT_USER:-mediaadmin}
+      MINIO_ROOT_PASSWORD: ${MEDIA_MINIO_ROOT_PASSWORD:?Set MEDIA_MINIO_ROOT_PASSWORD in .env}
+    networks:
+      - dprental
+
+  postgres:
+    image: postgres:17.11-alpine3.24
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-authservice}
+      POSTGRES_USER: ${POSTGRES_USER:-authservice}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DPRENTAL_POSTGRES_HOST_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=$$POSTGRES_USER --dbname=$$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - dprental
+
+  valkey:
+    image: valkey/valkey:8.1.10-alpine3.24
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${DPRENTAL_VALKEY_HOST_PORT:-56379}:6379"
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - dprental
+
+  kafka:
+    image: apache/kafka:4.3.1
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:${DPRENTAL_KAFKA_HOST_PORT:-29092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: ${KAFKA_NUM_PARTITIONS:-3}
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_LOG4J_OPTS: "-Dlog4j2.configurationFile=/etc/kafka/log4j2.yaml"
+      KAFKA_GC_LOG_OPTS: "-Xlog:gc*:file=/opt/kafka/logs/kafkaServer-gc.log:time,tags:filecount=5,filesize=10M"
+    ports:
+      - "127.0.0.1:${DPRENTAL_KAFKA_HOST_PORT:-29092}:29092"
+    volumes:
+      - kafka-data:/tmp/kraft-combined-logs
+      - ./deploy/dev/kafka-log4j2.yaml:/etc/kafka/log4j2.yaml:ro
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    networks:
+      - dprental
+
+
+  inventory-migrate:
+    build:
+      context: ./InventoryService
+      dockerfile: Dockerfile
+      target: migrator
+    restart: "no"
+    environment:
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-authservice};Username=${POSTGRES_USER:-authservice};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - dprental
+
+
+  inventory-service:
+    build:
+      context: ./InventoryService
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${INVENTORY_SERVICE_PORT:-8083}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-authservice};Username=${POSTGRES_USER:-authservice};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:-dprental-authservice-dev}
+      Authentication__Jwt__HumanAudience: dprental-clients
+      Authentication__Jwt__ServiceAudience: inventory-api
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Kafka__BootstrapServers: kafka:9092
+      MediaService__InternalBaseUrl: http://media-service:8080
+      MediaService__PublicGatewayUrl: http://localhost:${GATEWAY_PORT:-5050}
+      MediaService__ApiKey: ${AUTH_ADMIN_BOOTSTRAP_CREATION_KEY:?Set AUTH_ADMIN_BOOTSTRAP_CREATION_KEY in .env}
+      MediaService__TimeoutSeconds: 10
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inventory-migrate:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_started
+      kafka:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+    networks:
+      - dprental
+
+  rental-postgres:
+    image: postgres:17.11-alpine3.24
+    environment:
+      POSTGRES_DB: ${RENTAL_POSTGRES_DB:-rentalservice}
+      POSTGRES_USER: ${RENTAL_POSTGRES_USER:-rentalservice}
+      POSTGRES_PASSWORD: ${RENTAL_POSTGRES_PASSWORD:?Set RENTAL_POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DPRENTAL_RENTAL_POSTGRES_HOST_PORT:-5434}:5432"
+    volumes:
+      - rental-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=$$POSTGRES_USER --dbname=$$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - dprental
+
+  rental-migrate:
+    build:
+      context: ./RentalService
+      dockerfile: Dockerfile
+      target: migrator
+    restart: "no"
+    environment:
+      ConnectionStrings__Postgres: "Host=rental-postgres;Port=5432;Database=${RENTAL_POSTGRES_DB:-rentalservice};Username=${RENTAL_POSTGRES_USER:-rentalservice};Password=${RENTAL_POSTGRES_PASSWORD:?Set RENTAL_POSTGRES_PASSWORD in .env}"
+    depends_on:
+      rental-postgres:
+        condition: service_healthy
+    networks:
+      - dprental
+
+  rental-service:
+    build:
+      context: ./RentalService
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${RENTAL_SERVICE_PORT:-8084}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Postgres: "Host=rental-postgres;Port=5432;Database=${RENTAL_POSTGRES_DB:-rentalservice};Username=${RENTAL_POSTGRES_USER:-rentalservice};Password=${RENTAL_POSTGRES_PASSWORD:?Set RENTAL_POSTGRES_PASSWORD in .env}"
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:-dprental-authservice-dev}
+      Authentication__Jwt__Audience: dprental-clients
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+    depends_on:
+      rental-postgres:
+        condition: service_healthy
+      rental-migrate:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_started
+    networks:
+      - dprental
+
+  analytics-postgres:
+    image: postgres:17.11-alpine3.24
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${ANALYTICS_POSTGRES_DB:-analyticsservice}
+      POSTGRES_USER: ${ANALYTICS_POSTGRES_USER:-analyticsservice}
+      POSTGRES_PASSWORD: ${ANALYTICS_POSTGRES_PASSWORD:?Set ANALYTICS_POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DPRENTAL_ANALYTICS_POSTGRES_HOST_PORT:-5435}:5432"
+    volumes:
+      - analytics-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=$$POSTGRES_USER --dbname=$$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - dprental
+
+  analytics-migrate:
+    build:
+      context: ./AnalyticsService
+      dockerfile: Dockerfile
+      target: migrator
+    restart: "no"
+    environment:
+      ConnectionStrings__Postgres: "Host=analytics-postgres;Port=5432;Database=${ANALYTICS_POSTGRES_DB:-analyticsservice};Username=${ANALYTICS_POSTGRES_USER:-analyticsservice};Password=${ANALYTICS_POSTGRES_PASSWORD:?Set ANALYTICS_POSTGRES_PASSWORD in .env}"
+    depends_on:
+      analytics-postgres:
+        condition: service_healthy
+    networks:
+      - dprental
+
+  analytics-service:
+    build:
+      context: ./AnalyticsService
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${ANALYTICS_SERVICE_PORT:-8085}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Postgres: "Host=analytics-postgres;Port=5432;Database=${ANALYTICS_POSTGRES_DB:-analyticsservice};Username=${ANALYTICS_POSTGRES_USER:-analyticsservice};Password=${ANALYTICS_POSTGRES_PASSWORD:?Set ANALYTICS_POSTGRES_PASSWORD in .env}"
+      Authentication__Jwt__Issuer: ${AUTH_JWT_ISSUER:-dprental-authservice-dev}
+      Authentication__Jwt__Audience: dprental-clients
+      Authentication__Jwt__JwksUri: http://auth-service:8080/.well-known/jwks.json
+      Kafka__Enabled: "true"
+      Kafka__BootstrapServers: kafka:9092
+      Kafka__ProofIssuer: ${KAFKA_PROOF_ISSUER:-dprental-integrity-host}
+      Kafka__ProofEnvironment: ${KAFKA_PROOF_ENVIRONMENT:-staging}
+      Kafka__ProofPublicKeys__dev-payment-integrity-v1: ${PAYMENT_INTEGRITY_PUBLIC_KEY_BASE64:?Set PAYMENT_INTEGRITY_PUBLIC_KEY_BASE64 in .env}
+      AnalyticsHub__HubPath: /hubs/analytics
+      AnalyticsHub__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN_0:-http://localhost:3000}
+      AnalyticsHub__AllowedOrigins__1: ${CORS_ALLOWED_ORIGIN_1:-http://localhost:5173}
+    depends_on:
+      analytics-postgres:
+        condition: service_healthy
+      analytics-migrate:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_started
+      kafka:
+        condition: service_healthy
+    networks:
+      - dprental
+
+volumes:
+  postgres-data:
+  media-postgres-data:
+  media-minio-data:
+  valkey-data:
+  kafka-data:
+  jwt-keys:
+  rental-postgres-data:
+  analytics-postgres-data:
+networks:
+  dprental:
+    driver: bridge

@@ -1,0 +1,74 @@
+{
+  "Routes": [
+    {
+      "Key": "payment-hub-negotiate",
+      "UpstreamPathTemplate": "/api/v1/payment/hubs/payments/negotiate",
+      "DownstreamPathTemplate": "/api/v1/payment/hubs/payments/negotiate",
+      "UpstreamHttpMethod": [
+        "POST"
+      ],
+      "Priority": 10,
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "payment-service",
+          "Port": 8080
+        }
+      ],
+      "AuthenticationOptions": {
+        "AllowAnonymous": true
+      }
+    },
+    {
+      "Key": "payment-hub-ws",
+      "UpstreamPathTemplate": "/api/v1/payment/hubs/payments",
+      "DownstreamPathTemplate": "/api/v1/payment/hubs/payments",
+      "UpstreamHttpMethod": [
+        "GET"
+      ],
+      "Priority": 10,
+      "DownstreamScheme": "ws",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "payment-service",
+          "Port": 8080
+        }
+      ],
+      "AuthenticationOptions": {
+        "AllowAnonymous": true
+      }
+    },
+    {
+      "Key": "payment-service-openapi",
+      "UpstreamPathTemplate": "/api/v1/payment/swagger/v1/swagger.json",
+      "DownstreamPathTemplate": "/swagger/v1/swagger.json",
+      "Priority": 10,
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "payment-service",
+          "Port": 8080
+        }
+      ],
+      "AuthenticationOptions": {
+        "AllowAnonymous": true
+      }
+    },
+    {
+      "Key": "payment-service-payment",
+      "UpstreamPathTemplate": "/api/v1/payment/{everything}",
+      "DownstreamPathTemplate": "/api/v1/payment/{everything}",
+      "Priority": 1,
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "payment-service",
+          "Port": 8080
+        }
+      ],
+      "AuthenticationOptions": {
+        "AllowAnonymous": true
+      }
+    }
+  ]
+}

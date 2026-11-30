@@ -1,0 +1,145 @@
+{
+  "languageSwitcher": {
+    "ariaLabel": "Chọn ngôn ngữ",
+    "label": "Ngôn ngữ",
+    "displayLanguage": "Ngôn ngữ hiển thị",
+    "title": "Chọn ngôn ngữ",
+    "searchPlaceholder": "Tìm ngôn ngữ",
+    "closeAriaLabel": "Đóng bảng chọn ngôn ngữ",
+    "emptySearch": "Không tìm thấy ngôn ngữ phù hợp"
+  },
+  "brand": {
+    "homeAriaLabel": "DPU Rental - Trang chủ",
+    "tagline": "Sàn thiết bị công trường",
+    "taglineUpper": "SÀN THIẾT BỊ CÔNG TRƯỜNG"
+  },
+  "topBar": {
+    "tagline": "Nền tảng cho thuê thiết bị công trường",
+    "orderLookup": "Tra cứu đơn hàng",
+    "partnerRegister": "Đăng ký tổ chức"
+  },
+  "main": {
+    "ariaLabel": "Điều hướng chính",
+    "home": "Trang chủ",
+    "orderLookup": "Tra cứu đơn hàng",
+    "support": "Hỗ trợ"
+  },
+  "auth": {
+    "register": "Đăng ký",
+    "login": "Đăng nhập",
+    "loginOrRegister": "Đăng ký / Đăng nhập",
+    "logout": "Đăng xuất",
+    "loggingOut": "Đang đăng xuất...",
+    "logoutSuccess": "Đăng xuất thành công.",
+    "logoutError": "Không thể đăng xuất. Vui lòng thử lại.",
+    "backToHome": "Về trang chủ"
+  },
+  "userMenu": {
+    "myAccount": "Tài khoản của tôi",
+    "myOrders": "Đơn thuê của tôi",
+    "manageOrganization": "Quản lý tổ chức",
+    "registerOrganization": "Đăng ký tổ chức",
+    "accountManagement": "Quản lý tài khoản",
+    "defaultAdminName": "Quản trị viên",
+    "defaultAdminRole": "Quản trị hệ thống"
+  },
+  "mobileMenu": {
+    "open": "Mở menu",
+    "close": "Đóng menu",
+    "dialogAriaLabel": "Menu di động",
+    "navAriaLabel": "Điều hướng di động"
+  },
+  "catalog": {
+    "openAriaLabel": "Mở danh mục thiết bị",
+    "allButton": "Tất cả",
+    "sheetTitle": "Danh mục thiết bị",
+    "sheetDescription": "Tìm sản phẩm theo danh mục, loại thiết bị hoặc thương hiệu.",
+    "triggerLabel": "DANH MỤC THIẾT BỊ",
+    "categoriesHeading": "Danh mục thiết bị",
+    "equipmentTypesHeading": "Loại thiết bị",
+    "brandsSectionAriaLabel": "Thương hiệu",
+    "brandsHeading": "Tìm theo thương hiệu",
+    "brandsSubtitle": "Xem thiết bị của từng hãng",
+    "loadingBrands": "Đang tải thương hiệu",
+    "loadError": "Không thể tải dữ liệu lúc này.",
+    "emptyCategories": "Chưa có danh mục có sản phẩm.",
+    "selectCategoryPrompt": "Chọn danh mục để xem loại thiết bị.",
+    "emptyEquipmentTypes": "Chưa có loại thiết bị có sản phẩm.",
+    "viewAllCategory": "Xem tất cả {category}",
+    "emptyBrands": "Chưa có thương hiệu có sản phẩm.",
+    "viewBrandEquipment": "Xem thiết bị {brand}"
+  },
+  "search": {
+    "formAriaLabel": "Tìm kiếm thiết bị",
+    "submitAriaLabel": "Xem kết quả tìm kiếm thiết bị",
+    "placeholder": "Bạn cần thuê thiết bị gì?",
+    "clearAriaLabel": "Xóa từ khóa tìm kiếm",
+    "recommendedTitle": "Gợi ý cho bạn",
+    "suggestionsTitle": "Gợi ý thiết bị",
+    "minLengthHint": "Nhập ít nhất {minLength} ký tự để tìm thiết bị.",
+    "loadingRecommendations": "Đang tải gợi ý cho bạn",
+    "searchingEquipment": "Đang tìm thiết bị",
+    "loadSuggestionsError": "Không thể tải gợi ý thiết bị.",
+    "emptyRecommendations": "Chưa có gợi ý dành cho bạn.",
+    "emptyResults": "Không tìm thấy thiết bị phù hợp.",
+    "modelLabel": "Model: {model}",
+    "viewAllResults": "Xem tất cả kết quả cho “{keyword}”"
+  },
+  "area": {
+    "selectLocation": "Chọn vị trí",
+    "nationwide": "Toàn quốc",
+    "ariaLabel": "Khu vực: {label}",
+    "dialogTitle": "Chọn khu vực bạn đang tìm kiếm",
+    "dialogDescription": "Chọn tỉnh / thành phố để tìm thiết bị theo khu vực kho.",
+    "featuredProvincesAriaLabel": "Tỉnh / thành phố phổ biến",
+    "searchProvinceLabel": "Tìm tỉnh thành",
+    "searchProvincePlaceholder": "Tìm tỉnh thành...",
+    "provinceListAriaLabel": "Tỉnh / Thành phố",
+    "noProvinceFound": "Không tìm thấy tỉnh / thành phố.",
+    "allWards": "Tất cả phường / xã",
+    "wardLabel": "Phường / Xã",
+    "confirm": "Xác nhận"
+  },
+  "footer": {
+    "description": "Sàn cho thuê thiết bị kết nối người thuê và nhà cung cấp, giúp bạn tìm và lựa chọn thiết bị phù hợp với nhu cầu.",
+    "supportHeading": "Chính sách & hỗ trợ",
+    "partnerHeading": "Dành cho đối tác",
+    "contactHeading": "Liên hệ hỗ trợ",
+    "supportEmailLabel": "Email hỗ trợ",
+    "legalNavAriaLabel": "Liên kết pháp lý",
+    "updatingTooltip": "Nội dung đang được cập nhật",
+    "links": {
+      "rentalGuide": "Hướng dẫn thuê thiết bị",
+      "rentalPolicy": "Chính sách thuê thiết bị",
+      "paymentPolicy": "Chính sách thanh toán",
+      "cancellationPolicy": "Hủy đơn & hoàn tiền",
+      "complaintPolicy": "Giải quyết khiếu nại",
+      "becomeSupplier": "Trở thành nhà cung cấp thiết bị",
+      "terms": "Điều khoản sử dụng",
+      "privacy": "Chính sách bảo mật"
+    }
+  },
+  "dashboard": {
+    "portalBadge": "Cổng vận hành & quản trị",
+    "items": {
+      "adminDashboard": "Dashboard",
+      "adminUsers": "Quản lý người dùng",
+      "adminOrganizations": "Quản lý tổ chức",
+      "adminCatalog": "Quản lý catalog",
+      "adminCatalogBrands": "Thương hiệu",
+      "adminCatalogCategories": "Danh mục",
+      "adminCatalogEquipmentTypes": "Loại thiết bị",
+      "adminOrders": "Quản lý đơn thuê",
+      "adminOrdersAll": "Tất cả đơn thuê",
+      "adminReturnRequests": "Yêu cầu trả máy",
+      "adminRefunds": "Hoàn tiền cọc",
+      "adminPayouts": "Quyết toán tiền",
+      "ownDashboard": "Dashboard",
+      "ownAccount": "Quản lý Tổ chức",
+      "ownProducts": "Quản lý sản phẩm",
+      "ownProductsList": "Danh sách sản phẩm",
+      "ownProductsCalendar": "Lịch sử dụng",
+      "ownOrders": "Quản lý đơn thuê"
+    }
+  }
+}
