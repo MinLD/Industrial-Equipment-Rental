@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+secrets/
+**/secrets/
+**/node_modules/
+**/bin/
+**/obj/
