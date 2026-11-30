@@ -64,8 +64,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
       - run: docker compose -f deploy/compose.ci.yaml up -d --wait --wait-timeout 240
+      - if: matrix.service == 'media'
+        run: |
+          docker compose -f deploy/compose.ci.yaml --profile media up -d --wait --wait-timeout 120 minio media-postgres
+          docker compose -f deploy/compose.ci.yaml --profile media up --no-deps --exit-code-from minio-init minio-init
       - run: |
           python3 scripts/env.py --output /tmp/dprental-ci/.env
           dotnet tool install --tool-path /tmp/dprental-ef dotnet-ef --version 10.0.12
@@ -77,6 +81,6 @@ jobs:
           path: TestResults/
           if-no-files-found: ignore
       - if: always()
-        run: docker compose -f deploy/compose.ci.yaml logs --tail 80
+        run: docker compose -f deploy/compose.ci.yaml --profile media logs --tail 80
       - if: always()
-        run: docker compose -f deploy/compose.ci.yaml down -v
+        run: docker compose -f deploy/compose.ci.yaml --profile media down -v

@@ -523,7 +523,7 @@ public sealed class RentalHubRealClientIntegrationTests
                 rentalOrderId = orderId,
                 rentalItemId = itemId,
                 success = true,
-                payload = JsonDocument.Parse(relBody).RootElement
+                payload = JsonElement.Parse(relBody)
             };
             var env = new
             {

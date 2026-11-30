@@ -362,7 +362,7 @@ public sealed class KafkaCoordinationLifecycleTests
 
         var workerTask = worker.StartAsync(cts.Token);
 
-        await Task.WhenAny(ingestionSignal.Task, Task.Delay(500));
+        await ((Task)ingestionSignal.Task).WaitAsync(TimeSpan.FromMilliseconds(500)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         await Task.Delay(200);
 
         await cts.CancelAsync();
@@ -481,7 +481,7 @@ public sealed class KafkaCoordinationLifecycleTests
 
         var workerTask = worker.StartAsync(cts.Token);
 
-        await Task.WhenAny(allProcessedSignal.Task, Task.Delay(2000));
+        await ((Task)allProcessedSignal.Task).WaitAsync(TimeSpan.FromMilliseconds(2000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         await worker.StopAsync(CancellationToken.None);
         try { await workerTask; } catch (OperationCanceledException) { }
 
@@ -774,7 +774,7 @@ public sealed class KafkaCoordinationLifecycleTests
             NullLogger<RecommendationKafkaConsumerWorker>.Instance);
 
         var workerTask = worker.StartAsync(cts.Token);
-        await Task.WhenAny(successSignal.Task, Task.Delay(3500));
+        await ((Task)successSignal.Task).WaitAsync(TimeSpan.FromMilliseconds(3500)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         await worker.StopAsync(CancellationToken.None);
         try { await workerTask; } catch (OperationCanceledException) { }
 
@@ -1343,7 +1343,7 @@ public sealed class KafkaCoordinationLifecycleTests
             customTimeProvider);
 
         var workerTask = worker.StartAsync(cts.Token);
-        await Task.WhenAny(commitRecoveredSignal.Task, Task.Delay(2000));
+        await ((Task)commitRecoveredSignal.Task).WaitAsync(TimeSpan.FromMilliseconds(2000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         await worker.StopAsync(CancellationToken.None);
         try { await workerTask; } catch (OperationCanceledException) { }
 

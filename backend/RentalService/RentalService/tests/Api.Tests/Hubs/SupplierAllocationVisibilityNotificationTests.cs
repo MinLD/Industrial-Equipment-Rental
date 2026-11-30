@@ -204,7 +204,7 @@ public sealed class SupplierAllocationVisibilityNotificationTests
                     rentalOrderId = orderId,
                     rentalItemId = itemId,
                     success = true,
-                    payload = JsonDocument.Parse(relBody).RootElement
+                    payload = JsonElement.Parse(relBody)
                 };
 
                 var env = new
@@ -293,7 +293,7 @@ public sealed class SupplierAllocationVisibilityNotificationTests
                     rentalOrderId = orderId,
                     rentalItemId = itemId,
                     success = true,
-                    payload = JsonDocument.Parse(relBody).RootElement
+                    payload = JsonElement.Parse(relBody)
                 };
 
                 var env = new
@@ -397,7 +397,7 @@ public sealed class SupplierAllocationVisibilityNotificationTests
                     rentalOrderId = orderId,
                     rentalItemId = item1Id,
                     success = true,
-                    payload = JsonDocument.Parse(relBody).RootElement
+                    payload = JsonElement.Parse(relBody)
                 };
 
                 var env = new
@@ -500,7 +500,7 @@ public sealed class SupplierAllocationVisibilityNotificationTests
                     rentalOrderId = orderId,
                     rentalItemId = item1Id,
                     success = false,
-                    payload = JsonDocument.Parse(failBody).RootElement
+                    payload = JsonElement.Parse(failBody)
                 };
 
                 var env = new

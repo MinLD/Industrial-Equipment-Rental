@@ -201,7 +201,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
 
             var cr1 = consumer.Consume(TimeSpan.FromSeconds(8));
             Assert.NotNull(cr1);
-            Assert.Equal(KafkaContractSpec.EventTypes.CartItemAdded, JsonDocument.Parse(cr1.Message.Value).RootElement.GetProperty("messageType").GetString());
+            Assert.Equal(KafkaContractSpec.EventTypes.CartItemAdded, JsonElement.Parse(cr1.Message.Value).GetProperty("messageType").GetString());
 
             // Ingest into RecommendationService
             await using var recDb1 = new RecommendationServiceDbContext(recDbOptions);
@@ -339,7 +339,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             var orderPaidEvent = consumer.Consume(TimeSpan.FromSeconds(8));
             Assert.NotNull(orderPaidEvent);
             Assert.Equal(KafkaContractSpec.EventTypes.RentalOrderPaid,
-                JsonDocument.Parse(orderPaidEvent.Message.Value).RootElement.GetProperty("messageType").GetString());
+                JsonElement.Parse(orderPaidEvent.Message.Value).GetProperty("messageType").GetString());
             Assert.Equal(EventProcessOutcome.SkippedUnrelated,
                 (await ingestionService.ProcessEventAsync(orderPaidEvent.Message.Value, InteractionEventSource.Rental,
                     CancellationToken.None)).Outcome);

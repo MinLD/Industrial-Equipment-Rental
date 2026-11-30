@@ -416,7 +416,7 @@ public sealed class RentalRealtimeGatewayEndToEndTests
             // 2. Dispatch ExtendHold callback
             string extendOpKey = RentalOperationExecutor.ComputeOperationKey("ExtendHold", $"{orderId}:{itemAId}");
             var body = JsonSerializer.Serialize(new { receiptRef = "rcpt-gw-eh", allocationGroupId = "g-a", newHoldExpiresAt = FixedNow.AddHours(24) });
-            var callbackPayload = new { commandType = "ExtendHold", operationKey = extendOpKey, rentalOrderId = orderId, rentalItemId = itemAId, success = true, payload = JsonDocument.Parse(body).RootElement };
+            var callbackPayload = new { commandType = "ExtendHold", operationKey = extendOpKey, rentalOrderId = orderId, rentalItemId = itemAId, success = true, payload = JsonElement.Parse(body) };
             var envCallback = new { messageId = Guid.NewGuid(), messageType = KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, version = 1, producer = KafkaContractSpec.Producers.InventoryService, aggregateId = orderId.ToString("D"), occurredAt = FixedNow.AddSeconds(10), correlationId = "corr-eh-gw", causationId = (Guid?)null, payload = callbackPayload };
             string envCallbackJson = JsonSerializer.Serialize(envCallback, JsonOptions);
 
@@ -507,7 +507,7 @@ public sealed class RentalRealtimeGatewayEndToEndTests
 
             // Dispatch Release callback on unpaid order
             var relBody = JsonSerializer.Serialize(new { receiptRef = "rcpt-rel-unpaid" });
-            var callbackPayload = new { commandType = "ReleaseAllocation", operationKey = relOpKey, rentalOrderId = orderId, rentalItemId = itemAId, success = true, payload = JsonDocument.Parse(relBody).RootElement };
+            var callbackPayload = new { commandType = "ReleaseAllocation", operationKey = relOpKey, rentalOrderId = orderId, rentalItemId = itemAId, success = true, payload = JsonElement.Parse(relBody) };
             var env = new { messageId = Guid.NewGuid(), messageType = KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, version = 1, producer = KafkaContractSpec.Producers.InventoryService, aggregateId = orderId.ToString("D"), occurredAt = FixedNow.AddMinutes(5), correlationId = "corr-rel-gw", causationId = (Guid?)null, payload = callbackPayload };
             string envJson = JsonSerializer.Serialize(env, JsonOptions);
 

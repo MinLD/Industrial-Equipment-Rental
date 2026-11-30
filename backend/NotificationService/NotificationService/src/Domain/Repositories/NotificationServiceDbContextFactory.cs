@@ -8,7 +8,9 @@ public sealed class NotificationServiceDbContextFactory : IDesignTimeDbContextFa
     public NotificationServiceDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<NotificationServiceDbContext>();
-        optionsBuilder.UseNpgsql("Host=localhost;Database=dprental_notification;Username=postgres;Password=postgres");
+        string connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Postgres")
+            ?? throw new InvalidOperationException("Set ConnectionStrings__Postgres before running EF migrations.");
+        optionsBuilder.UseNpgsql(connectionString);
 
         return new NotificationServiceDbContext(optionsBuilder.Options);
     }

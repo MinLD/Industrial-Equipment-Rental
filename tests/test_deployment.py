@@ -1,6 +1,7 @@
 import base64
 import contextlib
 import io
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -15,6 +16,28 @@ from preflight import validate
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_ci_uses_disposable_auth_keys_and_service_fixture_endpoints(self):
+        spec = importlib.util.spec_from_file_location('ci_backend', ROOT / 'scripts/ci-backend.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / '.env'
+            with contextlib.redirect_stdout(io.StringIO()):
+                generate(fixture)
+            auth = module.build_test_environment('auth', fixture)
+            self.assertTrue(Path(auth['Auth__Jwt__Keys__0__PrivateKeyPem']).is_file())
+            self.assertTrue(auth['Auth__Jwt__Keys__0__PrivateKeyPem'].startswith(directory))
+            self.assertEqual(auth['Auth__Jwt__ActiveKeyId'], auth['Auth__Jwt__Keys__0__KeyId'])
+            self.assertEqual(auth['Auth__Firebase__Enabled'], 'false')
+            self.assertEqual(len(auth['Auth__AdminBootstrap__CreationKey']), 64)
+            analytics = module.build_test_environment('analytics', fixture)
+            self.assertEqual(analytics['ANALYTICS_TEST_POSTGRES'], analytics['ConnectionStrings__Postgres'])
+            media = module.build_test_environment('media', fixture)
+            self.assertIn('Port=5434;', media['ConnectionStrings__Postgres'])
+            self.assertIn('Database=mediaservice;', media['ConnectionStrings__Postgres'])
+            catalog = module.build_test_environment('catalog', fixture)
+            self.assertEqual(catalog['MediaService__ApiKey'], read_env(fixture)['INTERNAL_API_KEY'])
+
     def test_generation_creates_distinct_keys_and_cannot_replace_existing_keys(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / '.env'

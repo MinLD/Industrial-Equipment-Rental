@@ -196,7 +196,7 @@ public sealed class ReturnTests : IAsyncLifetime
             var conditions = (await db.RentalOutboxMessages
                     .Where(m => m.MessageType == KafkaContractSpec.CommandTypes.ApplyReturnedUnits)
                     .ToListAsync())
-                .SelectMany(m => System.Text.Json.JsonDocument.Parse(m.Payload).RootElement
+                .SelectMany(m => System.Text.Json.JsonElement.Parse(m.Payload)
                     .GetProperty("payload").GetProperty("units").EnumerateArray()
                     .Select(u => u.GetProperty("condition").GetString()))
                 .Order()

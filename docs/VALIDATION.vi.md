@@ -32,3 +32,11 @@ Hai thay đổi chủ đích trong snapshot frontend: Dockerfile nhận thêm bu
 - Chưa restore dữ liệu từ hệ thống cũ, chạy seed dữ liệu vào production hoặc thiết lập backup offsite/lịch backup. Mã nguồn đầy đủ không đồng nghĩa có sẵn dữ liệu người dùng hoặc file upload.
 
 Chỉ đánh dấu sẵn sàng deploy sau khi điền đủ cấu hình, chạy CI trên GitHub thành công và kiểm tra image/stack. Sau deploy vẫn cần smoke test nghiệp vụ thật theo DEPLOYMENT.vi.md.
+
+## Bổ sung sau lần chạy CI đầu tiên
+
+FE và hạ tầng đạt trên GitHub. Các lỗi BE đầu tiên gồm thiếu cấu hình test cho Auth/Analytics, thiếu database/MinIO của Media, database Review chưa migrate và SDK runner mới phát hiện timer/JSON document chưa được giải phóng trong các test.
+
+Đã bổ sung hạ tầng test và khóa dùng một lần; chốt .NET SDK 10.0.404 có image chính thức; cập nhật test để quản lý tài nguyên mà giữ nguyên assertions; sửa Notification design-time factory để migration nhận đúng connection string được cấu hình thay cho localhost cố định. Các thay đổi này là phần tích hợp CI của monorepo, ngoài snapshot nguồn ban đầu.
+
+Kiểm tra tại máy sau sửa: cả 11 solution build bằng SDK 10.0.404 đạt 0 warning/0 error; 11 DbContext không có pending changes; 7 test middleware Auth, 1 test CORS production Catalog và 15 test Kafka coordination Recommendation đạt. Ba test của script cấu hình đạt. Self-test của hook Payment cũ đạt khi chạy trong fixture Git tạm độc lập (script gốc giả định service ở Git root). Kiểm tra format cho file Recommendation đã sửa đạt. Toàn bộ suite có PostgreSQL/Kafka/MinIO được xác nhận bằng lần chạy CI mới; không coi các kiểm tra tại máy là kết quả full suite.

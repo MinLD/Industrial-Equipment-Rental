@@ -26,6 +26,8 @@ File `.env` thật và khóa được sinh tại máy, được Git bỏ qua. Re
 
 ## Kiểm tra và CI/CD
 
+Backend dùng .NET SDK **10.0.404**, được cố định trong `global.json` và Dockerfile triển khai. CI sinh khóa test riêng, áp dụng migration lên database test trước khi chạy suite; Media có PostgreSQL/MinIO riêng theo fixture của dịch vụ.
+
 ```bash
 cd frontend
 npm ci

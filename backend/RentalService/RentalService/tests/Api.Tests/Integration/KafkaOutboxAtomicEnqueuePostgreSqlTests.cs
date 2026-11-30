@@ -108,7 +108,7 @@ public sealed class KafkaOutboxAtomicEnqueuePostgreSqlTests
                 DateTimeOffset.UtcNow,
                 null,
                 null,
-                JsonDocument.Parse("""{"rentalOrderId":"123","quantity":2}""").RootElement);
+                JsonElement.Parse("""{"rentalOrderId":"123","quantity":2}"""));
 
             var res1 = await writer.EnqueueAsync(KafkaContractSpec.Topics.InventoryCommands, orderId.ToString("D"), originalEnvelope);
             Assert.True(res1.IsSuccess);
@@ -123,7 +123,7 @@ public sealed class KafkaOutboxAtomicEnqueuePostgreSqlTests
                 DateTimeOffset.UtcNow,
                 null,
                 null,
-                JsonDocument.Parse("""{"rentalOrderId":"123","quantity":999}""").RootElement);
+                JsonElement.Parse("""{"rentalOrderId":"123","quantity":999}"""));
 
             var res2 = await writer.EnqueueAsync(KafkaContractSpec.Topics.InventoryCommands, orderId.ToString("D"), conflictingEnvelope);
             Assert.True(res2.IsFailure);
@@ -232,7 +232,7 @@ public sealed class KafkaOutboxAtomicEnqueuePostgreSqlTests
 
             var stored1 = await db.RentalOutboxMessages.FirstAsync(m => m.Id == res1.Value.MessageId);
             DateTimeOffset originalOccurredAt = DateTimeOffset.Parse(
-                JsonDocument.Parse(stored1.Payload).RootElement.GetProperty("occurredAt").GetString()!,
+                JsonElement.Parse(stored1.Payload).GetProperty("occurredAt").GetString()!,
                 CultureInfo.InvariantCulture);
 
             // 2. Advance time by 2 hours
@@ -246,7 +246,7 @@ public sealed class KafkaOutboxAtomicEnqueuePostgreSqlTests
 
             var stored2 = await db.RentalOutboxMessages.FirstAsync(m => m.Id == res1.Value.MessageId);
             DateTimeOffset preservedOccurredAt = DateTimeOffset.Parse(
-                JsonDocument.Parse(stored2.Payload).RootElement.GetProperty("occurredAt").GetString()!,
+                JsonElement.Parse(stored2.Payload).GetProperty("occurredAt").GetString()!,
                 CultureInfo.InvariantCulture);
             Assert.Equal(originalOccurredAt, preservedOccurredAt);
 

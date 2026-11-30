@@ -310,7 +310,7 @@ public sealed class TransactionIntegrityBenchmarkTests
             swBenchmark.Stop();
 
             cts.Cancel();
-            await Task.WhenAny(bgWriterTask, Task.Delay(500));
+            await ((Task)bgWriterTask).WaitAsync(TimeSpan.FromMilliseconds(500)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
 
             // 4. Calculate percentiles and report
             var latencyList = latencies.OrderBy(x => x).ToList();

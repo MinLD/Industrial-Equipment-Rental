@@ -228,7 +228,7 @@ public sealed class ExtendHoldCallbackPostgreSqlTests
                     rentalOrderId = orderId,
                     rentalItemId = itemId,
                     success = true,
-                    payload = JsonDocument.Parse(extendSuccessBody).RootElement
+                    payload = JsonElement.Parse(extendSuccessBody)
                 };
 
                 var callbackEnv = new
@@ -358,7 +358,7 @@ public sealed class ExtendHoldCallbackPostgreSqlTests
             {
                 var (dispatcher, notifier, _) = CreateDispatcher(reply1Db);
                 var body = JsonSerializer.Serialize(new { receiptRef = "r1", allocationGroupId = "g1", newHoldExpiresAt = FixedNow.AddHours(24) });
-                var callbackPayload = new { commandType = "ExtendHold", operationKey = opKey1, rentalOrderId = orderId, rentalItemId = item1Id, success = true, payload = JsonDocument.Parse(body).RootElement };
+                var callbackPayload = new { commandType = "ExtendHold", operationKey = opKey1, rentalOrderId = orderId, rentalItemId = item1Id, success = true, payload = JsonElement.Parse(body) };
                 var env = new { messageId = Guid.NewGuid(), messageType = KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, version = 1, producer = KafkaContractSpec.Producers.InventoryService, aggregateId = orderId.ToString("D"), occurredAt = FixedNow.AddSeconds(5), correlationId = "corr-m-1", causationId = (Guid?)null, payload = callbackPayload };
                 string envJson = JsonSerializer.Serialize(env, JsonOptions);
                 var inbox = new RentalInboxMessage(Guid.NewGuid(), env.messageId, KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, KafkaContractSpec.Producers.InventoryService, orderId.ToString("D"), "corr-m-1", null, envJson, FixedNow.AddSeconds(5), "fp-m-1");
@@ -388,7 +388,7 @@ public sealed class ExtendHoldCallbackPostgreSqlTests
             {
                 var (dispatcher, notifier, _) = CreateDispatcher(reply2Db);
                 var body = JsonSerializer.Serialize(new { receiptRef = "r2", allocationGroupId = "g2", newHoldExpiresAt = FixedNow.AddHours(24) });
-                var callbackPayload = new { commandType = "ExtendHold", operationKey = opKey2, rentalOrderId = orderId, rentalItemId = item2Id, success = true, payload = JsonDocument.Parse(body).RootElement };
+                var callbackPayload = new { commandType = "ExtendHold", operationKey = opKey2, rentalOrderId = orderId, rentalItemId = item2Id, success = true, payload = JsonElement.Parse(body) };
                 var env = new { messageId = Guid.NewGuid(), messageType = KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, version = 1, producer = KafkaContractSpec.Producers.InventoryService, aggregateId = orderId.ToString("D"), occurredAt = FixedNow.AddSeconds(10), correlationId = "corr-m-2", causationId = (Guid?)null, payload = callbackPayload };
                 string envJson = JsonSerializer.Serialize(env, JsonOptions);
                 var inbox = new RentalInboxMessage(finalInboxId, env.messageId, KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, KafkaContractSpec.Producers.InventoryService, orderId.ToString("D"), "corr-m-2", null, envJson, FixedNow.AddSeconds(10), "fp-m-2");
@@ -476,7 +476,7 @@ public sealed class ExtendHoldCallbackPostgreSqlTests
             {
                 var (dispatcher, notifier, _) = CreateDispatcher(callbackDb);
                 var body = JsonSerializer.Serialize(new { receiptRef = "r-late", allocationGroupId = "g-late", newHoldExpiresAt = FixedNow.AddHours(48) });
-                var callbackPayload = new { commandType = "ExtendHold", operationKey = extendOpKey, rentalOrderId = orderId, rentalItemId = itemId, success = true, payload = JsonDocument.Parse(body).RootElement };
+                var callbackPayload = new { commandType = "ExtendHold", operationKey = extendOpKey, rentalOrderId = orderId, rentalItemId = itemId, success = true, payload = JsonElement.Parse(body) };
                 var env = new { messageId = Guid.NewGuid(), messageType = KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, version = 1, producer = KafkaContractSpec.Producers.InventoryService, aggregateId = orderId.ToString("D"), occurredAt = FixedNow.AddHours(2), correlationId = "corr-late", causationId = (Guid?)null, payload = callbackPayload };
                 string envJson = JsonSerializer.Serialize(env, JsonOptions);
                 var inbox = new RentalInboxMessage(inboxId, env.messageId, KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, KafkaContractSpec.Producers.InventoryService, orderId.ToString("D"), "corr-late", null, envJson, FixedNow.AddHours(2), "fp-late");
@@ -576,7 +576,7 @@ public sealed class ExtendHoldCallbackPostgreSqlTests
             {
                 var (dispatcher, _, _) = CreateDispatcher(conflictDb);
                 var failBody = JsonSerializer.Serialize(new { errorCode = "HOLD_EXPIRED", errorMessage = "Expired" }, JsonOptions);
-                var callbackPayload = new { commandType = "ExtendHold", operationKey = extendOpKey, rentalOrderId = orderId, rentalItemId = itemId, success = false, payload = JsonDocument.Parse(failBody).RootElement };
+                var callbackPayload = new { commandType = "ExtendHold", operationKey = extendOpKey, rentalOrderId = orderId, rentalItemId = itemId, success = false, payload = JsonElement.Parse(failBody) };
                 var env = new { messageId = Guid.NewGuid(), messageType = KafkaContractSpec.EventTypes.InventoryAllocationCommandRejected, version = 1, producer = KafkaContractSpec.Producers.InventoryService, aggregateId = orderId.ToString("D"), occurredAt = FixedNow.AddSeconds(2), correlationId = "corr-conf", causationId = (Guid?)null, payload = callbackPayload };
                 string envJson = JsonSerializer.Serialize(env, JsonOptions);
                 var inbox = new RentalInboxMessage(Guid.NewGuid(), env.messageId, KafkaContractSpec.EventTypes.InventoryAllocationCommandRejected, KafkaContractSpec.Producers.InventoryService, orderId.ToString("D"), "corr-conf", null, envJson, FixedNow.AddSeconds(2), "fp-conf");
@@ -683,7 +683,7 @@ public sealed class ExtendHoldCallbackPostgreSqlTests
                     rentalOrderId = orderId,
                     rentalItemId = itemId,
                     success = true,
-                    payload = JsonDocument.Parse(body).RootElement
+                    payload = JsonElement.Parse(body)
                 };
 
                 var env = new

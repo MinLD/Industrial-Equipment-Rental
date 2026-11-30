@@ -287,8 +287,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
         {
             hold1EnteredLock.TrySetResult(true);
             allowHold1ToProceed.TrySetResult(true);
-            if (task1 is not null) await Task.WhenAny(task1, Task.Delay(1000));
-            if (task2 is not null) await Task.WhenAny(task2, Task.Delay(1000));
+            if (task1 is not null) await ((Task)task1).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            if (task2 is not null) await ((Task)task2).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
@@ -348,8 +348,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
             {
                 holdEnteredLock.TrySetResult(true);
                 allowHoldToProceed.TrySetResult(true);
-                if (holdTask is not null) await Task.WhenAny(holdTask, Task.Delay(1000));
-                if (blockTask is not null) await Task.WhenAny(blockTask, Task.Delay(1000));
+                if (holdTask is not null) await ((Task)holdTask).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+                if (blockTask is not null) await ((Task)blockTask).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
             }
         }
 
@@ -404,8 +404,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
             {
                 blockEnteredLock.TrySetResult(true);
                 allowBlockToProceed.TrySetResult(true);
-                if (blockTask is not null) await Task.WhenAny(blockTask, Task.Delay(1000));
-                if (holdTask is not null) await Task.WhenAny(holdTask, Task.Delay(1000));
+                if (blockTask is not null) await ((Task)blockTask).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+                if (holdTask is not null) await ((Task)holdTask).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
             }
         }
     }
@@ -467,8 +467,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
         {
             hold1EnteredLock.TrySetResult(true);
             allowHold1ToProceed.TrySetResult(true);
-            if (task1 is not null) await Task.WhenAny(task1, Task.Delay(1000));
-            if (task2 is not null) await Task.WhenAny(task2, Task.Delay(1000));
+            if (task1 is not null) await ((Task)task1).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            if (task2 is not null) await ((Task)task2).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
@@ -570,8 +570,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
             tx2LookupDone.TrySetResult(true);
             allowTx2ToCommit.TrySetResult(true);
 
-            if (task1 is not null) await Task.WhenAny(task1, Task.Delay(1000));
-            if (task2 is not null) await Task.WhenAny(task2, Task.Delay(1000));
+            if (task1 is not null) await ((Task)task1).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            if (task2 is not null) await ((Task)task2).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
@@ -642,8 +642,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
             op1EnteredLock.TrySetResult(true);
             allowOp1ToProceed.TrySetResult(true);
 
-            if (task1 is not null) await Task.WhenAny(task1, Task.Delay(1000));
-            if (task2 is not null) await Task.WhenAny(task2, Task.Delay(1000));
+            if (task1 is not null) await ((Task)task1).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            if (task2 is not null) await ((Task)task2).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
@@ -714,8 +714,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
         {
             alloc1EnteredLock.TrySetResult(true);
             allowAlloc1ToProceed.TrySetResult(true);
-            if (task1 is not null) await Task.WhenAny(task1, Task.Delay(1000));
-            if (task2 is not null) await Task.WhenAny(task2, Task.Delay(1000));
+            if (task1 is not null) await ((Task)task1).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            if (task2 is not null) await ((Task)task2).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
@@ -781,8 +781,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
         {
             alloc1EnteredLock.TrySetResult(true);
             allowAlloc1ToProceed.TrySetResult(true);
-            if (task1 is not null) await Task.WhenAny(task1, Task.Delay(1000));
-            if (task2 is not null) await Task.WhenAny(task2, Task.Delay(1000));
+            if (task1 is not null) await ((Task)task1).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            if (task2 is not null) await ((Task)task2).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
@@ -853,8 +853,8 @@ public sealed class PostgresAllocationConcurrencyTests : IClassFixture<PostgresF
         {
             op1EnteredLock.TrySetResult(true);
             allowOp1ToProceed.TrySetResult(true);
-            if (task1 is not null) await Task.WhenAny((Task)task1, Task.Delay(1000));
-            if (task2 is not null) await Task.WhenAny((Task)task2, Task.Delay(1000));
+            if (task1 is not null) await ((Task)task1).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            if (task2 is not null) await ((Task)task2).WaitAsync(TimeSpan.FromMilliseconds(1000)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 }

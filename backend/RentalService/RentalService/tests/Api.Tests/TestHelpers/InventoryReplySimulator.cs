@@ -64,7 +64,7 @@ internal sealed class InventoryReplySimulator(
             .OrderBy(m => m.CreatedAt).ThenBy(m => m.Sequence)
             .Select(m =>
             {
-                JsonElement payload = JsonDocument.Parse(m.Payload).RootElement.GetProperty("payload").Clone();
+                JsonElement payload = JsonElement.Parse(m.Payload).GetProperty("payload").Clone();
                 return new InventoryCommand(
                     m.Id,
                     m.MessageType,

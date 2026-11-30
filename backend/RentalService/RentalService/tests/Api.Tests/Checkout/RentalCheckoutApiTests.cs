@@ -90,7 +90,7 @@ public sealed class RentalCheckoutApiTests
         using HttpResponseMessage response = await client.PostAsJsonAsync(Route, factory.Request());
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        JsonElement body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        JsonElement body = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("PendingPayment", body.GetProperty("status").GetString());
     }
 
@@ -105,7 +105,7 @@ public sealed class RentalCheckoutApiTests
         using HttpResponseMessage response = await client.PostAsJsonAsync(Route, factory.Request());
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        JsonElement body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        JsonElement body = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("PendingPayment", body.GetProperty("status").GetString());
     }
 
@@ -120,7 +120,7 @@ public sealed class RentalCheckoutApiTests
         using HttpResponseMessage response = await client.PostAsJsonAsync(Route, factory.Request());
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        JsonElement body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        JsonElement body = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("PendingPayment", body.GetProperty("status").GetString());
     }
 
@@ -160,7 +160,7 @@ public sealed class RentalCheckoutApiTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         string responseJson = await response.Content.ReadAsStringAsync();
-        JsonElement body = JsonDocument.Parse(responseJson).RootElement;
+        JsonElement body = JsonElement.Parse(responseJson);
         string orderId = body.GetProperty("orderId").GetString()!;
         Assert.NotEmpty(orderId);
         Assert.Equal("PendingPayment", body.GetProperty("status").GetString());
@@ -457,7 +457,7 @@ public sealed class RentalCheckoutApiTests
 
 
     private static async Task<JsonElement> ReadAsync(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        JsonElement.Parse(await response.Content.ReadAsStringAsync());
 
     private sealed class CheckoutApiFactory : WebApplicationFactory<Program>
     {
