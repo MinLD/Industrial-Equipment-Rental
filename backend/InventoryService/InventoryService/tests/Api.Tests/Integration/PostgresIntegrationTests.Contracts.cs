@@ -229,7 +229,8 @@ public sealed partial class PostgresIntegrationTests
 
         var executor = services.GetRequiredService<IInventoryWriteTransaction>();
         var allocId = Guid.NewGuid();
-        var period = new RentalPeriod(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 5));
+        var startDate = BusinessDateTime.ToVietnamDate(now).AddDays(2);
+        var period = new RentalPeriod(startDate, startDate.AddDays(4));
         const string opKey = "idemp-001";
 
         var createResult = await executor.ExecuteAsync<bool>(asset.Id, (ctx, ct) =>
@@ -239,7 +240,7 @@ public sealed partial class PostgresIntegrationTests
             ctx.Allocations.Add(hold);
             return Task.FromResult(Result.Success(true));
         });
-        Assert.True(createResult.IsSuccess);
+        Assert.True(createResult.IsSuccess, createResult.Error.Message);
 
         // Replay với cùng opKey nhưng thao tác khác (ExtendHold) -> conflict
         var conflictResult = await executor.ExecuteAsync<bool>(asset.Id, async (ctx, ct) =>

@@ -1,7 +1,9 @@
 using Dprental.RentalService.Application.DTOs.Payment;
 using System.Net.Sockets;
+using System.Text;
 using System.Text.Json;
 using Confluent.Kafka;
+using Confluent.Kafka.Admin;
 using Dprental.RentalService.Api.Tests.TestHelpers;
 using Dprental.RentalService.Application.IServices.Integration;
 using Dprental.RentalService.Application.IServices.Payments;
@@ -36,6 +38,17 @@ public sealed class KafkaRealBrokerIntegrationTests
     private static string? GetConfiguredBroker()
     {
         return Environment.GetEnvironmentVariable(EnvKafkaBootstrapServers);
+    }
+
+    private static async Task CreateTopicsAsync(string bootstrapServers, params string[] topics)
+    {
+        using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = bootstrapServers }).Build();
+        await admin.CreateTopicsAsync(topics.Distinct(StringComparer.Ordinal).Select(topic => new TopicSpecification
+        {
+            Name = topic,
+            NumPartitions = 1,
+            ReplicationFactor = 1
+        }));
     }
 
     private static async Task<bool> CanConnectToBrokerAsync(string bootstrapServers)
@@ -118,8 +131,9 @@ public sealed class KafkaRealBrokerIntegrationTests
 
             string testTopic = $"test-payment-events-{Guid.NewGuid():N}";
             string testGroup = $"rental-test-group-{Guid.NewGuid():N}";
+            await CreateTopicsAsync(bootstrapServers, testTopic);
 
-            var kafkaOptions = new KafkaOptions
+            var kafkaOptions = PaymentPublicationProofTestFixture.Configure(new KafkaOptions
             {
                 Enabled = true,
                 BootstrapServers = bootstrapServers,
@@ -128,17 +142,21 @@ public sealed class KafkaRealBrokerIntegrationTests
                 ConsumerGroupId = testGroup,
                 DeliveryTimeoutSeconds = 10,
                 ConsumeTimeoutMilliseconds = 500
-            };
-            // 1. Publish to real Kafka broker via KafkaProducerTransport
-            using var transport = new KafkaProducerTransport(
-                Options.Create(kafkaOptions),
-                NullLogger<KafkaProducerTransport>.Instance);
-
-            var deliveryResult = await transport.ProduceAsync(
-                testTopic,
-                orderId.ToString("D"),
-                messageJson,
-                CancellationToken.None);
+            });
+            // Payment events carry a signed publication proof from their producer.
+            string publicationProof = PaymentPublicationProofTestFixture.Create(messageJson, testTopic);
+            using var producer = new ProducerBuilder<string, string>(new ProducerConfig
+            {
+                BootstrapServers = bootstrapServers,
+                Acks = Acks.All,
+                EnableIdempotence = true
+            }).Build();
+            var deliveryResult = await producer.ProduceAsync(testTopic, new Message<string, string>
+            {
+                Key = orderId.ToString("D"),
+                Value = messageJson,
+                Headers = new Headers { { "x-dprental-proof", Encoding.UTF8.GetBytes(publicationProof) } }
+            });
 
             Assert.Equal(PersistenceStatus.Persisted, deliveryResult.Status);
 
@@ -160,7 +178,7 @@ public sealed class KafkaRealBrokerIntegrationTests
             services.AddScoped<IInventoryAllocationResultHandler, InventoryAllocationResultHandler>();
             services.AddSingleton(Options.Create(kafkaOptions));
 
-            var sp = services.BuildServiceProvider();
+            await using var sp = services.BuildServiceProvider();
             var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
 
             // 3. Consume from real Kafka broker via KafkaPaymentEventsConsumerWorker
@@ -174,7 +192,8 @@ public sealed class KafkaRealBrokerIntegrationTests
 
             for (int i = 0; i < 40; i++)
             {
-                await consumerWorker.ConsumeNextMessageAsync(CancellationToken.None);
+                var intake = await consumerWorker.ConsumeNextMessageAsync(CancellationToken.None);
+                Assert.True(intake.IsSuccess, intake.Error.Message);
                 await using var checkDb = new RentalServiceDbContext(PostgresTestDatabaseHelper.CreateOptions(connectionString));
                 inboxMessage = await checkDb.RentalInboxMessages.FirstOrDefaultAsync(m => m.MessageId == messageId);
                 if (inboxMessage != null) break;
@@ -188,13 +207,17 @@ public sealed class KafkaRealBrokerIntegrationTests
             Assert.Equal("Received", inboxMessage.Status);
             Assert.Equal(testTopic, inboxMessage.KafkaTopic);
             Assert.NotNull(inboxMessage.KafkaOffset);
+            Assert.Equal(publicationProof, inboxMessage.PublicationProofJson);
 
             // 5. Redelivery verification: Dispatch same message directly or consume again
             using (var directScope = scopeFactory.CreateScope())
             {
                 var dispatcher = directScope.ServiceProvider.GetRequiredService<IPaymentEventsDispatcher>();
-                var redeliveryResult = await dispatcher.ReceiveMessageAsync(messageJson, testTopic, inboxMessage.KafkaPartition, inboxMessage.KafkaOffset);
-                Assert.True(redeliveryResult.IsSuccess); // Idempotent duplicate recognized
+                var redeliveryResult = await dispatcher.ReceiveMessageAsync(messageJson, testTopic,
+                    inboxMessage.KafkaPartition, inboxMessage.KafkaOffset,
+                    publicationProof: publicationProof, messageKey: orderId.ToString("D"));
+                Assert.True(redeliveryResult.IsSuccess, redeliveryResult.Error.Message);
+                Assert.Equal(KafkaIntakeDisposition.Duplicate, redeliveryResult.Value);
             }
 
             await using var verifyDb = new RentalServiceDbContext(PostgresTestDatabaseHelper.CreateOptions(connectionString));
@@ -212,8 +235,8 @@ public sealed class KafkaRealBrokerIntegrationTests
     {
         string? bootstrapServers = GetConfiguredBroker();
         if (string.IsNullOrWhiteSpace(bootstrapServers)) return;
-        if (!await CanConnectToBrokerAsync(bootstrapServers)) return;
-        if (!await PostgresTestDatabaseHelper.IsPostgreSqlAvailableAsync()) return;
+        Assert.True(await CanConnectToBrokerAsync(bootstrapServers), "Configured Kafka broker is unavailable.");
+        Assert.True(await PostgresTestDatabaseHelper.IsPostgreSqlAvailableAsync(), "PostgreSQL is unavailable.");
 
         var (connectionString, databaseName) = await PostgresTestDatabaseHelper.CreateTestDatabaseAsync();
         try
@@ -224,6 +247,7 @@ public sealed class KafkaRealBrokerIntegrationTests
             string paymentTopic = $"test-payment-{Guid.NewGuid():N}";
             string inventoryTopic = $"test-inventory-{Guid.NewGuid():N}";
             string consumerGroup = $"test-group-{Guid.NewGuid():N}";
+            await CreateTopicsAsync(bootstrapServers, paymentTopic, inventoryTopic);
 
             var kafkaOptions = new KafkaOptions
             {
@@ -245,6 +269,7 @@ public sealed class KafkaRealBrokerIntegrationTests
             Guid messageId = Guid.NewGuid();
             var payload = new
             {
+                rentalOrderId = orderId,
                 commandType = KafkaContractSpec.CommandTypes.CreateHold,
                 operationKey = $"op-test-{Guid.NewGuid():N}",
                 rentalItemId = Guid.NewGuid(),
@@ -285,7 +310,7 @@ public sealed class KafkaRealBrokerIntegrationTests
             services.AddScoped<IInventoryAllocationResultHandler, InventoryAllocationResultHandler>();
             services.AddSingleton(Options.Create(kafkaOptions));
 
-            var sp = services.BuildServiceProvider();
+            await using var sp = services.BuildServiceProvider();
             var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
 
             // Regression test: worker starts and immediately subscribes to BOTH payment and inventory topics on the first run
@@ -297,7 +322,8 @@ public sealed class KafkaRealBrokerIntegrationTests
             RentalInboxMessage? inboxMessage = null;
             for (int i = 0; i < 40; i++)
             {
-                await consumerWorker.ConsumeNextMessageAsync(CancellationToken.None);
+                var intake = await consumerWorker.ConsumeNextMessageAsync(CancellationToken.None);
+                Assert.True(intake.IsSuccess, intake.Error.Message);
                 await using var checkDb = new RentalServiceDbContext(PostgresTestDatabaseHelper.CreateOptions(connectionString));
                 inboxMessage = await checkDb.RentalInboxMessages.FirstOrDefaultAsync(m => m.MessageId == messageId);
                 if (inboxMessage != null) break;

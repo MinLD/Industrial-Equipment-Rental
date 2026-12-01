@@ -12,7 +12,9 @@ using Dprental.CatalogService.Domain.Entities;
 using Dprental.CatalogService.Domain.Repositories;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -1045,34 +1047,49 @@ public sealed class EquipmentTypeSpecSchemaEndpointTests : IAsyncLifetime
         string edit1 = """{ "fields": [{ "key": "v1", "label": "Edit 1", "dataType": "text" }] }""";
         string edit2 = """{ "fields": [{ "key": "v1", "label": "Edit 2", "dataType": "text" }] }""";
 
-        using var client1 = factory.CreateClient();
-        using var client2 = factory.CreateClient();
+        var gate = new DraftSaveGate();
+        await using var raceFactory = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.ConfigureDbContext<CatalogServiceDbContext>(
+                options => options.AddInterceptors(gate))));
+        using var client1 = raceFactory.CreateClient();
+        using var client2 = raceFactory.CreateClient();
         client1.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", AdminToken);
         client2.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", AdminToken);
 
-        using var barrier = new Barrier(2);
-
-        var task1 = Task.Run(async () =>
-        {
-            barrier.SignalAndWait();
-            return await client1.PutAsync(
-                $"/api/v1/catalog/equipment-types/{eq.Id}/spec-schemas/1",
-                new StringContent(edit1, Encoding.UTF8, "application/json"));
-        });
-
-        var task2 = Task.Run(async () =>
-        {
-            barrier.SignalAndWait();
-            return await client2.PutAsync(
-                $"/api/v1/catalog/equipment-types/{eq.Id}/spec-schemas/1",
-                new StringContent(edit2, Encoding.UTF8, "application/json"));
-        });
+        // Hold both requests after they read the draft, before either writes it.
+        var task1 = client1.PutAsync(
+            $"/api/v1/catalog/equipment-types/{eq.Id}/spec-schemas/1",
+            new StringContent(edit1, Encoding.UTF8, "application/json"));
+        var task2 = client2.PutAsync(
+            $"/api/v1/catalog/equipment-types/{eq.Id}/spec-schemas/1",
+            new StringContent(edit2, Encoding.UTF8, "application/json"));
 
         var results = await Task.WhenAll(task1, task2);
 
         // 1 cuộc gọi thành công 200, cuộc gọi kia dính optimistic concurrency conflict 409
         Assert.Contains(results, r => r.StatusCode == HttpStatusCode.OK);
         Assert.Contains(results, r => r.StatusCode == HttpStatusCode.Conflict);
+    }
+
+    private sealed class DraftSaveGate : SaveChangesInterceptor
+    {
+        private readonly TaskCompletionSource bothReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int arrivals;
+
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            if (eventData.Context!.ChangeTracker.Entries<EquipmentTypeSpecSchema>()
+                .Any(entry => entry.State == EntityState.Modified))
+            {
+                if (Interlocked.Increment(ref arrivals) == 2)
+                {
+                    bothReady.TrySetResult();
+                }
+                await bothReady.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
+            }
+            return result;
+        }
     }
 
     [Fact]

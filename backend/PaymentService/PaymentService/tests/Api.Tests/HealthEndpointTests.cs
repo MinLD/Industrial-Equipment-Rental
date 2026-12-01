@@ -1,11 +1,11 @@
 using System.Net;
 using Dprental.PaymentService.Api.Tests.TestHelpers;
 using Dprental.PaymentService.Domain.Repositories;
-using Dprental.PaymentService.Domain.Repositories;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Xunit;
@@ -38,7 +38,9 @@ public sealed class HealthEndpointTests
                     services.RemoveAll<DbContextOptions<PaymentServiceDbContext>>();
                     services.RemoveAll<IDbContextOptionsConfiguration<PaymentServiceDbContext>>();
                     services.AddDbContext<PaymentServiceDbContext>(options =>
-                        options.UseInMemoryDatabase(Guid.NewGuid().ToString("N")));
+                        options.UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
+                            // Other fixtures create independent providers in the same test process.
+                            .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.ManyServiceProvidersCreatedWarning)));
                 });
             });
 
@@ -49,6 +51,21 @@ public sealed class HealthEndpointTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         string content = await response.Content.ReadAsStringAsync();
         Assert.Equal("Healthy", content);
+    }
+
+    [Fact]
+    public async Task UnavailablePostgres_ReadinessFailsWhileLivenessRemainsHealthy()
+    {
+        using WebApplicationFactory<Program> factory = CreateFactory()
+            .WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Postgres",
+                "Host=127.0.0.1;Port=1;Database=unavailable;Username=test;Password=test;Timeout=1;Pooling=false"));
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage ready = await client.GetAsync("/health/ready");
+        using HttpResponseMessage live = await client.GetAsync("/health/live");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, ready.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, live.StatusCode);
     }
 
     [Fact]

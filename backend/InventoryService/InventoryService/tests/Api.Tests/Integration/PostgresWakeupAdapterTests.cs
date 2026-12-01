@@ -62,6 +62,11 @@ public sealed class PostgresWakeupAdapterTests(PostgresFixture fixture) : IClass
 
         await host1.StopAsync(ct);
         await host2.StopAsync(ct);
+        // The client socket closes before PostgreSQL removes its backend session.
+        while (await CountSessionsAsync(admin, application, ct) != 0)
+        {
+            await Task.Delay(10, ct);
+        }
         Assert.Equal(0L, await CountSessionsAsync(admin, application, ct));
     }
 

@@ -31,6 +31,7 @@ Backend dùng .NET SDK **10.0.404**, được cố định trong `global.json` v
 ```bash
 cd frontend
 npm ci
+npm audit --audit-level=high
 npm run lint
 npm test
 npm run build
@@ -41,7 +42,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/scan-secrets.py
 ```
 
-`CI` chạy trên push/PR: kiểm tra frontend, cấu hình, secrets, build và test đầy đủ 11 dịch vụ trên các runner tách biệt có PostgreSQL/Kafka/Valkey/Meilisearch. Một số test nguồn tự tạo thêm container qua Testcontainers. CI không cần secrets production.
+`CI` chạy trên push/PR: kiểm tra frontend, cấu hình, secrets, build và test đầy đủ 11 dịch vụ trên các runner tách biệt có PostgreSQL/Kafka/Valkey/Meilisearch. Một số test nguồn tự tạo thêm container qua Testcontainers. CI còn build thử bốn image đại diện từ cùng manifest của Release: frontend, Auth API, Payment migrator và IntegrityHost; container frontend phải vượt qua healthcheck. CI không cần secrets production hoặc tên miền thật.
 
 `Release` được chạy thủ công trên `main`: chạy lại CI, build và push 23 image ứng dụng/migrator lên GHCR với tag commit SHA. Tùy chọn `deploy` mặc định tắt; chỉ bật sau khi VPS và cấu hình production đã sẵn sàng. Khi bật, pipeline tải image, dừng tiến trình ghi, backup PostgreSQL/MinIO, chạy migration tuần tự và kiểm tra health trước khi ghi nhận release thành công.
 

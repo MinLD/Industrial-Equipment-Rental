@@ -1,6 +1,8 @@
 # Triển khai và vận hành
 
-Chỉ thực hiện phần này sau khi điền xong [PREPARATION.vi.md](PREPARATION.vi.md) và CI chạy xanh. Hiện chưa có thao tác SSH, cài đặt hay deploy lên VPS của bạn.
+Chỉ thực hiện phần này sau khi điền xong [PREPARATION.vi.md](PREPARATION.vi.md) và CI chạy xanh. Ngày 01/12/2026 đã kiểm tra VPS qua SSH: Debian 12, khoảng 3,5 GB RAM khả dụng, 36 GB ổ đĩa trống, chỉ thấy SSH lắng nghe và chưa có Docker. Chưa cài đặt hoặc deploy ứng dụng lên VPS.
+
+Tên miền có thể chuẩn bị sau khi hoàn tất sửa code và kiểm tra CI/Docker. Cấu hình Release production hiện dùng HTTPS với hai tên miền; việc CI hoặc container thử nghiệm chạy thành công không có nghĩa đã cấu hình xong DNS, Firebase, SMTP hay SePay.
 
 ## Chuẩn bị VPS một lần
 

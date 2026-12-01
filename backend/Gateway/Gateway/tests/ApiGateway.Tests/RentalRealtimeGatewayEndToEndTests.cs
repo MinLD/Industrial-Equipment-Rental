@@ -54,10 +54,20 @@ public sealed class RentalRealtimeGatewayEndToEndTests
     private static readonly TimeSpan ReceiveTimeout = TimeSpan.FromSeconds(5);
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    private sealed class FixtureTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    private static string PostgreSqlAdminConnectionString => new NpgsqlConnectionStringBuilder(
+        Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION_STRING") ??
+        "Host=127.0.0.1;Port=5433;Username=inventoryservice;Password=inventory_test_secret_123!")
+    { Database = "postgres" }.ConnectionString;
+
     private static async Task<(string ConnectionString, string DatabaseName)> CreatePostgreSqlDatabaseAsync()
     {
         string dbName = $"gateway_rental_e2e_{Guid.NewGuid():N}";
-        string baseConn = "Host=127.0.0.1;Port=5433;Database=postgres;Username=inventoryservice;Password=inventory_test_secret_123!";
+        string baseConn = PostgreSqlAdminConnectionString;
 
         await using var masterConn = new NpgsqlConnection(baseConn);
         try
@@ -66,20 +76,20 @@ public sealed class RentalRealtimeGatewayEndToEndTests
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Cannot connect to PostgreSQL at {baseConn}: {ex.Message}. Integration environment required.", ex);
+            throw new InvalidOperationException($"Cannot connect to PostgreSQL at {masterConn.Host}:{masterConn.Port}. Integration environment required.", ex);
         }
 
         await using var createCmd = masterConn.CreateCommand();
         createCmd.CommandText = $"CREATE DATABASE {dbName};";
         await createCmd.ExecuteNonQueryAsync();
 
-        string connString = $"Host=127.0.0.1;Port=5433;Database={dbName};Username=inventoryservice;Password=inventory_test_secret_123!";
+        string connString = new NpgsqlConnectionStringBuilder(baseConn) { Database = dbName }.ConnectionString;
         return (connString, dbName);
     }
 
     private static async Task DropPostgreSqlDatabaseAsync(string dbName)
     {
-        string baseConn = "Host=127.0.0.1;Port=5433;Database=postgres;Username=inventoryservice;Password=inventory_test_secret_123!";
+        string baseConn = PostgreSqlAdminConnectionString;
         await using var masterConn = new NpgsqlConnection(baseConn);
         await masterConn.OpenAsync();
 
@@ -93,15 +103,17 @@ public sealed class RentalRealtimeGatewayEndToEndTests
         private readonly string _connectionString;
         private readonly RSA _rsa;
         private readonly string _keyId;
+        private readonly DateTimeOffset _now;
 
         public string ServerAddress => ClientOptions.BaseAddress.ToString().TrimEnd('/');
         public IServiceProvider RentalServices => Services;
 
-        public KestrelRentalServer(string connectionString, RSA rsa, string keyId)
+        public KestrelRentalServer(string connectionString, RSA rsa, string keyId, DateTimeOffset? now = null)
         {
             _connectionString = connectionString;
             _rsa = rsa;
             _keyId = keyId;
+            _now = now ?? FixedNow;
             UseKestrel(0);
         }
 
@@ -114,9 +126,12 @@ public sealed class RentalRealtimeGatewayEndToEndTests
             builder.UseSetting("Authentication:Jwt:Audience", Audience);
             builder.UseSetting("Authentication:Jwt:JwksUri", "http://localhost/test-jwks");
             builder.UseSetting("OrderHub:AllowedOrigins:0", "http://localhost:3000");
+            builder.UseSetting("Kafka:Enabled", "false");
 
             builder.ConfigureTestServices(services =>
             {
+                // Seeded orders belong to FixedNow; the wall clock would make them overdue.
+                services.AddSingleton<TimeProvider>(new FixtureTimeProvider(_now));
                 services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
                 {
                     options.TokenValidationParameters.ValidIssuer = Issuer;
@@ -569,7 +584,7 @@ public sealed class RentalRealtimeGatewayEndToEndTests
             using var rsa = RSA.Create(2048);
             string keyId = "gw-rental-key-04";
             await using var jwksUpstream = new LoopbackTestService(CreateJwks(rsa, keyId));
-            await using var rentalServer = new KestrelRentalServer(connString, rsa, keyId);
+            await using var rentalServer = new KestrelRentalServer(connString, rsa, keyId, pastCutoffTime);
             _ = rentalServer.CreateClient();
             await using var gatewayServer = new KestrelGatewayServer(new Uri(rentalServer.ServerAddress), new Uri(jwksUpstream.BaseAddress, "/.well-known/jwks.json").ToString());
             _ = gatewayServer.CreateClient();

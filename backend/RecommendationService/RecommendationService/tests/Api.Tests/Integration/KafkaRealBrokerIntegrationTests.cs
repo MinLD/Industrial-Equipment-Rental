@@ -440,7 +440,8 @@ public sealed class KafkaRealBrokerIntegrationTests : IClassFixture<PostgreSqlTe
             var logsPsi = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = "docker",
-                Arguments = $"logs --tail 30 {containerName}",
+                // The startup user banner can precede hundreds of broker configuration lines.
+                Arguments = $"logs {containerName}",
                 RedirectStandardOutput = true,
                 UseShellExecute = false
             };

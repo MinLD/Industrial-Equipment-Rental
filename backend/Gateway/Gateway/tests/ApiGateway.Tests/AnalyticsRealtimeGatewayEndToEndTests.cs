@@ -33,10 +33,15 @@ public sealed class AnalyticsRealtimeGatewayEndToEndTests
     private const string InternalApiKey = "dev-internal-api-key-dprental-2026";
     private static readonly TimeSpan ReceiveTimeout = TimeSpan.FromSeconds(5);
 
+    private static string PostgreSqlAdminConnectionString => new NpgsqlConnectionStringBuilder(
+        Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION_STRING") ??
+        "Host=127.0.0.1;Port=5433;Username=inventoryservice;Password=inventory_test_secret_123!")
+    { Database = "postgres" }.ConnectionString;
+
     private static async Task<(string ConnectionString, string DatabaseName)> CreatePostgreSqlDatabaseAsync()
     {
         string dbName = $"gateway_analytics_e2e_{Guid.NewGuid():N}";
-        string baseConn = "Host=127.0.0.1;Port=5433;Database=postgres;Username=inventoryservice;Password=inventory_test_secret_123!";
+        string baseConn = PostgreSqlAdminConnectionString;
 
         await using var masterConn = new NpgsqlConnection(baseConn);
         try
@@ -45,20 +50,20 @@ public sealed class AnalyticsRealtimeGatewayEndToEndTests
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Cannot connect to PostgreSQL at {baseConn}: {ex.Message}. Integration environment required.", ex);
+            throw new InvalidOperationException($"Cannot connect to PostgreSQL at {masterConn.Host}:{masterConn.Port}. Integration environment required.", ex);
         }
 
         await using var createCmd = masterConn.CreateCommand();
         createCmd.CommandText = $"CREATE DATABASE {dbName};";
         await createCmd.ExecuteNonQueryAsync();
 
-        string connString = $"Host=127.0.0.1;Port=5433;Database={dbName};Username=inventoryservice;Password=inventory_test_secret_123!";
+        string connString = new NpgsqlConnectionStringBuilder(baseConn) { Database = dbName }.ConnectionString;
         return (connString, dbName);
     }
 
     private static async Task DropPostgreSqlDatabaseAsync(string dbName)
     {
-        string baseConn = "Host=127.0.0.1;Port=5433;Database=postgres;Username=inventoryservice;Password=inventory_test_secret_123!";
+        string baseConn = PostgreSqlAdminConnectionString;
         await using var masterConn = new NpgsqlConnection(baseConn);
         await masterConn.OpenAsync();
         NpgsqlConnection.ClearAllPools();

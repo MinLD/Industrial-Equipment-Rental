@@ -67,7 +67,7 @@ public sealed class FinancialWorkflowHarness : IAsyncDisposable
         new(new EfInvoiceRepository(db), new EfSettlementLedger(db), Checker(afterVerification),
             new ManualRefundRepository(db), new UnitOfWork(db), Encryptor, TimeProvider.System);
 
-    public ManualRefundService Refund(PaymentServiceDbContext db) => new(new ManualRefundRepository(db), Checker(),
+    public ManualRefundService Refund(PaymentServiceDbContext db, ITransactionIntegrityChecker? checker = null) => new(new ManualRefundRepository(db), checker ?? Checker(),
         new EfInvoiceRepository(db), new EfSettlementLedger(db), new UnitOfWork(db), Encryptor, TimeProvider.System);
 
     public ITransactionIntegrityChecker Checker(Action? afterVerification = null) => new IntegrityHostClient(
