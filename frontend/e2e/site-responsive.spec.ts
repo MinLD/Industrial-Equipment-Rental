@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { expect, test, type Page, type BrowserContext, type WebSocketRoute } from "@playwright/test";
+import { LOCALE_COOKIE_NAME } from "../src/i18n/locales";
 
 const fixtureBase = "http://127.0.0.1:3017";
 const uuid = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -20,7 +21,7 @@ test.use({ hasTouch: true, isMobile: true });
 
 async function prepare(page: Page, context: BrowserContext, role: string, state = "data", locale = "vi") {
   const cookies = [
-    { name: "dpu_locale", value: locale, domain: "127.0.0.1", path: "/" },
+    { name: LOCALE_COOKIE_NAME, value: locale, domain: "127.0.0.1", path: "/" },
     { name: "responsive_state", value: state, domain: "127.0.0.1", path: "/" },
   ];
   if (role !== "guest") {

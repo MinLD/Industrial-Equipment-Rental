@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { LOCALE_COOKIE_NAME } from "../src/i18n/locales";
 
 test.use({ hasTouch: true, isMobile: true });
 
@@ -148,7 +149,7 @@ test("a directly opened account tab stays visible when the menu becomes horizont
 });
 
 test("English mobile cards and date filters fit a narrow screen", async ({ page, context }) => {
-  await context.addCookies([{ name: "dpu_locale", value: "en", domain: "127.0.0.1", path: "/" }]);
+  await context.addCookies([{ name: LOCALE_COOKIE_NAME, value: "en", domain: "127.0.0.1", path: "/" }]);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/login");
   await expect(page.locator("form")).toBeVisible();
