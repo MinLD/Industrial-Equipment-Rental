@@ -1,6 +1,8 @@
 {
   "page": {
     "backToEquipment": "Back to equipment",
+    "pausedTitle": "Checkout is temporarily unavailable",
+    "pausedDescription": "You can still browse equipment. Please check back when rentals reopen.",
     "cannotContinueTitle": "Unable to continue checkout",
     "cartItemsMissing": "Selected items were not found in your cart or your cart has changed.",
     "invalidSelection": "Equipment or rental date selection is invalid. Please choose again.",

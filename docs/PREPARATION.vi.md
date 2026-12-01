@@ -36,7 +36,7 @@ File khóa có mode 0444 trong thư mục host 0700 để UID không phải root
 
 | Dịch vụ | Bạn cần cung cấp | Điền vào đâu |
 |---|---|---|
-| Tên miền/DNS | Hai tên miền ứng dụng và API, email nhận thông báo TLS | `APP_DOMAIN`, `API_DOMAIN`, `ACME_EMAIL`; đặt `AUTH_JWT_ISSUER=https://<API_DOMAIN>` |
+| Tên miền/DNS | Hai hostname ứng dụng và API, email liên hệ TLS tùy chọn | `APP_DOMAIN`, `API_DOMAIN`, `ACME_EMAIL`; đặt `AUTH_JWT_ISSUER=https://<API_DOMAIN>` |
 | Firebase Authentication/Google | Firebase project, một Web App, bật provider Google, thêm domain ứng dụng vào Authorized domains | `FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_APP_ID` |
 | Firebase Admin | Project settings → Service accounts → Generate new private key của **cùng project** | File `secrets/firebase-service-account.json`, chỉ mount vào AuthService |
 | SMTP (tùy chọn) | Mặc định tắt theo yêu cầu. Khi cần gửi email mới bật và cấu hình nhà cung cấp SMTP | `SMTP_ENABLED=false`; khi bật dùng `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_ENABLE_SSL`, `SMTP_SENDER_EMAIL`, `SMTP_SENDER_NAME` |
@@ -53,6 +53,8 @@ Firebase cần hai nhóm dữ liệu riêng:
 - Web config gồm `apiKey`, `authDomain`, `projectId`, `appId`. Đưa vào root `.env`, frontend local và bốn Firebase variables của GitHub production. Những giá trị này không thay thế credentials backend.
 - Trong đúng Firebase project, vào Project settings → Service accounts → Generate new private key. Lưu JSON tại `secrets/firebase-service-account.json` hoặc cung cấp đường dẫn file đã tải trên máy để cấu hình. Backend kiểm tra `project_id` phải khớp root `FIREBASE_PROJECT_ID`. Không đưa JSON vào Git hoặc frontend.
 
+Nếu chưa có file Firebase Admin, bản công khai có thể dùng đăng nhập bằng mật khẩu với `FIREBASE_ENABLED=false` và `FIREBASE_SERVICE_ACCOUNT_FILE=/dev/null`. Trang đăng nhập và đăng ký sẽ ẩn nút Google. Khi có JSON và hostname được cấp quyền trong Firebase, đặt `FIREBASE_ENABLED=true`, để trống `FIREBASE_SERVICE_ACCOUNT_FILE` để dùng vị trí mặc định, rồi cập nhật container Auth và frontend.
+
 Để chuẩn bị SePay, đăng ký tại dashboard SePay, liên kết ngân hàng nhận tiền và cung cấp tên ngân hàng/số tài khoản/tên chủ tài khoản. Mật khẩu Internet Banking và OTP được nhập trực tiếp ở luồng xác thực của ngân hàng. Backend hiện nhận giao dịch qua webhook API Key, chưa cần SePay REST API token. Giá trị `PAYMENT_SEPAY_WEBHOOK_KEY` được sinh trong root `.env`; bản sao phục vụ nhập dashboard có thể lưu riêng trong `secrets/sepay-webhook-api-key.txt`. URL webhook được chốt khi có endpoint công khai; chưa trỏ SePay về server nguồn hoặc URL chưa hoạt động.
 
 Code Payment sử dụng **SePay/VietQR**, không phải Stripe. URL webhook theo Gateway/controller nguồn là `POST https://<API_DOMAIN>/api/v1/payment/webhooks` (không có đuôi `/sepay`). SePay gọi HTTP webhook có header `Authorization: Apikey <PAYMENT_SEPAY_WEBHOOK_KEY>`. Không tự tạo tài khoản ngân hàng giả hay dùng số tài khoản mẫu trong appsettings nguồn. Phải kiểm tra giao dịch thử thực tế sau deploy; hoàn tiền/chi tiền cần đối chiếu quy trình admin của ứng dụng.
@@ -62,6 +64,8 @@ Khi nhận tiền qua VA chính thức, đặt `PAYMENT_ACCOUNT` thành số VA 
 Tham khảo [SePay developer](https://developer.sepay.vn/). Credentials dịch vụ này không thể được suy ra từ code hoặc tự sinh thay cho tài khoản của bạn.
 
 Ngoài credentials, Rental yêu cầu bản điều khoản đang áp dụng: `RENTAL_TERMS_VERSION`, `RENTAL_TERMS_DOCUMENT_REF`, `RENTAL_TERMS_CONTENT_HASH`. Chọn đúng tài liệu hiển thị cho người thuê, cố định phiên bản và lấy SHA-256 nội dung bằng `sha256sum <file>`. Không dùng hash ngẫu nhiên cho bằng chứng đồng ý điều khoản.
+
+Khi chưa nhận thanh toán, đặt `RENTAL_CHECKOUT_ENABLED=false` để trang đặt thuê thông báo tạm dừng và Rental từ chối tạo đơn. Có thể để trống ba biến điều khoản trong chế độ này. Khi mở đặt thuê, điền điều khoản đã chọn và kiểm tra giao dịch SePay thật trước khi cho khách thanh toán.
 
 Sau khi điền:
 
@@ -98,6 +102,6 @@ Tạo tại repo → Settings → Environments → New environment → `producti
 
 Sinh SSH key trên máy bằng `ssh-keygen -t ed25519 -f /tmp/dprental-deploy-key -C dprental-github-actions -N ''`. Đặt public key vào `~deploy/.ssh/authorized_keys` trên VPS và private key vào secret `VPS_SSH_KEY`; giữ bản sao an toàn hoặc xóa file tạm sau khi lưu. Không dùng mật khẩu root trong workflow.
 
-GHCR publish dùng `GITHUB_TOKEN` của Actions với quyền `packages: write`, không cần tạo thêm PAT để workflow push image. VPS cần đăng nhập GHCR bằng token chỉ có `read:packages` nếu các image private: chạy `docker login ghcr.io -u MinLD --password-stdin` trên VPS và nhập qua stdin, không để token trong command history. Kiểm tra quyền package đọc repo private theo tài khoản token thực tế.
+Workflow Release dùng `GITHUB_TOKEN` với quyền `packages: write` để publish và `packages: read` để kéo image trên VPS. Credential kéo image chỉ tồn tại trong thư mục cấu hình Docker tạm của lần deploy. Nếu một package đã tồn tại và thuộc repo khác, kiểm tra quyền Actions của package trước.
 
 Workflow chỉ chạy Release trên `main`. Có thể bật branch protection yêu cầu CI trước khi merge; hạn chế người có quyền chỉnh workflow và quyền vào environment production. [Tài liệu GitHub về environment và concurrency](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments).

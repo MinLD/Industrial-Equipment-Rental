@@ -1230,9 +1230,10 @@ services:
       Services__Payment__ApiKey: ${PAYMENT_RENTAL_API_KEY:?Set PAYMENT_RENTAL_API_KEY in .env}
       Services__Media__BaseUrl: http://media-service:8080
       Services__Review__BaseUrl: http://review-service:8080
-      Rental__Terms__CurrentVersion: ${RENTAL_TERMS_VERSION:?Set RENTAL_TERMS_VERSION in .env}
-      Rental__Terms__DocumentRef: ${RENTAL_TERMS_DOCUMENT_REF:?Set RENTAL_TERMS_DOCUMENT_REF in .env}
-      Rental__Terms__ContentHash: ${RENTAL_TERMS_CONTENT_HASH:?Set RENTAL_TERMS_CONTENT_HASH in .env}
+      Rental__CheckoutEnabled: ${RENTAL_CHECKOUT_ENABLED:-true}
+      Rental__Terms__CurrentVersion: ${RENTAL_TERMS_VERSION:-}
+      Rental__Terms__DocumentRef: ${RENTAL_TERMS_DOCUMENT_REF:-}
+      Rental__Terms__ContentHash: ${RENTAL_TERMS_CONTENT_HASH:-}
       OrderHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
       Kafka__PaymentProofPublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
       Kafka__PaymentProofEnvironment: production
@@ -1293,9 +1294,10 @@ services:
       Services__Payment__ApiKey: ${PAYMENT_RENTAL_API_KEY:?Set PAYMENT_RENTAL_API_KEY in .env}
       Services__Media__BaseUrl: http://media-service:8080
       Services__Review__BaseUrl: http://review-service:8080
-      Rental__Terms__CurrentVersion: ${RENTAL_TERMS_VERSION:?Set RENTAL_TERMS_VERSION in .env}
-      Rental__Terms__DocumentRef: ${RENTAL_TERMS_DOCUMENT_REF:?Set RENTAL_TERMS_DOCUMENT_REF in .env}
-      Rental__Terms__ContentHash: ${RENTAL_TERMS_CONTENT_HASH:?Set RENTAL_TERMS_CONTENT_HASH in .env}
+      Rental__CheckoutEnabled: ${RENTAL_CHECKOUT_ENABLED:-true}
+      Rental__Terms__CurrentVersion: ${RENTAL_TERMS_VERSION:-}
+      Rental__Terms__DocumentRef: ${RENTAL_TERMS_DOCUMENT_REF:-}
+      Rental__Terms__ContentHash: ${RENTAL_TERMS_CONTENT_HASH:-}
       OrderHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
       Kafka__PaymentProofPublicKeys__payment-proof-v1: ${PAYMENT_SIGNING_PUBLIC_KEY_BASE64:?Set PAYMENT_SIGNING_PUBLIC_KEY_BASE64 in .env}
       Kafka__PaymentProofEnvironment: production
@@ -1442,7 +1444,9 @@ services:
       NODE_ENV: production
       BACKEND_API_URL: http://gateway:8080
       FRONTEND_ORIGIN: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
-      RENTAL_TERMS_VERSION: ${RENTAL_TERMS_VERSION:?Set RENTAL_TERMS_VERSION in .env}
+      RENTAL_CHECKOUT_ENABLED: ${RENTAL_CHECKOUT_ENABLED:-true}
+      RENTAL_TERMS_VERSION: ${RENTAL_TERMS_VERSION:-}
+      FIREBASE_ENABLED: ${FIREBASE_ENABLED:-true}
     depends_on:
       gateway:
         condition: service_healthy
@@ -1475,7 +1479,7 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env}
       API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in .env}
-      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+      ACME_CONTACT: ${ACME_EMAIL:+email ${ACME_EMAIL}}
     ports:
     - 80:80
     - 443:443
@@ -1499,7 +1503,7 @@ secrets:
   payment_signing:
     file: ${SECRETS_DIR:?Set SECRETS_DIR in .env}/payment-signing-private.b64
   firebase_credentials:
-    file: ${SECRETS_DIR:?Set SECRETS_DIR in .env}/firebase-service-account.json
+    file: ${FIREBASE_SERVICE_ACCOUNT_FILE:-${SECRETS_DIR:?Set SECRETS_DIR in .env}/firebase-service-account.json}
 volumes:
   postgres-data: {}
   valkey-data: {}

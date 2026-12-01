@@ -10,6 +10,7 @@ import {
 } from "@/i18n/messages";
 import { ToastProvider } from "@/providers/toast-provider";
 import { BRAND_NAME } from "@/lib/brand";
+import { DeploymentFeatures } from "@/providers/deployment-features";
 import { TopLoaderProvider } from "@/providers/top-loader-provider";
 
 import "./globals.css";
@@ -59,7 +60,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           <TopLoaderProvider />
           <ToastProvider />
-          {children}
+          <DeploymentFeatures googleLogin={process.env.FIREBASE_ENABLED?.toLowerCase() !== "false"}>
+            {children}
+          </DeploymentFeatures>
         </NextIntlClientProvider>
       </body>
     </html>

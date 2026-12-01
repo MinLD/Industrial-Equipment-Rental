@@ -40,10 +40,14 @@ builder.Services.AddScoped<IRentalCallerContext>(sp =>
     var http = sp.GetRequiredService<IHttpContextAccessor>();
     return RentalCallerContext.FromClaimsPrincipal(http.HttpContext?.User);
 });
-builder.Services.AddOptions<RentalTermsOptions>()
+bool checkoutEnabled = builder.Configuration.GetValue("Rental:CheckoutEnabled", true);
+var rentalTerms = builder.Services.AddOptions<RentalTermsOptions>()
     .Bind(builder.Configuration.GetSection(RentalTermsOptions.SectionName))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
+    .ValidateDataAnnotations();
+if (checkoutEnabled)
+{
+    rentalTerms.ValidateOnStart();
+}
 builder.Services.AddTransient<AuthTokenPropagationHandler>();
 builder.Services.AddHttpClient<IAuthRentalClient, HttpAuthRentalClient>()
     .AddHttpMessageHandler<AuthTokenPropagationHandler>();
@@ -148,6 +152,23 @@ if (app.Environment.IsDevelopment())
 // → authorization → controller/Hub → Application Service. Quyền sở hữu tài nguyên vẫn kiểm tra tại Application.
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+if (!checkoutEnabled)
+{
+    app.Use(async (context, next) =>
+    {
+        var path = context.Request.Path;
+        if (HttpMethods.IsPost(context.Request.Method) &&
+            (path.StartsWithSegments($"/{ApiRoutes.Prefix}/checkout") || path.StartsWithSegments("/rental/checkout")))
+        {
+            await Results.Problem(title: "Checkout is temporarily unavailable.",
+                statusCode: StatusCodes.Status503ServiceUnavailable).ExecuteAsync(context);
+            return;
+        }
+
+        await next(context);
+    });
+}
+app.UseRouting();
 app.UseMiddleware<InternalApiKeyMiddleware>();
 app.UseOrderHubOriginGuard();
 app.UseAuthentication();

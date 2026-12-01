@@ -20,14 +20,18 @@ def validate(path, release=False):
             values[key] = os.environ[key]
     errors = []
     expected = read_env(ROOT / '.env.example')
-    smtp_enabled = values.get('SMTP_ENABLED', 'false').lower()
-    if smtp_enabled not in ('true', 'false'):
-        errors.append('SMTP_ENABLED: expected true or false')
+    flags = {key: values.get(key, default).lower() for key, default in (
+        ('SMTP_ENABLED', 'false'), ('FIREBASE_ENABLED', 'true'), ('RENTAL_CHECKOUT_ENABLED', 'true'))}
+    for key, value in flags.items():
+        if value not in ('true', 'false'):
+            errors.append(f'{key}: expected true or false')
     for key in expected:
-        value = values.get(key, 'false' if key == 'SMTP_ENABLED' else '')
-        if key.startswith('SMTP_') and key != 'SMTP_ENABLED' and smtp_enabled == 'false':
+        value = values.get(key, flags.get(key, ''))
+        if key.startswith('SMTP_') and key != 'SMTP_ENABLED' and flags['SMTP_ENABLED'] == 'false':
             continue
-        if key == 'PAYMENT_SEPAY_VA_PARENT_ACCOUNT' and not value:
+        if key.startswith('RENTAL_TERMS_') and flags['RENTAL_CHECKOUT_ENABLED'] == 'false':
+            continue
+        if key in ('ACME_EMAIL', 'PAYMENT_SEPAY_VA_PARENT_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_FILE') and not value:
             continue
         if not release and key == 'RELEASE_SHA':
             continue
@@ -39,6 +43,8 @@ def validate(path, release=False):
             errors.append(f'{key}: provide your own domain, without https:// or a path')
     if values.get('AUTH_JWT_ISSUER') != 'https://' + values.get('API_DOMAIN', ''):
         errors.append('AUTH_JWT_ISSUER must match https://API_DOMAIN')
+    if (email := values.get('ACME_EMAIL')) and not re.fullmatch(r'[A-Za-z0-9.!%_+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', email):
+        errors.append('ACME_EMAIL: expected an email address or blank')
     if values.get('PAYMENT_SIGNING_KEY_ID') != 'payment-proof-v1':
         errors.append('PAYMENT_SIGNING_KEY_ID must stay payment-proof-v1; rotation requires retaining old public keys in all proof consumers')
     for key, template in expected.items():
@@ -53,15 +59,26 @@ def validate(path, release=False):
     directory = Path(values.get('SECRETS_DIR', './secrets'))
     if not directory.is_absolute():
         directory = path.parent / directory
-    for filename in ('auth-jwt-private.pem', 'auth-jwt-public.pem', 'payment-signing-private.b64', 'payment-encryption.b64', 'firebase-service-account.json'):
+    for filename in ('auth-jwt-private.pem', 'auth-jwt-public.pem', 'payment-signing-private.b64', 'payment-encryption.b64'):
         if not (directory / filename).is_file():
             errors.append(f'secrets/{filename}: missing file')
-    try:
-        firebase = json.loads((directory / 'firebase-service-account.json').read_text())
-        if firebase.get('type') != 'service_account' or firebase.get('project_id') != values.get('FIREBASE_PROJECT_ID') or not firebase.get('private_key'):
-            errors.append('Firebase service account must belong to FIREBASE_PROJECT_ID')
-    except (OSError, ValueError):
-        pass
+    credential_override = values.get('FIREBASE_SERVICE_ACCOUNT_FILE')
+    if flags['FIREBASE_ENABLED'] == 'false':
+        if credential_override != '/dev/null':
+            errors.append('Set FIREBASE_SERVICE_ACCOUNT_FILE=/dev/null when Firebase is disabled')
+    else:
+        credential = Path(credential_override) if credential_override else directory / 'firebase-service-account.json'
+        if not credential.is_absolute():
+            credential = path.parent / credential
+        if not credential.is_file():
+            errors.append('secrets/firebase-service-account.json: missing file')
+        else:
+            try:
+                firebase = json.loads(credential.read_text())
+                if not isinstance(firebase, dict) or firebase.get('type') != 'service_account' or firebase.get('project_id') != values.get('FIREBASE_PROJECT_ID') or not firebase.get('private_key'):
+                    errors.append('Firebase service account must belong to FIREBASE_PROJECT_ID')
+            except (OSError, ValueError):
+                errors.append('Firebase service account must be readable JSON')
     try:
         key = base64.b64decode((directory / 'payment-encryption.b64').read_text().strip(), validate=True)
         if len(key) != 32:

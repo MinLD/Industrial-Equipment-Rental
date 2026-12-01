@@ -92,6 +92,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
+    permissions:
+      contents: read
+      packages: read
     env:
       VPS_HOST: ${{ secrets.VPS_HOST }}
       VPS_PORT: ${{ secrets.VPS_PORT }}
@@ -100,6 +103,8 @@ jobs:
       VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
       RELEASE_SHA: ${{ github.sha }}
       IMAGE_PREFIX: ${{ needs.plan.outputs.image_prefix }}
+      GHCR_PULL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GHCR_USERNAME: ${{ github.actor }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Transfer the reviewed release bundle and deploy its immutable images
@@ -109,6 +114,8 @@ jobs:
           [[ "$VPS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
           [[ "$VPS_PORT" =~ ^[0-9]+$ ]]
           [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$IMAGE_PREFIX" =~ ^ghcr\.io/[a-z0-9._/-]+$ ]]
+          [[ "$GHCR_USERNAME" =~ ^[A-Za-z0-9-]+$ ]]
           test -n "$VPS_SSH_KEY"
           test -n "$VPS_KNOWN_HOSTS"
           install -d -m 700 ~/.ssh
@@ -118,5 +125,5 @@ jobs:
           tar --exclude=__pycache__ -czf /tmp/release.tar.gz compose.yaml deploy scripts .env.example sources.lock.json
           ssh -p "$VPS_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" "mkdir -p /opt/dprental/releases/$RELEASE_SHA"
           scp -P "$VPS_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes /tmp/release.tar.gz "$VPS_USER@$VPS_HOST:/opt/dprental/releases/$RELEASE_SHA/release.tar.gz"
-          ssh -p "$VPS_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" \
-            "cd /opt/dprental/releases/$RELEASE_SHA && tar -xzf release.tar.gz && RELEASE_SHA=$RELEASE_SHA IMAGE_PREFIX=$IMAGE_PREFIX bash scripts/deploy.sh"
+          printf '%s\n' "$GHCR_PULL_TOKEN" | ssh -p "$VPS_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" \
+            "set -eu; export DOCKER_CONFIG=\$(mktemp -d); trap 'rm -rf -- \"\$DOCKER_CONFIG\"' EXIT; docker login ghcr.io --username '$GHCR_USERNAME' --password-stdin; cd /opt/dprental/releases/$RELEASE_SHA; tar -xzf release.tar.gz; RELEASE_SHA=$RELEASE_SHA IMAGE_PREFIX=$IMAGE_PREFIX bash scripts/deploy.sh"
