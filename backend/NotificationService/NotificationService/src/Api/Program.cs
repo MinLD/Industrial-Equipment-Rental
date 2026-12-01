@@ -47,15 +47,18 @@ builder.Services.AddNotificationServiceApplication();
 // Cấu hình SMTP & Email Delivery
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
-builder.Services.AddAdaptiveBackgroundProcessing().AddWorker<EmailDeliveryWorker>("email-delivery", options =>
+if (builder.Configuration.GetValue("Smtp:Enabled", true))
 {
-    options.BatchSize = EmailDeliveryService.DefaultBatchSize;
-    options.AcceptSignals = false;
-    options.FallbackInterval = TimeSpan.FromSeconds(3);
-    options.RetryInitialDelay = TimeSpan.FromSeconds(5);
-    options.RetryMaxDelay = TimeSpan.FromSeconds(5);
-});
-builder.Services.AddHostedService<EmailLeaseReconciliationWorker>();
+    builder.Services.AddAdaptiveBackgroundProcessing().AddWorker<EmailDeliveryWorker>("email-delivery", options =>
+    {
+        options.BatchSize = EmailDeliveryService.DefaultBatchSize;
+        options.AcceptSignals = false;
+        options.FallbackInterval = TimeSpan.FromSeconds(3);
+        options.RetryInitialDelay = TimeSpan.FromSeconds(5);
+        options.RetryMaxDelay = TimeSpan.FromSeconds(5);
+    });
+    builder.Services.AddHostedService<EmailLeaseReconciliationWorker>();
+}
 
 // Cấu hình AuthService HttpClient
 builder.Services.AddHttpClient<IAuthContactClient, AuthContactClient>(client =>

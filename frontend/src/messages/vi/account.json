@@ -278,7 +278,7 @@
           "label": "Đang xét duyệt",
           "title": "Đã gửi hồ sơ",
           "subtitle": "Hồ sơ của bạn đang được xét duyệt",
-          "description": "DPU Rental sẽ kiểm tra thông tin doanh nghiệp và giấy phép kinh doanh trước khi kích hoạt tài khoản nhà cung cấp."
+          "description": "InduRental sẽ kiểm tra thông tin doanh nghiệp và giấy phép kinh doanh trước khi kích hoạt tài khoản nhà cung cấp."
         },
         "active": {
           "label": "Đã được duyệt",
@@ -325,7 +325,7 @@
         "contact": {
           "title": "Địa chỉ & liên hệ",
           "heading": "Địa chỉ & thông tin liên hệ",
-          "description": "Thông tin này giúp DPU Rental và khách hàng có thể liên hệ với doanh nghiệp khi cần thiết."
+          "description": "Thông tin này giúp InduRental và khách hàng có thể liên hệ với doanh nghiệp khi cần thiết."
         },
         "confirmation": {
           "title": "Xác nhận",
@@ -414,7 +414,7 @@
       "phone": "Số điện thoại",
       "address": "Địa chỉ",
       "confirmLabel": "Tôi xác nhận các thông tin trên là chính xác và chịu trách nhiệm về thông tin đã cung cấp.",
-      "confirmHint": "Sau khi gửi, hồ sơ sẽ được DPU Rental xét duyệt trước khi doanh nghiệp có thể đăng thiết bị cho thuê."
+      "confirmHint": "Sau khi gửi, hồ sơ sẽ được InduRental xét duyệt trước khi doanh nghiệp có thể đăng thiết bị cho thuê."
     }
   }
 }

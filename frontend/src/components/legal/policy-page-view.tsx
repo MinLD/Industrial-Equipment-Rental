@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { Container } from "@/components/layout/container";
+import { BRAND_NAME, SUPPORT_EMAIL } from "@/lib/brand";
 import {
   getLocalizedPolicyData,
   POLICY_NAV_PAGES,
@@ -209,18 +210,20 @@ export async function PolicyPageView({ data, slug }: PolicyPageViewProps) {
           >
             {t("ui.operatorHeading")}
           </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            {t("ui.supportPrompt")}{" "}
-            <a
-              href="mailto:hotro@dprental.vn"
-              className="font-medium text-primary underline underline-offset-2 hover:opacity-80"
-            >
-              hotro@dprental.vn
-            </a>
-          </p>
+          {SUPPORT_EMAIL ? (
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              {t("ui.supportPrompt")}{" "}
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="font-medium text-primary underline underline-offset-2 hover:opacity-80"
+              >
+                {SUPPORT_EMAIL}
+              </a>
+            </p>
+          ) : null}
           <p className="text-xs sm:text-sm text-muted-foreground">
             {t("ui.officialWebsite")}{" "}
-            <span className="font-medium text-foreground">dprental.vn</span>
+            <Link href="/" className="font-medium text-primary underline underline-offset-2">{BRAND_NAME}</Link>
           </p>
         </section>
       </Container>

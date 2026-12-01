@@ -33,12 +33,15 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm test
       - run: npm run build
   infrastructure:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      container_matrix: ${{ steps.containers.outputs.matrix }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - run: python3 -m unittest discover -s tests -v
@@ -49,6 +52,68 @@ jobs:
           bash -n scripts/compose.sh scripts/deploy.sh scripts/backup.sh deploy/provision-databases.sh
           git diff --check
       - run: python3 scripts/scan-secrets.py
+      - id: containers
+        name: Select representative images from the release manifest
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import subprocess
+          images = json.loads(subprocess.check_output(['python3', 'scripts/image-plan.py']))['include']
+          selected = {'frontend', 'auth', 'payment-migrator', 'payment-integrity'}
+          print('matrix=' + json.dumps({'include': [image for image in images if image['id'] in selected]}))
+          PY
+  containers:
+    needs: infrastructure
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.infrastructure.outputs.container_matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
+          load: true
+          push: false
+          platforms: linux/amd64
+          tags: dprental-ci-${{ matrix.id }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.id }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.id }}
+          build-args: |
+            PROJECT=${{ matrix.project }}
+            DOMAIN_PROJECT=${{ matrix.domain }}
+            DLL=${{ matrix.dll }}
+            NEXT_PUBLIC_API_URL=https://api.example.invalid
+            PAYMENT_API_BASE_URL=http://gateway:8080
+            NOTIFICATION_API_BASE_URL=http://gateway:8080
+            ANALYTICS_API_BASE_URL=http://gateway:8080
+            NEXT_PUBLIC_SIGNALR_HUB_URL=/api/v1/payment/hubs/payments
+            NEXT_PUBLIC_NOTIFICATION_HUB_URL=/api/v1/notifications/hubs/inbox
+            NEXT_PUBLIC_FIREBASE_API_KEY=test-ci-api-key
+            NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=ci-test.firebaseapp.com
+            NEXT_PUBLIC_FIREBASE_PROJECT_ID=ci-test
+            NEXT_PUBLIC_FIREBASE_APP_ID=1:123456789:web:ci
+      - if: matrix.id == 'frontend'
+        name: Check the production frontend container becomes healthy
+        env:
+          IMAGE: dprental-ci-frontend:${{ github.sha }}
+        run: |
+          set -euo pipefail
+          trap 'docker logs frontend-smoke; docker rm -f frontend-smoke' EXIT
+          docker run -d --name frontend-smoke --network none "$IMAGE"
+          for attempt in $(seq 1 60); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' frontend-smoke)
+            if [[ "$status" == healthy ]]; then exit 0; fi
+            if [[ "$status" == unhealthy ]]; then exit 1; fi
+            sleep 2
+          done
+          echo 'Frontend container did not become healthy.' >&2
+          exit 1
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 45

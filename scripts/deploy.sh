@@ -38,6 +38,20 @@ PY
 done
 bash scripts/compose.sh up -d --wait --wait-timeout 300
 bash scripts/compose.sh exec -T frontend node -e "fetch('http://gateway:8080/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+mapfile -t public_urls < <(python3 - "$DPR_ENV_FILE" <<'PY'
+from pathlib import Path
+import sys
+sys.path.insert(0, 'scripts')
+from env import read_env
+env = read_env(Path(sys.argv[1]))
+print(f"https://{env['APP_DOMAIN']}/")
+print(f"https://{env['API_DOMAIN']}/health/ready")
+PY
+)
+[[ ${#public_urls[@]} -eq 2 ]]
+for url in "${public_urls[@]}"; do
+    curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 --max-time 10 "$url" >/dev/null
+done
 mkdir -p /opt/dprental/shared
 printf '%s\n' "$RELEASE_SHA" > /opt/dprental/shared/current-sha
 ln -sfn "$project_root" /opt/dprental/current

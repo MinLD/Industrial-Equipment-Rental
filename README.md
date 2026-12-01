@@ -22,6 +22,8 @@ docker compose --env-file .env config --quiet
 
 File `.env` thật và khóa được sinh tại máy, được Git bỏ qua. Repo chỉ lưu `.env.example`. Không chạy lại bộ sinh để thay khóa của hệ thống đã có dữ liệu.
 
+SMTP mặc định tắt với `SMTP_ENABLED=false`: thông báo trong ứng dụng và SignalR vẫn hoạt động; không cần credentials SMTP. Khi muốn gửi email, bật cờ này và điền cấu hình SMTP theo hướng dẫn chuẩn bị.
+
 Đọc [hướng dẫn chuẩn bị](docs/PREPARATION.vi.md) để tạo Firebase/Google, SMTP, SePay và GitHub Environment; đọc [quy trình triển khai/backup/khôi phục](docs/DEPLOYMENT.vi.md) trước khi chạy workflow Release.
 
 ## Kiểm tra và CI/CD
@@ -31,6 +33,7 @@ Backend dùng .NET SDK **10.0.404**, được cố định trong `global.json` v
 ```bash
 cd frontend
 npm ci
+npm audit --audit-level=high
 npm run lint
 npm test
 npm run build
@@ -41,7 +44,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/scan-secrets.py
 ```
 
-`CI` chạy trên push/PR: kiểm tra frontend, cấu hình, secrets, build và test đầy đủ 11 dịch vụ trên các runner tách biệt có PostgreSQL/Kafka/Valkey/Meilisearch. Một số test nguồn tự tạo thêm container qua Testcontainers. CI không cần secrets production.
+`CI` chạy trên push/PR: kiểm tra frontend, cấu hình, secrets, build và test đầy đủ 11 dịch vụ trên các runner tách biệt có PostgreSQL/Kafka/Valkey/Meilisearch. Một số test nguồn tự tạo thêm container qua Testcontainers. CI còn build thử bốn image đại diện từ cùng manifest của Release: frontend, Auth API, Payment migrator và IntegrityHost; container frontend phải vượt qua healthcheck. CI không cần secrets production hoặc tên miền thật.
 
 `Release` được chạy thủ công trên `main`: chạy lại CI, build và push 23 image ứng dụng/migrator lên GHCR với tag commit SHA. Tùy chọn `deploy` mặc định tắt; chỉ bật sau khi VPS và cấu hình production đã sẵn sàng. Khi bật, pipeline tải image, dừng tiến trình ghi, backup PostgreSQL/MinIO, chạy migration tuần tự và kiểm tra health trước khi ghi nhận release thành công.
 

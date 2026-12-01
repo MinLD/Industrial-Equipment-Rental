@@ -2,6 +2,7 @@ namespace Dprental.NotificationService.Application.Email.Options;
 
 public sealed class SmtpOptions
 {
+    public bool Enabled { get; set; } = true;
     public string Host { get; set; } = "localhost";
     public int Port { get; set; } = 1025; // Default for MailHog / test sink
     public string? Username { get; set; }

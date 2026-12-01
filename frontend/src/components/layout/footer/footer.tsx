@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/layout/container";
 import { HomeLink } from "@/components/layout/home-link";
 import { BrandLogo } from "@/components/brand/brand-logo";
+import { BRAND_NAME, SUPPORT_EMAIL } from "@/lib/brand";
 
 import {
   FOOTER_LEGAL_LINKS,
@@ -99,39 +100,41 @@ export async function Footer() {
               </ul>
             </nav>
 
-            <section aria-labelledby="footer-contact-heading">
-              <h2
-                className="text-xs font-bold uppercase tracking-wider text-navy-foreground"
-                id="footer-contact-heading"
-              >
-                {t("footer.contactHeading")}
-              </h2>
-              <a
-                className="group mt-4 flex min-w-0 items-center gap-3 rounded-lg border border-border/15 bg-surface/5 p-3.5 transition-colors hover:border-primary/50 hover:bg-surface/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-                href="mailto:hotro@dprental.vn"
-              >
-                <span className="grid size-10 shrink-0 place-items-center">
-                  <Mail aria-hidden="true" className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs text-navy-foreground/70">
-                    {t("footer.supportEmailLabel")}
+            {SUPPORT_EMAIL ? (
+              <section aria-labelledby="footer-contact-heading">
+                <h2
+                  className="text-xs font-bold uppercase tracking-wider text-navy-foreground"
+                  id="footer-contact-heading"
+                >
+                  {t("footer.contactHeading")}
+                </h2>
+                <a
+                  className="group mt-4 flex min-w-0 items-center gap-3 rounded-lg border border-border/15 bg-surface/5 p-3.5 transition-colors hover:border-primary/50 hover:bg-surface/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                >
+                  <span className="grid size-10 shrink-0 place-items-center">
+                    <Mail aria-hidden="true" className="size-5" />
                   </span>
-                  <span className="mt-1 block break-all text-sm font-medium transition-colors group-hover:text-primary">
-                    hotro@dprental.vn
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs text-navy-foreground/70">
+                      {t("footer.supportEmailLabel")}
+                    </span>
+                    <span className="mt-1 block break-all text-sm font-medium transition-colors group-hover:text-primary">
+                      {SUPPORT_EMAIL}
+                    </span>
                   </span>
-                </span>
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-navy-foreground/40 transition-colors group-hover:text-primary"
-                />
-              </a>
-            </section>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-navy-foreground/40 transition-colors group-hover:text-primary"
+                  />
+                </a>
+              </section>
+            ) : null}
           </div>
         </div>
 
         <div className="flex flex-col gap-3 border-t border-border/15 py-5 text-xs leading-5 text-navy-foreground/75 lg:flex-row lg:items-center lg:justify-between">
-          <p>© {currentYear} DP UNITY.</p>
+          <p>© {currentYear} {BRAND_NAME}.</p>
           <nav aria-label={t("footer.legalNavAriaLabel")}>
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
               {FOOTER_LEGAL_LINKS.map((link) => {

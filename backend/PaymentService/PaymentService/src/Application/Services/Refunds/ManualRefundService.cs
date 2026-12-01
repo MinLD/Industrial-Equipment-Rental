@@ -52,9 +52,9 @@ public sealed partial class ManualRefundService(
         var verified = await integrityChecker.VerifyAsync(new TransactionVerificationRequest(snapshot.RequirementRef,
             VerificationPurposes.ManualRefundConfirmation, Guid.NewGuid().ToString("N"), ExpectedAmount: snapshot.Amount,
             RequirementRef: snapshot.RequirementRef, CallerIdentity: actorLabel), ct);
-        if (verified.IsFailure) return verified.Error;
+        if (verified.IsFailure) return await ReplayConcurrentCompletionOrErrorAsync(verified.Error);
         var evidence = VerifiedWriteContext.FromResponse(verified.Value, VerificationPurposes.ManualRefundConfirmation, clock.GetUtcNow());
-        if (evidence.IsFailure) return evidence.Error;
+        if (evidence.IsFailure) return await ReplayConcurrentCompletionOrErrorAsync(evidence.Error);
         var invSnapshot = await invoices.GetInvoiceSnapshotByIdAsync(snapshot.InvoiceId, ct);
         if (invSnapshot is null) return Error.NotFound("INVOICE_NOT_FOUND", "Invoice not found.");
         await using var tx = await unitOfWork.BeginTransactionAsync(ct);
@@ -124,6 +124,14 @@ public sealed partial class ManualRefundService(
         await invoices.SaveFinancialOperationAsync(receipt, journals, messages, ct);
         await tx.CommitAsync(ct);
         return response;
+
+        async Task<Result<CompleteManualRefundResponse>> ReplayConcurrentCompletionOrErrorAsync(Error error)
+        {
+            // Another request may commit after the first receipt lookup but before verification.
+            var committed = await invoices.GetOperationReceiptAsync(request.OperationKey.Trim(), ct);
+            return committed is null ? error : ReadReplay<CompleteManualRefundResponse>(
+                committed, "ConfirmManualRefund", fingerprint, x => x with { IsReplay = true });
+        }
     }
 
     private static Result<T> ReadReplay<T>(OperationReceipt receipt, string operation, string fingerprint, Func<T, T> markReplay)

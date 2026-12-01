@@ -6,7 +6,7 @@ import type { Warehouse, WarehouseDeliveryPolicy } from "../lib/validations/ware
 // Services and actions still run their normal validation and error handling.
 const user: AuthUser = {
   id: "owner-1",
-  email: "seed.owner01@demo.dprental.test",
+  email: "seed.owner01@demo.indurental.test",
   fullName: "Chủ Kho Demo",
   phoneNumber: "0901234567",
   isProfileCompleted: true,

@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "dashboardTitle": "Dashboard Nhà cung cấp | DPRental",
+    "dashboardTitle": "Dashboard Nhà cung cấp | InduRental",
     "dashboardDescription": "Tổng quan kinh doanh, doanh số cho thuê thiết bị và tiền nhận Payout.",
     "accountTitle": "Quản lý tài khoản chủ thiết bị",
     "notificationsTitle": "Thông báo - Nhà cung cấp",
     "ordersTitle": "Quản lý đơn thuê",
-    "productDetailFallbackTitle": "Chi tiết sản phẩm | DPRental",
-    "productDetailTitle": "{name} - Chi tiết & Máy vật lý | DPRental",
+    "productDetailFallbackTitle": "Chi tiết sản phẩm | InduRental",
+    "productDetailTitle": "{name} - Chi tiết & Máy vật lý | InduRental",
     "productDetailDescription": "Quản lý thông tin và máy vật lý cho {name}."
   },
   "common": {

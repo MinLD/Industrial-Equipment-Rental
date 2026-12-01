@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FULL_NAME_MAX_LENGTH } from "@/config/profile";
 import { useFirebaseGoogleLogin } from "@/hooks/use-firebase-google-login";
+import { useGoogleLoginEnabled } from "@/providers/deployment-features";
 import {
   registerSchema,
   type RegisterFormValues,
@@ -24,6 +25,7 @@ import { authPageHref, getSafeReturnTo } from "@/utils/auth-redirect";
 
 export function RegisterForm({ returnTo = "/" }: { returnTo?: string }) {
   const t = useTranslations("auth.register");
+  const googleLoginEnabled = useGoogleLoginEnabled();
   const router = useRouter();
   const destination = getSafeReturnTo(returnTo) ?? "/";
   const loginHref = authPageHref("/login", destination);
@@ -171,30 +173,34 @@ export function RegisterForm({ returnTo = "/" }: { returnTo?: string }) {
         </Link>
       </p>
 
-      <div className="flex items-center gap-4 text-xs uppercase text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
-        {t("or")}
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      {googleLoginEnabled ? (
+        <>
+          <div className="flex items-center gap-4 text-xs uppercase text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            {t("or")}
+            <span className="h-px flex-1 bg-border" />
+          </div>
 
-      <Button
-        className="w-full cursor-pointer uppercase hover:bg-primary/5"
-        disabled={isSubmitting || isSigningInWithGoogle}
-        onClick={() => {
-          void handleFirebaseGoogleLogin();
-        }}
-        type="button"
-        variant="secondary"
-      >
-        <Image
-          alt=""
-          aria-hidden="true"
-          height={16}
-          src="/icons/google-logo.5462b711.svg"
-          width={16}
-        />
-        {isSigningInWithGoogle ? t("googleSigningIn") : t("googleButton")}
-      </Button>
+          <Button
+            className="w-full cursor-pointer uppercase hover:bg-primary/5"
+            disabled={isSubmitting || isSigningInWithGoogle}
+            onClick={() => {
+              void handleFirebaseGoogleLogin();
+            }}
+            type="button"
+            variant="secondary"
+          >
+            <Image
+              alt=""
+              aria-hidden="true"
+              height={16}
+              src="/icons/google-logo.5462b711.svg"
+              width={16}
+            />
+            {isSigningInWithGoogle ? t("googleSigningIn") : t("googleButton")}
+          </Button>
+        </>
+      ) : null}
     </form>
   );
 }

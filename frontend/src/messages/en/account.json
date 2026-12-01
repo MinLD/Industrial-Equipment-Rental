@@ -278,7 +278,7 @@
           "label": "Under review",
           "title": "Application submitted",
           "subtitle": "Your application is under review",
-          "description": "DPU Rental will verify your business information and business license before activating your supplier account."
+          "description": "InduRental will verify your business information and business license before activating your supplier account."
         },
         "active": {
           "label": "Approved",
@@ -325,7 +325,7 @@
         "contact": {
           "title": "Address & Contact",
           "heading": "Address & Contact Information",
-          "description": "This helps DPU Rental and customers contact your business when needed."
+          "description": "This helps InduRental and customers contact your business when needed."
         },
         "confirmation": {
           "title": "Confirmation",
@@ -414,7 +414,7 @@
       "phone": "Phone number",
       "address": "Address",
       "confirmLabel": "I confirm that the above information is accurate and take responsibility for the information provided.",
-      "confirmHint": "After submission, your application will be reviewed by DPU Rental before your business can list equipment for rent."
+      "confirmHint": "After submission, your application will be reviewed by InduRental before your business can list equipment for rent."
     }
   }
 }

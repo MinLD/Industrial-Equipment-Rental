@@ -1,6 +1,8 @@
 # Triển khai và vận hành
 
-Chỉ thực hiện phần này sau khi điền xong [PREPARATION.vi.md](PREPARATION.vi.md) và CI chạy xanh. Hiện chưa có thao tác SSH, cài đặt hay deploy lên VPS của bạn.
+Chạy Release sau khi hoàn tất [PREPARATION.vi.md](PREPARATION.vi.md) và CI chạy xanh. Ngày 01/12/2026 đã cài Docker Engine và Compose trên VPS Debian 12, tạo tài khoản `deploy` và kiểm tra đăng nhập bằng SSH key. VPS có khoảng 3,5 GB RAM khả dụng và 36 GB ổ đĩa trống trước khi cài Docker, chưa chạy ứng dụng.
+
+Cấu hình Release dùng HTTPS với hai hostname. Nếu chưa có tên miền riêng, có thể dùng `indurental.103-252-137-121.sslip.io` và `api.indurental.103-252-137-121.sslip.io` tạm thời. Hai hostname đã phân giải về IP VPS. Kiểm tra từ ngoài VPS sau deploy để xác nhận HTTPS đã cấp chứng chỉ và frontend gọi được API.
 
 ## Chuẩn bị VPS một lần
 

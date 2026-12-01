@@ -4,7 +4,7 @@ export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: AppLocale = "vi";
 
-export const LOCALE_COOKIE_NAME = "dpu_locale";
+export const LOCALE_COOKIE_NAME = "indurental_locale";
 
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 

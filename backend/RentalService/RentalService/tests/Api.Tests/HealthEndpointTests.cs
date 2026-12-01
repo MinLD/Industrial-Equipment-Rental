@@ -20,6 +20,28 @@ namespace Dprental.RentalService.Api.Tests;
 public sealed class HealthEndpointTests
 {
     [Fact]
+    public async Task PublicPreview_WithoutTerms_StaysLiveAndRejectsCheckout()
+    {
+        using WebApplicationFactory<Program> factory = CreateFactory().WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Rental:CheckoutEnabled", "false");
+            builder.UseSetting("Rental:Terms:CurrentVersion", "");
+            builder.UseSetting("Rental:Terms:DocumentRef", "");
+            builder.UseSetting("Rental:Terms:ContentHash", "");
+        });
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage health = await client.GetAsync("/health/live");
+        Assert.Equal(HttpStatusCode.OK, health.StatusCode);
+
+        foreach (string route in new[] { "/api/v1/rental/checkout", "/rental/checkout", "/rental/checkout/preview" })
+        {
+            using HttpResponseMessage response = await client.PostAsync(route, content: null);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task HealthLive_ReturnsOk()
     {
         using WebApplicationFactory<Program> factory = CreateFactory();

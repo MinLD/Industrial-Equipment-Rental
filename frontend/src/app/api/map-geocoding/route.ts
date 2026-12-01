@@ -42,7 +42,7 @@ async function fetchPhoton(path: string, params: Record<string, string>): Promis
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   const response = await fetch(url, {
     cache: "no-store",
-    headers: { Accept: "application/json", "User-Agent": "DPRentalFrontend/0.1" },
+    headers: { Accept: "application/json", "User-Agent": "InduRentalFrontend/0.1" },
     signal: AbortSignal.timeout(7_000),
   });
   if (!response.ok) throw new Error(`Photon returned ${response.status}`);

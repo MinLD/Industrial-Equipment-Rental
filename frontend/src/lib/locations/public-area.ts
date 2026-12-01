@@ -1,7 +1,7 @@
 import { VIETNAM_PROVINCES } from "@/lib/locations/vietnam-divisions";
 
-export const PUBLIC_AREA_STORAGE_KEY = "dprental.public-area.v1";
-export const PUBLIC_AREA_COOKIE_NAME = "dprental-public-area";
+export const PUBLIC_AREA_STORAGE_KEY = "indurental.public-area.v1";
+export const PUBLIC_AREA_COOKIE_NAME = "indurental-public-area";
 
 export type PublicAreaSelection = { provinceCode: string; wardCode: string };
 export const ALL_PUBLIC_AREAS: PublicAreaSelection = {

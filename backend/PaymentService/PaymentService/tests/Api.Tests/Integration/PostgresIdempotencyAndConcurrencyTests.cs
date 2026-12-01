@@ -899,12 +899,17 @@ public sealed class PostgresIdempotencyAndConcurrencyTests
 
             await using var verifyCtx = new PaymentServiceDbContext(options);
             var finalInvoice = await verifyCtx.Invoices.AsNoTracking().FirstAsync(i => i.InvoiceRef == invoiceRef);
+            var bankTransaction = await verifyCtx.PaymentTransactions.AsNoTracking()
+                .SingleAsync(transaction => transaction.PaymentRef == "SEPAY:6001");
 
             Assert.True(finalInvoice.Status is InvoiceStatus.Paid or InvoiceStatus.Cancelled);
+            Assert.True(payResult.IsSuccess, payResult.Error.Message);
 
             if (finalInvoice.Status == InvoiceStatus.Paid)
             {
                 Assert.True(payResult.IsSuccess);
+                Assert.Equal("SEPAY:6001", finalInvoice.PaymentRef);
+                Assert.Equal(PaymentTransactionStatus.Matched, bankTransaction.Status);
                 if (cancelResult.IsFailure)
                 {
                     Assert.Equal("INVOICE_ALREADY_PAID", cancelResult.Error.Code);
@@ -913,8 +918,11 @@ public sealed class PostgresIdempotencyAndConcurrencyTests
             else if (finalInvoice.Status == InvoiceStatus.Cancelled)
             {
                 Assert.True(cancelResult.IsSuccess);
-                Assert.True(payResult.IsSuccess);
-                Assert.Equal("SEPAY:6001", finalInvoice.PaymentRef);
+                // An on-time transfer arriving after cancellation is retained for review.
+                Assert.Null(finalInvoice.PaymentRef);
+                Assert.Equal(PaymentTransactionStatus.ReviewRequired, bankTransaction.Status);
+                Assert.Equal(PaymentTransactionReason.OnTimePaymentInvoiceClosed, bankTransaction.ReasonCode);
+                Assert.False(await verifyCtx.OutboxMessages.AnyAsync(message => message.MessageType == "InvoicePaid"));
             }
         }
         finally

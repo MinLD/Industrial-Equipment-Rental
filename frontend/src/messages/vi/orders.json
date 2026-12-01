@@ -151,7 +151,7 @@
     "totalAmount": "Tổng thanh toán"
   },
   "paymentSuccess": {
-    "metadataTitle": "Kết quả thanh toán | DPU Rental",
+    "metadataTitle": "Kết quả thanh toán | InduRental",
     "loadOrderError": "Không thể tải đơn thuê.",
     "loadInvoiceError": "Không thể tải kết quả thanh toán.",
     "errorTitle": "Chưa kiểm tra được kết quả thanh toán",

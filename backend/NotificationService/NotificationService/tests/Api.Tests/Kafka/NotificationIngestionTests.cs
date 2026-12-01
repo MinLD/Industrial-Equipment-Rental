@@ -14,6 +14,8 @@ using Dprental.NotificationService.Domain.IRepositories;
 using Dprental.NotificationService.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Dprental.NotificationService.Application.Email.Options;
+using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
 
@@ -31,7 +33,7 @@ public sealed class NotificationIngestionTests
         return new NotificationServiceDbContext(options);
     }
 
-    internal static (NotificationIngestionService Service, NotificationServiceDbContext Db, Mock<IKafkaDeadLetterPublisher> Dlq, Mock<INotificationRealtimeNotifier> Realtime) CreateTestIngestionService(NotificationServiceDbContext? database = null)
+    internal static (NotificationIngestionService Service, NotificationServiceDbContext Db, Mock<IKafkaDeadLetterPublisher> Dlq, Mock<INotificationRealtimeNotifier> Realtime) CreateTestIngestionService(NotificationServiceDbContext? database = null, bool smtpEnabled = true)
     {
         var db = database ?? CreateInMemoryDbContext();
         var uow = new UnitOfWork(db);
@@ -87,7 +89,8 @@ public sealed class NotificationIngestionTests
             uow,
             dlqMock.Object,
             realtimeMock.Object,
-            NullLogger<NotificationIngestionService>.Instance);
+            NullLogger<NotificationIngestionService>.Instance,
+            smtpOptions: Options.Create(new SmtpOptions { Enabled = smtpEnabled }));
 
         return (service, db, dlqMock, realtimeMock);
     }

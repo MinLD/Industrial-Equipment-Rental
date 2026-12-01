@@ -62,7 +62,7 @@ function withCrossTabMergeLock(
   ) => Promise<MergeFailure[]>;
   return request.call(
     navigator.locks,
-    `dprental-cart-merge:${userId}`,
+    `indurental-cart-merge:${userId}`,
     { mode: "exclusive" },
     action,
   );

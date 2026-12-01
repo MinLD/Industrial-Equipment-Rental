@@ -8,7 +8,7 @@
     "tocAriaLabel": "Mục lục nội dung",
     "tocHeading": "Mục lục tra cứu nhanh:",
     "coreHighlightsHeading": "Những điều cốt lõi",
-    "operatorHeading": "Đơn vị vận hành chịu trách nhiệm: CÔNG TY TNHH DP UNITY",
+    "operatorHeading": "Đơn vị vận hành chịu trách nhiệm: InduRental",
     "supportPrompt": "Yêu cầu hỗ trợ, phản ánh chính sách & liên hệ nhân viên:",
     "officialWebsite": "Trang web chính thức:"
   },
@@ -16,11 +16,11 @@
     "rental-guide": {
       "navLabel": "Hướng dẫn thuê thiết bị",
       "metaTitle": "Hướng dẫn thuê thiết bị",
-      "metaDescription": "Quy trình 5 bước tinh gọn giúp bạn tìm kiếm, ký hợp đồng và tiếp nhận thiết bị công trường đúng kỹ thuật và an toàn trên DP Rental.",
+      "metaDescription": "Quy trình 5 bước tinh gọn giúp bạn tìm kiếm, ký hợp đồng và tiếp nhận thiết bị công trường đúng kỹ thuật và an toàn trên InduRental.",
       "title": "Hướng dẫn thuê thiết bị",
       "lastUpdated": "ngày 20 tháng 11 năm 2026",
       "shortDescription": "Quy trình 5 bước tinh gọn giúp bạn tìm kiếm, ký hợp đồng và tiếp nhận thiết bị công trường đúng kỹ thuật và an toàn.",
-      "introParagraph": "Tài liệu này hướng dẫn chi tiết quy trình thuê máy móc, thiết bị công trường trên nền tảng DP Rental. Chúng tôi thiết lập quy chuẩn minh bạch nhằm bảo đảm quyền lợi tối đa cho cả bên thuê và bên cung ứng thiết bị.",
+      "introParagraph": "Tài liệu này hướng dẫn chi tiết quy trình thuê máy móc, thiết bị công trường trên nền tảng InduRental. Chúng tôi thiết lập quy chuẩn minh bạch nhằm bảo đảm quyền lợi tối đa cho cả bên thuê và bên cung ứng thiết bị.",
       "coreHighlights": [
         {
           "title": "Quy trình 5 bước tinh gọn",
@@ -68,7 +68,7 @@
             },
             {
               "title": "Ký quỹ qua tài khoản bảo đảm",
-              "content": "Thanh toán tiền cọc qua cổng thanh toán tích hợp. Khoản cọc được DP Rental giữ an toàn đến khi hoàn tất thanh lý."
+              "content": "Thanh toán tiền cọc qua cổng thanh toán tích hợp. Khoản cọc được InduRental giữ an toàn đến khi hoàn tất thanh lý."
             }
           ]
         },
@@ -119,15 +119,15 @@
     "rental-policy": {
       "navLabel": "Chính sách thuê thiết bị",
       "metaTitle": "Chính sách thuê thiết bị",
-      "metaDescription": "Khung quy chuẩn về tiêu chuẩn kỹ thuật thiết bị, phân định trách nhiệm hao mòn và nghĩa vụ pháp lý trên DP Rental.",
+      "metaDescription": "Khung quy chuẩn về tiêu chuẩn kỹ thuật thiết bị, phân định trách nhiệm hao mòn và nghĩa vụ pháp lý trên InduRental.",
       "title": "Chính sách thuê thiết bị",
       "lastUpdated": "ngày 20 tháng 11 năm 2026",
       "shortDescription": "Khung quy chuẩn về tiêu chuẩn kỹ thuật thiết bị, phân định trách nhiệm hao mòn và nghĩa vụ pháp lý giữa các bên.",
-      "introParagraph": "Chính sách này xác lập tiêu chuẩn chất lượng thiết bị và ranh giới quyền hạn, nghĩa vụ giữa Bên thuê (Renter) và Bên cho thuê (Supplier) trên nền tảng DP Rental.",
+      "introParagraph": "Chính sách này xác lập tiêu chuẩn chất lượng thiết bị và ranh giới quyền hạn, nghĩa vụ giữa Bên thuê (Renter) và Bên cho thuê (Supplier) trên nền tảng InduRental.",
       "coreHighlights": [
         {
           "title": "Kiểm định kỹ thuật bắt buộc",
-          "description": "100% thiết bị niêm yết trên DP Rental phải có giấy chứng nhận kiểm định an toàn còn hiệu lực."
+          "description": "100% thiết bị niêm yết trên InduRental phải có giấy chứng nhận kiểm định an toàn còn hiệu lực."
         },
         {
           "title": "Phân định trách nhiệm rõ ràng",
@@ -216,11 +216,11 @@
       "title": "Chính sách thanh toán",
       "lastUpdated": "ngày 20 tháng 11 năm 2026",
       "shortDescription": "Cơ chế thanh toán ký quỹ an toàn (Escrow), đa dạng kênh chuyển khoản và xuất hóa đơn giá trị gia tăng (VAT).",
-      "introParagraph": "DP Rental áp dụng cơ chế thanh toán bảo đảm nhằm giữ an toàn tài chính cho mọi giao dịch thuê thiết bị thi công xây dựng.",
+      "introParagraph": "InduRental áp dụng cơ chế thanh toán bảo đảm nhằm giữ an toàn tài chính cho mọi giao dịch thuê thiết bị thi công xây dựng.",
       "coreHighlights": [
         {
           "title": "Cơ chế ký quỹ bảo đảm (Escrow)",
-          "description": "Tiền cọc và tiền thuê được giữ trung gian tại DP Rental và chỉ giải ngân khi dịch vụ hoàn thành đúng cam kết."
+          "description": "Tiền cọc và tiền thuê được giữ trung gian tại InduRental và chỉ giải ngân khi dịch vụ hoàn thành đúng cam kết."
         },
         {
           "title": "Thanh toán tự động 24/7",
@@ -250,7 +250,7 @@
             },
             {
               "title": "Chuyển khoản doanh nghiệp",
-              "content": "Áp dụng cho các nhà thầu lớn thuê dài hạn theo hợp đồng khung ký kết trực tiếp với DP UNITY."
+              "content": "Áp dụng cho các nhà thầu lớn thuê dài hạn theo hợp đồng khung ký kết trực tiếp với InduRental."
             }
           ]
         },
@@ -309,11 +309,11 @@
     "cancellation-policy": {
       "navLabel": "Hủy đơn & hoàn tiền",
       "metaTitle": "Hủy đơn & hoàn tiền",
-      "metaDescription": "Chính sách hủy lệnh thuê, khung thời gian miễn phí và quy định bồi hoàn chi phí điều động xe chuyên chở trên DP Rental.",
+      "metaDescription": "Chính sách hủy lệnh thuê, khung thời gian miễn phí và quy định bồi hoàn chi phí điều động xe chuyên chở trên InduRental.",
       "title": "Hủy đơn & hoàn tiền",
       "lastUpdated": "ngày 20 tháng 11 năm 2026",
       "shortDescription": "Chính sách hủy lệnh thuê, khung thời gian miễn phí và quy định bồi hoàn chi phí điều động xe chuyên chở.",
-      "introParagraph": "Nhằm đảm bảo tính công bằng và bù đắp chi phí điều phối máy móc cho nhà cung ứng, DP Rental ban hành quy định hủy đơn và hoàn tiền dưới đây.",
+      "introParagraph": "Nhằm đảm bảo tính công bằng và bù đắp chi phí điều phối máy móc cho nhà cung ứng, InduRental ban hành quy định hủy đơn và hoàn tiền dưới đây.",
       "coreHighlights": [
         {
           "title": "Miễn phí hủy trước ≥ 24 giờ",
@@ -398,11 +398,11 @@
     "complaint-policy": {
       "navLabel": "Giải quyết khiếu nại",
       "metaTitle": "Giải quyết khiếu nại",
-      "metaDescription": "Quy trình tiếp nhận, phân xử và hòa giải độc lập các tranh chấp kỹ thuật, hư hại thiết bị và tiến độ giao hàng trên DP Rental.",
+      "metaDescription": "Quy trình tiếp nhận, phân xử và hòa giải độc lập các tranh chấp kỹ thuật, hư hại thiết bị và tiến độ giao hàng trên InduRental.",
       "title": "Giải quyết khiếu nại",
       "lastUpdated": "ngày 20 tháng 11 năm 2026",
       "shortDescription": "Quy trình tiếp nhận, phân xử và hòa giải độc lập các tranh chấp kỹ thuật, hư hại thiết bị và tiến độ giao hàng.",
-      "introParagraph": "DP Rental xây dựng cơ chế phân xử tranh chấp công bằng, minh bạch, dựa trên chứng cứ kỹ thuật khách quan và dữ liệu bàn giao điện tử.",
+      "introParagraph": "InduRental xây dựng cơ chế phân xử tranh chấp công bằng, minh bạch, dựa trên chứng cứ kỹ thuật khách quan và dữ liệu bàn giao điện tử.",
       "coreHighlights": [
         {
           "title": "Quy tắc vàng 2 giờ",
@@ -410,7 +410,7 @@
         },
         {
           "title": "Đóng băng thanh toán tranh chấp",
-          "description": "DP Rental lập tức tạm giữ khoản thanh toán và tiền ký quỹ cho đến khi hai bên thống nhất phương án giải quyết."
+          "description": "InduRental lập tức tạm giữ khoản thanh toán và tiền ký quỹ cho đến khi hai bên thống nhất phương án giải quyết."
         },
         {
           "title": "Phán quyết dựa trên chứng cứ",
@@ -453,8 +453,8 @@
               "content": "Bên thuê và Bên cho thuê trao đổi phương án xử lý: đổi máy mới, giảm trừ tiền thuê hoặc cùng chịu chi phí sửa chữa."
             },
             {
-              "title": "Bước 3 - DP Rental phân xử ràng buộc",
-              "content": "Nếu không đạt đồng thuận, chuyên viên kỹ thuật của DP Rental sẽ thẩm định và đưa ra phán quyết ràng buộc."
+              "title": "Bước 3 - InduRental phân xử ràng buộc",
+              "content": "Nếu không đạt đồng thuận, chuyên viên kỹ thuật của InduRental sẽ thẩm định và đưa ra phán quyết ràng buộc."
             }
           ]
         },
@@ -487,11 +487,11 @@
     "terms": {
       "navLabel": "Điều khoản sử dụng",
       "metaTitle": "Điều khoản sử dụng",
-      "metaDescription": "Văn bản pháp lý ràng buộc điều chỉnh quyền, nghĩa vụ và quy tắc ứng xử của Người dùng trên nền tảng DP Rental.",
+      "metaDescription": "Văn bản pháp lý ràng buộc điều chỉnh quyền, nghĩa vụ và quy tắc ứng xử của Người dùng trên nền tảng InduRental.",
       "title": "Điều khoản sử dụng",
       "lastUpdated": "ngày 20 tháng 11 năm 2026",
-      "shortDescription": "Văn bản pháp lý ràng buộc điều chỉnh quyền, nghĩa vụ và quy tắc ứng xử của Người dùng trên nền tảng DP Rental.",
-      "introParagraph": "Chào mừng bạn đến với DP Rental. Bằng việc truy cập, tạo tài khoản hoặc sử dụng dịch vụ trên nền tảng của DP UNITY, bạn xác nhận đã đọc, hiểu và đồng ý chịu sự ràng buộc của bản Điều khoản sử dụng này.",
+      "shortDescription": "Văn bản pháp lý ràng buộc điều chỉnh quyền, nghĩa vụ và quy tắc ứng xử của Người dùng trên nền tảng InduRental.",
+      "introParagraph": "Chào mừng bạn đến với InduRental. Bằng việc truy cập, tạo tài khoản hoặc sử dụng dịch vụ trên nền tảng của InduRental, bạn xác nhận đã đọc, hiểu và đồng ý chịu sự ràng buộc của bản Điều khoản sử dụng này.",
       "coreHighlights": [
         {
           "title": "Tư cách người dùng hợp pháp",
@@ -499,7 +499,7 @@
         },
         {
           "title": "Nền tảng kết nối độc lập",
-          "description": "DP Rental cung cấp giải pháp công nghệ kết nối, điều phối thanh toán bảo đảm và kiểm soát quy chuẩn dịch vụ."
+          "description": "InduRental cung cấp giải pháp công nghệ kết nối, điều phối thanh toán bảo đảm và kiểm soát quy chuẩn dịch vụ."
         },
         {
           "title": "Nghiêm cấm giao dịch ngoài sàn",
@@ -563,11 +563,11 @@
           "items": [
             {
               "title": "Tai nạn lao động công trường",
-              "content": "DP Rental không chịu trách nhiệm đối với các rủi ro tai nạn lao động phát sinh do vi phạm quy trình vận hành của Bên thuê."
+              "content": "InduRental không chịu trách nhiệm đối với các rủi ro tai nạn lao động phát sinh do vi phạm quy trình vận hành của Bên thuê."
             },
             {
               "title": "Gián đoạn mạng viễn thông",
-              "content": "DP Rental nỗ lực duy trì vận hành ổn định 99.9%, nhưng được miễn trừ khi xảy ra sự cố cáp quang quốc tế hoặc thiên tai."
+              "content": "InduRental nỗ lực duy trì vận hành ổn định 99.9%, nhưng được miễn trừ khi xảy ra sự cố cáp quang quốc tế hoặc thiên tai."
             }
           ]
         },
@@ -586,11 +586,11 @@
     "privacy": {
       "navLabel": "Chính sách bảo mật",
       "metaTitle": "Chính sách bảo mật",
-      "metaDescription": "Cam kết bảo vệ dữ liệu cá nhân, thông tin công trình và lịch sử giao dịch theo Nghị định 13/2023/NĐ-CP trên DP Rental.",
+      "metaDescription": "Cam kết bảo vệ dữ liệu cá nhân, thông tin công trình và lịch sử giao dịch theo Nghị định 13/2023/NĐ-CP trên InduRental.",
       "title": "Chính sách bảo mật",
       "lastUpdated": "ngày 20 tháng 11 năm 2026",
       "shortDescription": "Cam kết bảo vệ dữ liệu cá nhân, thông tin công trình và lịch sử giao dịch theo Nghị định 13/2023/NĐ-CP.",
-      "introParagraph": "Chính sách này giải thích cách DP UNITY ('chúng tôi' hoặc 'DP Rental') thu thập, sử dụng và bảo vệ thông tin cá nhân của bạn khi sử dụng nền tảng cho thuê thiết bị công trường.",
+      "introParagraph": "Chính sách này giải thích cách InduRental ('chúng tôi' hoặc 'InduRental') thu thập, sử dụng và bảo vệ thông tin cá nhân của bạn khi sử dụng nền tảng cho thuê thiết bị công trường.",
       "coreHighlights": [
         {
           "title": "Bảo mật dữ liệu công trình",
@@ -598,7 +598,7 @@
         },
         {
           "title": "Tuyệt đối không kinh doanh thông tin",
-          "description": "DP Rental cam kết không bán, không thương mại hóa dữ liệu cá nhân của người dùng cho bất kỳ bên thứ ba nào."
+          "description": "InduRental cam kết không bán, không thương mại hóa dữ liệu cá nhân của người dùng cho bất kỳ bên thứ ba nào."
         },
         {
           "title": "Mục đích sử dụng minh bạch",
@@ -688,7 +688,7 @@
             },
             {
               "title": "Yêu cầu xóa dữ liệu",
-              "content": "Gửi yêu cầu đóng tài khoản và xóa dữ liệu qua email hotro@dprental.vn sau khi đã hoàn tất trả máy và quyết toán cọc."
+              "content": "Gửi yêu cầu đóng tài khoản và xóa dữ liệu qua email hotro@InduRental.vn sau khi đã hoàn tất trả máy và quyết toán cọc."
             }
           ]
         }

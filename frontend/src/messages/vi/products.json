@@ -158,7 +158,7 @@
       "imageAlt": "{name} - ảnh {index}"
     },
     "organization": {
-      "defaultName": "Đối tác cho thuê DPU",
+      "defaultName": "Đối tác cho thuê InduRental",
       "sectionAria": "Thông tin tổ chức cho thuê",
       "hotline": "Hotline:",
       "email": "Email:"

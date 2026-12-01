@@ -1,6 +1,8 @@
 {
   "page": {
     "backToEquipment": "Quay lại thiết bị",
+    "pausedTitle": "Đang tạm dừng đặt thuê",
+    "pausedDescription": "Bạn vẫn có thể xem thiết bị. Vui lòng quay lại khi mở đặt thuê.",
     "cannotContinueTitle": "Không thể tiếp tục đặt thuê",
     "cartItemsMissing": "Không tìm thấy các thiết bị đã chọn trong giỏ hàng hoặc giỏ hàng đã thay đổi.",
     "invalidSelection": "Thông tin thiết bị hoặc ngày thuê không hợp lệ. Vui lòng chọn lại.",

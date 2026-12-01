@@ -23,9 +23,9 @@ type RefreshSession = {
 // Late requests can still carry the previous cookie after a successful rotation.
 // Share their result briefly, including across bundles in the same Node process.
 const refreshState = globalThis as typeof globalThis & {
-  __dprentalRefreshSessions?: Map<string, RefreshSession>;
+  __indurentalRefreshSessions?: Map<string, RefreshSession>;
 };
-const refreshSessions = (refreshState.__dprentalRefreshSessions ??= new Map());
+const refreshSessions = (refreshState.__indurentalRefreshSessions ??= new Map());
 const REFRESH_RESULT_GRACE_MS = 5_000;
 const MAX_CACHED_REFRESH_SESSIONS = 256;
 

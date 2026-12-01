@@ -72,6 +72,16 @@ export default async function CheckoutPage({
   searchParams: Promise<CheckoutSearchParams>;
 }) {
   const t = await getTranslations("checkout.page");
+  if (process.env.RENTAL_CHECKOUT_ENABLED?.toLowerCase() === "false") {
+    return (
+      <CheckoutUnavailable
+        title={t("pausedTitle")}
+        description={t("pausedDescription")}
+        href="/search"
+        actionLabel={t("backToEquipment")}
+      />
+    );
+  }
   const params = await searchParams;
   const cartItemIdsParam = first(params.cartItemIds) || first(params.items);
 

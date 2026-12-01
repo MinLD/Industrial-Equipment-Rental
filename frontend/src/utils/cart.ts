@@ -2,7 +2,7 @@ import type { AddCartItem, CartItem, CartItemSnapshot } from "@/types/cart";
 import { pickLocaleText } from "../i18n/pure.ts";
 import { getRentalDayCount } from "./product-detail.ts";
 
-export const GUEST_CART_KEY = "dprental-guest-cart-v1";
+export const GUEST_CART_KEY = "indurental-guest-cart-v1";
 
 export function addDays(date: string, days: number) {
   const value = new Date(`${date}T00:00:00Z`);
@@ -85,10 +85,10 @@ export function readGuestCart(): CartItem[] {
 
 export function writeGuestCart(items: CartItem[]) {
   localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
-  window.dispatchEvent(new Event("dprental-cart-updated"));
+  window.dispatchEvent(new Event("indurental-cart-updated"));
 }
 
 export function clearGuestCart() {
   localStorage.removeItem(GUEST_CART_KEY);
-  window.dispatchEvent(new Event("dprental-cart-updated"));
+  window.dispatchEvent(new Event("indurental-cart-updated"));
 }

@@ -45,6 +45,14 @@ public sealed class PaymentServiceDbContext : DbContext
         return base.SaveChanges();
     }
 
+    internal void DecryptTransaction(PaymentTransaction transaction)
+    {
+        if (_encryptor is not null)
+        {
+            transaction.EnsureDecrypted(_encryptor);
+        }
+    }
+
     private void EncryptSensitiveEntities()
     {
         if (_encryptor is null) return;

@@ -20,6 +20,7 @@ import {
   unlinkExternalLogin,
 } from "@/services/account-service";
 import { signInWithFirebaseGoogle } from "@/services/firebase-google-auth-service";
+import { useGoogleLoginEnabled } from "@/providers/deployment-features";
 import type { ExternalLoginResponse } from "@/types/auth";
 
 type AccountExternalLoginCardProps = {
@@ -31,6 +32,7 @@ export function AccountExternalLoginCard({
 }: AccountExternalLoginCardProps) {
   const t = useTranslations("account");
   const locale = useLocale();
+  const googleLoginEnabled = useGoogleLoginEnabled();
   const [externalLogins, setExternalLogins] = useState(initialExternalLogins);
   const [isLinkingGoogle, setIsLinkingGoogle] = useState(false);
   const [unlinkingProvider, setUnlinkingProvider] = useState<string | null>(
@@ -156,7 +158,7 @@ export function AccountExternalLoginCard({
                 : t("security.google.unlink")}
             </Button>
           </div>
-        ) : (
+        ) : googleLoginEnabled ? (
           <div className="flex flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-4">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-border bg-background">
@@ -186,7 +188,7 @@ export function AccountExternalLoginCard({
                 : t("security.google.link")}
             </Button>
           </div>
-        )}
+        ) : null}
       </div>
 
       <ConfirmDialog

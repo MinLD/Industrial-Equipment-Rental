@@ -1,6 +1,8 @@
 using Dprental.PaymentService.Api.Tests.TestHelpers;
 using Dprental.PaymentService.Application.DTOs.Settlement;
 using Dprental.PaymentService.Application.DTOs.Verification;
+using Dprental.PaymentService.Application.IServices;
+using Dprental.PaymentService.Common;
 using Dprental.PaymentService.Domain.Entities;
 using Dprental.PaymentService.Domain.Repositories;
 using System.Text.Json;
@@ -124,6 +126,78 @@ public sealed class SettlementLedgerPersistenceTests
         }
         Assert.NotEqual(refundFinancial.MessageId, settlementFinancial.MessageId);
         await h.ConfirmAsync();
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    public async Task Verification_failure_after_concurrent_completion_replays_only_matching_request(
+        bool checkerFails, bool samePayload)
+    {
+        await using var h = await FinancialWorkflowHarness.CreateAsync();
+        var invoice = await h.SeedAsync();
+        await using var db = new PaymentServiceDbContext(h.PaymentOptions);
+        Assert.True((await h.Settlement(db).SettleAsync(FinancialWorkflowHarness.SettlementRequest(invoice), default)).IsSuccess);
+        Guid requirementId = await db.ManualRefundRequirements.Select(x => x.Id).SingleAsync();
+        await h.ConfirmAsync();
+        Guid admin = Guid.NewGuid();
+        var request = new CompleteManualRefundRequest("BANK-123", "confirm-concurrent", "Transfer confirmed");
+        var checker = new CallbackIntegrityChecker(async () =>
+        {
+            await using var winner = new PaymentServiceDbContext(h.PaymentOptions);
+            var completed = await h.Refund(winner).CompleteAsync(requirementId, request, admin, default);
+            Assert.True(completed.IsSuccess, completed.Error.Message);
+        }, checkerFails);
+        await using var retry = new PaymentServiceDbContext(h.PaymentOptions);
+        var result = await h.Refund(retry, checker).CompleteAsync(requirementId,
+            samePayload ? request : request with { ExternalTransferReference = "OTHER" }, admin, default);
+        if (samePayload)
+        {
+            Assert.True(result.IsSuccess, result.Error.Message);
+            Assert.True(result.Value.IsReplay);
+            Assert.Equal("BANK-123", result.Value.ExternalTransferReference);
+        }
+        else
+        {
+            Assert.Equal("DUPLICATE_OPERATION_KEY", result.Error.Code);
+        }
+        Assert.Equal(1, await retry.OperationReceipts.CountAsync(x => x.OperationKey == request.OperationKey));
+        Assert.Equal(1, await retry.OutboxMessages.CountAsync(x => x.MessageType == "RentalSettled"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Verification_failure_without_committed_completion_does_not_write(bool checkerFails)
+    {
+        await using var h = await FinancialWorkflowHarness.CreateAsync();
+        var invoice = await h.SeedAsync();
+        await using var db = new PaymentServiceDbContext(h.PaymentOptions);
+        Assert.True((await h.Settlement(db).SettleAsync(FinancialWorkflowHarness.SettlementRequest(invoice), default)).IsSuccess);
+        Guid requirementId = await db.ManualRefundRequirements.Select(x => x.Id).SingleAsync();
+        await h.ConfirmAsync();
+        var checker = new CallbackIntegrityChecker(() => Task.CompletedTask, checkerFails);
+        var result = await h.Refund(db, checker).CompleteAsync(requirementId,
+            new("BANK-123", "unverified-confirmation", "Transfer confirmed"), Guid.NewGuid(), default);
+        Assert.Equal(checkerFails ? "IntegrityHost.Unavailable" : "Payment.EvidenceNotUsable", result.Error.Code);
+        Assert.Equal(ManualRefundStatus.PendingManualRefund, (await db.ManualRefundRequirements.SingleAsync()).Status);
+        Assert.False(await db.OperationReceipts.AnyAsync(x => x.OperationKey == "unverified-confirmation"));
+        Assert.False(await db.OutboxMessages.AnyAsync(x => x.MessageType == "RentalSettled"));
+    }
+
+    private sealed class CallbackIntegrityChecker(Func<Task> beforeResponse, bool checkerFails) : ITransactionIntegrityChecker
+    {
+        public async Task<Result<TransactionVerificationResponse>> VerifyAsync(
+            TransactionVerificationRequest request, CancellationToken cancellationToken = default)
+        {
+            await beforeResponse();
+            return checkerFails ? Error.Failure("IntegrityHost.Unavailable", "Verification unavailable") :
+                new TransactionVerificationResponse(
+                    new(IntegrityStatuses.PendingConfirmation, 0, null, null, null, null, null, request.CallerNonce),
+                    new(false, "PENDING_CONFIRMATION", 0, "VND", "PENDING"));
+        }
     }
 
     [Theory]

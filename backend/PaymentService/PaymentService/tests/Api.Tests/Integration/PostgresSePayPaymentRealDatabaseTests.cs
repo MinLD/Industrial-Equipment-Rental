@@ -97,6 +97,73 @@ public sealed class PostgresSePayPaymentRealDatabaseTests
             ReferenceCode: $"FT-{id}");
     }
 
+    [Fact]
+    public async Task VirtualAccountPayment_RequiresBothParentAccountAndInvoiceVa()
+    {
+        const string parentAccount = "1234000001";
+        const string virtualAccount = "12340000010001";
+        var merchant = new PaymentMerchantOptions { Bank = "MSB", Account = virtualAccount };
+        var sePay = new SePayOptions
+        {
+            Gateway = "MSB",
+            AccountNumber = virtualAccount,
+            VirtualAccountParentNumber = parentAccount
+        };
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        var (connString, dbName) = await PostgresTestDatabaseHelper.CreateTestDatabaseAsync();
+        try
+        {
+            var options = PostgresTestDatabaseHelper.CreateOptions(connString);
+            await using var ctx = new PaymentServiceDbContext(options);
+            await ctx.Database.MigrateAsync();
+            var repo = new EfInvoiceRepository(ctx);
+            var invoiceService = new InvoiceCreationService(repo, Microsoft.Extensions.Options.Options.Create(merchant),
+                CreateLifecycleService(repo, clock), TestEncryptor, clock);
+            var created = await invoiceService.CreateInvoiceAsync(new CreateInvoiceRequest(
+                Guid.NewGuid(), "ORD-VA-001", Guid.NewGuid(), "VND", clock.GetUtcNow().AddMinutes(30),
+                [new CreateInvoiceItemRequest(Guid.NewGuid(), Guid.NewGuid(), 500_000m, 0m)], "op-va-001"));
+            Assert.True(created.IsSuccess);
+            Assert.Equal(virtualAccount, created.Value.Account);
+            Assert.Contains($"acc={virtualAccount}", created.Value.QrUrl);
+
+            var invoice = await ctx.Invoices.SingleAsync();
+            var processor = new InvoicePaymentProcessor(repo,
+                new TestOptionsMonitor<PaymentMerchantOptions>(merchant),
+                new TestOptionsMonitor<SePayOptions>(sePay), null, TestEncryptor, clock);
+            var payment = CreateBankTx(1204, invoice.PaymentCode, txDate: clock.GetUtcNow()) with
+            {
+                Gateway = "MSB",
+                AccountNumber = parentAccount,
+                SubAccount = virtualAccount
+            };
+            var mismatches = new[]
+            {
+                payment with { Id = 1201, SubAccount = null },
+                payment with { Id = 1202, SubAccount = "12340000010002" },
+                payment with { Id = 1203, AccountNumber = "1234000002" }
+            };
+            foreach (var mismatch in mismatches)
+            {
+                Assert.True((await processor.ProcessAsync(mismatch)).IsSuccess);
+            }
+
+            Assert.Equal(InvoiceStatus.Pending, (await ctx.Invoices.AsNoTracking().SingleAsync()).Status);
+            Assert.Empty(await ctx.OutboxMessages.ToListAsync());
+            Assert.Equal(3, await ctx.PaymentTransactions.CountAsync(t =>
+                t.Status == PaymentTransactionStatus.ReviewRequired && t.ReasonCode == PaymentTransactionReason.AccountMismatch));
+
+            Assert.True((await processor.ProcessAsync(payment)).IsSuccess);
+            var paid = await ctx.Invoices.AsNoTracking().SingleAsync();
+            Assert.Equal(InvoiceStatus.Paid, paid.Status);
+            Assert.Equal("SEPAY:1204", paid.PaymentRef);
+            AssertPaidOutboxPair(await ctx.OutboxMessages.ToListAsync());
+        }
+        finally
+        {
+            await PostgresTestDatabaseHelper.DropTestDatabaseAsync(dbName);
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

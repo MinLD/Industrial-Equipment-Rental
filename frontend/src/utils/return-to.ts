@@ -1,4 +1,4 @@
-const LOCAL_ORIGIN = "https://dprental.invalid";
+const LOCAL_ORIGIN = "https://indurental.invalid";
 const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/supplier-register"];
 
 export type ReturnToSearchParams = Record<string, string | string[] | undefined>;

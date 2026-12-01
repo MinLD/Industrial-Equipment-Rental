@@ -16,6 +16,34 @@ from preflight import validate
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_public_preview_can_start_without_firebase_credentials_or_rental_terms(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / '.env'
+            with contextlib.redirect_stdout(io.StringIO()):
+                generate(target)
+            target.write_text(target.read_text().replace('FIREBASE_ENABLED=true', 'FIREBASE_ENABLED=false')
+                              .replace('FIREBASE_SERVICE_ACCOUNT_FILE=', 'FIREBASE_SERVICE_ACCOUNT_FILE=/dev/null')
+                              .replace('RENTAL_CHECKOUT_ENABLED=true', 'RENTAL_CHECKOUT_ENABLED=false'))
+            errors = validate(target)
+            self.assertFalse(any('firebase-service-account.json' in error for error in errors))
+            self.assertFalse(any(error.startswith(('RENTAL_TERMS_', 'ACME_EMAIL:')) for error in errors))
+            target.write_text(target.read_text().replace('RENTAL_CHECKOUT_ENABLED=false', 'RENTAL_CHECKOUT_ENABLED=true'))
+            self.assertTrue(any(error.startswith('RENTAL_TERMS_VERSION:') for error in validate(target)))
+
+    def test_smtp_credentials_follow_enabled_flag(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / '.env'
+            with contextlib.redirect_stdout(io.StringIO()):
+                generate(target)
+            disabled = validate(target)
+            self.assertFalse(any(error.startswith('SMTP_') for error in disabled))
+            target.write_text(target.read_text().replace('SMTP_ENABLED=false', 'SMTP_ENABLED=true'))
+            enabled = validate(target)
+            self.assertTrue(any(error.startswith('SMTP_HOST:') for error in enabled))
+            self.assertTrue(any(error.startswith('SMTP_PASSWORD:') for error in enabled))
+            target.write_text(target.read_text().replace('SMTP_ENABLED=true', 'SMTP_ENABLED=invalid'))
+            self.assertTrue(any(error.startswith('SMTP_ENABLED:') for error in validate(target)))
+
     def test_ci_uses_disposable_auth_keys_and_service_fixture_endpoints(self):
         spec = importlib.util.spec_from_file_location('ci_backend', ROOT / 'scripts/ci-backend.py')
         module = importlib.util.module_from_spec(spec)
