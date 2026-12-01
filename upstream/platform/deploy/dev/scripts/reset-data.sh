@@ -392,6 +392,10 @@ done
 # 5. Sao lưu file cấu hình triển khai và mounted configs
 stage_log "SAO LƯU CONFIGS"
 cp -p compose.yaml .env release.env "$backup/"
+if [[ -f kafka/Dockerfile ]]; then
+  mkdir -p "$backup/kafka"
+  cp -p kafka/Dockerfile "$backup/kafka/Dockerfile"
+fi
 mkdir -p "$backup/mounted-config"
 for configuration in Caddyfile firebase-service-account.json kafka-log4j2.yaml; do
   [[ ! -f "$configuration" ]] || cp -p "$configuration" "$backup/mounted-config/"

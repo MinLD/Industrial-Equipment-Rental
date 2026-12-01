@@ -201,11 +201,11 @@ export function ProductRentalPanel({
         <label className="text-xs font-semibold" htmlFor="rental-quantity">
           {t("quantityLabel")}
         </label>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center overflow-hidden rounded border border-border">
             <Button
               aria-label={t("decreaseQuantityAria")}
-              className="size-8 rounded-none"
+              className="size-11 rounded-none md:size-8"
               disabled={quantity <= 1 || !maxQuantity}
               onClick={() => changeQuantity(-1)}
               size="icon"
@@ -221,7 +221,7 @@ export function ProductRentalPanel({
                     quantity > maxQuantity ||
                     !Number.isSafeInteger(quantity)),
               )}
-              className="h-8 w-12 border-x border-border p-0 text-center text-xs font-semibold tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-11 w-12 border-x md:h-8 border-border p-0 text-center text-xs font-semibold tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none focus-visible:ring-2 focus-visible:ring-primary"
               id="rental-quantity"
               inputMode="numeric"
               max={maxQuantity}
@@ -232,7 +232,7 @@ export function ProductRentalPanel({
             />
             <Button
               aria-label={t("increaseQuantityAria")}
-              className="size-8 rounded-none"
+              className="size-11 rounded-none md:size-8"
               disabled={quantity >= maxQuantity || !maxQuantity}
               onClick={() => changeQuantity(1)}
               size="icon"

@@ -4,7 +4,6 @@ import { getTranslations } from "next-intl/server";
 
 import styles from "./auth-layout.module.css";
 import { BrandLogo } from "@/components/brand/brand-logo";
-import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ScopedIntlProvider } from "@/components/i18n/scoped-intl-provider";
 import { AUTH_CLIENT_NAMESPACES } from "@/i18n/messages";
 import { BRAND_NAME } from "@/lib/brand";
@@ -31,8 +30,6 @@ export default async function AuthLayout({ children }: AuthLayoutProps) {
           <Link aria-label={t("homeAriaLabel")} className={styles.brand} href="/">
             <BrandLogo />
           </Link>
-
-          <LanguageSwitcher variant="default" />
         </header>
 
         <main className={styles.main}>

@@ -19,10 +19,10 @@ const buttonVariants = cva(
           "text-foreground  hover:text-primary focus-visible:outline-primary",
       },
       size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-10 px-4",
+        sm: "min-h-11 px-3 py-2 text-xs md:min-h-8 md:py-1",
+        md: "min-h-11 px-4 py-2 md:min-h-10",
         lg: "h-11 px-5",
-        icon: "size-9 p-0",
+        icon: "size-11 shrink-0 p-0 md:size-9",
       },
     },
     defaultVariants: {

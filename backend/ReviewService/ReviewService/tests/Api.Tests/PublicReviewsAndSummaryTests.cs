@@ -137,6 +137,42 @@ public sealed class PublicReviewsAndSummaryTests : IClassFixture<ReviewTestFixtu
         Assert.Equal(0, summary.RatingDistribution["3"]);
         Assert.Equal(0, summary.RatingDistribution["2"]);
         Assert.Equal(0, summary.RatingDistribution["1"]);
+
+        var emptyId = Guid.NewGuid();
+        using var batchRequest = CreateRequest(HttpMethod.Post, "/api/v1/reviews/summaries",
+            new { ListingIds = new[] { emptyId, listingId, emptyId } }, null, null);
+        using var batchResponse = await _client.SendAsync(batchRequest);
+        Assert.Equal(HttpStatusCode.OK, batchResponse.StatusCode);
+        var batch = JsonSerializer.Deserialize<ReviewSummaryResponse[]>(
+            await batchResponse.Content.ReadAsStringAsync(), JsonOptions);
+        Assert.NotNull(batch);
+        Assert.Equal(new[] { emptyId, listingId }, batch.Select(item => item.TargetId));
+        Assert.Null(batch[0].AverageRating);
+        Assert.Equal(0, batch[0].ReviewCount);
+        Assert.Equal(summary.AverageRating, batch[1].AverageRating);
+        Assert.Equal(summary.ReviewCount, batch[1].ReviewCount);
+        Assert.Equal(summary.RatingDistribution.ToArray(), batch[1].RatingDistribution.ToArray());
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"listingIds\":[]}")]
+    [InlineData("{\"listingIds\":[\"invalid\"]}")]
+    [InlineData("{\"listingIds\":[\"00000000-0000-0000-0000-000000000000\"]}")]
+    public async Task ListingSummaries_RejectInvalidInput(string body)
+    {
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using var response = await _client.PostAsync("/api/v1/reviews/summaries", content);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ListingSummaries_RejectMoreThan100Ids()
+    {
+        using var request = CreateRequest(HttpMethod.Post, "/api/v1/reviews/summaries",
+            new { ListingIds = Enumerable.Repeat(Guid.NewGuid(), 101).ToArray() }, null, null);
+        using var response = await _client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

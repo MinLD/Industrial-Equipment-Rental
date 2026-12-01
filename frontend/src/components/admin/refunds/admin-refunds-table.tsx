@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Eye, HandCoins } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { DataTable } from "@/components/data-table";
-import { Button } from "@/components/ui/button";
+import { DataTable, TableAction } from "@/components/data-table";
+import { SearchableSelectField } from "@/components/forms/searchable-select-field";
 import type { AppLocale } from "@/i18n/locales";
 import { getAdminManualRefundsAction } from "@/services/actions/admin-refunds-actions";
 import type {
@@ -31,6 +32,11 @@ export function AdminRefundsTable({ fetchRefunds = getAdminManualRefundsAction }
   const handleOpenDetail = useCallback((item: AdminManualRefundItem) => {
     setSelectedRefundItem(item);
   }, []);
+  const statusOptions = [
+    { value: "ALL", label: t("common.allStatuses") },
+    { value: "PendingManualRefund", label: t("refunds.statuses.PENDING_TRANSFER") },
+    { value: "Completed", label: t("refunds.statuses.COMPLETED") },
+  ] as const;
 
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background">
@@ -100,24 +106,19 @@ export function AdminRefundsTable({ fetchRefunds = getAdminManualRefundsAction }
         onRowDoubleClick={handleOpenDetail}
         pageSizeOptions={[10, 20, 50, 100]}
         renderFilters={({ filters, setFilters }) => (
-          <select
-            aria-label={t("refunds.filterStatusAria")}
-            className="h-10 w-full cursor-pointer rounded border border-input bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary sm:w-48"
-            onChange={(event) => {
-              setFilters({
-                ...filters,
-                status: event.target.value || undefined,
-              });
-            }}
-            value={filters.status ?? "ALL"}
-          >
-            <option value="ALL">{t("common.allStatuses")}</option>
-            <option value="REQUESTED">{t("refunds.statuses.REQUESTED")}</option>
-            <option value="PENDING_TRANSFER">
-              {t("refunds.statuses.PENDING_TRANSFER")}
-            </option>
-            <option value="COMPLETED">{t("refunds.statuses.COMPLETED")}</option>
-          </select>
+          <div className="w-full sm:w-64">
+            <SearchableSelectField
+              hideLabel
+              label={t("refunds.filterStatusAria")}
+              onChange={(value) => {
+                const option = statusOptions.find((option) => option.value === value);
+                if (option) setFilters({ ...filters, status: option.value });
+              }}
+              options={statusOptions}
+              searchable={false}
+              value={filters.status ?? "ALL"}
+            />
+          </div>
         )}
         renderRowActions={(row) => {
           const statusStr = String(row.status || "").toUpperCase();
@@ -130,20 +131,15 @@ export function AdminRefundsTable({ fetchRefunds = getAdminManualRefundsAction }
 
           return (
             <div className="flex justify-end gap-1">
-              <Button
-                aria-label={
+              <TableAction
+                icon={isPending ? HandCoins : Eye}
+                label={
                   isPending
                     ? t("refunds.transferAria")
                     : t("refunds.viewDetailAria")
                 }
-                className="h-8 px-3 text-xs font-semibold"
                 onClick={() => handleOpenDetail(row)}
-                size="sm"
-                type="button"
-                variant="default"
-              >
-                {isPending ? t("refunds.transferButton") : t("common.details")}
-              </Button>
+              />
             </div>
           );
         }}

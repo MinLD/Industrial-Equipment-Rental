@@ -81,7 +81,7 @@ public sealed partial class AdminRefundCommandService(
         await using (orderLock)
         {
             // Đọc dữ liệu/định danh từ repository để xác định đối tượng và trạng thái cần xử lý; kiểm tra không tồn tại ở nhánh kế tiếp.
-            var loaded = await orders.GetByIdWithDetailsAsync(orderId.Value, ct);
+            var loaded = await refunds.GetOrderForRefundAsync(orderId.Value, itemId, ct);
             var found = loaded is null ? null : RentalRefundPolicy.LinesOf(loaded, loaded.Items)
                 .FirstOrDefault(x => x.Item.Id == itemId);
             // Kiểm tra dữ liệu tùy chọn hoặc kết quả tra cứu trước khi dùng; xử lý riêng trường hợp không có giá trị.

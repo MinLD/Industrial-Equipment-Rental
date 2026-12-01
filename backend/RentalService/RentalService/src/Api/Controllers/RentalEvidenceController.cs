@@ -39,4 +39,30 @@ public sealed class RentalEvidenceController(
         var result = await evidence.CreateReadAccessAsync(itemId, mediaId, caller, cancellationToken);
         return result.IsFailure ? this.ToProblem(result.Error) : Ok(result.Value);
     }
+
+    /// <summary>Cấp link đọc tạm thời theo lô cho tối đa 20 ảnh bằng chứng của một mục thuê.</summary>
+    [HttpPost("access")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType(typeof(EvidenceAccessResponse[]), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> CreateBatchReadAccess(
+        Guid itemId, [FromBody] EvidenceAccessRequest request, CancellationToken cancellationToken)
+    {
+        var result = await evidence.CreateBatchReadAccessAsync(itemId, request.MediaIds, caller, cancellationToken);
+        if (result.IsFailure) return this.ToProblem(result.Error);
+
+        return Ok(result.Value.Select(entry => entry.Access.IsSuccess
+            ? new EvidenceAccessResponse(entry.MediaId, entry.Access.Value.Url, entry.Access.Value.ExpiresAtUtc)
+            : new EvidenceAccessResponse(entry.MediaId, Status: this.ToProblem(entry.Access.Error).StatusCode, Code: entry.Access.Error.Code))
+            .ToArray());
+    }
 }
+
+public sealed record EvidenceAccessRequest(IReadOnlyList<Guid>? MediaIds);
+
+public sealed record EvidenceAccessResponse(
+    Guid MediaId, string? Url = null, DateTimeOffset? ExpiresAtUtc = null, int? Status = null, string? Code = null);

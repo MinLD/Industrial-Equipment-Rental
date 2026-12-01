@@ -478,7 +478,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
           className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]"
           onSubmit={onSubmit}
         >
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             {/* Delivery Method Selection */}
             <section className="rounded-lg border border-border bg-background p-5 shadow-sm sm:p-6">
               <h2 className="text-lg font-semibold">
@@ -1095,7 +1095,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
           </div>
 
           {/* Breakdown Aside */}
-          <aside className="rounded-lg border border-border bg-background p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
+          <aside className="min-w-0 rounded-lg border border-border bg-background p-4 shadow-sm sm:p-6 lg:sticky lg:top-[calc(var(--site-header-height,0px)+1.5rem)]">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">
                 {t("orderSummaryHeading")}
@@ -1203,7 +1203,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                         <div className="flex items-center gap-1">
                           <Button
                             aria-label={t("decreaseQuantityAria")}
-                            className="size-8 shrink-0 p-0"
+                            className="size-11 shrink-0 p-0 md:size-8"
                             disabled={
                               quantityEditingDisabled || selection.quantity <= 1
                             }
@@ -1218,7 +1218,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                           <Input
                             aria-describedby="checkout-quantity-hint"
                             aria-invalid={Boolean(quantityError)}
-                            className="h-8 w-16 px-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                            className="h-11 w-16 px-1 text-center md:h-8 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             disabled={quantityEditingDisabled}
                             id="checkout-quantity"
                             inputMode="numeric"
@@ -1237,7 +1237,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                           />
                           <Button
                             aria-label={t("increaseQuantityAria")}
-                            className="size-8 shrink-0 p-0"
+                            className="size-11 shrink-0 p-0 md:size-8"
                             disabled={
                               quantityEditingDisabled ||
                               selection.quantity >= maxQuantity
@@ -1310,9 +1310,9 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                         : t("zeroFee")}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3 border-t border-border pt-3 font-semibold">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-3 font-semibold">
                 <dt>{t("totalPayment")}</dt>
-                <dd className="text-lg text-primary">
+                <dd className="ml-auto text-right text-lg text-primary">
                   {price(displayTotalAmount)}
                 </dd>
               </div>

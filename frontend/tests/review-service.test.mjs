@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   attachReviewMedia,
+  getListingReviewSummaries,
+  invalidateReviewSummaryCache,
   submitReviewWithMedia,
   updateReviewWithMedia,
 } from "../src/services/review-service.ts";
@@ -23,6 +25,49 @@ async function withMockFetch(handler, run) {
     globalThis.fetch = original;
   }
 }
+
+async function withRatingsFetch(handler, run) {
+  const original = process.env.NEXT_PUBLIC_API_URL;
+  process.env.NEXT_PUBLIC_API_URL = "https://api.example.test";
+  try {
+    await withMockFetch(handler, run);
+  } finally {
+    if (original === undefined) delete process.env.NEXT_PUBLIC_API_URL;
+    else process.env.NEXT_PUBLIC_API_URL = original;
+  }
+}
+
+test("listing ratings batch unique IDs and fetch only new IDs on the next page", async () => {
+  invalidateReviewSummaryCache();
+  const requests = [];
+  await withRatingsFetch(async (url, init) => {
+    assert.equal(url, "https://api.example.test/api/v1/reviews/summaries");
+    assert.equal(init.method, "POST");
+    const { listingIds } = JSON.parse(init.body);
+    requests.push(listingIds);
+    return Response.json(listingIds.map((targetId) => ({ targetId, reviewCount: 2 })));
+  }, async () => {
+    const first = await getListingReviewSummaries([reviewId, media[0].mediaId, reviewId]);
+    assert.equal(first.size, 2);
+    const next = await getListingReviewSummaries([reviewId, media[1].mediaId]);
+    assert.equal(next.get(reviewId).reviewCount, 2);
+    assert.deepEqual(requests, [[reviewId, media[0].mediaId], [media[1].mediaId]]);
+  });
+});
+
+test("a failed listing ratings batch can retry without individual requests", async () => {
+  invalidateReviewSummaryCache();
+  let calls = 0;
+  await withRatingsFetch(async (_url, init) => {
+    assert.equal(init.method, "POST");
+    calls++;
+    return calls === 1 ? new Response(null, { status: 503 }) : Response.json([{ targetId: reviewId, reviewCount: 1 }]);
+  }, async () => {
+    assert.equal((await getListingReviewSummaries([reviewId])).size, 0);
+    assert.equal((await getListingReviewSummaries([reviewId])).get(reviewId).reviewCount, 1);
+    assert.equal(calls, 2);
+  });
+});
 
 test("attachReviewMedia sends the upload MIME type and current strong ETag", async () => {
   await withMockFetch(async (url, init) => {

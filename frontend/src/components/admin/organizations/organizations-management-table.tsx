@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
+  Eye,
   LockKeyhole,
   UnlockKeyhole,
   XCircle,
@@ -10,9 +11,8 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { DataTable } from "@/components/data-table";
+import { DataTable, TableAction } from "@/components/data-table";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Button } from "@/components/ui/button";
 import { useAdminOrganizationsController } from "@/hooks/use-admin-organizations-controller";
 import type { ApiResult } from "@/services/api-error";
 import type {
@@ -269,19 +269,15 @@ export function OrganizationsManagementTable({
         )}
         renderRowActions={(organization, { refresh }) => (
           <div className="flex justify-end gap-1">
-            <Button
-              aria-label={t("organizations.viewDetailAria")}
+            <TableAction
+              icon={Eye}
+              label={t("organizations.viewDetailAria")}
               onClick={() => {
                 void controller.handleViewOrganization(organization);
               }}
-              size="sm"
-              title={t("organizations.viewDetailAria")}
-              type="button"
-              variant="default"
-            >
-              {t("common.details")}
-            </Button>
+            />
             <OrganizationStatusActions
+              iconOnly
               isActivating={
                 isActivating && activateTarget?.id === organization.id
               }

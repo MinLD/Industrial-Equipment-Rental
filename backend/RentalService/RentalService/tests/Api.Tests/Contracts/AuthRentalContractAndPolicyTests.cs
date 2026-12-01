@@ -220,47 +220,20 @@ public sealed class AuthRentalContractAndPolicyTests
     }
 
     [Fact]
-    public void AuthorizeEvidenceRead_ValidatesOwnershipAndMediaBelonging()
+    public void AuthorizeEvidenceViewer_ValidatesOwnershipAndCallerType()
     {
         Guid renterId = Guid.NewGuid();
         Guid supplierId = Guid.NewGuid();
-        Guid evidenceMediaId = Guid.NewGuid();
-        Guid unrelatedMediaId = Guid.NewGuid();
 
-        RentalOrder order = CreateTestOrder(renterId, supplierId);
-        RentalItem item = order.Items.First();
-        RentalUnitAssignment unit = item.UnitAssignments.First();
-        unit.RecordHandover(Guid.NewGuid(), UnitCondition.Normal, "Good", [evidenceMediaId]);
-        // 1. Renter -> Success
-        IRentalCallerContext renter = CreateUserCaller(renterId);
-        Assert.True(RentalAuthorizationPolicy.AuthorizeEvidenceRead(renter, order, item, evidenceMediaId).IsSuccess);
+        Assert.True(RentalAuthorizationPolicy.AuthorizeEvidenceViewer(CreateUserCaller(renterId), renterId, supplierId).IsSuccess);
+        Assert.True(RentalAuthorizationPolicy.AuthorizeEvidenceViewer(CreateUserCaller(supplierId), renterId, supplierId).IsSuccess);
+        Assert.True(RentalAuthorizationPolicy.AuthorizeEvidenceViewer(
+            CreateUserCaller(Guid.NewGuid(), roles: ["admin"]), renterId, supplierId).IsSuccess);
 
-        // 2. Supplier -> Success
-        IRentalCallerContext supplier = CreateUserCaller(supplierId);
-        Assert.True(RentalAuthorizationPolicy.AuthorizeEvidenceRead(supplier, order, item, evidenceMediaId).IsSuccess);
-
-        // 3. Admin -> Success
-        IRentalCallerContext admin = CreateUserCaller(Guid.NewGuid(), roles: ["admin"]);
-        Assert.True(RentalAuthorizationPolicy.AuthorizeEvidenceRead(admin, order, item, evidenceMediaId).IsSuccess);
-
-        // 4. Stranger -> the same EvidenceNotFound as an unrelated media id (evidence ids cannot be probed)
-        IRentalCallerContext stranger = CreateUserCaller(Guid.NewGuid());
-        Result strangerRes = RentalAuthorizationPolicy.AuthorizeEvidenceRead(stranger, order, item, evidenceMediaId);
-        Assert.True(strangerRes.IsFailure);
-        Assert.Equal("Media.EvidenceNotFound", strangerRes.Error.Code);
-        Result unrelatedForStranger = RentalAuthorizationPolicy.AuthorizeEvidenceRead(stranger, order, item, unrelatedMediaId);
-        Assert.Equal(strangerRes.Error, unrelatedForStranger.Error);
-
-        // 5. Service token -> ServiceTokenNotAllowed
-        IRentalCallerContext service = CreateServiceCaller();
-        Result serviceRes = RentalAuthorizationPolicy.AuthorizeEvidenceRead(service, order, item, evidenceMediaId);
-        Assert.True(serviceRes.IsFailure);
-        Assert.Equal("Auth.ServiceTokenNotAllowed", serviceRes.Error.Code);
-
-        // 6. Media ID does not belong to item evidence -> EvidenceNotFound
-        Result notFoundRes = RentalAuthorizationPolicy.AuthorizeEvidenceRead(renter, order, item, unrelatedMediaId);
-        Assert.True(notFoundRes.IsFailure);
-        Assert.Equal("Media.EvidenceNotFound", notFoundRes.Error.Code);
+        var stranger = RentalAuthorizationPolicy.AuthorizeEvidenceViewer(CreateUserCaller(Guid.NewGuid()), renterId, supplierId);
+        Assert.Equal("Media.EvidenceNotFound", stranger.Error.Code);
+        var service = RentalAuthorizationPolicy.AuthorizeEvidenceViewer(CreateServiceCaller(), renterId, supplierId);
+        Assert.Equal("Auth.ServiceTokenNotAllowed", service.Error.Code);
     }
 
     private static RentalCallerContext CreateUserCaller(Guid userId, bool isProfileCompleted = true, IEnumerable<string>? roles = null)

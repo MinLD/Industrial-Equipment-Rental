@@ -43,9 +43,10 @@ export function AccountProfileSummary({
   const roleLabel = getAuthUserRoleLabel(user, locale);
 
   return (
-    <aside className="min-w-0 self-start rounded-lg border border-border bg-background p-6 shadow-sm lg:sticky lg:top-6">
-      <div className="flex flex-col items-center text-center">
+    <aside className="min-w-0 self-start rounded-lg border border-border bg-background p-4 shadow-sm sm:p-6 lg:sticky lg:top-6">
+      <div className="flex items-center gap-3 lg:flex-col lg:gap-0 lg:text-center">
         <MediaAvatarUpload
+          className="shrink-0"
           avatarButtonLabel={
             onAvatarButtonClick
               ? t("sidebar.goToProfileToUpdatePhoto")
@@ -64,18 +65,20 @@ export function AccountProfileSummary({
           size="lg"
         />
 
-        <h2
-          className="mt-4 line-clamp-2 w-full break-words text-lg font-bold text-foreground"
-          title={displayName}
-        >
-          {displayProfileValue(displayName, locale)}
-        </h2>
-        <p className="mt-1 max-w-full truncate text-xs text-muted-foreground">
-          {displayProfileValue(user.email, locale)}
-        </p>
-      <p className="mt-2 text-xs font-semibold text-primary">
-        {displayProfileValue(roleLabel, locale)}
-      </p>
+        <div className="min-w-0 flex-1 lg:w-full lg:flex-none">
+          <h2
+            className="line-clamp-2 w-full break-words text-base font-bold text-foreground lg:mt-4 lg:text-lg"
+            title={displayName}
+          >
+            {displayProfileValue(displayName, locale)}
+          </h2>
+          <p className="mt-1 max-w-full truncate text-xs text-muted-foreground">
+            {displayProfileValue(user.email, locale)}
+          </p>
+          <p className="mt-2 text-xs font-semibold text-primary">
+            {displayProfileValue(roleLabel, locale)}
+          </p>
+        </div>
       </div>
       {children}
     </aside>

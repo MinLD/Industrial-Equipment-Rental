@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { Container } from "@/components/layout/container";
-import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { BuildingComplex, Truck } from "lucide-react";
 
 export async function TopBar() {
@@ -16,7 +15,6 @@ export async function TopBar() {
         </div>
 
         <div className="flex items-center gap-1.5 md:hidden">
-          <LanguageSwitcher variant="topbar" />
           <Link
             aria-label={t("orderLookup")}
             className="inline-flex size-7 items-center justify-center rounded text-navy-foreground transition-colors hover:bg-surface/10 hover:text-primary"
@@ -50,7 +48,6 @@ export async function TopBar() {
             <BuildingComplex size={15} />
             {t("partnerRegister")}
           </Link>
-          <LanguageSwitcher variant="topbar" />
         </div>
       </Container>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductCardRatings } from "@/components/reviews/product-card-rating";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
@@ -142,32 +143,34 @@ function HomeFilteredProductCarousel({
             description={t("categoryProductsEmptyDescription")}
           />
         ) : (
-          <CarouselContent>
-            {products.map((product) => (
-              <CarouselItem className={SLIDE_CLASS_NAME} key={product.id}>
-                <ProductCard equipmentTypeName={typeNames.get(product.equipmentTypeId)} imageSizes={HOME_PRODUCT_IMAGE_SIZES} product={product} />
+          <ProductCardRatings products={products}>
+            <CarouselContent>
+              {products.map((product) => (
+                <CarouselItem className={SLIDE_CLASS_NAME} key={product.id}>
+                  <ProductCard equipmentTypeName={typeNames.get(product.equipmentTypeId)} imageSizes={HOME_PRODUCT_IMAGE_SIZES} product={product} />
+                </CarouselItem>
+              ))}
+              <CarouselItem className={SLIDE_CLASS_NAME} key="more">
+                {hasNextPage ? (
+                  <div className="flex h-full min-h-80 flex-col items-center justify-center gap-3 rounded border border-border p-4 text-center" role={isFetchNextPageError ? "alert" : "status"}>
+                    {isFetchNextPageError ? <>
+                      <p className="text-sm text-muted-foreground">{t("loadMoreCategoryError")}</p>
+                      <Button disabled={isFetching} onClick={() => void fetchNextPage({ cancelRefetch: false })} size="sm" variant="secondary">{tCommon("retry")}</Button>
+                    </> : <>
+                      <LoaderCircle aria-hidden="true" className="size-6 animate-spin text-primary motion-reduce:animate-none" />
+                      <span className="text-xs text-muted-foreground">{t("loadingMoreCategoryProducts")}</span>
+                    </>}
+                  </div>
+                ) : (
+                  <Link className="group flex h-full min-h-80 flex-col items-center justify-center gap-3 rounded border border-border p-4 text-center hover:border-primary focus-visible:outline-2 focus-visible:outline-primary" href={browseHref} prefetch={false}>
+                    <ChevronRight aria-hidden="true" className="size-8 text-primary" />
+                    <span className="text-sm font-semibold text-primary">{t("viewAll")}</span>
+                    <span className="text-xs text-muted-foreground">{equipmentTypes.find((type) => type.id === equipmentTypeId)?.name ?? category.name}</span>
+                  </Link>
+                )}
               </CarouselItem>
-            ))}
-            <CarouselItem className={SLIDE_CLASS_NAME} key="more">
-              {hasNextPage ? (
-                <div className="flex h-full min-h-80 flex-col items-center justify-center gap-3 rounded border border-border p-4 text-center" role={isFetchNextPageError ? "alert" : "status"}>
-                  {isFetchNextPageError ? <>
-                    <p className="text-sm text-muted-foreground">{t("loadMoreCategoryError")}</p>
-                    <Button disabled={isFetching} onClick={() => void fetchNextPage({ cancelRefetch: false })} size="sm" variant="secondary">{tCommon("retry")}</Button>
-                  </> : <>
-                    <LoaderCircle aria-hidden="true" className="size-6 animate-spin text-primary motion-reduce:animate-none" />
-                    <span className="text-xs text-muted-foreground">{t("loadingMoreCategoryProducts")}</span>
-                  </>}
-                </div>
-              ) : (
-                <Link className="group flex h-full min-h-80 flex-col items-center justify-center gap-3 rounded border border-border p-4 text-center hover:border-primary focus-visible:outline-2 focus-visible:outline-primary" href={browseHref} prefetch={false}>
-                  <ChevronRight aria-hidden="true" className="size-8 text-primary" />
-                  <span className="text-sm font-semibold text-primary">{t("viewAll")}</span>
-                  <span className="text-xs text-muted-foreground">{equipmentTypes.find((type) => type.id === equipmentTypeId)?.name ?? category.name}</span>
-                </Link>
-              )}
-            </CarouselItem>
-          </CarouselContent>
+            </CarouselContent>
+          </ProductCardRatings>
         )}
       </Carousel>
     </section>

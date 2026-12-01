@@ -1,10 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
-import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { NotificationDropdown } from "@/components/notifications/notification-dropdown";
 import {
   SidebarInset,
@@ -31,6 +30,7 @@ export function DashboardShell({
   navigation,
   user,
 }: DashboardShellProps) {
+  const locale = useLocale();
   const t = useTranslations("navigation.dashboard");
   const canNavigateHome = Boolean(
     homeHref !== "/admin" &&
@@ -38,7 +38,7 @@ export function DashboardShell({
   );
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
+    <SidebarProvider className="h-dvh min-h-0 overflow-hidden">
       <DashboardSidebar
         homeHref={homeHref}
         items={navigation}
@@ -47,14 +47,14 @@ export function DashboardShell({
             ? {
                 avatarUrl: user.avatarUrl,
                 canNavigateHome,
-                name: getAuthUserDisplayName(user),
-                roleLabel: getAuthUserRoleLabel(user),
+                name: getAuthUserDisplayName(user, locale),
+                roleLabel: getAuthUserRoleLabel(user, locale),
               }
             : null
         }
       />
-      <SidebarInset className="h-svh min-h-0 min-w-0 overflow-hidden bg-[#f5f7fb]">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background px-4 md:px-6">
+      <SidebarInset className="h-dvh min-h-0 min-w-0 overflow-hidden bg-[#f5f7fb]">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-4 md:px-6">
           <div className="flex items-center gap-3">
             <SidebarTrigger className="-ml-2 text-muted-foreground" />
             <div className="hidden rounded border border-border px-3 py-1 text-xs font-semibold uppercase tracking-wider text-foreground md:block">
@@ -63,12 +63,11 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-3">
-            <LanguageSwitcher variant="default" />
             <NotificationDropdown isAuthenticated={Boolean(user)} iconClassName="size-4" />
           </div>
         </header>
 
-        <main className="h-[calc(100svh-4rem)] min-h-0 min-w-0 flex-none overflow-hidden bg-background">
+        <main className="min-h-0 min-w-0 flex-1 overflow-hidden bg-background pb-[env(safe-area-inset-bottom)]">
           {children}
         </main>
       </SidebarInset>

@@ -513,47 +513,6 @@ public sealed class ReturnRequestTests : IAsyncLifetime
 
 
     [Fact]
-    public async Task EvidenceReadAuthorization_AllowsRenterSupplierAdmin_AndRejectsStranger()
-    {
-        var (order, item) = await SeedOrderAsync(2);
-        var u1 = item.UnitAssignments.First();
-        Guid mediaId = Guid.NewGuid();
-
-        // Add return request with mediaId
-        Guid reqId = Guid.NewGuid();
-        var unitReq = new ReturnRequestUnit(Guid.NewGuid(), reqId, u1.Id, [mediaId]);
-        var req = new ReturnRequest(reqId, item.Id, Now.AddHours(-1), "Evidence auth", order.RenterId, Now, [unitReq]);
-        item.AddReturnRequest(req);
-
-        await using (var db = NewDb())
-        {
-            db.Add(req);
-            await db.SaveChangesAsync();
-        }
-
-        // 1. Renter caller
-        var renterAuth = RentalAuthorizationPolicy.AuthorizeEvidenceRead(
-            RentalCallerContext.ForUser(order.RenterId), order, item, mediaId);
-        Assert.True(renterAuth.IsSuccess);
-
-        // 2. Supplier caller
-        var supplierAuth = RentalAuthorizationPolicy.AuthorizeEvidenceRead(
-            RentalCallerContext.ForUser(item.SupplierId), order, item, mediaId);
-        Assert.True(supplierAuth.IsSuccess);
-
-        // 3. Admin caller
-        var adminAuth = RentalAuthorizationPolicy.AuthorizeEvidenceRead(
-            RentalCallerContext.ForUser(Guid.NewGuid(), roles: ["admin"]), order, item, mediaId);
-        Assert.True(adminAuth.IsSuccess);
-
-        // 4. Stranger caller
-        var strangerAuth = RentalAuthorizationPolicy.AuthorizeEvidenceRead(
-            RentalCallerContext.ForUser(Guid.NewGuid()), order, item, mediaId);
-        Assert.True(strangerAuth.IsFailure);
-        Assert.Equal(RentalAuthorizationPolicy.ErrorCodes.EvidenceNotFound, strangerAuth.Error.Code);
-    }
-
-    [Fact]
     public async Task EvidenceAccess_ReturnRequestUnitMedia_AllowsParticipantsOnly()
     {
         var (order, item) = await SeedOrderAsync(2);
@@ -561,26 +520,54 @@ public sealed class ReturnRequestTests : IAsyncLifetime
         var u2 = item.UnitAssignments.ElementAt(1);
         Guid media1 = Guid.NewGuid();
         Guid media2 = Guid.NewGuid();
+        Guid issueMedia = Guid.NewGuid();
+        Guid resolutionMedia = Guid.NewGuid();
+        Guid disputeMedia = Guid.NewGuid();
+        Guid disputeResolutionMedia = Guid.NewGuid();
+        var extraMedia = Enumerable.Range(0, 14).Select(_ => Guid.NewGuid()).ToArray();
 
         Guid reqId = Guid.NewGuid();
         var req = new ReturnRequest(reqId, item.Id, Now.AddHours(-1), "Two unit return", order.RenterId, Now,
-            [new ReturnRequestUnit(Guid.NewGuid(), reqId, u1.Id, [media1]), new ReturnRequestUnit(Guid.NewGuid(), reqId, u2.Id, [media2])]);
-        item.AddReturnRequest(req);
+            [new ReturnRequestUnit(Guid.NewGuid(), reqId, u1.Id, [media1]), new ReturnRequestUnit(Guid.NewGuid(), reqId, u2.Id, [media2, .. extraMedia])]);
+        req.AddIssue(new ReturnRequestIssue(Guid.NewGuid(), reqId, item.SupplierId, ActorRole.Supplier,
+            "Issue", null, [issueMedia], Now, [u1.Id]));
+        req.AddResolution(new ReturnRequestResolution(Guid.NewGuid(), reqId, Guid.NewGuid(),
+            ReturnResolutionDecision.ConfirmReceived, "Resolution", [resolutionMedia], Now, [u1.Id]));
         await using (var db = NewDb())
         {
+            var trackedItem = await db.RentalItems.SingleAsync(candidate => candidate.Id == item.Id);
+            var proposal = new DeductionProposal(Guid.NewGuid(), item.Id, item.SupplierId, Now, Now.AddDays(1), 50, "Damage", []);
+            var dispute = proposal.OpenDispute(Guid.NewGuid(), order.RenterId, "Disputed", [disputeMedia], Now);
+            dispute.Resolve(25, "Resolved", Guid.NewGuid(), Now, [disputeResolutionMedia]);
+            db.Add(proposal);
+            trackedItem.SetDeductionProposal(proposal);
             db.Add(req);
             await db.SaveChangesAsync();
         }
 
-        await using var testDb = NewDb();
+        var commands = new List<string>();
+        var options = new DbContextOptionsBuilder<RentalServiceDbContext>()
+            .UseNpgsql(_connection)
+            .LogTo(commands.Add, [Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.CommandExecuted])
+            .Options;
+        await using var testDb = new RentalServiceDbContext(options);
         var service = new RentalEvidenceAccessService(new RentalOrderRepository(testDb), ReturnRequestMediaStub.ForRenter(order.RenterId));
 
         // Ảnh trả máy của từng máy đọc được bởi người thuê, nhà cung cấp và Admin.
         var renter = await service.CreateReadAccessAsync(item.Id, media2, RentalCallerContext.ForUser(order.RenterId));
         Assert.True(renter.IsSuccess);
         Assert.Equal(media2, renter.Value.MediaId);
+        int singleQueryCount = commands.Count;
+        Assert.InRange(singleQueryCount, 1, 5);
         Assert.True((await service.CreateReadAccessAsync(item.Id, media1, RentalCallerContext.ForUser(item.SupplierId))).IsSuccess);
         Assert.True((await service.CreateReadAccessAsync(item.Id, media1, RentalCallerContext.ForUser(Guid.NewGuid(), roles: ["admin"]))).IsSuccess);
+
+        commands.Clear();
+        Guid[] gallery = [media2, media1, issueMedia, resolutionMedia, disputeMedia, disputeResolutionMedia, .. extraMedia];
+        var batch = await service.CreateBatchReadAccessAsync(item.Id, gallery, RentalCallerContext.ForUser(order.RenterId));
+        Assert.Equal(gallery, batch.Value.Select(entry => entry.Access.Value.MediaId));
+        Assert.Equal(singleQueryCount, commands.Count);
+        Assert.DoesNotContain(commands, sql => sql.Contains("rental_operation_receipts", StringComparison.Ordinal));
 
         // Người ngoài và ảnh không thuộc mục thuê đều nhận cùng lỗi 404.
         var stranger = await service.CreateReadAccessAsync(item.Id, media1, RentalCallerContext.ForUser(Guid.NewGuid()));

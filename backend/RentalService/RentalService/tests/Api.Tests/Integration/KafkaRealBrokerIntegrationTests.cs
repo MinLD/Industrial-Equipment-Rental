@@ -144,7 +144,8 @@ public sealed class KafkaRealBrokerIntegrationTests
                 ConsumeTimeoutMilliseconds = 500
             });
             // Payment events carry a signed publication proof from their producer.
-            string publicationProof = PaymentPublicationProofTestFixture.Create(messageJson, testTopic);
+            string messageKey = orderId.ToString("D");
+            string publicationProof = PaymentPublicationProofTestFixture.Create(messageJson, testTopic, messageKey);
             using var producer = new ProducerBuilder<string, string>(new ProducerConfig
             {
                 BootstrapServers = bootstrapServers,
@@ -153,7 +154,7 @@ public sealed class KafkaRealBrokerIntegrationTests
             }).Build();
             var deliveryResult = await producer.ProduceAsync(testTopic, new Message<string, string>
             {
-                Key = orderId.ToString("D"),
+                Key = messageKey,
                 Value = messageJson,
                 Headers = new Headers { { "x-dprental-proof", Encoding.UTF8.GetBytes(publicationProof) } }
             });
@@ -215,7 +216,7 @@ public sealed class KafkaRealBrokerIntegrationTests
                 var dispatcher = directScope.ServiceProvider.GetRequiredService<IPaymentEventsDispatcher>();
                 var redeliveryResult = await dispatcher.ReceiveMessageAsync(messageJson, testTopic,
                     inboxMessage.KafkaPartition, inboxMessage.KafkaOffset,
-                    publicationProof: publicationProof, messageKey: orderId.ToString("D"));
+                    publicationProof: publicationProof, messageKey: messageKey);
                 Assert.True(redeliveryResult.IsSuccess, redeliveryResult.Error.Message);
                 Assert.Equal(KafkaIntakeDisposition.Duplicate, redeliveryResult.Value);
             }

@@ -77,9 +77,6 @@ export async function getAdminManualRefundsAction(
   params: DataTableFetchParams<AdminManualRefundFilters>,
 ): Promise<ApiResult<DataTableFetchResult<AdminManualRefundItem>>> {
   return serverApiResult(async () => {
-    const filters = params.filters ?? {};
-    const rawStatus = filters.status?.trim()?.toUpperCase() || "ALL";
-
     const locale = await getServerLocale();
     const response = await serverApiJson<
       AdminManualRefundFinancialPage | ApiValueResult<AdminManualRefundFinancialPage>
@@ -87,7 +84,7 @@ export async function getAdminManualRefundsAction(
       API_ENDPOINTS.backend.manualRefunds.adminList({
         page: params.page,
         pageSize: params.pageSize,
-        status: rawStatus,
+        status: params.filters?.status ?? "ALL",
       }),
       pickLocaleText(
         "Không thể tải danh sách hoàn tiền cọc.",

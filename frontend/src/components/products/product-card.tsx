@@ -57,10 +57,10 @@ export function ProductCard({
       .join(", ") || t("common.areaNotUpdated");
   const thumbnail = getProductThumbnailSrc(product);
   return (
-    <article className="h-full">
+    <article className="h-full min-w-0">
       <Link
         aria-label={name}
-        className="group flex h-full flex-col overflow-hidden rounded border border-border bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="group flex h-full min-w-0 flex-col overflow-hidden rounded border border-border bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         href={`/products/${encodeURIComponent(product.id)}`}
       >
         <div className="relative aspect-[16/10] overflow-hidden">
@@ -73,15 +73,15 @@ export function ProductCard({
             fetchPriority={prioritizeImage ? "high" : undefined}
           />
         </div>
-        <div className="flex flex-1 flex-col p-3.5">
-          <h3 className="mb-2 min-h-10 line-clamp-2 text-sm font-bold leading-5">
+        <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-3.5">
+          <h3 className="mb-2 min-h-10 line-clamp-2 break-words text-[13px] font-bold leading-5 sm:text-sm">
             {name}
           </h3>
           <div className="mb-2">
             <ProductCardRating listingId={product.id} />
           </div>
           <p
-            className="mb-1 flex items-start gap-1.5 text-xs leading-4 text-muted-foreground"
+            className="mb-1 flex min-h-8 min-w-0 items-start gap-1.5 text-xs leading-4 text-muted-foreground"
             title={area}
           >
             <MapPin
@@ -90,36 +90,37 @@ export function ProductCard({
             />
             <span className="line-clamp-2">{area}</span>
           </p>
-          <dl className="space-y-2 py-2.5 text-xs">
-            <div className="flex justify-between gap-3">
+          <dl className="space-y-2 py-2 text-xs sm:py-2.5">
+            <div className="hidden justify-between gap-3 sm:flex">
               <dt className="text-muted-foreground">{t("card.model")}</dt>
               <dd className="max-w-[60%] truncate text-right font-medium">
                 {product.model || t("common.notUpdated")}
               </dd>
             </div>
-            <div className="flex justify-between gap-3">
+            <div className="hidden justify-between gap-3 sm:flex">
               <dt className="text-muted-foreground">
                 {t("card.manufactureYear")}
               </dt>
-              <dd className="font-medium">
+              <dd className="shrink-0 font-medium">
                 {product.manufactureYear || t("common.notUpdated")}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">
+              <dt className="sr-only text-muted-foreground sm:not-sr-only">
                 {t("card.availableQuantity")}
               </dt>
-              <dd className="font-medium">
-                {t("card.unitsCount", { count: product.availableQuantity })}
+              <dd className="font-medium sm:text-right">
+                <span className="sm:hidden">{t("card.availableUnitsCount", { count: product.availableQuantity })}</span>
+                <span className="hidden sm:inline">{t("card.unitsCount", { count: product.availableQuantity })}</span>
               </dd>
             </div>
           </dl>
           <div className="mt-auto">
-            <div className="flex flex-wrap items-end justify-between gap-1 pt-3">
-              <span className="text-xs uppercase font-medium text-muted-foreground">
+            <div className="flex flex-col items-start gap-1 border-t border-border/60 pt-2 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:border-0 sm:pt-3">
+              <span className="text-[11px] font-medium uppercase text-muted-foreground sm:text-xs">
                 {t("card.rentalPriceLabel")}
               </span>
-              <span className="text-base font-bold text-primary">
+              <span className="min-w-0 text-sm font-bold text-primary sm:text-base">
                 {product.rentalRate?.dailyRate != null
                   ? formatRate(
                       product.rentalRate.dailyRate,
@@ -127,7 +128,7 @@ export function ProductCard({
                       intlLocale,
                     )
                   : t("common.contactPrice")}
-                <span className="ml-1 text-xs font-normal text-muted-foreground">
+                <span className="mt-0.5 block text-[11px] font-normal text-muted-foreground sm:ml-1 sm:mt-0 sm:inline sm:text-xs">
                   {t("common.perDay")}
                 </span>
               </span>

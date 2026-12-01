@@ -644,14 +644,14 @@ public sealed class RepositoriesTests
     }
 
     [Fact]
-    public async Task ReviewRepository_GetRatingSummaryAsync_WhenNoReviews_ReturnsNullAverageAndZeroDistribution()
+    public async Task ReviewRepository_GetRatingSummariesAsync_WhenNoReviews_ReturnsNullAverageAndZeroDistribution()
     {
         using var context = CreateDbContext();
         var repository = new ReviewRepository(context);
 
         var targetId = Guid.NewGuid();
 
-        var (listingCount, listingAvg, listingDist) = await repository.GetRatingSummaryAsync("listing", targetId);
+        var (listingCount, listingAvg, listingDist) = (await repository.GetRatingSummariesAsync("listing", [targetId]))[targetId];
         Assert.Equal(0, listingCount);
         Assert.Null(listingAvg);
         Assert.Equal(5, listingDist.Count);
@@ -661,7 +661,7 @@ public sealed class RepositoriesTests
             Assert.Equal(0, listingDist[star]);
         }
 
-        var (supplierCount, supplierAvg, supplierDist) = await repository.GetRatingSummaryAsync("supplier", targetId);
+        var (supplierCount, supplierAvg, supplierDist) = (await repository.GetRatingSummariesAsync("supplier", [targetId]))[targetId];
         Assert.Equal(0, supplierCount);
         Assert.Null(supplierAvg);
         Assert.Equal(5, supplierDist.Count);
@@ -673,7 +673,7 @@ public sealed class RepositoriesTests
     }
 
     [Fact]
-    public async Task ReviewRepository_GetRatingSummaryAsync_CalculatesSummaryCorrectlyWithRoundingAwayFromZero()
+    public async Task ReviewRepository_GetRatingSummariesAsync_CalculatesSummaryCorrectlyWithRoundingAwayFromZero()
     {
         using var context = CreateDbContext();
         var repository = new ReviewRepository(context);
@@ -715,7 +715,7 @@ public sealed class RepositoriesTests
         await repository.AddAsync(hiddenRev);
         await repository.AddAsync(wrongDirectionRev);
 
-        var (count, avg, dist) = await repository.GetRatingSummaryAsync("listing", listingId);
+        var (count, avg, dist) = (await repository.GetRatingSummariesAsync("listing", [listingId]))[listingId];
 
         Assert.Equal(3, count);
         Assert.NotNull(avg);
@@ -726,7 +726,7 @@ public sealed class RepositoriesTests
         Assert.Equal(1, dist[4]);
         Assert.Equal(2, dist[5]);
 
-        var (supCount, supAvg, supDist) = await repository.GetRatingSummaryAsync("supplier", supplierId);
+        var (supCount, supAvg, supDist) = (await repository.GetRatingSummariesAsync("supplier", [supplierId]))[supplierId];
         Assert.Equal(3, supCount);
         Assert.Equal(4.7, supAvg);
         Assert.Equal(1, supDist[4]);
@@ -740,13 +740,13 @@ public sealed class RepositoriesTests
     [InlineData("supplier")]
     [InlineData("SUPPLIER")]
     [InlineData("Supplier")]
-    public async Task ReviewRepository_GetRatingSummaryAsync_AcceptsCaseInsensitiveTargetType(string targetType)
+    public async Task ReviewRepository_GetRatingSummariesAsync_AcceptsCaseInsensitiveTargetType(string targetType)
     {
         using var context = CreateDbContext();
         var repository = new ReviewRepository(context);
 
         var targetId = Guid.NewGuid();
-        var (count, avg, dist) = await repository.GetRatingSummaryAsync(targetType, targetId);
+        var (count, avg, dist) = (await repository.GetRatingSummariesAsync(targetType, [targetId]))[targetId];
 
         Assert.Equal(0, count);
         Assert.Null(avg);
@@ -759,17 +759,17 @@ public sealed class RepositoriesTests
     [InlineData("")]
     [InlineData("  ")]
     [InlineData("order")]
-    public async Task ReviewRepository_GetRatingSummaryAsync_ThrowsArgumentException_WhenTargetTypeInvalid(string? invalidTargetType)
+    public async Task ReviewRepository_GetRatingSummariesAsync_ThrowsArgumentException_WhenTargetTypeInvalid(string? invalidTargetType)
     {
         using var context = CreateDbContext();
         var repository = new ReviewRepository(context);
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            repository.GetRatingSummaryAsync(invalidTargetType!, Guid.NewGuid()));
+            repository.GetRatingSummariesAsync(invalidTargetType!, [Guid.NewGuid()]));
     }
 
     [Fact]
-    public async Task ReviewRepository_GetRatingSummaryAsync_MidpointRoundingAwayFromZero_RoundsUpOnPointFive()
+    public async Task ReviewRepository_GetRatingSummariesAsync_MidpointRoundingAwayFromZero_RoundsUpOnPointFive()
     {
         using var context = CreateDbContext();
         var repository = new ReviewRepository(context);
@@ -794,7 +794,7 @@ public sealed class RepositoriesTests
             await repository.AddAsync(rev);
         }
 
-        var (count, avg, dist) = await repository.GetRatingSummaryAsync("listing", listingId);
+        var (count, avg, dist) = (await repository.GetRatingSummariesAsync("listing", [listingId]))[listingId];
         Assert.Equal(20, count);
         Assert.Equal(4.9, avg);
         Assert.Equal(17, dist[5]);

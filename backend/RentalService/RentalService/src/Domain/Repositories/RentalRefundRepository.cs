@@ -93,6 +93,14 @@ public sealed class RentalRefundRepository(RentalServiceDbContext dbContext) : I
                      r.Action == RequestRefundAction && r.RefundCompletionJson == null)))
             .OrderBy(i => i.Id).Take(take).Select(i => i.Id).ToListAsync(cancellationToken);
 
+    public Task<RentalOrder?> GetOrderForRefundAsync(Guid orderId, Guid itemId, CancellationToken cancellationToken = default) =>
+        dbContext.RentalOrders
+            .Include(o => o.Items.Where(i => i.Id == itemId))
+            .Include(o => o.OperationReceipts.Where(r => r.TargetItemId == itemId &&
+                (r.Action == RequestRefundAction || r.Action == RentalItem.SettleRentalAction)))
+            .Include(o => o.RefundConfirmations.Where(c => c.RentalItemId == itemId))
+            .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+
     public Task<bool> IsBankTransactionRefUsedAsync(string bankTransactionRef, CancellationToken cancellationToken = default) =>
         dbContext.RentalRefundConfirmations
             .AsNoTracking()

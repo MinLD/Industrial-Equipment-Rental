@@ -137,8 +137,8 @@ export const API_ENDPOINTS = {
       supplierSubOrder: (id: string) => `${rentalApiBase}/supplier/sub-orders/${encodeURIComponent(id)}`,
       supplierUnit: (subOrderId: string, itemId: string, assignmentId: string) =>
         `${rentalApiBase}/supplier/sub-orders/${encodeURIComponent(subOrderId)}/items/${encodeURIComponent(itemId)}/units/${encodeURIComponent(assignmentId)}`,
-      itemEvidenceAccess: (itemId: string, mediaId: string) =>
-        `${rentalApiBase}/items/${encodeURIComponent(itemId)}/evidence/${encodeURIComponent(mediaId)}/access`,
+      itemEvidenceAccess: (itemId: string) =>
+        `${rentalApiBase}/items/${encodeURIComponent(itemId)}/evidence/access`,
       supplierAcceptSubOrder: (id: string) => `${rentalApiBase}/supplier/sub-orders/${encodeURIComponent(id)}/accept`,
       supplierRejectSubOrder: (id: string) => `${rentalApiBase}/supplier/sub-orders/${encodeURIComponent(id)}/reject`,
       adminOrders: (params?: {
@@ -649,6 +649,7 @@ export const API_ENDPOINTS = {
       markAllAsRead: "/api/v1/notifications/read-all",
     },
     reviews: {
+      summaries: "/api/v1/reviews/summaries",
       summary: (targetType: string, targetId: string) =>
         buildQueryEndpoint("/api/v1/reviews/summary", {
           targetType,

@@ -38,7 +38,7 @@ bash /opt/dprental/dev/scripts/reset-data.sh --project dprental-e2e-run1 --previ
 3. Xuất cấu hình Meilisearch API keys vào bản sao lưu (`meilisearch-key-config.json`).
 4. Dừng toàn bộ stack và kiểm tra không còn container nào mount vào 6 volume dữ liệu.
 5. Sao lưu đồng bộ 6 data volume dưới dạng archive `tar.gz` kèm SHA256SUMS.
-6. Sao lưu cấu hình (`compose.yaml`, `.env`, `release.env`, `mounted-config/`, `secrets/`) và chụp manifest metadata digest.
+6. Sao lưu cấu hình (`compose.yaml`, `.env`, `release.env`, `kafka/Dockerfile`, `mounted-config/`, `secrets/`) và chụp manifest metadata digest.
 7. Xóa 6 volume dữ liệu bằng `docker volume rm` (không dùng `down -v` hoặc `prune`).
 8. Khởi động storage (`postgres`, `integrity-postgres`, `valkey`, `kafka`, `media-minio`, `meilisearch`).
 9. Khôi phục Meilisearch API keys từ cấu hình đã sao lưu.

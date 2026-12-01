@@ -56,6 +56,10 @@ public interface IReviewQueryService
         Guid targetId,
         CancellationToken cancellationToken = default);
 
+    Task<Result<IReadOnlyList<ReviewSummaryResponse>>> GetListingSummariesAsync(
+        IReadOnlyList<Guid>? listingIds,
+        CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Lấy danh sách mục thuê hoàn tất đang chờ người gọi đánh giá.
     /// </summary>

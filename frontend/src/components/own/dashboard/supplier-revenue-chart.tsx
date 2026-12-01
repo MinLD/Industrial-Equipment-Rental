@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Area,
@@ -91,11 +91,13 @@ function CustomChartTooltip({
 }
 
 export function SupplierRevenueChart({
+  error,
   revenue,
   granularity,
   onGranularityChange,
   isLoading,
 }: {
+  error?: ReactNode;
   revenue?: SupplierAnalyticsRevenueResponse | null;
   granularity: AnalyticsGranularity;
   onGranularityChange: (granularity: AnalyticsGranularity) => void;
@@ -147,6 +149,7 @@ export function SupplierRevenueChart({
   }, [revenue?.buckets]);
 
   const hasData = chartData.length > 0;
+  const summaryPlaceholder = isLoading ? "..." : !revenue && error ? "—" : null;
 
   return (
     <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
@@ -206,7 +209,7 @@ export function SupplierRevenueChart({
             {t("dashboard.chart.summary.totalRental")}
           </span>
           <p className="text-sm font-bold text-primary tabular-nums">
-            {isLoading ? "..." : formatCurrencyFull(revenue?.totalGrossRentalValue, intlLocale)}
+            {summaryPlaceholder ?? formatCurrencyFull(revenue?.totalGrossRentalValue, intlLocale)}
           </p>
         </div>
         <div>
@@ -214,7 +217,7 @@ export function SupplierRevenueChart({
             {t("dashboard.chart.summary.payoutReceived")}
           </span>
           <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-            {isLoading ? "..." : formatCurrencyFull(revenue?.totalSupplierPayout, intlLocale)}
+            {summaryPlaceholder ?? formatCurrencyFull(revenue?.totalSupplierPayout, intlLocale)}
           </p>
         </div>
         <div>
@@ -222,7 +225,7 @@ export function SupplierRevenueChart({
             {t("dashboard.chart.summary.platformFee")}
           </span>
           <p className="text-sm font-semibold tabular-nums text-foreground/80">
-            {isLoading ? "..." : formatCurrencyFull(revenue?.totalPlatformRevenue, intlLocale)}
+            {summaryPlaceholder ?? formatCurrencyFull(revenue?.totalPlatformRevenue, intlLocale)}
           </p>
         </div>
         <div>
@@ -230,13 +233,14 @@ export function SupplierRevenueChart({
             {t("dashboard.chart.summary.totalRefund")}
           </span>
           <p className="text-sm font-semibold tabular-nums text-foreground/80">
-            {isLoading ? "..." : formatCurrencyFull(revenue?.totalRefundAmount, intlLocale)}
+            {summaryPlaceholder ?? formatCurrencyFull(revenue?.totalRefundAmount, intlLocale)}
           </p>
         </div>
       </div>
 
       {/* Vùng vẽ biểu đồ */}
-      <div className="mt-6 h-[320px] w-full">
+      {error ? <div className="mt-4">{error}</div> : null}
+      <div className={!revenue && error ? undefined : "mt-6 h-[320px] w-full"}>
         {isLoading ? (
           <div className="h-full w-full flex flex-col justify-end gap-3 pb-6">
             <Skeleton className="h-[200px] w-full" />
@@ -247,7 +251,7 @@ export function SupplierRevenueChart({
               <Skeleton className="h-4 w-12" />
             </div>
           </div>
-        ) : !hasData ? (
+        ) : !revenue && error ? null : !hasData ? (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
             {t("dashboard.chart.empty")}
           </div>

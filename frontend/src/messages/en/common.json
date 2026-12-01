@@ -179,6 +179,12 @@
     "CANCELLED": "Cancelled",
     "CANCELED": "Cancelled"
   },
+  "dashboardData": {
+    "invalidDateRange": "Choose a valid date range of up to 366 days.",
+    "overviewError": "Unable to load overview metrics.",
+    "revenueError": "Unable to load chart data.",
+    "listingsError": "Unable to load the listing count."
+  },
   "dateFilter": {
     "period": "Period:",
     "last7Days": "Last 7 days",

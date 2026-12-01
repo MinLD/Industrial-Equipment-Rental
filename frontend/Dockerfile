@@ -55,6 +55,6 @@ USER node
 EXPOSE 3000
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=6 \
-  CMD node -e "fetch('http://127.0.0.1:3000/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+  CMD ["wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:3000/api/health/ready"]
 
 CMD ["node", "server.js"]

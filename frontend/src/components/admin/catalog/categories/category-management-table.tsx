@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { DataTable } from "@/components/data-table";
+import { DataTable, TableAction } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { useAdminCategoriesController } from "@/hooks/use-admin-categories-controller";
 import type {
@@ -137,19 +137,14 @@ export function CategoryManagementTable({
         )}
         renderRowActions={(category, { refresh }) => (
           <div className="flex justify-end gap-1">
-            <Button
-              aria-label={t("catalog.categories.viewDetailAria")}
+            <TableAction
+              icon={Pencil}
+              label={t("catalog.categories.viewEditAria")}
               disabled={isLoadingDetail}
               onClick={() => {
                 void handleViewCategory(category, refresh);
               }}
-              size="sm"
-              title={t("catalog.categories.viewDetailAria")}
-              type="button"
-              variant="default"
-            >
-              {t("common.details")}
-            </Button>
+            />
           </div>
         )}
         renderToolbarActions={({ refresh }) => (

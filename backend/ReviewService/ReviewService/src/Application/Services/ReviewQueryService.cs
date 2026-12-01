@@ -207,28 +207,38 @@ public sealed class ReviewQueryService : IReviewQueryService
 
         var normalizedTargetType = isListing ? "listing" : "supplier";
 
-        var (totalCount, averageRating, distribution) = await _reviewRepository.GetRatingSummaryAsync(
-            normalizedTargetType,
-            targetId,
-            cancellationToken);
+        var summaries = await GetSummariesAsync(normalizedTargetType, [targetId], cancellationToken);
+        return Result.Success(summaries[0]);
+    }
 
-        var stringDistribution = new Dictionary<string, int>
+    public async Task<Result<IReadOnlyList<ReviewSummaryResponse>>> GetListingSummariesAsync(
+        IReadOnlyList<Guid>? listingIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (listingIds is null || listingIds.Count is < 1 or > 100 || listingIds.Contains(Guid.Empty))
         {
-            ["5"] = distribution != null && distribution.TryGetValue(5, out var c5) ? c5 : 0,
-            ["4"] = distribution != null && distribution.TryGetValue(4, out var c4) ? c4 : 0,
-            ["3"] = distribution != null && distribution.TryGetValue(3, out var c3) ? c3 : 0,
-            ["2"] = distribution != null && distribution.TryGetValue(2, out var c2) ? c2 : 0,
-            ["1"] = distribution != null && distribution.TryGetValue(1, out var c1) ? c1 : 0
-        };
+            return Result.Failure<IReadOnlyList<ReviewSummaryResponse>>(
+                Error.Validation("INVALID_LISTING_IDS", "Provide 1 to 100 non-empty listing UUIDs."));
+        }
 
-        var response = new ReviewSummaryResponse(
-            normalizedTargetType,
-            targetId,
-            totalCount == 0 ? null : averageRating,
-            totalCount,
-            stringDistribution);
+        return Result.Success(await GetSummariesAsync("listing", listingIds.Distinct().ToArray(), cancellationToken));
+    }
 
-        return Result.Success(response);
+    private async Task<IReadOnlyList<ReviewSummaryResponse>> GetSummariesAsync(
+        string targetType, IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    {
+        var ratings = await _reviewRepository.GetRatingSummariesAsync(targetType, ids, cancellationToken);
+        return ids.Select(id =>
+        {
+            var (count, average, distribution) = ratings[id];
+            var stars = ReviewSummaryResponse.CreateEmptyDistribution();
+            foreach (var (rating, total) in distribution)
+            {
+                stars[rating.ToString(System.Globalization.CultureInfo.InvariantCulture)] = total;
+            }
+
+            return new ReviewSummaryResponse(targetType, id, average, count, stars);
+        }).ToArray();
     }
 
     /// <inheritdoc />

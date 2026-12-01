@@ -248,6 +248,7 @@ function AreaDialog({
           <SearchableSelectField
             id="public-area-ward"
             label={t("wardLabel")}
+            modal
             onChange={(wardCode) => {
               if (draft) setDraft({ ...draft, wardCode });
             }}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CircleCheck, CircleX, Eye, Truck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { DataTable } from "@/components/data-table";
+import { DataTable, TableAction } from "@/components/data-table";
 import { ErrorState } from "@/components/error-state";
 import { Button } from "@/components/ui/button";
 import { OrderSortSelect } from "@/components/orders/order-sort-select";
@@ -151,70 +152,49 @@ export function OrdersManagementTable({ userId }: { userId: string }) {
             <div className="flex justify-end gap-1">
               {isPending && (
                 <>
-                  <Button
-                    aria-label={t("orders.table.actions.acceptAria", { code: orderCode })}
+                  <TableAction
+                    icon={CircleCheck}
+                    isLoading={isRowLoading && controller.action === "accept"}
+                    label={t("orders.table.actions.acceptAria", { code: orderCode })}
                     disabled={controller.isSubmitting || controller.isLoading}
                     onClick={(event) => {
                       event.stopPropagation();
                       void controller.openQuickDecision(order, "accept");
                     }}
-                    size="sm"
-                    title={t("orders.table.actions.acceptTitle")}
-                    type="button"
-                    variant="default"
-                  >
-                    {isRowLoading && controller.action === "accept"
-                      ? t("orders.table.actions.accepting")
-                      : t("orders.table.actions.accept")}
-                  </Button>
-                  <Button
-                    aria-label={t("orders.table.actions.rejectAria", { code: orderCode })}
+                  />
+                  <TableAction
+                    danger
+                    icon={CircleX}
+                    isLoading={isRowLoading && controller.action === "reject"}
+                    label={t("orders.table.actions.rejectAria", { code: orderCode })}
                     disabled={controller.isSubmitting || controller.isLoading}
                     onClick={(event) => {
                       event.stopPropagation();
                       void controller.openQuickDecision(order, "reject");
                     }}
-                    size="sm"
-                    title={t("orders.table.actions.rejectTitle")}
-                    type="button"
-                    variant="default"
-                  >
-                    {isRowLoading && controller.action === "reject"
-                      ? t("orders.table.actions.rejecting")
-                      : t("orders.table.actions.reject")}
-                  </Button>
+                  />
                 </>
               )}
               {order.status === "AWAITING_HANDOVER" && (
-                <Button
-                  aria-label={t("orders.table.actions.handoverAria", { code: orderCode })}
+                <TableAction
+                  icon={Truck}
+                  label={t("orders.table.actions.handoverAria", { code: orderCode })}
                   disabled={controller.isSubmitting}
                   onClick={(event) => {
                     event.stopPropagation();
                     void handleOpenHandoverFromRow(order);
                   }}
-                  size="sm"
-                  title={t("orders.table.actions.handoverTitle")}
-                  type="button"
-                  variant="default"
-                >
-                  {t("orders.table.actions.handover")}
-                </Button>
+                />
               )}
-              <Button
-                aria-label={t("orders.table.actions.detailAria", { code: orderCode })}
+              <TableAction
+                icon={Eye}
+                label={t("orders.table.actions.detailAria", { code: orderCode })}
                 disabled={controller.isSubmitting}
                 onClick={(event) => {
                   event.stopPropagation();
                   controller.openOrder(order);
                 }}
-                size="sm"
-                title={t("orders.table.actions.detailTitle")}
-                type="button"
-                variant="default"
-              >
-                {t("common.details")}
-              </Button>
+              />
             </div>
           );
         }}

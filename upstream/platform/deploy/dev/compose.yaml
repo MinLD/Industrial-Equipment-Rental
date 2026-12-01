@@ -1,9 +1,16 @@
 name: dprental-dev
 
+x-application-healthcheck: &application-healthcheck
+  interval: 30s
+  retries: 2
+  start_period: 20s
+  start_interval: 5s
+
 services:
   review-service:
     image: ${REVIEW_SERVICE_IMAGE:?Set REVIEW_SERVICE_IMAGE in release.env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
@@ -70,6 +77,7 @@ services:
   gateway:
     image: ${GATEWAY_IMAGE:?Set GATEWAY_IMAGE in .env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       Routes__0__DownstreamHostAndPorts__0__Host: analytics-service
       Routes__0__DownstreamHostAndPorts__0__Port: 8080
@@ -247,6 +255,7 @@ services:
   frontend:
     image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE in release.env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       BACKEND_API_URL: http://gateway:8080
       FRONTEND_ORIGIN: https://${DEV_APP_DOMAIN:?Set DEV_APP_DOMAIN in .env}
@@ -260,6 +269,7 @@ services:
   auth-service:
     image: ${AUTH_SERVICE_IMAGE:?Set AUTH_SERVICE_IMAGE in .env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
@@ -316,6 +326,7 @@ services:
   catalog-service:
     image: ${CATALOG_SERVICE_IMAGE:?Set CATALOG_SERVICE_IMAGE in release.env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
@@ -351,6 +362,7 @@ services:
   inventory-service:
     image: ${INVENTORY_SERVICE_IMAGE:?Set INVENTORY_SERVICE_IMAGE in release.env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
@@ -397,6 +409,7 @@ services:
   rental-service:
     image: ${RENTAL_SERVICE_IMAGE:?Set RENTAL_SERVICE_IMAGE in release.env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
@@ -437,6 +450,7 @@ services:
   analytics-service:
     image: ${ANALYTICS_SERVICE_IMAGE:?Set ANALYTICS_SERVICE_IMAGE in release.env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
@@ -474,7 +488,10 @@ services:
     networks:
       - services
   kafka:
-    image: ${KAFKA_IMAGE:?Set KAFKA_IMAGE in .env}
+    build:
+      context: ./kafka
+      args:
+        KAFKA_IMAGE: ${KAFKA_IMAGE:?Set KAFKA_IMAGE in .env}
     restart: unless-stopped
     environment:
       KAFKA_NODE_ID: 1
@@ -502,7 +519,7 @@ services:
         max-size: "20m"
         max-file: "5"
     healthcheck:
-      test: [CMD-SHELL, /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list]
+      test: [CMD, kcat, -b, "127.0.0.1:9092", -L, -m, "5"]
       interval: 60s
       timeout: 10s
       retries: 3
@@ -512,6 +529,7 @@ services:
   media-service:
     image: ${MEDIA_SERVICE_IMAGE:?Set MEDIA_SERVICE_IMAGE in release.env}
     restart: unless-stopped
+    healthcheck: *application-healthcheck
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Staging}
       - ASPNETCORE_URLS=http://+:8080
@@ -566,9 +584,11 @@ services:
       - media-minio-data:/data
     healthcheck:
       test: [CMD, mc, ready, local]
-      interval: 5s
+      interval: 15s
       timeout: 5s
-      retries: 12
+      retries: 4
+      start_period: 5s
+      start_interval: 5s
     networks:
       - services
       - edge
@@ -603,10 +623,11 @@ services:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: [CMD-SHELL, pg_isready --username=$$POSTGRES_USER --dbname=$$POSTGRES_DB]
-      interval: 5s
+      interval: 15s
       timeout: 5s
-      retries: 12
+      retries: 4
       start_period: 5s
+      start_interval: 5s
     networks:
       - services
 
@@ -618,9 +639,11 @@ services:
       - valkey-data:/data
     healthcheck:
       test: [CMD, valkey-cli, ping]
-      interval: 5s
+      interval: 15s
       timeout: 5s
-      retries: 12
+      retries: 4
+      start_period: 5s
+      start_interval: 5s
     networks:
       - services
 

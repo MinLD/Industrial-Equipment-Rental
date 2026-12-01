@@ -235,6 +235,56 @@ public sealed partial class RentalOrderRepository : IRentalOrderRepository
         return item?.RentalOrderId;
     }
 
+    public async Task<RentalEvidenceReadRecord?> GetEvidenceReadAsync(Guid itemId, CancellationToken cancellationToken = default)
+    {
+        var evidence = await _dbContext.RentalItems
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Where(item => item.Id == itemId)
+            .Select(item => new
+            {
+                item.RentalOrder!.RenterId,
+                item.SupplierId,
+                Units = item.UnitAssignments.Select(unit => new
+                {
+                    unit.HandoverMediaIds,
+                    unit.ReturnMediaIds,
+                    unit.DeductionMediaIds,
+                }).ToList(),
+                Dispute = item.DeductionProposal!.Dispute == null ? null : new
+                {
+                    item.DeductionProposal.Dispute.MediaIds,
+                    item.DeductionProposal.Dispute.ResolutionMediaIds,
+                },
+                ReturnUnits = item.ReturnRequests.SelectMany(request => request.Units).Select(unit => new { unit.Id, unit.MediaIds }).ToList(),
+                ReturnIssues = item.ReturnRequests.SelectMany(request => request.Issues).Select(issue => new { issue.Id, issue.MediaIds }).ToList(),
+                ReturnResolutions = item.ReturnRequests.SelectMany(request => request.Resolutions).Select(resolution => new { resolution.Id, resolution.ResolutionMediaIds }).ToList(),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (evidence is null) return null;
+
+        var mediaIds = new HashSet<Guid>();
+        foreach (var unit in evidence.Units)
+        {
+            mediaIds.UnionWith(unit.HandoverMediaIds);
+            mediaIds.UnionWith(unit.ReturnMediaIds);
+            mediaIds.UnionWith(unit.DeductionMediaIds);
+        }
+
+        if (evidence.Dispute is { } dispute)
+        {
+            mediaIds.UnionWith(dispute.MediaIds);
+            mediaIds.UnionWith(dispute.ResolutionMediaIds);
+        }
+
+        foreach (var unit in evidence.ReturnUnits) mediaIds.UnionWith(unit.MediaIds);
+        foreach (var issue in evidence.ReturnIssues) mediaIds.UnionWith(issue.MediaIds);
+        foreach (var resolution in evidence.ReturnResolutions) mediaIds.UnionWith(resolution.ResolutionMediaIds);
+        mediaIds.Remove(Guid.Empty);
+
+        return new RentalEvidenceReadRecord(evidence.RenterId, evidence.SupplierId, mediaIds);
+    }
+
     public async Task<RentalOrder?> GetByItemIdWithDetailsAsync(Guid itemId, CancellationToken cancellationToken = default)
     {
         var orderHeader = await _dbContext.RentalItems

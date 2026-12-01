@@ -76,9 +76,9 @@ public interface IReviewRepository
     /// TargetType 'listing': equipmentListingId == targetId. TargetType 'supplier': subjectId == targetId.
     /// Lọc: direction == renter_to_supplier_listing && authorState == Active && moderationState == Visible.
     /// </summary>
-    Task<(int TotalCount, double? AverageRating, Dictionary<int, int> Distribution)> GetRatingSummaryAsync(
+    Task<IReadOnlyDictionary<Guid, (int TotalCount, double? AverageRating, Dictionary<int, int> Distribution)>> GetRatingSummariesAsync(
         string targetType,
-        Guid targetId,
+        IReadOnlyCollection<Guid> targetIds,
         CancellationToken cancellationToken = default);
 
     /// <summary>

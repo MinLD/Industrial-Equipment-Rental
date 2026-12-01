@@ -35,12 +35,12 @@ export function BrandLogo({
   }
 
   return (
-    <span className={cn("inline-flex flex-col leading-none", className)}>
+    <span className={cn("inline-flex min-w-0 max-w-full flex-col leading-none", className)}>
       <span aria-label={BRAND_NAME} className="text-lg font-extrabold tracking-tight text-foreground">
         Indu<span className="text-primary">Rental</span>
       </span>
       {caption ? (
-        <span className="mt-1 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="mt-1 block max-w-full truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           {t("tagline")}
         </span>
       ) : null}

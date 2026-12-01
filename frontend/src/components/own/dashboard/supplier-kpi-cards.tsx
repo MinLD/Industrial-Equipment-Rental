@@ -22,30 +22,32 @@ import type {
 import { calculateTotalListings } from "@/utils/analytics";
 
 function formatCurrency(amount: number | null | undefined, intlLocale: string): string {
-  if (amount == null || !Number.isFinite(amount)) return "0 ₫";
+  if (amount == null || !Number.isFinite(amount)) return "—";
   return new Intl.NumberFormat(intlLocale).format(amount) + " ₫";
 }
 
 function formatNumber(value: number | null | undefined, intlLocale: string): string {
-  if (value == null || !Number.isFinite(value)) return "0";
+  if (value == null || !Number.isFinite(value)) return "—";
   return new Intl.NumberFormat(intlLocale).format(value);
 }
 
 export function SupplierKpiCards({
   overview,
   listingStats,
+  isListingLoading,
   isLoading,
 }: {
   overview?: SupplierAnalyticsOverviewResponse | null;
   listingStats?: InventoryListingStatisticsResponse | null;
+  isListingLoading?: boolean;
   isLoading?: boolean;
 }) {
   const t = useTranslations("own");
   const locale = useLocale();
   const intlLocale = getIntlLocale(locale);
-  const totalListings = listingStats ? calculateTotalListings(listingStats) : 0;
-  const paidItems = overview?.rental.paidItems ?? 0;
-  const rentedQuantity = overview?.rental.rentedQuantity ?? 0;
+  const totalListings = listingStats ? calculateTotalListings(listingStats) : undefined;
+  const paidItems = overview?.rental.paidItems;
+  const rentedQuantity = overview?.rental.rentedQuantity;
 
   return (
     <div className="space-y-4">
@@ -72,9 +74,11 @@ export function SupplierKpiCards({
                     {t("dashboard.kpi.paidRentalsUnit")}
                   </span>
                 </p>
-                <span className="text-xs text-muted-foreground">
-                  {t("dashboard.kpi.paidRentalsMachines", { count: formatNumber(rentedQuantity, intlLocale) })}
-                </span>
+                {rentedQuantity !== undefined ? (
+                  <span className="text-xs text-muted-foreground">
+                    {t("dashboard.kpi.paidRentalsMachines", { count: formatNumber(rentedQuantity, intlLocale) })}
+                  </span>
+                ) : null}
               </div>
             )}
             <p className="mt-1 text-xs text-muted-foreground">
@@ -142,7 +146,7 @@ export function SupplierKpiCards({
             </div>
           </div>
           <div className="mt-3">
-            {isLoading ? (
+            {isListingLoading ? (
               <Skeleton className="h-8 w-24" />
             ) : (
               <p className="text-2xl font-bold tracking-tight text-violet-600 dark:text-violet-400 sm:text-3xl">

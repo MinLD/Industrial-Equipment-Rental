@@ -14,11 +14,11 @@ export function HomeProductsTabs({ children, userId }: { children: ReactNode; us
     <Tabs.Root defaultValue="recommended">
       <Tabs.List
         aria-label={t("tabsAriaLabel")}
-        className="sticky top-[var(--site-header-height,6rem)] z-20 mb-4 flex gap-6 bg-background"
+        className="sticky top-[var(--site-header-height,6rem)] z-20 mb-4 flex gap-4 overflow-x-auto bg-background sm:gap-6"
       >
         {HOME_PRODUCTS_TABS.map((tab) => (
           <Tabs.Trigger
-            className="cursor-pointer border-b-2 border-transparent py-3 text-sm font-bold uppercase tracking-wide text-muted-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary data-[state=active]:border-primary data-[state=active]:text-primary sm:py-4 sm:text-base"
+            className="shrink-0 cursor-pointer whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-bold uppercase tracking-wide text-muted-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary data-[state=active]:border-primary data-[state=active]:text-primary sm:py-4 sm:text-base"
             key={tab.value}
             value={tab.value}
           >

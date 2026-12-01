@@ -1,10 +1,10 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { LockKeyhole, Pencil, Plus, UnlockKeyhole } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import { DataTable } from "@/components/data-table";
+import { DataTable, TableAction } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { useAdminUsersController } from "@/hooks/use-admin-users-controller";
 import { getIntlLocale, type AppLocale } from "@/i18n/locales";
@@ -85,20 +85,18 @@ export function UsersManagementTable({
         onRowDoubleClick={handleViewUser}
         renderRowActions={(user, { refresh }) => (
           <div className="flex justify-end gap-1">
-            <Button
-              aria-label={t("users.viewDetailAria")}
+            <TableAction
+              icon={Pencil}
+              label={t("users.viewEditAria")}
               disabled={isLoadingDetail}
               onClick={() => {
                 void handleViewUser(user, refresh);
               }}
-              size="sm"
-              type="button"
-              variant="default"
-            >
-              {t("common.details")}
-            </Button>
-            <Button
-              aria-label={
+            />
+            <TableAction
+              danger={user.status === "active"}
+              icon={user.status === "active" ? LockKeyhole : UnlockKeyhole}
+              label={
                 user.status === "active"
                   ? t("users.lockButton")
                   : t("users.unlockButton")
@@ -110,14 +108,7 @@ export function UsersManagementTable({
                   user,
                 })
               }
-              size="sm"
-              type="button"
-              variant="default"
-            >
-              {user.status === "active"
-                ? t("users.lockButton")
-                : t("users.unlockButton")}
-            </Button>
+            />
           </div>
         )}
         renderToolbarActions={({ refresh }) => (

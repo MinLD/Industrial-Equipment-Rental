@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
@@ -24,6 +24,12 @@ export function ProductMobileFilters({
   const tCommon = useTranslations("products.common");
   const { isPending, navigate, resetFilters } = useProductBrowseNavigation();
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 640px)");
+    const closeWhenHidden = () => { if (media.matches) setOpen(false); };
+    media.addEventListener("change", closeWhenHidden);
+    return () => media.removeEventListener("change", closeWhenHidden);
+  }, []);
   const activeCount =
     Number(Boolean(filters.brandId)) + Number(Boolean(filters.filters));
 
@@ -31,7 +37,7 @@ export function ProductMobileFilters({
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <button
-          className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:hidden ${activeCount ? "border-primary bg-primary/5 text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
+          className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:hidden ${activeCount ? "border-primary bg-primary/5 text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
           type="button"
         >
           <SlidersHorizontal aria-hidden="true" className="size-3.5" />
@@ -42,7 +48,8 @@ export function ProductMobileFilters({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/50" />
-        <Dialog.Content className="fixed inset-x-0 bottom-0 z-[51] max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-background p-4 text-foreground shadow-2xl outline-none sm:hidden">
+        <Dialog.Content className="fixed inset-x-0 bottom-0 z-[51] max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-foreground shadow-2xl outline-none sm:hidden">
+          <Dialog.Description className="sr-only">{t("mobileDialogTitle")}</Dialog.Description>
           <div className="mb-5 flex items-center justify-between gap-3">
             <Dialog.Title className="text-base font-bold">
               {t("mobileDialogTitle")}
@@ -50,7 +57,7 @@ export function ProductMobileFilters({
             <Dialog.Close asChild>
               <button
                 aria-label={t("closeFiltersAria")}
-                className="grid size-8 cursor-pointer place-items-center rounded hover:bg-primary/5"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-primary/5"
                 type="button"
               >
                 <X aria-hidden="true" className="size-4" />

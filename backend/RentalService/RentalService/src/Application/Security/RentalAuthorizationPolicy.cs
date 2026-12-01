@@ -209,34 +209,18 @@ public static class RentalAuthorizationPolicy
             "Service token không được xem tài khoản của nhà cung cấp.",
             Error.Forbidden(ErrorCodes.Forbidden, "Chỉ quản trị viên mới được xem tài khoản của nhà cung cấp."));
 
-    /// <summary>
-    /// Kiểm tra quyền đọc bằng chứng riêng tư của order/item.
-    /// Caller phải là Admin, renter của order hoặc supplier của item; không cho token service truy cập.
-    /// MediaId phải thuộc bằng chứng đã ghi của bàn giao, trả máy, khấu trừ hoặc tranh chấp.
-    /// Người ngoài và MediaId không liên quan cùng nhận Media.EvidenceNotFound để chống dò ID.
-    /// </summary>
-    public static Result AuthorizeEvidenceRead(
-        IRentalCallerContext caller,
-        RentalOrder order,
-        RentalItem item,
-        Guid mediaId)
+    internal static readonly Error EvidenceNotFound = Error.NotFound(
+        ErrorCodes.EvidenceNotFound, "MediaId không thuộc bằng chứng của khoản thuê này.");
+
+    /// <summary>Chỉ người thuê, nhà cung cấp của mục thuê hoặc Admin được xem bằng chứng.</summary>
+    public static Result AuthorizeEvidenceViewer(IRentalCallerContext caller, Guid renterId, Guid supplierId)
     {
         Result<Guid> user = RequireUser(caller, "Service token không được truy cập bằng chứng riêng tư.");
-        if (user.IsFailure)
-        {
-            return user.Error;
-        }
+        if (user.IsFailure) return user.Error;
 
-        bool isParticipant = user.Value == order.RenterId || user.Value == item.SupplierId || caller.IsAdmin();
-        bool containsMedia = item.ContainsEvidenceMedia(mediaId) ||
-            item.ReturnRequests.SelectMany(r => r.Units).Any(u => u.MediaIds.Contains(mediaId)) ||
-            item.ReturnRequests.SelectMany(r => r.Issues).Any(i => i.MediaIds.Contains(mediaId)) ||
-            item.ReturnRequests.SelectMany(r => r.Resolutions).Any(res => res.ResolutionMediaIds.Contains(mediaId));
-        if (!isParticipant || !containsMedia)
-        {
-            return Error.NotFound(ErrorCodes.EvidenceNotFound, "MediaId không thuộc bằng chứng của khoản thuê này.");
-        }
-        return Result.Success();
+        return user.Value == renterId || user.Value == supplierId || caller.IsAdmin()
+            ? Result.Success()
+            : EvidenceNotFound;
     }
 
     /// <summary>Phải đăng nhập, không phải service token và có danh tính người dùng; trả mã người dùng.</summary>

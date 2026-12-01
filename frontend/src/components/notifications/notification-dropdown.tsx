@@ -143,7 +143,7 @@ export function NotificationDropdown({
               : t("dropdown.ariaLabel")
           }
           className={cn(
-            "relative inline-flex size-9 cursor-pointer items-center justify-center rounded border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:border-primary data-[state=open]:text-primary",
+            "relative inline-flex size-11 cursor-pointer items-center justify-center rounded border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:border-primary data-[state=open]:text-primary md:size-9",
             className,
           )}
           type="button"

@@ -166,9 +166,9 @@ public sealed class ReviewRepository : IReviewRepository
         return (items, totalCount);
     }
 
-    public async Task<(int TotalCount, double? AverageRating, Dictionary<int, int> Distribution)> GetRatingSummaryAsync(
+    public async Task<IReadOnlyDictionary<Guid, (int TotalCount, double? AverageRating, Dictionary<int, int> Distribution)>> GetRatingSummariesAsync(
         string targetType,
-        Guid targetId,
+        IReadOnlyCollection<Guid> targetIds,
         CancellationToken cancellationToken = default)
     {
         var isListing = string.Equals(targetType, "listing", StringComparison.OrdinalIgnoreCase);
@@ -179,49 +179,44 @@ public sealed class ReviewRepository : IReviewRepository
             throw new ArgumentException($"Invalid target type: '{targetType}'. Expected 'listing' or 'supplier'.", nameof(targetType));
         }
 
-        var baseQuery = _dbContext.Reviews
+        var ids = targetIds.ToArray();
+        var reviews = _dbContext.Reviews
             .AsNoTracking()
             .Where(r => r.Direction == ReviewDirection.renter_to_supplier_listing
                      && r.AuthorState == AuthorState.Active
                      && r.ModerationState == ModerationState.Visible);
+        var targets = isListing
+            ? reviews.Select(r => new { TargetId = r.EquipmentListingId, r.Rating })
+            : reviews.Select(r => new { TargetId = r.SubjectId, r.Rating });
 
-        var query = isListing
-            ? baseQuery.Where(r => r.EquipmentListingId == targetId)
-            : baseQuery.Where(r => r.SubjectId == targetId);
-
-        var distribution = new Dictionary<int, int>
-        {
-            [1] = 0,
-            [2] = 0,
-            [3] = 0,
-            [4] = 0,
-            [5] = 0
-        };
-
-        var ratingGroups = await query
-            .GroupBy(r => r.Rating)
-            .Select(g => new { Rating = g.Key, Count = g.Count() })
+        var counts = await targets
+            .Where(r => ids.Contains(r.TargetId))
+            .GroupBy(r => new { r.TargetId, r.Rating })
+            .Select(g => new { g.Key.TargetId, g.Key.Rating, Count = g.Count() })
             .ToListAsync(cancellationToken);
 
-        var totalCount = 0;
-        long totalSum = 0;
-
-        foreach (var group in ratingGroups)
+        var countsByTarget = counts.ToLookup(row => row.TargetId);
+        return ids.Distinct().ToDictionary(id => id, id =>
         {
-            if (distribution.ContainsKey(group.Rating))
+            var distribution = Enumerable.Range(1, 5).ToDictionary(stars => stars, _ => 0);
+            var totalCount = 0;
+            long totalSum = 0;
+            foreach (var row in countsByTarget[id])
             {
-                distribution[group.Rating] = group.Count;
+                if (distribution.ContainsKey(row.Rating))
+                {
+                    distribution[row.Rating] = row.Count;
+                }
+
+                totalCount += row.Count;
+                totalSum += (long)row.Rating * row.Count;
             }
 
-            totalCount += group.Count;
-            totalSum += (long)group.Rating * group.Count;
-        }
-
-        double? averageRating = totalCount == 0
-            ? null
-            : Math.Round((double)totalSum / totalCount, 1, MidpointRounding.AwayFromZero);
-
-        return (totalCount, averageRating, distribution);
+            double? average = totalCount == 0
+                ? null
+                : Math.Round((double)totalSum / totalCount, 1, MidpointRounding.AwayFromZero);
+            return (totalCount, average, distribution);
+        });
     }
 
     public async Task<(IReadOnlyList<Review> Items, int TotalCount)> GetReceivedReviewsAsync(

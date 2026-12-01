@@ -192,6 +192,8 @@ internal sealed class FakeOrderRepository : IRentalOrderRepository
         Task.FromResult(PendingPaymentOrder?.Id == orderId ? (Guid?)PendingPaymentOrder.RenterId : null);
 
 
+    public Task<RentalEvidenceReadRecord?> GetEvidenceReadAsync(Guid itemId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
     public Task<RentalOrder?> GetByItemIdWithDetailsAsync(Guid itemId, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 

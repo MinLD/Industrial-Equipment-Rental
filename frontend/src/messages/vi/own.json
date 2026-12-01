@@ -594,7 +594,7 @@
       "allBrands": "Tất cả thương hiệu",
       "brandLabel": "thương hiệu",
       "viewDetailTitle": "Xem chi tiết sản phẩm",
-      "viewDetailAria": "Xem chi tiết sản phẩm {name}",
+      "viewEditAria": "Xem và sửa sản phẩm {name}",
       "addProduct": "Thêm sản phẩm",
       "toast": {
         "created": "Đã tạo sản phẩm.",

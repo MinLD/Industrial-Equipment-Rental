@@ -58,10 +58,20 @@ createServer(async (request, response) => {
     const page = Number(url.searchParams.get("page") ?? url.searchParams.get("Page") ?? 1);
     const pageSize = Number(url.searchParams.get("pageSize") ?? url.searchParams.get("PageSize") ?? 20);
     const orderedRows = sort === "OLDEST" ? rows : rows.toReversed();
-    const items = url.pathname === "/api/v1/payment/admin/payouts"
+    let items = url.pathname === "/api/v1/payment/admin/payouts"
       ? orderedRows.map((row) => ({ ...row, rentalAmount: 10_000, platformFeeAmount: 1_000, finalDeductionAmount: 2_000, amount: 11_000 }))
       : orderedRows;
-    return json({ items: items.slice((page - 1) * pageSize, page * pageSize), page, pageSize, totalCount: rows.length, totalPages: Math.ceil(rows.length / pageSize) });
+    if (url.pathname === "/api/v1/payment/admin/manual-refunds") {
+      const status = url.searchParams.get("Status") ?? "PendingManualRefund";
+      if (!["ALL", "PendingManualRefund", "Completed"].includes(status)) {
+        return json({ title: "Payment.RefundStatusInvalid", detail: "Invalid refund status." }, 400);
+      }
+      items = orderedRows.map((row, index) => ({
+        ...row,
+        status: index % 2 === 0 ? "Completed" : "PendingManualRefund",
+      })).filter((row) => status === "ALL" || row.status === status);
+    }
+    return json({ items: items.slice((page - 1) * pageSize, page * pageSize), page, pageSize, totalCount: items.length, totalPages: Math.ceil(items.length / pageSize) });
   }
   if (url.pathname === "/api/v1/payment/manual-refunds") return json({ detail: "Cursor fallback must not be used" }, 500);
   if (url.pathname.endsWith("/unread-count")) return json({ unreadCount: 0 });

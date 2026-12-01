@@ -176,3 +176,5 @@ public sealed record RentalItemReviewSnapshotRecord(
 public sealed record RentalReviewReconciliationPageRecord(
     IReadOnlyList<RentalItemReviewSnapshotRecord> Items,
     bool HasMore);
+
+public sealed record RentalEvidenceReadRecord(Guid RenterId, Guid SupplierId, IReadOnlySet<Guid> MediaIds);

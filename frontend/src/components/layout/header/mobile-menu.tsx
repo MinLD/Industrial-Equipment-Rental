@@ -1,18 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { MAIN_NAVIGATION, isMainNavigationActive } from "@/config/navigation";
 import { HomeLink } from "@/components/layout/home-link";
+import { BrandLogo } from "@/components/brand/brand-logo";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { logout } from "@/services/auth-service";
 import type { AuthUser } from "@/types/auth";
-import { BrandLogo } from "@/components/brand/brand-logo";
-import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 const MAIN_NAV_LABEL_KEYS: Record<string, "home" | "orderLookup" | "support"> = {
   "/": "home",
@@ -20,176 +20,106 @@ const MAIN_NAV_LABEL_KEYS: Record<string, "home" | "orderLookup" | "support"> = 
   "/support": "support",
 };
 
-type MobileMenuProps = Readonly<{
-  user?: AuthUser | null;
-}>;
+type MobileMenuProps = Readonly<{ user?: AuthUser | null }>;
 
 export function MobileMenu({ user }: MobileMenuProps) {
   const tBrand = useTranslations("navigation.brand");
   const tMain = useTranslations("navigation.main");
   const tAuth = useTranslations("navigation.auth");
+  const tUser = useTranslations("navigation.userMenu");
   const tMobile = useTranslations("navigation.mobileMenu");
   const router = useRouter();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const panelId = useId();
+  const isOwner = user?.roles?.some((role) => ["own", "owner", "supplier", "sup"].includes(role.toLowerCase()));
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalBodyPaddingRight = document.body.style.paddingRight;
-
-    document.body.style.overflow = "hidden";
-
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = originalBodyOverflow;
-      document.body.style.paddingRight = originalBodyPaddingRight;
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+    const media = window.matchMedia("(min-width: 768px)");
+    const closeWhenHidden = () => { if (media.matches) setIsOpen(false); };
+    media.addEventListener("change", closeWhenHidden);
+    return () => media.removeEventListener("change", closeWhenHidden);
+  }, []);
 
   async function handleLogout() {
     setIsLoggingOut(true);
-
     try {
       await logout();
       toast.success(tAuth("logoutSuccess"));
       setIsOpen(false);
       router.refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : tAuth("logoutError"),
-      );
+      toast.error(error instanceof Error ? error.message : tAuth("logoutError"));
     } finally {
       setIsLoggingOut(false);
     }
   }
 
+  const linkClassName = "flex min-h-11 items-center rounded px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground";
+
   return (
-    <div className="md:hidden">
-      <button
-        aria-controls={panelId}
-        aria-expanded={isOpen}
-        aria-label={tMobile("open")}
-        className="inline-flex size-9 cursor-pointer items-center justify-center rounded border border-border text-foreground transition-colors hover:border-primary hover:text-primary"
-        onClick={() => setIsOpen(true)}
-        type="button"
-      >
-        <Menu size={20} />
-      </button>
-
-      <div
-        aria-hidden={!isOpen}
-        className={`fixed inset-0 z-50 transition ${
-          isOpen ? "pointer-events-auto" : "pointer-events-none"
-        }`}
-      >
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
+      <SheetTrigger asChild>
         <button
-          aria-label={tMobile("close")}
-          className={`absolute inset-0 cursor-pointer bg-foreground/50 transition-opacity ${
-            isOpen ? "opacity-100" : "opacity-0"
-          }`}
-          onClick={() => setIsOpen(false)}
+          aria-label={tMobile("open")}
+          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded border border-border text-foreground transition-colors hover:border-primary hover:text-primary md:hidden"
           type="button"
-        />
-
-        <aside
-          aria-label={tMobile("dialogAriaLabel")}
-          aria-modal="true"
-          className={`absolute inset-y-0 left-0 flex w-80 max-w-[85vw] flex-col bg-background shadow-xl transition-transform duration-300 ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-          id={panelId}
-          role="dialog"
         >
-          <div className="flex h-14 items-center justify-between border-b border-border px-4">
-            <HomeLink
-              aria-label={tBrand("homeAriaLabel")}
-              className=""
-              onClick={() => setIsOpen(false)}
-            >
+          <Menu size={20} />
+        </button>
+      </SheetTrigger>
+      <SheetContent aria-label={tMobile("dialogAriaLabel")} side="left" className="w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden pb-[env(safe-area-inset-bottom)]">
+        <SheetHeader className="shrink-0 border-b border-border pr-14">
+          <SheetTitle asChild>
+            <HomeLink aria-label={tBrand("homeAriaLabel")} onClick={() => setIsOpen(false)}>
               <BrandLogo />
             </HomeLink>
-
+          </SheetTitle>
+          <SheetDescription className="sr-only">{tMobile("dialogAriaLabel")}</SheetDescription>
+        </SheetHeader>
+        <nav aria-label={tMobile("navAriaLabel")} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
+          <ul className="space-y-1">
+            {MAIN_NAVIGATION.map((item) => {
+              const labelKey = MAIN_NAV_LABEL_KEYS[item.href];
+              const label = labelKey ? tMain(labelKey) : item.label;
+              const isActive = isMainNavigationActive(pathname, item.href);
+              const linkProps = {
+                "aria-current": isActive ? "page" as const : undefined,
+                className: `${linkClassName} ${isActive ? "bg-hover-accent font-bold text-hover-accent-foreground" : ""}`,
+                onClick: () => setIsOpen(false),
+              };
+              return <li key={item.href}>{item.href === "/" ? (
+                <HomeLink {...linkProps}>{label}</HomeLink>
+              ) : <Link {...linkProps} href={item.href}>{label}</Link>}</li>;
+            })}
+            {user ? [
+              { href: "/account", label: tUser("myAccount") },
+              { href: "/orders", label: tUser("myOrders") },
+              { href: isOwner ? "/own" : "/partner", label: tUser(isOwner ? "manageOrganization" : "registerOrganization") },
+            ].map(({ href, label }) => (
+              <li key={href}>
+                <Link className={linkClassName} href={href} onClick={() => setIsOpen(false)}>{label}</Link>
+              </li>
+            )) : null}
+          </ul>
+        </nav>
+        <div className="shrink-0 space-y-3 border-t border-border p-4">
+          {user ? (
             <button
-              aria-label={tMobile("close")}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded border border-border text-foreground transition-colors hover:border-primary hover:text-primary"
-              onClick={() => setIsOpen(false)}
+              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+              disabled={isLoggingOut}
+              onClick={handleLogout}
               type="button"
             >
-              <X size={20} />
+              {isLoggingOut ? tAuth("loggingOut") : tAuth("logout")}
             </button>
-          </div>
-
-          <nav aria-label={tMobile("navAriaLabel")} className="flex-1 px-4 py-3">
-            <ul className="space-y-1">
-              {MAIN_NAVIGATION.map((item) => {
-                const labelKey = MAIN_NAV_LABEL_KEYS[item.href];
-                const label = labelKey ? tMain(labelKey) : item.label;
-                const isActive = isMainNavigationActive(pathname, item.href);
-                const linkProps = {
-                  "aria-current": isActive ? "page" as const : undefined,
-                  className: `flex rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground ${
-                    isActive ? "bg-hover-accent text-hover-accent-foreground font-bold" : "text-muted-foreground"
-                  }`,
-                  onClick: () => setIsOpen(false),
-                };
-                return (
-                  <li key={item.href}>
-                    {item.href === "/" ? (
-                      <HomeLink {...linkProps}>{label}</HomeLink>
-                    ) : (
-                      <Link {...linkProps} href={item.href}>{label}</Link>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-
-          </nav>
-
-          <div className="space-y-3 border-t border-border p-4">
-            <LanguageSwitcher variant="mobile" />
-            {user ? (
-              <button
-                className="inline-flex h-10 w-full cursor-pointer items-center justify-center rounded bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
-                disabled={isLoggingOut}
-                onClick={handleLogout}
-                type="button"
-              >
-                {isLoggingOut ? tAuth("loggingOut") : tAuth("logout")}
-              </button>
-            ) : (
-              <Link
-                className="inline-flex h-10 w-full items-center justify-center rounded bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
-                href="/login"
-                onClick={() => setIsOpen(false)}
-              >
-                {tAuth("loginOrRegister")}
-              </Link>
-            )}
-          </div>
-        </aside>
-      </div>
-    </div>
+          ) : (
+            <Link className="inline-flex min-h-11 w-full items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href="/login" onClick={() => setIsOpen(false)}>
+              {tAuth("loginOrRegister")}
+            </Link>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

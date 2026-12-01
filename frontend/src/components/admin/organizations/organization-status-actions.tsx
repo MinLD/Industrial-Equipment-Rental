@@ -1,11 +1,15 @@
 "use client";
 
+import { CircleCheck, CircleX, LockKeyhole, UnlockKeyhole, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { TableAction } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { ORGANIZATION_STATUS } from "@/types/organization";
 
 type OrganizationStatusAction = {
+  danger?: boolean;
   disabled: boolean;
+  icon: LucideIcon;
   isLoading: boolean;
   key: string;
   label: string;
@@ -14,6 +18,7 @@ type OrganizationStatusAction = {
 };
 
 export function OrganizationStatusActions({
+  iconOnly = false,
   isApproving = false,
   isActivating = false,
   isRejecting = false,
@@ -24,6 +29,7 @@ export function OrganizationStatusActions({
   onSuspend,
   status,
 }: {
+  iconOnly?: boolean;
   isActivating?: boolean;
   isApproving?: boolean;
   isRejecting?: boolean;
@@ -40,6 +46,7 @@ export function OrganizationStatusActions({
       ? [
           {
             disabled: !onApprove || isApproving,
+            icon: CircleCheck,
             isLoading: isApproving,
             key: "approve",
             label: t("organizations.statusActions.approve"),
@@ -47,7 +54,9 @@ export function OrganizationStatusActions({
             onClick: onApprove,
           },
           {
+            danger: true,
             disabled: !onReject || isRejecting,
+            icon: CircleX,
             isLoading: isRejecting,
             key: "reject",
             label: t("organizations.statusActions.reject"),
@@ -58,7 +67,9 @@ export function OrganizationStatusActions({
       : status === ORGANIZATION_STATUS.active
         ? [
             {
+              danger: true,
               disabled: !onSuspend || isSuspending,
+              icon: LockKeyhole,
               isLoading: isSuspending,
               key: "suspend",
               label: t("organizations.statusActions.suspend"),
@@ -70,6 +81,7 @@ export function OrganizationStatusActions({
           ? [
               {
                 disabled: !onActivate || isActivating,
+                icon: UnlockKeyhole,
                 isLoading: isActivating,
                 key: "activate",
                 label: t("organizations.statusActions.activate"),
@@ -80,16 +92,27 @@ export function OrganizationStatusActions({
           : [];
 
   return actions.map(
-    ({ disabled, key, label, loadingLabel, isLoading, onClick }) => (
+    ({ danger, disabled, icon, key, label, loadingLabel, isLoading, onClick }) => iconOnly ? (
+      <TableAction
+        danger={danger}
+        disabled={disabled}
+        icon={icon}
+        isLoading={isLoading}
+        key={key}
+        label={label}
+        onClick={onClick}
+      />
+    ) : (
       <Button
         aria-label={label}
+        className={danger ? "border-error/50 text-red-800 hover:border-error hover:bg-error/10 hover:text-red-800" : undefined}
         disabled={disabled}
         key={key}
         onClick={onClick}
         size="sm"
         title={label}
         type="button"
-        variant="default"
+        variant="secondary"
       >
         {isLoading ? loadingLabel : label}
       </Button>

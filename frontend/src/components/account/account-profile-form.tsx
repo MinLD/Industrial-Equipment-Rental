@@ -24,6 +24,7 @@ import type {
 import { getProfileCompletion } from "@/utils/profile-completion";
 import { withReturnTo } from "@/utils/return-to";
 import { cn } from "@/utils/cn";
+import { useActiveNavigation } from "@/hooks/use-active-navigation";
 
 export type { AccountProfileInitialData } from "@/components/account/account-types";
 export type AccountSection =
@@ -88,6 +89,8 @@ export function AccountProfileForm({
     setAvatarDraft(null);
   }
 
+  const sectionNavigationRef = useActiveNavigation(initialSection);
+
   const menu = [
     { section: "profile", label: t("sidebar.menu.profile"), icon: UserRound },
     { section: "security", label: t("sidebar.menu.security"), icon: LockKeyhole },
@@ -114,14 +117,15 @@ export function AccountProfileForm({
         user={user}
       >
         <nav
+          ref={sectionNavigationRef}
           aria-label={t("sidebar.navAriaLabel")}
-          className="mt-6 space-y-1 border-t border-border pt-4"
+          className="mt-4 flex gap-1 overflow-x-auto border-t border-border pt-3 lg:mt-6 lg:block lg:space-y-1 lg:pt-4"
         >
           {menu.map(({ section, label, icon: Icon }) => (
             <Link
               aria-current={initialSection === section ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors hover:text-primary",
+                "flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded px-3 py-2.5 text-sm font-medium transition-colors hover:bg-primary/5 hover:text-primary lg:gap-3 lg:whitespace-normal",
                 initialSection === section ? "font-semibold text-primary" : "text-foreground",
               )}
               href={withReturnTo(section === "profile" ? "/account" : `/account?section=${section}`, returnTo)}

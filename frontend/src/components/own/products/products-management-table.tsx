@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { DataTable } from "@/components/data-table";
+import { DataTable, TableAction } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { useOwnProductsController } from "@/hooks/use-own-products-controller";
 import { useCatalogSelectOptions } from "@/hooks/use-catalog-select-options";
@@ -333,19 +332,11 @@ export function ProductsManagementTable({
           </>
         )}
         renderRowActions={(product) => (
-          <Button
-            asChild
-            size="sm"
-            title={t("products.table.viewDetailTitle")}
-            variant="default"
-          >
-            <Link
-              aria-label={t("products.table.viewDetailAria", { name: getProductName(product) })}
-              href={`/own/products/${product.id}`}
-            >
-              {t("common.details")}
-            </Link>
-          </Button>
+          <TableAction
+            href={`/own/products/${product.id}`}
+            icon={Pencil}
+            label={t("products.table.viewEditAria", { name: getProductName(product) })}
+          />
         )}
         renderToolbarActions={({ refresh }) => {
           tableRefreshRef.current = refresh;

@@ -179,6 +179,12 @@
     "CANCELLED": "Đã hủy",
     "CANCELED": "Đã hủy"
   },
+  "dashboardData": {
+    "invalidDateRange": "Chọn khoảng ngày hợp lệ, tối đa 366 ngày.",
+    "overviewError": "Không thể tải số liệu tổng quan.",
+    "revenueError": "Không thể tải dữ liệu biểu đồ.",
+    "listingsError": "Không thể tải số lượng sản phẩm."
+  },
   "dateFilter": {
     "period": "Kỳ:",
     "last7Days": "7 ngày qua",
