@@ -501,20 +501,8 @@ public sealed class InvoicePaymentProcessor : IInvoicePaymentProcessor
             return new(PaymentTransactionStatus.ReviewRequired, PaymentTransactionReason.OutgoingTransfer);
         }
 
-        string? mappedBank = ResolveMappedBank(transaction.Gateway);
-        bool bankMatches = mappedBank is not null &&
-                           string.Equals(mappedBank, invoice.MerchantBank, StringComparison.OrdinalIgnoreCase) &&
-                           string.Equals(mappedBank, _merchantOptions.CurrentValue.Bank, StringComparison.OrdinalIgnoreCase);
-
-        bool accountMatches = string.Equals(transaction.AccountNumber, invoice.MerchantAccount, StringComparison.Ordinal) &&
-                              string.Equals(transaction.AccountNumber, _merchantOptions.CurrentValue.Account, StringComparison.Ordinal);
-
-        if (!string.IsNullOrWhiteSpace(_sePayOptions.CurrentValue.AccountNumber))
-        {
-            accountMatches = accountMatches && string.Equals(transaction.AccountNumber, _sePayOptions.CurrentValue.AccountNumber, StringComparison.Ordinal);
-        }
-
-        if (!bankMatches || !accountMatches)
+        if (!SePayMerchantMatcher.MatchesIncoming(transaction.Gateway, transaction.AccountNumber,
+                transaction.SubAccount, invoice, _merchantOptions.CurrentValue, _sePayOptions.CurrentValue))
         {
             return new(PaymentTransactionStatus.ReviewRequired, PaymentTransactionReason.AccountMismatch);
         }
@@ -595,30 +583,6 @@ public sealed class InvoicePaymentProcessor : IInvoicePaymentProcessor
         }
 
         return Result.Success();
-    }
-
-    private string? ResolveMappedBank(string gateway)
-    {
-        if (string.IsNullOrWhiteSpace(gateway)) return null;
-
-        var sePayOptions = _sePayOptions.CurrentValue;
-        if (sePayOptions.GatewayMapping.TryGetValue(gateway, out string? mappedBank))
-        {
-            return mappedBank;
-        }
-
-        if (!string.IsNullOrWhiteSpace(sePayOptions.Gateway) &&
-            string.Equals(gateway, sePayOptions.Gateway, StringComparison.OrdinalIgnoreCase))
-        {
-            return _merchantOptions.CurrentValue.Bank;
-        }
-
-        if (string.Equals(gateway, _merchantOptions.CurrentValue.Bank, StringComparison.OrdinalIgnoreCase))
-        {
-            return _merchantOptions.CurrentValue.Bank;
-        }
-
-        return null;
     }
 
     private sealed record MatchingClassification(string Status, string ReasonCode);

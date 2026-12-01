@@ -980,6 +980,7 @@ services:
       Payment__Merchant__Account: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
       Payment__SePay__Gateway: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
       Payment__SePay__AccountNumber: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__VirtualAccountParentNumber: ${PAYMENT_SEPAY_VA_PARENT_ACCOUNT:-}
       Payment__SePay__ApiKey: ${PAYMENT_SEPAY_WEBHOOK_KEY:?Set PAYMENT_SEPAY_WEBHOOK_KEY in .env}
       PaymentHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
       Security__ForwardedHeaders__KnownProxies__0: ${GATEWAY_PRIVATE_IP:?Set GATEWAY_PRIVATE_IP in .env}
@@ -1051,6 +1052,7 @@ services:
       Payment__Merchant__Account: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
       Payment__SePay__Gateway: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
       Payment__SePay__AccountNumber: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__VirtualAccountParentNumber: ${PAYMENT_SEPAY_VA_PARENT_ACCOUNT:-}
       Payment__SePay__ApiKey: ${PAYMENT_SEPAY_WEBHOOK_KEY:?Set PAYMENT_SEPAY_WEBHOOK_KEY in .env}
       PaymentHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
       Security__ForwardedHeaders__KnownProxies__0: ${GATEWAY_PRIVATE_IP:?Set GATEWAY_PRIVATE_IP in .env}
@@ -1109,6 +1111,7 @@ services:
       Payment__Merchant__Account: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
       Payment__SePay__Gateway: ${PAYMENT_BANK:?Set PAYMENT_BANK in .env}
       Payment__SePay__AccountNumber: ${PAYMENT_ACCOUNT:?Set PAYMENT_ACCOUNT in .env}
+      Payment__SePay__VirtualAccountParentNumber: ${PAYMENT_SEPAY_VA_PARENT_ACCOUNT:-}
       Payment__SePay__ApiKey: ${PAYMENT_SEPAY_WEBHOOK_KEY:?Set PAYMENT_SEPAY_WEBHOOK_KEY in .env}
       PaymentHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
       Security__ForwardedHeaders__KnownProxies__0: ${GATEWAY_PRIVATE_IP:?Set GATEWAY_PRIVATE_IP in .env}

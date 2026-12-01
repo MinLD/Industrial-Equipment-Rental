@@ -13,5 +13,8 @@ public sealed class SePayOptions
 
     public string AccountNumber { get; set; } = string.Empty;
 
+    // When set, AccountNumber and the merchant account identify the receiving VA.
+    public string VirtualAccountParentNumber { get; set; } = string.Empty;
+
     public Dictionary<string, string> GatewayMapping { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }

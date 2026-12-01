@@ -57,6 +57,8 @@ Firebase cần hai nhóm dữ liệu riêng:
 
 Code Payment sử dụng **SePay/VietQR**, không phải Stripe. URL webhook theo Gateway/controller nguồn là `POST https://<API_DOMAIN>/api/v1/payment/webhooks` (không có đuôi `/sepay`). SePay gọi HTTP webhook có header `Authorization: Apikey <PAYMENT_SEPAY_WEBHOOK_KEY>`. Không tự tạo tài khoản ngân hàng giả hay dùng số tài khoản mẫu trong appsettings nguồn. Phải kiểm tra giao dịch thử thực tế sau deploy; hoàn tiền/chi tiền cần đối chiếu quy trình admin của ứng dụng.
 
+Khi nhận tiền qua VA chính thức, đặt `PAYMENT_ACCOUNT` thành số VA hiển thị trên QR và `PAYMENT_SEPAY_VA_PARENT_ACCOUNT` thành số tài khoản ngân hàng đã liên kết với SePay. Payment đối chiếu `accountNumber` với tài khoản liên kết và `subAccount` với VA của hóa đơn. Chọn đúng VA trong cấu hình nhận tiền vào của webhook. Khi nhận tiền trực tiếp vào tài khoản chính, để trống `PAYMENT_SEPAY_VA_PARENT_ACCOUNT`.
+
 Tham khảo [SePay developer](https://developer.sepay.vn/). Credentials dịch vụ này không thể được suy ra từ code hoặc tự sinh thay cho tài khoản của bạn.
 
 Ngoài credentials, Rental yêu cầu bản điều khoản đang áp dụng: `RENTAL_TERMS_VERSION`, `RENTAL_TERMS_DOCUMENT_REF`, `RENTAL_TERMS_CONTENT_HASH`. Chọn đúng tài liệu hiển thị cho người thuê, cố định phiên bản và lấy SHA-256 nội dung bằng `sha256sum <file>`. Không dùng hash ngẫu nhiên cho bằng chứng đồng ý điều khoản.

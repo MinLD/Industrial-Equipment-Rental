@@ -180,16 +180,8 @@ public sealed class TransactionResolutionService(
             transaction.TransferAmount <= 0)
             return Error.Conflict("Payment.NotIncomingTransfer", "Giao dịch không phải tiền vào hợp lệ.");
 
-        var merchant = merchantOptions.CurrentValue;
-        var sePay = sePayOptions.CurrentValue;
-        string? bank = MapBank(transaction.Gateway, merchant.Bank, sePay);
-        if (bank is null ||
-            !string.Equals(bank, invoice.MerchantBank, StringComparison.OrdinalIgnoreCase) ||
-            !string.Equals(bank, merchant.Bank, StringComparison.OrdinalIgnoreCase) ||
-            !string.Equals(transaction.AccountNumber, invoice.MerchantAccount, StringComparison.Ordinal) ||
-            !string.Equals(transaction.AccountNumber, merchant.Account, StringComparison.Ordinal) ||
-            (!string.IsNullOrWhiteSpace(sePay.AccountNumber) &&
-             !string.Equals(transaction.AccountNumber, sePay.AccountNumber, StringComparison.Ordinal)))
+        if (!SePayMerchantMatcher.MatchesIncoming(transaction.Gateway, transaction.AccountNumber,
+                transaction.SubAccount, invoice, merchantOptions.CurrentValue, sePayOptions.CurrentValue))
             return Error.Conflict("Payment.MerchantAccountMismatch", "Tài khoản nhận tiền không khớp cấu hình Payment.");
 
         if (!string.Equals(invoice.Currency, "VND", StringComparison.OrdinalIgnoreCase) ||
@@ -214,15 +206,6 @@ public sealed class TransactionResolutionService(
         return Result.Success(new ResolveUnmatchedTransactionResponse(
             prior.Id, prior.TransactionId, prior.InvoiceRef, transaction?.PaymentRef ?? string.Empty,
             prior.OccurredAt, prior.ActorId, IsReplay: true));
-    }
-
-    private static string? MapBank(string gateway, string merchantBank, SePayOptions options)
-    {
-        if (options.GatewayMapping.TryGetValue(gateway, out var mapped)) return mapped;
-        if (!string.IsNullOrWhiteSpace(options.Gateway) &&
-            string.Equals(gateway, options.Gateway, StringComparison.OrdinalIgnoreCase)) return merchantBank;
-        if (string.Equals(gateway, merchantBank, StringComparison.OrdinalIgnoreCase)) return merchantBank;
-        return null;
     }
 
     private static bool Clean(string? value, int max) =>

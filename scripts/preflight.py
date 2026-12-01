@@ -27,6 +27,8 @@ def validate(path, release=False):
         value = values.get(key, 'false' if key == 'SMTP_ENABLED' else '')
         if key.startswith('SMTP_') and key != 'SMTP_ENABLED' and smtp_enabled == 'false':
             continue
+        if key == 'PAYMENT_SEPAY_VA_PARENT_ACCOUNT' and not value:
+            continue
         if not release and key == 'RELEASE_SHA':
             continue
         if not value or any(marker in value for marker in ('CHANGE_ME', 'GENERATE_', 'GENERATED_BY_SCRIPT')):
