@@ -1,4 +1,3 @@
-using Dprental.PaymentService.Common.Cryptography;
 using Dprental.PaymentService.Domain.IRepositories;
 using Dprental.PaymentService.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -18,16 +17,10 @@ public static class DomainServiceCollectionExtensions
             throw new InvalidOperationException("Thiếu ConnectionStrings:Postgres.");
         }
 
-        services.TryAddSingleton<SensitiveDataMaterializationInterceptor>();
-        services.AddDbContext<PaymentServiceDbContext>((sp, options) =>
+        services.AddDbContext<PaymentServiceDbContext>(options =>
         {
             options.UseNpgsql(connectionString, b => b.MigrationsAssembly(typeof(PaymentServiceDbContext).Assembly.FullName));
-            var interceptor = sp.GetService<SensitiveDataMaterializationInterceptor>();
-            if (interceptor is not null)
-            {
-                options.AddInterceptors(interceptor);
-            }
-            options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.CoreEventId.ManyServiceProvidersCreatedWarning));
+            options.AddInterceptors(SensitiveDataMaterializationInterceptor.Instance);
         });
 
         services.TryAddSingleton(TimeProvider.System);

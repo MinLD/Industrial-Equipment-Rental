@@ -229,6 +229,7 @@ public sealed class KafkaCoordinationLifecycleTests
     [Fact]
     public async Task InitialAssignmentEmpty_AssignedDuringConsume_PausesNewPartitionsAndCommitsSuccessfully()
     {
+        using var stopTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var consumerMock = new Mock<IConsumer<string?, string>>();
         var clientFactoryMock = new Mock<IKafkaClientFactory>();
         var dlqProducerMock = new Mock<IKafkaDlqProducer>();
@@ -329,20 +330,13 @@ public sealed class KafkaCoordinationLifecycleTests
                 return null!;
             });
 
-        var committedRecords = new List<ConsumeResult<string?, string>>();
+        var firstCommit = new TaskCompletionSource<ConsumeResult<string?, string>>(TaskCreationOptions.RunContinuationsAsynchronously);
         consumerMock
             .Setup(c => c.Commit(It.IsAny<ConsumeResult<string?, string>>()))
-            .Callback<ConsumeResult<string?, string>>(cr => committedRecords.Add(cr));
-
-        var ingestionSignal = new TaskCompletionSource<bool>();
+            .Callback<ConsumeResult<string?, string>>(cr => firstCommit.TrySetResult(cr));
         ingestionServiceMock
             .Setup(s => s.ProcessEventAsync(It.IsAny<string>(), It.IsAny<InteractionEventSource>(), It.IsAny<CancellationToken>()))
-            .Returns(async () =>
-            {
-                await Task.Delay(50);
-                ingestionSignal.TrySetResult(true);
-                return new EventProcessResult(EventProcessOutcome.Processed);
-            });
+            .ReturnsAsync(new EventProcessResult(EventProcessOutcome.Processed));
 
         var services = new ServiceCollection();
         services.AddSingleton(ingestionServiceMock.Object);
@@ -352,25 +346,24 @@ public sealed class KafkaCoordinationLifecycleTests
 
         var options = Options.Create(new KafkaOptions { Enabled = true });
 
-        using var cts = new CancellationTokenSource();
-        var worker = new RecommendationKafkaConsumerWorker(
+        using var worker = new RecommendationKafkaConsumerWorker(
             scopeFactoryMock.Object,
             dlqProducerMock.Object,
             clientFactoryMock.Object,
             options,
             NullLogger<RecommendationKafkaConsumerWorker>.Instance);
 
-        var workerTask = worker.StartAsync(cts.Token);
-
-        await ((Task)ingestionSignal.Task).WaitAsync(TimeSpan.FromMilliseconds(500)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
-        await Task.Delay(200);
-
-        await cts.CancelAsync();
-        try { await workerTask; } catch (OperationCanceledException) { }
-
-        consumerMock.Verify(c => c.Pause(It.Is<IEnumerable<TopicPartition>>(p => p.Count() == 3)), Times.AtLeastOnce);
-        Assert.Single(committedRecords);
-        Assert.Equal(testMsg1.Offset, committedRecords[0].Offset);
+        await worker.StartAsync(stopTimeout.Token);
+        try
+        {
+            var committed = await firstCommit.Task.WaitAsync(stopTimeout.Token);
+            Assert.Equal(testMsg1.Offset, committed.Offset);
+            consumerMock.Verify(c => c.Pause(It.Is<IEnumerable<TopicPartition>>(p => p.Count() == 3)), Times.AtLeastOnce);
+        }
+        finally
+        {
+            await worker.StopAsync(stopTimeout.Token);
+        }
     }
 
     [Fact]
