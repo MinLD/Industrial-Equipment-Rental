@@ -27,6 +27,10 @@ if [[ -n "$(bash scripts/compose.sh ps -a -q postgres)" ]]; then
     bash scripts/backup.sh
 fi
 bash scripts/compose.sh up -d --wait postgres valkey kafka minio meilisearch
+while IFS= read -r topic; do
+    bash scripts/compose.sh exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+        --create --if-not-exists --partitions 1 --replication-factor 1 --topic "$topic" </dev/null
+done < deploy/kafka-topics.txt
 bash scripts/compose.sh up --no-deps --force-recreate --exit-code-from db-init db-init
 bash scripts/compose.sh up --no-deps --force-recreate --exit-code-from minio-init minio-init
 python3 - <<'PY' | while IFS= read -r service; do
@@ -35,7 +39,8 @@ for s in json.load(open('deploy/services.json')):
     for context in s['contexts']:
         print('integrity-migrate' if context=='IntegrityDbContext' else s['id']+'-migrate')
 PY
-    bash scripts/compose.sh --profile migration run --rm --no-deps "$service"
+    printf 'Running migrations: %s\n' "$service"
+    bash scripts/compose.sh --profile migration run --rm --no-deps -T "$service" </dev/null
 done
 bash scripts/compose.sh up -d --wait --wait-timeout 300
 bash scripts/compose.sh exec -T frontend node -e "fetch('http://gateway:8080/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

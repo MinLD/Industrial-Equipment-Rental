@@ -39,7 +39,7 @@ RELEASE_SHA=<40-character-sha> python3 /path/to/checkout/scripts/preflight.py \
 
 Chạy lại **Release** cùng commit trên `main`, lần này bật `deploy=true`. Workflow kiểm tra CI, build image và chuyển bundle đã checkout đúng commit qua SSH có kiểm tra host key. Mỗi lần chỉ có một deploy nhờ concurrency và khóa `flock` trên VPS.
 
-Trình tự script: preflight → pull toàn bộ image → dừng ứng dụng/Caddy để ngừng ghi → backup khi có bản đang chạy → khởi động hạ tầng → provision database → migration từng DbContext → khởi động API/frontend/HTTPS → kiểm tra readiness. Có downtime trong lúc backup và migration. Database init không thay password của user đã tồn tại; đổi password cần quy trình xoay credentials riêng.
+Trình tự script: preflight → đảm bảo có đủ image → dừng ứng dụng/Caddy để ngừng ghi → backup khi có bản đang chạy → khởi động hạ tầng → tạo các Kafka topic trong `deploy/kafka-topics.txt` nếu chưa có → provision database → migration từng DbContext → khởi động API/frontend/HTTPS → kiểm tra readiness. Có downtime trong lúc backup và migration. Database init không thay password của user đã tồn tại; đổi password cần quy trình xoay credentials riêng.
 
 Sau thành công, `/opt/dprental/current` trỏ tới bundle hiện tại và `/opt/dprental/shared/current-sha` ghi SHA đã chạy. Kiểm tra:
 

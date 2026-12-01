@@ -1,0 +1,15 @@
+inventory.allocation.commands.v1
+inventory.allocation.events.v1
+inventory.allocation.events.v1.dlq
+inventory.asset.events.v1
+inventory.behavior.events.v1
+inventory.behavior.events.v1.recommendation.dlq
+inventory.projection.events.v1
+payment.analytics.v1
+payment.events.v1
+payment.events.v1.dlq
+rental.events.v1
+rental.events.v1.notification.dlq
+rental.events.v1.recommendation.dlq
+review.events.v1
+review.private.events.v1
