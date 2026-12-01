@@ -11,8 +11,9 @@ flock -n 9 || { echo 'Another deployment is already running.' >&2; exit 1; }
 python3 scripts/preflight.py --env-file "$DPR_ENV_FILE" --release
 bash scripts/compose.sh config --quiet
 docker info >/dev/null
-# Pull every image, including migration images, before stopping a running release.
-bash scripts/compose.sh --profile migration pull --quiet
+# Ensure all images are present before stopping a running release. Reuse images
+# already pulled for this immutable SHA when retrying a deployment.
+bash scripts/compose.sh --profile migration pull --policy missing --quiet
 apps=$(python3 - <<'PY'
 import json
 services=json.load(open('deploy/services.json'))

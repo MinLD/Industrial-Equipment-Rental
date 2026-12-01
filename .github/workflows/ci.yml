@@ -52,6 +52,12 @@ jobs:
           bash -n scripts/compose.sh scripts/deploy.sh scripts/backup.sh deploy/provision-databases.sh
           git diff --check
       - run: python3 scripts/scan-secrets.py
+      - name: Check authenticated Valkey health with the release configuration
+        run: |
+          set -euo pipefail
+          export DPR_ENV_FILE=/tmp/dprental-ci/.env
+          trap 'bash scripts/compose.sh -p dprental-valkey-smoke down -v' EXIT
+          bash scripts/compose.sh -p dprental-valkey-smoke up --no-build -d --wait --wait-timeout 60 valkey
       - id: containers
         name: Select representative images from the release manifest
         run: |
