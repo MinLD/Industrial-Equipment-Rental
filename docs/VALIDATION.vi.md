@@ -84,3 +84,13 @@ Log và báo cáo audit của lần kiểm tra này nằm tại `/tmp/dprental-r
 VPS được kiểm tra qua SSH, chỉ đọc: Debian 12, khoảng 3,5 GB RAM khả dụng, 36 GB ổ đĩa trống, không có swap, chưa có Docker. Chưa cài đặt hoặc deploy trên VPS; chưa đo tải toàn stack trên máy 4 GB RAM.
 
 Kết quả local phải được đối chiếu với CI trên GitHub của đúng commit sau khi đưa bản sửa lên nhánh để review. Tên miền để sau theo yêu cầu; cấu hình production, tài khoản Firebase/SMTP/SePay, thiết lập GitHub production và backup offsite vẫn phải hoàn thiện trước khi mở ứng dụng cho người dùng thật.
+
+## Cập nhật cấu hình Firebase và SMTP tùy chọn — 01/12/2026
+
+Theo yêu cầu không dùng SMTP, template triển khai mặc định `SMTP_ENABLED=false`. Notification tiếp tục lưu inbox và phát SignalR, không tạo email job mới và không chạy worker gửi/đối soát email; delivery service cũng không claim job cũ khi tắt. Không đánh dấu email là đã gửi. Nếu bật SMTP trở lại, preflight yêu cầu điền đủ cấu hình gửi email.
+
+Kiểm tra sau thay đổi: Notification build 0 warning/0 error, **347/347 test đạt**, gồm chế độ tắt SMTP, vẫn phát realtime, giữ idempotency, không claim job hoặc gọi dịch vụ ngoài. Bốn test Python triển khai đạt; Compose và format C# đạt.
+
+Firebase web config người dùng cung cấp đã được lưu vào các file env được Git bỏ qua và bốn GitHub production variables. Google API chấp nhận API key và trả cấu hình project/authorized domains; đây chưa phải xác nhận Google sign-in hoặc Admin SDK hoạt động. Backend vẫn cần service account JSON của cùng project. Frontend local trỏ Gateway `localhost:5050`; public API origin production sẽ chốt khi thiết lập hosting.
+
+Thông tin ngân hàng người dùng được giữ riêng trong `secrets/`, không đưa vào repo. Chưa chọn chế độ SePay Test/Live hoặc cấu hình thanh toán Live. Với MSB qua API cần xác nhận VA và mapping `accountNumber`/`subAccount` từ payload SePay trước khi chốt tài khoản nhận tiền trong cấu hình.

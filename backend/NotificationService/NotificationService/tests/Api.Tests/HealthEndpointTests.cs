@@ -13,10 +13,19 @@ namespace Dprental.NotificationService.Api.Tests;
 [Trait("Category", "Unit")]
 public sealed class HealthEndpointTests
 {
-    [Fact]
-    public async Task HealthLive_ReturnsOk()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task HealthLive_ReturnsOk(bool smtpEnabled)
     {
-        using WebApplicationFactory<Program> factory = CreateFactory();
+        using WebApplicationFactory<Program> factory = CreateFactory()
+            .WithWebHostBuilder(builder =>
+            {
+                builder.UseSetting("Smtp:Enabled", smtpEnabled.ToString());
+                builder.UseSetting("Smtp:Host", "");
+                builder.UseSetting("Smtp:Username", "");
+                builder.UseSetting("Smtp:Password", "");
+            });
         using HttpClient client = factory.CreateClient();
 
         using HttpResponseMessage response = await client.GetAsync("/health/live");

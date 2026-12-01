@@ -7,6 +7,8 @@ using Dprental.NotificationService.Domain.IRepositories;
 using Dprental.NotificationService.Application.Policies;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Dprental.NotificationService.Application.Email.Options;
+using Microsoft.Extensions.Options;
 
 namespace Dprental.NotificationService.Application.Email.Services;
 
@@ -27,6 +29,7 @@ public sealed class EmailDeliveryService : IEmailDeliveryService
     private readonly TimeSpan _leaseDuration;
     private readonly int _batchSize;
     private readonly TimeSpan _dispatchTimeout;
+    private readonly bool _enabled;
 
     public EmailDeliveryService(
         IDeliveryJobRepository deliveryRepo,
@@ -39,7 +42,8 @@ public sealed class EmailDeliveryService : IEmailDeliveryService
         ILogger<EmailDeliveryService>? logger = null,
         TimeSpan? leaseDuration = null,
         int? batchSize = null,
-        TimeSpan? dispatchTimeout = null)
+        TimeSpan? dispatchTimeout = null,
+        IOptions<SmtpOptions>? smtpOptions = null)
     {
         _deliveryRepo = deliveryRepo ?? throw new ArgumentNullException(nameof(deliveryRepo));
         _preferenceRepo = preferenceRepo ?? throw new ArgumentNullException(nameof(preferenceRepo));
@@ -52,10 +56,13 @@ public sealed class EmailDeliveryService : IEmailDeliveryService
         _leaseDuration = leaseDuration ?? DefaultLeaseDuration;
         _batchSize = batchSize ?? DefaultBatchSize;
         _dispatchTimeout = dispatchTimeout ?? DefaultDispatchTimeout;
+        _enabled = smtpOptions?.Value.Enabled ?? true;
     }
 
     public async Task<int> DeliverPendingJobsAsync(string workerId, CancellationToken cancellationToken = default)
     {
+        if (!_enabled) return 0;
+
         var claimedJobs = await _deliveryRepo.ClaimPendingJobsAsync(workerId, _leaseDuration, _batchSize, cancellationToken);
         if (claimedJobs.Count == 0)
         {

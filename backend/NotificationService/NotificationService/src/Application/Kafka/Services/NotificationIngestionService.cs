@@ -13,6 +13,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Dprental.NotificationService.Application.Diagnostics;
+using Dprental.NotificationService.Application.Email.Options;
+using Microsoft.Extensions.Options;
 namespace Dprental.NotificationService.Application.Kafka.Services;
 
 public enum IngestionOutcome
@@ -37,6 +39,7 @@ public interface INotificationIngestionService
 public sealed class NotificationIngestionService : INotificationIngestionService
 {
     private readonly string _consumerGroupName;
+    private readonly bool _emailEnabled;
     private readonly IKafkaContractRegistry _contractRegistry;
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     private readonly IEnumerable<IKafkaEventHandler> _handlers;
@@ -66,7 +69,8 @@ public sealed class NotificationIngestionService : INotificationIngestionService
         INotificationRealtimeNotifier realtimeNotifier,
         ILogger<NotificationIngestionService> logger,
         IConfiguration? configuration = null,
-        IKafkaContractRegistry? contractRegistry = null)
+        IKafkaContractRegistry? contractRegistry = null,
+        IOptions<SmtpOptions>? smtpOptions = null)
     {
         _handlers = handlers ?? throw new ArgumentNullException(nameof(handlers));
         _recipientResolver = recipientResolver ?? throw new ArgumentNullException(nameof(recipientResolver));
@@ -81,6 +85,7 @@ public sealed class NotificationIngestionService : INotificationIngestionService
         _realtimeNotifier = realtimeNotifier ?? throw new ArgumentNullException(nameof(realtimeNotifier));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _consumerGroupName = configuration?["Kafka:GroupId"] ?? "notification-service-v1";
+        _emailEnabled = smtpOptions?.Value.Enabled ?? true;
         _contractRegistry = contractRegistry ?? new KafkaContractRegistry(handlers);
     }
 
@@ -476,7 +481,8 @@ public sealed class NotificationIngestionService : INotificationIngestionService
                 notificationsToCreate.Add(notification);
 
                 // Channel policy and preference check for Email
-                var shouldSendEmail = !string.Equals(envelope.MessageType, "RentalReminderDue", StringComparison.OrdinalIgnoreCase)
+                var shouldSendEmail = _emailEnabled
+                    && !string.Equals(envelope.MessageType, "RentalReminderDue", StringComparison.OrdinalIgnoreCase)
                     && NotificationChannelPolicy.ShouldSendEmail(recipient.NotificationType, recipient.RecipientRole);
                 if (shouldSendEmail && !staleEval.SuppressEmail)
                 {

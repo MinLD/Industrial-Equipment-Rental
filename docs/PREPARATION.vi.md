@@ -39,10 +39,21 @@ File khóa có mode 0444 trong thư mục host 0700 để UID không phải root
 | Tên miền/DNS | Hai tên miền ứng dụng và API, email nhận thông báo TLS | `APP_DOMAIN`, `API_DOMAIN`, `ACME_EMAIL`; đặt `AUTH_JWT_ISSUER=https://<API_DOMAIN>` |
 | Firebase Authentication/Google | Firebase project, một Web App, bật provider Google, thêm domain ứng dụng vào Authorized domains | `FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_APP_ID` |
 | Firebase Admin | Project settings → Service accounts → Generate new private key của **cùng project** | File `secrets/firebase-service-account.json`, chỉ mount vào AuthService |
-| SMTP | Tài khoản SMTP có quyền gửi từ địa chỉ đã xác minh; nếu dùng Gmail cần cơ chế App Password mà tài khoản cho phép | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_ENABLE_SSL`, `SMTP_SENDER_EMAIL`, `SMTP_SENDER_NAME` |
+| SMTP (tùy chọn) | Mặc định tắt theo yêu cầu. Khi cần gửi email mới bật và cấu hình nhà cung cấp SMTP | `SMTP_ENABLED=false`; khi bật dùng `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_ENABLE_SSL`, `SMTP_SENDER_EMAIL`, `SMTP_SENDER_NAME` |
 | Ngân hàng/SePay | Tài khoản SePay, liên kết tài khoản ngân hàng, webhook nhận giao dịch | `PAYMENT_BANK`, `PAYMENT_ACCOUNT`; webhook dùng `PAYMENT_SEPAY_WEBHOOK_KEY` do script sinh |
 
 Firebase dùng cho đăng nhập Google; code hiện tại không yêu cầu Firestore, Firebase Storage hoặc một bộ Google OAuth client secret riêng. Bật Google theo [tài liệu Firebase](https://firebase.google.com/docs/auth/web/google-signin). Web config Firebase là cấu hình public được đóng vào frontend khi build; service account JSON là bí mật và không được đưa vào build args.
+
+`SMTP_ENABLED=false` giữ thông báo trong ứng dụng và SignalR, không tạo thêm email delivery job, tạm dừng xử lý các email job đã có và không khởi động hai worker gửi email/đối soát lease. Preflight không yêu cầu credentials SMTP khi tắt. Đây là chế độ không gửi email; không dùng SMTP giả hoặc đánh dấu email là đã gửi thành công.
+
+Frontend local dùng `frontend/.env.local` và Gateway theo launch profile `http://localhost:5050`; Next.js ở `http://localhost:3000`. Khi deploy Docker, root `.env` và GitHub Environment `production` là nguồn cấu hình: các biến server-side `PAYMENT_API_BASE_URL`, `NOTIFICATION_API_BASE_URL`, `ANALYTICS_API_BASE_URL`, `BACKEND_API_URL` dùng `http://gateway:8080`, còn `NEXT_PUBLIC_API_URL` là URL công khai của Gateway được chọn khi cấu hình hosting. Không dùng lại API domain của hệ thống nguồn.
+
+Firebase cần hai nhóm dữ liệu riêng:
+
+- Web config gồm `apiKey`, `authDomain`, `projectId`, `appId`. Đưa vào root `.env`, frontend local và bốn Firebase variables của GitHub production. Những giá trị này không thay thế credentials backend.
+- Trong đúng Firebase project, vào Project settings → Service accounts → Generate new private key. Lưu JSON tại `secrets/firebase-service-account.json` hoặc cung cấp đường dẫn file đã tải trên máy để cấu hình. Backend kiểm tra `project_id` phải khớp root `FIREBASE_PROJECT_ID`. Không đưa JSON vào Git hoặc frontend.
+
+Để chuẩn bị SePay, đăng ký tại dashboard SePay, liên kết ngân hàng nhận tiền và cung cấp tên ngân hàng/số tài khoản/tên chủ tài khoản. Mật khẩu Internet Banking và OTP được nhập trực tiếp ở luồng xác thực của ngân hàng. Backend hiện nhận giao dịch qua webhook API Key, chưa cần SePay REST API token. Giá trị `PAYMENT_SEPAY_WEBHOOK_KEY` được sinh trong root `.env`; bản sao phục vụ nhập dashboard có thể lưu riêng trong `secrets/sepay-webhook-api-key.txt`. URL webhook được chốt khi có endpoint công khai; chưa trỏ SePay về server nguồn hoặc URL chưa hoạt động.
 
 Code Payment sử dụng **SePay/VietQR**, không phải Stripe. URL webhook theo Gateway/controller nguồn là `POST https://<API_DOMAIN>/api/v1/payment/webhooks` (không có đuôi `/sepay`). SePay gọi HTTP webhook có header `Authorization: Apikey <PAYMENT_SEPAY_WEBHOOK_KEY>`. Không tự tạo tài khoản ngân hàng giả hay dùng số tài khoản mẫu trong appsettings nguồn. Phải kiểm tra giao dịch thử thực tế sau deploy; hoàn tiền/chi tiền cần đối chiếu quy trình admin của ứng dụng.
 

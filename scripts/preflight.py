@@ -20,8 +20,13 @@ def validate(path, release=False):
             values[key] = os.environ[key]
     errors = []
     expected = read_env(ROOT / '.env.example')
+    smtp_enabled = values.get('SMTP_ENABLED', 'false').lower()
+    if smtp_enabled not in ('true', 'false'):
+        errors.append('SMTP_ENABLED: expected true or false')
     for key in expected:
-        value = values.get(key, '')
+        value = values.get(key, 'false' if key == 'SMTP_ENABLED' else '')
+        if key.startswith('SMTP_') and key != 'SMTP_ENABLED' and smtp_enabled == 'false':
+            continue
         if not release and key == 'RELEASE_SHA':
             continue
         if not value or any(marker in value for marker in ('CHANGE_ME', 'GENERATE_', 'GENERATED_BY_SCRIPT')):

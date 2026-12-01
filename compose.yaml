@@ -865,13 +865,14 @@ services:
       Services__AuthService__BaseUrl: http://auth-service:8080
       Kafka__Topics__0: rental.events.v1
       Kafka__Topics__1: payment.analytics.v1
-      Smtp__Host: ${SMTP_HOST:?Set SMTP_HOST in .env}
-      Smtp__Port: ${SMTP_PORT:?Set SMTP_PORT in .env}
-      Smtp__Username: ${SMTP_USERNAME:?Set SMTP_USERNAME in .env}
-      Smtp__Password: ${SMTP_PASSWORD:?Set SMTP_PASSWORD in .env}
-      Smtp__EnableSsl: ${SMTP_ENABLE_SSL:?Set SMTP_ENABLE_SSL in .env}
-      Smtp__SenderEmail: ${SMTP_SENDER_EMAIL:?Set SMTP_SENDER_EMAIL in .env}
-      Smtp__SenderName: ${SMTP_SENDER_NAME:?Set SMTP_SENDER_NAME in .env}
+      Smtp__Enabled: ${SMTP_ENABLED:-false}
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__EnableSsl: ${SMTP_ENABLE_SSL:-true}
+      Smtp__SenderEmail: ${SMTP_SENDER_EMAIL:-}
+      Smtp__SenderName: ${SMTP_SENDER_NAME:-DPRental}
     build:
       context: ./backend/NotificationService
       dockerfile: ../../deploy/Dockerfile.dotnet
@@ -930,13 +931,14 @@ services:
       Kafka__Topics__1: rental.events.v1
       Kafka__Topics__2: payment.events.v1
       NotificationHub__AllowedOrigins__0: https://${APP_DOMAIN:?Set APP_DOMAIN in .env}
-      Smtp__Host: ${SMTP_HOST:?Set SMTP_HOST in .env}
-      Smtp__Port: ${SMTP_PORT:?Set SMTP_PORT in .env}
-      Smtp__Username: ${SMTP_USERNAME:?Set SMTP_USERNAME in .env}
-      Smtp__Password: ${SMTP_PASSWORD:?Set SMTP_PASSWORD in .env}
-      Smtp__EnableSsl: ${SMTP_ENABLE_SSL:?Set SMTP_ENABLE_SSL in .env}
-      Smtp__SenderEmail: ${SMTP_SENDER_EMAIL:?Set SMTP_SENDER_EMAIL in .env}
-      Smtp__SenderName: ${SMTP_SENDER_NAME:?Set SMTP_SENDER_NAME in .env}
+      Smtp__Enabled: ${SMTP_ENABLED:-false}
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__EnableSsl: ${SMTP_ENABLE_SSL:-true}
+      Smtp__SenderEmail: ${SMTP_SENDER_EMAIL:-}
+      Smtp__SenderName: ${SMTP_SENDER_NAME:-DPRental}
       MIGRATION_CONTEXT: NotificationServiceDbContext
     depends_on:
       db-init:

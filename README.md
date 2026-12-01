@@ -22,6 +22,8 @@ docker compose --env-file .env config --quiet
 
 File `.env` thật và khóa được sinh tại máy, được Git bỏ qua. Repo chỉ lưu `.env.example`. Không chạy lại bộ sinh để thay khóa của hệ thống đã có dữ liệu.
 
+SMTP mặc định tắt với `SMTP_ENABLED=false`: thông báo trong ứng dụng và SignalR vẫn hoạt động; không cần credentials SMTP. Khi muốn gửi email, bật cờ này và điền cấu hình SMTP theo hướng dẫn chuẩn bị.
+
 Đọc [hướng dẫn chuẩn bị](docs/PREPARATION.vi.md) để tạo Firebase/Google, SMTP, SePay và GitHub Environment; đọc [quy trình triển khai/backup/khôi phục](docs/DEPLOYMENT.vi.md) trước khi chạy workflow Release.
 
 ## Kiểm tra và CI/CD
