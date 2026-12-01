@@ -20,13 +20,14 @@ def validate(path, release=False):
             values[key] = os.environ[key]
     errors = []
     expected = read_env(ROOT / '.env.example')
+    dynamic_network_default = expected['PRIVATE_DYNAMIC_CIDR']
     flags = {key: values.get(key, default).lower() for key, default in (
         ('SMTP_ENABLED', 'false'), ('FIREBASE_ENABLED', 'true'), ('RENTAL_CHECKOUT_ENABLED', 'true'))}
     for key, value in flags.items():
         if value not in ('true', 'false'):
             errors.append(f'{key}: expected true or false')
     for key in expected:
-        value = values.get(key, flags.get(key, ''))
+        value = values.get(key, flags.get(key, dynamic_network_default if key == 'PRIVATE_DYNAMIC_CIDR' else ''))
         if key.startswith('SMTP_') and key != 'SMTP_ENABLED' and flags['SMTP_ENABLED'] == 'false':
             continue
         if key.startswith('RENTAL_TERMS_') and flags['RENTAL_CHECKOUT_ENABLED'] == 'false':
@@ -91,10 +92,20 @@ def validate(path, release=False):
         errors.append('Invalid payment key files')
     try:
         network = ipaddress.ip_network(values.get('PRIVATE_NETWORK_CIDR', ''))
+        dynamic = ipaddress.ip_network(values.get('PRIVATE_DYNAMIC_CIDR', dynamic_network_default))
+        if not dynamic.subnet_of(network):
+            errors.append('PRIVATE_DYNAMIC_CIDR must be inside PRIVATE_NETWORK_CIDR')
+        fixed = set()
         for key in ('GATEWAY_PRIVATE_IP', 'CADDY_PRIVATE_IP'):
-            if ipaddress.ip_address(values.get(key, '')) not in network:
+            address = ipaddress.ip_address(values.get(key, ''))
+            if address not in network:
                 errors.append(f'{key} must be inside PRIVATE_NETWORK_CIDR')
-    except ValueError:
+            if address in dynamic:
+                errors.append(f'{key} must be outside PRIVATE_DYNAMIC_CIDR')
+            fixed.add(address)
+        if len(fixed) != 2:
+            errors.append('GATEWAY_PRIVATE_IP and CADDY_PRIVATE_IP must be distinct')
+    except (ValueError, TypeError):
         errors.append('Invalid private network address configuration')
     return errors
 

@@ -16,6 +16,18 @@ from preflight import validate
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_dynamic_network_range_reserves_gateway_and_proxy_addresses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / '.env'
+            with contextlib.redirect_stdout(io.StringIO()):
+                generate(target)
+            self.assertFalse(any('PRIVATE_DYNAMIC_CIDR' in error for error in validate(target)))
+            target.write_text(target.read_text().replace('PRIVATE_DYNAMIC_CIDR=172.29.247.128/25',
+                                                       'PRIVATE_DYNAMIC_CIDR=172.29.247.0/25'))
+            errors = validate(target)
+            for key in ('GATEWAY_PRIVATE_IP', 'CADDY_PRIVATE_IP'):
+                self.assertIn(f'{key} must be outside PRIVATE_DYNAMIC_CIDR', errors)
+
     def test_public_preview_can_start_without_firebase_credentials_or_rental_terms(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / '.env'

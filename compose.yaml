@@ -1517,3 +1517,4 @@ networks:
     ipam:
       config:
       - subnet: ${PRIVATE_NETWORK_CIDR:?Set PRIVATE_NETWORK_CIDR in .env}
+        ip_range: ${PRIVATE_DYNAMIC_CIDR:-172.29.247.128/25}
