@@ -195,6 +195,8 @@ services:
     - meili-data:/meili_data
   analytics-service:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-analytics:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    # Start .NET directly so the shell cannot drop environment keys containing hyphens.
+    entrypoint: [dotnet, AnalyticsService.Api.dll]
     restart: unless-stopped
     logging:
       driver: json-file
@@ -945,6 +947,7 @@ services:
         condition: service_completed_successfully
   payment-service:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-payment:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    entrypoint: [dotnet, PaymentService.Api.dll]
     restart: unless-stopped
     logging:
       driver: json-file
@@ -1202,6 +1205,7 @@ services:
         condition: service_completed_successfully
   rental-service:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX in .env}-rental:${RELEASE_SHA:?Set RELEASE_SHA in .env}
+    entrypoint: [dotnet, RentalService.Api.dll]
     restart: unless-stopped
     logging:
       driver: json-file
