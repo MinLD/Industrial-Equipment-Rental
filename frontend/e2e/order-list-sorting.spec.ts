@@ -94,3 +94,61 @@ test("Payment errors remain visible instead of falling back to the cursor list w
   expect(requests.some((entry) => entry.path === "/api/v1/payment/admin/manual-refunds")).toBe(true);
   expect(requests.some((entry) => entry.path === "/api/v1/payment/manual-refunds")).toBe(false);
 });
+
+test("manual refund filters send supported Payment statuses and reset pagination", async ({ page, request }) => {
+  await page.goto("/test-order-lists?view=refunds");
+  const firstRow = page.getByRole("table").getByRole("row").nth(1);
+  await expect(firstRow).toContainText("REFUND-24");
+  await page.getByRole("button", { name: "Trang sau", exact: true }).click();
+  await expect(firstRow).toContainText("REFUND-4");
+  const filter = page.getByRole("combobox", { name: "Lọc trạng thái hoàn tiền" });
+
+  for (const [label, status, code] of [
+    ["Chờ xử lý chuyển khoản", "PendingManualRefund", "REFUND-23"],
+    ["Đã hoàn thực tế", "Completed", "REFUND-24"],
+    ["Tất cả trạng thái", "ALL", "REFUND-24"],
+  ]) {
+    await filter.click();
+    await expect(page.getByRole("option", { name: "Đã tạo yêu cầu" })).toHaveCount(0);
+    await page.getByRole("option", { name: label, exact: true }).click();
+    await expect(filter).toContainText(label);
+    await expect(firstRow).toContainText(code);
+    await expect.poll(async () => {
+      const requests: RecordedRequest[] = await (await request.get(`${backend}/__requests`)).json();
+      return requests.filter((entry) => entry.path === "/api/v1/payment/admin/manual-refunds").at(-1)?.query;
+    }).toMatchObject({ Status: status, Page: "1" });
+  }
+});
+
+test("return request filter is keyboard accessible on mobile and sends only the selected criterion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const queries: URLSearchParams[] = [];
+  await page.route("**/api/backend/api/v1/rental/admin/return-requests?*", (route) => {
+    queries.push(new URL(route.request().url()).searchParams);
+    return route.fulfill({ json: { items: [], totalCount: 0 } });
+  });
+  await page.goto("/test-order-lists?view=returns");
+  const filter = page.getByRole("combobox", { name: "Lọc trạng thái yêu cầu trả" });
+  await expect(filter).toContainText("Tất cả yêu cầu trả");
+  await expect.poll(() => queries.length).toBe(1);
+  await filter.press("ArrowDown");
+  const list = page.getByRole("listbox");
+  await expect(list).toBeFocused();
+  await list.press("ArrowDown");
+  await list.press("Enter");
+  await expect(filter).toContainText("Có bất đồng");
+  await expect.poll(() => queries.at(-1)?.get("Disputed")).toBe("true");
+  expect(queries.at(-1)?.has("Overdue")).toBe(false);
+
+  await filter.click();
+  await page.getByRole("option", { name: "Quá hạn xác nhận", exact: true }).click();
+  await expect(filter).toContainText("Quá hạn xác nhận");
+  await expect.poll(() => queries.at(-1)?.get("Overdue")).toBe("true");
+  expect(queries.at(-1)?.has("Disputed")).toBe(false);
+
+  await filter.click();
+  await page.getByRole("option", { name: "Tất cả yêu cầu trả", exact: true }).click();
+  await expect(filter).toContainText("Tất cả yêu cầu trả");
+  await expect.poll(() => queries.at(-1)?.has("Overdue")).toBe(false);
+  expect(queries.at(-1)?.has("Disputed")).toBe(false);
+});

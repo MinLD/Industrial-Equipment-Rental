@@ -140,17 +140,17 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
       <form
         action={PRODUCT_BROWSE_PATH}
         aria-label={t("formAriaLabel")}
-        className="flex h-9 min-w-0 overflow-hidden rounded border border-primary"
+        className="flex h-11 min-w-0 overflow-hidden rounded border border-primary md:h-9"
         method="get"
         onSubmit={submit}
       >
         <label className="sr-only" htmlFor={id}>
           {t("formAriaLabel")}
         </label>
-        <div className="flex min-w-0 flex-1 items-center gap-2 px-3 text-muted-foreground focus-within:text-primary">
+        <div className="flex min-w-0 flex-1 items-center gap-1 px-1 text-muted-foreground focus-within:text-primary md:gap-2 md:px-3">
           <button
             aria-label={t("submitAriaLabel")}
-            className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="flex h-full w-9 shrink-0 cursor-pointer items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:size-5"
             type="submit"
           >
             <Search aria-hidden="true" className="size-4" />
@@ -193,7 +193,7 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
           {keyword ? (
             <button
               aria-label={t("clearAriaLabel")}
-              className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="flex h-full w-8 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:size-5"
               onClick={clearKeyword}
               type="button"
             >

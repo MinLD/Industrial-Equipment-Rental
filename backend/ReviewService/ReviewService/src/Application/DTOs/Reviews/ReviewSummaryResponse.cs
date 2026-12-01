@@ -56,3 +56,5 @@ public sealed record ReviewSummaryResponse(
         };
     }
 }
+
+public sealed record ListingReviewSummariesRequest(IReadOnlyList<Guid>? ListingIds);

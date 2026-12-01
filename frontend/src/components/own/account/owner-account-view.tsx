@@ -37,6 +37,7 @@ import type {
 import type { OrganizationResponse } from "@/types/organization";
 import { getProfileCompletion } from "@/utils/profile-completion";
 import { cn } from "@/utils/cn";
+import { useActiveNavigation } from "@/hooks/use-active-navigation";
 
 export type OwnerAccountSection =
   | "organization"
@@ -95,6 +96,8 @@ export function OwnerAccountView({
     setAvatarDraft(null);
   }
 
+  const sectionNavigationRef = useActiveNavigation(initialSection);
+
   const menu = [
     {
       section: "organization" as const,
@@ -134,35 +137,37 @@ export function OwnerAccountView({
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
       {/* Sidebar Overview & Navigation */}
-      <aside className="min-w-0 self-start rounded-lg border border-border bg-background p-6 shadow-sm lg:sticky lg:top-6">
-        <div className="flex flex-col items-center text-center">
+      <aside className="min-w-0 self-start rounded-lg border border-border bg-background p-4 shadow-sm sm:p-6 lg:sticky lg:top-6">
+        <div className="flex items-center gap-3 lg:flex-col lg:gap-0 lg:text-center">
           <AvatarWithSkeleton
             alt={orgDisplayName}
-            className="size-20 border-2 border-border/80 shadow-inner"
+            className="size-12 shrink-0 border-2 border-border/80 shadow-inner lg:size-20"
             fallback={orgDisplayName.slice(0, 2).toUpperCase()}
             fallbackClassName="text-lg font-bold bg-muted text-foreground"
             src={orgLogoUrl}
           />
-          <h2 className="mt-4 line-clamp-2 w-full break-words text-lg font-bold text-foreground" title={orgDisplayName}>
-            {orgDisplayName}
-          </h2>
-          {initialOrganization?.taxCode ? (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("account.taxCodePrefix", { taxCode: initialOrganization.taxCode })}
+          <div className="min-w-0 flex-1 lg:w-full lg:flex-none">
+            <h2 className="line-clamp-2 w-full break-words text-base font-bold text-foreground lg:mt-4 lg:text-lg" title={orgDisplayName}>
+              {orgDisplayName}
+            </h2>
+            {initialOrganization?.taxCode ? (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("account.taxCodePrefix", { taxCode: initialOrganization.taxCode })}
+              </p>
+            ) : null}
+            <p className="mt-2 text-xs font-semibold text-primary">
+              {t("account.rolePartner")}
             </p>
-          ) : null}
-          <p className="mt-2 text-xs font-semibold text-primary">
-            {t("account.rolePartner")}
-          </p>
+          </div>
         </div>
 
         {/* Tab links */}
-        <nav aria-label={t("account.navAriaLabel")} className="mt-6 space-y-1 border-t border-border pt-4">
+        <nav ref={sectionNavigationRef} aria-label={t("account.navAriaLabel")} className="mt-4 flex gap-1 overflow-x-auto border-t border-border pt-3 lg:mt-6 lg:block lg:space-y-1 lg:pt-4">
           {menu.map(({ section, label, icon: Icon }) => (
             <Link
               aria-current={initialSection === section ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors hover:text-primary",
+                "flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded px-3 py-2.5 text-sm font-medium transition-colors hover:bg-primary/5 hover:text-primary lg:gap-3 lg:whitespace-normal",
                 initialSection === section ? "font-semibold text-primary" : "text-foreground",
               )}
               href={section === "organization" ? "/own/account" : `/own/account?section=${section}`}

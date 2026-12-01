@@ -46,10 +46,10 @@ export function FormDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className={cn("w-full gap-0 p-0 sm:max-w-lg", className)}>
         <div className="flex h-full min-h-0 flex-col">
-          <SheetHeader className="shrink-0 border-b border-border px-6 py-5 pr-14">
-            <SheetTitle className="truncate">{title}</SheetTitle>
+          <SheetHeader className="shrink-0 border-b border-border px-4 py-4 pr-14 sm:px-6 sm:py-5 sm:pr-14">
+            <SheetTitle className="break-words">{title}</SheetTitle>
             {description ? (
-              <SheetDescription asChild className="truncate">
+              <SheetDescription asChild className="break-words">
                 <div>{description}</div>
               </SheetDescription>
             ) : null}
@@ -57,7 +57,7 @@ export function FormDrawer({
 
           {tabs?.length ? (
             <div
-              className="flex shrink-0 gap-1 overflow-x-auto px-6 pb-3 pt-4"
+              className="flex shrink-0 gap-1 overflow-x-auto px-4 pb-3 pt-4 sm:px-6"
               role="tablist"
             >
               {tabs.map((tab) => {
@@ -67,7 +67,7 @@ export function FormDrawer({
                   <button
                     aria-selected={isActive}
                     className={cn(
-                      "h-9 rounded px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                      "min-h-11 shrink-0 whitespace-nowrap rounded px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:min-h-9",
                       isActive
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-hover-accent hover:text-hover-accent-foreground",
@@ -86,7 +86,7 @@ export function FormDrawer({
 
           <div
             className={cn(
-              "min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6 py-5",
+              "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6",
               bodyClassName,
             )}
           >
@@ -94,7 +94,7 @@ export function FormDrawer({
           </div>
 
           {footer ? (
-            <SheetFooter className="shrink-0 border-t border-border px-6 py-4">
+            <SheetFooter className="shrink-0 border-t border-border px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
               {footer}
             </SheetFooter>
           ) : null}

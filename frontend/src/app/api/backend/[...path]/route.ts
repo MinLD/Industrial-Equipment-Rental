@@ -35,6 +35,14 @@ const FORWARDED_REQUEST_HEADERS = [
 ];
 const BODYLESS_RESPONSE_STATUSES = new Set([204, 205, 304]);
 const MAX_PROXY_BODY_BYTES = 25 * 1024 * 1024; // 25 MiB
+const DASHBOARD_UPSTREAM_TIMEOUT_MS = 10_000;
+const DASHBOARD_READ_PATHS = new Set([
+  API_ENDPOINTS.backend.analytics.overview(),
+  API_ENDPOINTS.backend.analytics.revenue(),
+  API_ENDPOINTS.backend.analytics.meOverview(),
+  API_ENDPOINTS.backend.analytics.meRevenue(),
+  API_ENDPOINTS.backend.inventory.statistics,
+]);
 
 function buildForwardedHeaders(request: NextRequest, cookieHeader?: string) {
   const headers = new Headers();
@@ -121,6 +129,25 @@ function createProxyResponse(
   );
 }
 
+function waitForSessionRefresh(refresh: Promise<Response>, signal: AbortSignal) {
+  // Other requests may be waiting for the same rotating-token refresh.
+  return new Promise<Response>((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    void refresh.then(
+      (response) => {
+        signal.removeEventListener("abort", abort);
+        resolve(response);
+      },
+      (error: unknown) => {
+        signal.removeEventListener("abort", abort);
+        reject(error);
+      },
+    );
+    if (signal.aborted) abort();
+  });
+}
+
 async function readBoundedRequestBody(
   request: NextRequest,
 ): Promise<{ buffer?: Uint8Array; error?: NextResponse }> {
@@ -184,11 +211,11 @@ async function readBoundedRequestBody(
 
 async function forwardBackendRequest(
   request: NextRequest,
-  context: BackendProxyContext,
+  backendPath: string,
+  signal?: AbortSignal,
 ) {
-  const { path } = await context.params;
-  const backendPath = `/${path.join("/")}`;
   const isPrivateEndpoint =
+    DASHBOARD_READ_PATHS.has(backendPath) ||
     backendPath === API_ENDPOINTS.backend.currentUser.citizenId ||
     /^\/api\/v1\/rental\/items\/[^/]+\/evidence\//.test(backendPath) ||
     backendPath.startsWith("/api/v1/reviews") ||
@@ -222,6 +249,7 @@ async function forwardBackendRequest(
       cache: "no-store",
       headers: buildForwardedHeaders(request, cookieHeader),
       method: request.method,
+      signal,
     });
 
   const backendResponse = await requestBackend();
@@ -231,7 +259,9 @@ async function forwardBackendRequest(
   }
 
   const cookieHeader = request.headers.get("cookie");
-  const refreshResponse = await refreshBackendSession(cookieHeader);
+  signal?.throwIfAborted();
+  const refresh = refreshBackendSession(cookieHeader);
+  const refreshResponse = signal ? await waitForSessionRefresh(refresh, signal) : await refresh;
 
   if (!refreshResponse.ok) {
     // A refresh outage must retain its actual status, not masquerade as an
@@ -256,9 +286,31 @@ async function forwardBackendRequest(
 }
 
 async function proxyBackendRequest(request: NextRequest, context: BackendProxyContext) {
+  const { path } = await context.params;
+  const backendPath = `/${path.join("/")}`;
+  const timeout = request.method === "GET" && DASHBOARD_READ_PATHS.has(backendPath)
+    ? AbortSignal.timeout(DASHBOARD_UPSTREAM_TIMEOUT_MS)
+    : undefined;
+  const signal = timeout ? AbortSignal.any([request.signal, timeout]) : undefined;
+
   try {
-    return await forwardBackendRequest(request, context);
+    return await forwardBackendRequest(request, backendPath, signal);
   } catch (error) {
+    if (signal?.aborted) {
+      if (request.signal.aborted) return new NextResponse(null, { status: 499 });
+      const locale = getLocaleFromCookieHeader(request.headers.get("cookie"));
+      return NextResponse.json(
+        {
+          code: "DASHBOARD_DATA_TIMEOUT",
+          detail: pickLocaleText(
+            "Dữ liệu thống kê phản hồi quá chậm. Vui lòng thử lại.",
+            "The dashboard data took too long to load. Please try again.",
+            locale,
+          ),
+        },
+        { status: 504, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
     if (!(error instanceof TypeError) || !error.cause) throw error;
     const cause = error.cause as { code?: string; errors?: Array<{ code?: string }> };
     console.warn("Backend connection failed", {

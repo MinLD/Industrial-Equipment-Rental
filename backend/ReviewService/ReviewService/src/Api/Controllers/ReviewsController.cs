@@ -311,6 +311,18 @@ public sealed class ReviewsController : ControllerBase
             : this.ToProblem(result.Error);
     }
 
+    [AllowAnonymous]
+    [HttpPost("summaries")]
+    [ProducesResponseType(typeof(IReadOnlyList<ReviewSummaryResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetListingSummaries(
+        [FromBody] ListingReviewSummariesRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _queryService.GetListingSummariesAsync(request.ListingIds, cancellationToken);
+        return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result.Error);
+    }
+
     /// <summary>
     /// Lấy danh sách mục thuê đang chờ người dùng đánh giá (GET /api/v1/reviews/pending).
     /// </summary>

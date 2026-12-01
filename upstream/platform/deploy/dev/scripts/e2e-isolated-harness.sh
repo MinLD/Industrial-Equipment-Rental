@@ -44,6 +44,8 @@ DATA_ENC_KEY_B64=$(head -c 32 /dev/urandom | base64 -w0)
 # 4. Sao chép release.env và render .env cô lập
 cp -p "$DEV_DIR/release.env" "$E2E_DIR/release.env"
 cp -p "$DEV_DIR/kafka-log4j2.yaml" "$E2E_DIR/kafka-log4j2.yaml"
+mkdir -p "$E2E_DIR/kafka"
+cp -p "$DEV_DIR/kafka/Dockerfile" "$E2E_DIR/kafka/Dockerfile"
 [[ ! -f "$DEV_DIR/firebase-service-account.json" ]] || cp -p "$DEV_DIR/firebase-service-account.json" "$E2E_DIR/firebase-service-account.json"
 [[ ! -f "$DEV_DIR/notification-smtp.env" ]] || cp -p "$DEV_DIR/notification-smtp.env" "$E2E_DIR/notification-smtp.env"
 [[ -f "$E2E_DIR/notification-smtp.env" ]] || touch "$E2E_DIR/notification-smtp.env"
@@ -161,6 +163,7 @@ compose_cmd=(docker compose --project-name "$PROJECT" --project-directory "$E2E_
 
 # 7. Khởi động storage và chạy migrations trên stack cô lập
 printf 'Khởi động storage cho stack cô lập...\n'
+"${compose_cmd[@]}" build kafka
 docker volume create --name "${PROJECT}_kafka-data" --label "com.docker.compose.project=$PROJECT" >/dev/null 2>&1 || true
 docker run --rm -v "${PROJECT}_kafka-data:/data" postgres:17.11-alpine3.24 chown -R 1000:1000 /data 2>/dev/null || true
 "${compose_cmd[@]}" up -d --wait --wait-timeout 180 postgres integrity-postgres valkey kafka media-minio meilisearch

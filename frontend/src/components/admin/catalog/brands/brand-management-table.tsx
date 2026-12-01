@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Power, PowerOff } from "lucide-react";
+import { Pencil, Plus, Power, PowerOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { DataTable } from "@/components/data-table";
+import { DataTable, TableAction } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAdminBrandsController } from "@/hooks/use-admin-brands-controller";
@@ -173,21 +173,18 @@ export function BrandManagementTable({
         )}
         renderRowActions={(brand, { refresh }) => (
           <div className="flex justify-end gap-1">
-            <Button
-              aria-label={t("catalog.brands.viewDetailAria")}
+            <TableAction
+              icon={Pencil}
+              label={t("catalog.brands.viewEditAria")}
               disabled={isLoadingDetail}
               onClick={() => {
                 void handleViewBrand(brand, refresh);
               }}
-              size="sm"
-              title={t("catalog.brands.viewDetailAria")}
-              type="button"
-              variant="default"
-            >
-              {t("common.details")}
-            </Button>
-            <Button
-              aria-label={
+            />
+            <TableAction
+              danger={brand.isActive}
+              icon={brand.isActive ? PowerOff : Power}
+              label={
                 brand.isActive
                   ? t("catalog.brands.disableAria")
                   : t("catalog.brands.enableAria")
@@ -199,19 +196,7 @@ export function BrandManagementTable({
                   refresh,
                 })
               }
-              size="sm"
-              title={
-                brand.isActive
-                  ? t("catalog.brands.disableAria")
-                  : t("catalog.brands.enableAria")
-              }
-              type="button"
-              variant="default"
-            >
-              {brand.isActive
-                ? t("catalog.brands.disableButton")
-                : t("catalog.brands.enableButton")}
-            </Button>
+            />
           </div>
         )}
         renderToolbarActions={({ refresh }) => (

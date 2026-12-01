@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { DataTable, type DataTableColumn } from "@/components/data-table";
+import { DataTable, TableAction, type DataTableColumn } from "@/components/data-table";
 import { AvatarWithSkeleton } from "@/components/ui/avatar-with-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -437,18 +437,13 @@ export function ProductAssetsView({
           </>
         )}
         renderRowActions={(asset) => (
-          <Button
-            aria-label={t("products.assetsView.viewAssetAria")}
+          <TableAction
+            icon={Pencil}
+            label={t("products.assetsView.viewAssetAria")}
             onClick={() => {
               handleViewAsset(asset);
             }}
-            size="sm"
-            title={t("products.assetsView.viewAssetTitle")}
-            type="button"
-            variant="default"
-          >
-            {t("common.details")}
-          </Button>
+          />
         )}
         renderToolbarActions={({ refresh }) => {
           tableRefreshRef.current = refresh;

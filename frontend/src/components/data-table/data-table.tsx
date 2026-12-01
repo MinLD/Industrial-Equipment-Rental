@@ -31,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import type {
   DataTableFetchParams,
   DataTableFetchResult,
@@ -377,10 +378,10 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
   }
 
   return (
-    <>
+    <TooltipProvider delayDuration={300}>
       <section
         className={cn(
-          "grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden",
+          "flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain md:grid md:grid-rows-[auto_minmax(0,1fr)_auto] md:overflow-hidden [@media(max-height:600px)]:flex [@media(max-height:600px)]:overflow-y-auto",
           className,
         )}
       >
@@ -396,7 +397,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {showSearch && (onSearchChange || fetchData) ? (
-              <div className="relative w-full min-w-0 sm:w-[360px]">
+              <div className="relative w-full min-w-0 sm:w-[360px] sm:max-w-full">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   className="pl-9"
@@ -461,8 +462,12 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
         </div>
 
         <div
+          aria-label={title}
+          data-slot="data-table-scroll"
+          role="region"
+          tabIndex={0}
           className={cn(
-            "scrollbar-gutter-stable min-h-0 flex-1 overscroll-contain",
+            "scrollbar-gutter-stable min-h-0 min-w-0 flex-1 shrink-0 overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary md:shrink [@media(max-height:600px)]:shrink-0",
             showTableState
               ? "grid grid-rows-[auto_minmax(0,1fr)] overflow-hidden"
               : "overflow-y-scroll overflow-x-auto",
@@ -639,7 +644,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
           ) : null}
         </SheetContent>
       </Sheet>
-    </>
+    </TooltipProvider>
   );
 }
 
@@ -744,16 +749,16 @@ export function DataTablePaginationBar({
   return (
     <div
       className={cn(
-        "z-20 min-w-0 overflow-x-auto border-t border-border bg-background px-4 py-3 shadow-[0_-8px_18px_-18px_rgba(15,23,42,0.55)]",
+        "z-20 min-w-0 shrink-0 border-t border-border bg-background px-3 py-3 shadow-[0_-8px_18px_-18px_rgba(15,23,42,0.55)] sm:px-4",
         className,
       )}
     >
-      <Pagination className="min-w-max">
-        <PaginationContent>
+      <Pagination>
+        <PaginationContent className="w-full justify-between gap-1 sm:w-auto sm:justify-end sm:gap-2">
           <PaginationItem className="gap-2">
             <select
               aria-label={t("rowsPerPage")}
-              className="h-10 rounded border border-border bg-background px-3 text-base font-semibold text-foreground outline-none transition-colors focus:border-primary disabled:cursor-not-allowed disabled:opacity-60 md:text-sm"
+              className="h-11 max-w-20 rounded border border-border bg-background px-2 text-base font-semibold text-foreground outline-none transition-colors focus:border-primary disabled:cursor-not-allowed disabled:opacity-60 md:h-10 md:px-3 md:text-sm"
               disabled={!onPageSizeChange}
               onChange={(event) =>
                 onPageSizeChange?.(Number(event.target.value))
@@ -769,6 +774,7 @@ export function DataTablePaginationBar({
           </PaginationItem>
           <PaginationItem>
             <PaginationPrevious
+              className="size-11 shrink-0 p-0 md:size-10"
               aria-label={t("previous")}
               disabled={safePage <= 1}
               onClick={() => onPageChange?.(safePage - 1)}
@@ -779,12 +785,13 @@ export function DataTablePaginationBar({
             </PaginationPrevious>
           </PaginationItem>
           <PaginationItem>
-            <span className="whitespace-nowrap px-4 text-sm font-semibold text-muted-foreground ">
+            <span className="px-1 text-center text-xs font-semibold text-muted-foreground sm:px-4 sm:text-sm">
               {t("pageOf", { page: safePage, total: safeTotalPages })}
             </span>
           </PaginationItem>
           <PaginationItem>
             <PaginationNext
+              className="size-11 shrink-0 p-0 md:size-10"
               aria-label={t("next")}
               disabled={safePage >= safeTotalPages}
               onClick={() => onPageChange?.(safePage + 1)}

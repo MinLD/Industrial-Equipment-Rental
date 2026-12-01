@@ -40,6 +40,14 @@ public sealed class OperationReceiptRepository : IOperationReceiptRepository
                   (r.ErrorClassification == RentalOperationReceipt.ClassificationTransientExhausted ||
                    r.ErrorClassification == RentalOperationReceipt.ClassificationUncertainExhausted) &&
                   (r.NextRetryAt == null || r.NextRetryAt <= utcNow))))
+            // Failed invoices can be reconciled before the executor checks their prerequisite.
+            .Where(r => r.Status == RentalOperationReceipt.StatusFailed ||
+                string.IsNullOrWhiteSpace(r.PrerequisiteOperationId) ||
+                _dbContext.RentalOperationReceipts.Any(prerequisite =>
+                    prerequisite.RentalOrderId == r.RentalOrderId &&
+                    prerequisite.OperationId == r.PrerequisiteOperationId &&
+                    prerequisite.Status == RentalOperationReceipt.StatusSucceeded &&
+                    prerequisite.IsSuccess))
             .OrderBy(r => r.CreatedAt)
             .ThenBy(r => r.Id)
             .Take(batchSize)

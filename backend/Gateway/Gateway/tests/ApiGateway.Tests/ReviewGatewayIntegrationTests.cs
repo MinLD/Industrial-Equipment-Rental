@@ -27,10 +27,27 @@ public sealed class ReviewGatewayIntegrationTests
         Assert.Equal(path, upstream.LastRequest?.Path);
     }
 
+    [Fact]
+    public async Task PublicBatchSummaryForwardsAnonymousPostAndBody()
+    {
+        using RSA key = RSA.Create(2048);
+        await using LoopbackTestService upstream = new(CreateJwks(key, "key-1"));
+        using var factory = CreateFactory(upstream.BaseAddress);
+        using HttpClient client = factory.CreateClient();
+        const string path = "/api/v1/reviews/summaries";
+        const string body = """{"listingIds":["11111111-1111-1111-1111-111111111111"]}""";
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using var response = await client.PostAsync(path, content);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(path, upstream.LastRequest?.Path);
+        Assert.Equal(body, upstream.LastRequest?.Body);
+    }
+
     [Theory]
     [InlineData("POST", "/api/v1/reviews")]
     [InlineData("PUT", "/api/v1/reviews/11111111-1111-1111-1111-111111111111")]
     [InlineData("POST", "/api/v1/reviews/summary")]
+    [InlineData("GET", "/api/v1/reviews/summaries")]
     [InlineData("GET", "/api/v1/reviews/my/received")]
     [InlineData("GET", "/api/v1/reviews/my/reputation")]
     [InlineData("GET", "/api/v1/reviews/admin/reports")]

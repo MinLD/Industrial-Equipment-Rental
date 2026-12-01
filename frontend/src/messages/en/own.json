@@ -594,7 +594,7 @@
       "allBrands": "All brands",
       "brandLabel": "brands",
       "viewDetailTitle": "View product details",
-      "viewDetailAria": "View details for {name}",
+      "viewEditAria": "View and edit product {name}",
       "addProduct": "Add product",
       "toast": {
         "created": "Product created.",

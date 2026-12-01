@@ -153,7 +153,7 @@ function CartRow({
     }, 350);
   };
   return (
-    <article className="grid gap-4 border-b border-border py-5 md:grid-cols-[minmax(0,1fr)_100px_185px_235px] md:items-center">
+    <article className="grid min-w-0 gap-4 border-b border-border py-5 lg:grid-cols-[minmax(0,1fr)_120px_185px_180px] lg:items-center">
       <div className="flex min-w-0 items-start gap-3">
         <input
           aria-label={t("selectAria", { name: item.name })}
@@ -238,14 +238,14 @@ function CartRow({
           ) : null}
         </div>
       </div>
-      <div className="flex items-center gap-2 md:block">
-        <span className="text-xs text-muted-foreground md:hidden">
+      <div className="flex items-center gap-2 lg:block">
+        <span className="text-xs text-muted-foreground lg:hidden">
           {t("quantityMobileLabel")}
         </span>
         <div className="inline-flex items-center overflow-hidden rounded border border-border">
           <button
             aria-label={t("decreaseQuantityAria", { name: item.name })}
-            className="grid size-8 place-items-center p-0 transition-colors hover:bg-muted disabled:opacity-40"
+            className="grid size-11 place-items-center md:size-8 p-0 transition-colors hover:bg-muted disabled:opacity-40"
             disabled={busy || isReadOnly || item.quantity <= 1}
             onClick={() => {
               const next = Math.max(1, item.quantity - 1);
@@ -258,7 +258,7 @@ function CartRow({
           </button>
           <input
             aria-label={t("quantityInputAria", { name: item.name })}
-            className="h-8 w-12 border-x border-border bg-background p-0 text-center text-xs font-semibold tabular-nums outline-hidden focus:ring-1 focus:ring-primary disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
+            className="h-11 w-12 border-x md:h-8 border-border bg-background p-0 text-center text-xs font-semibold tabular-nums outline-hidden focus:ring-1 focus:ring-primary disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
             disabled={busy || isReadOnly}
             inputMode="numeric"
             min={1}
@@ -270,7 +270,7 @@ function CartRow({
           />
           <button
             aria-label={t("increaseQuantityAria", { name: item.name })}
-            className="grid size-8 place-items-center p-0 transition-colors hover:bg-muted disabled:opacity-40"
+            className="grid size-11 place-items-center md:size-8 p-0 transition-colors hover:bg-muted disabled:opacity-40"
             disabled={busy || isReadOnly}
             onClick={() => {
               const next = item.quantity + 1;
@@ -283,13 +283,13 @@ function CartRow({
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 md:col-span-1 md:grid-cols-1">
-        <label className="text-xs text-muted-foreground">
+      <div className="grid min-w-0 grid-cols-1 gap-2 min-[360px]:grid-cols-2 lg:col-span-1 lg:grid-cols-1">
+        <label className="min-w-0 text-xs text-muted-foreground">
           {t("fromDate")}
           <input
             aria-label={t("startDateAria", { name: item.name })}
             className={cn(
-              "mt-1 h-9 w-full rounded border bg-background px-2 text-xs text-foreground disabled:opacity-50",
+              "mt-1 h-11 w-full min-w-0 rounded border bg-background px-2 text-base md:h-9 md:text-sm text-foreground disabled:opacity-50",
               isDateError
                 ? "border-error text-error focus:border-error focus:ring-1 focus:ring-error"
                 : "border-border",
@@ -301,12 +301,12 @@ function CartRow({
             value={start}
           />
         </label>
-        <label className="text-xs text-muted-foreground">
+        <label className="min-w-0 text-xs text-muted-foreground">
           {t("toDate")}
           <input
             aria-label={t("endDateAria", { name: item.name })}
             className={cn(
-              "mt-1 h-9 w-full rounded border bg-background px-2 text-xs text-foreground disabled:opacity-50",
+              "mt-1 h-11 w-full min-w-0 rounded border bg-background px-2 text-base md:h-9 md:text-sm text-foreground disabled:opacity-50",
               isDateError
                 ? "border-error text-error focus:border-error focus:ring-1 focus:ring-error"
                 : "border-border",
@@ -320,28 +320,28 @@ function CartRow({
         </label>
         {dateError ? (
           <p
-            className="col-span-2 text-xs font-medium text-error md:col-span-1"
+            className="min-[360px]:col-span-2 text-xs font-medium text-error lg:col-span-1"
             role="status"
           >
             {dateError}
           </p>
         ) : isDatePassed ? (
           <p
-            className="col-span-2 text-xs font-medium text-error md:col-span-1"
+            className="min-[360px]:col-span-2 text-xs font-medium text-error lg:col-span-1"
             role="status"
           >
             {t("inlineDatePassed")}
           </p>
         ) : isLeadTimeViolation ? (
           <p
-            className="col-span-2 text-xs font-medium text-error md:col-span-1"
+            className="min-[360px]:col-span-2 text-xs font-medium text-error lg:col-span-1"
             role="status"
           >
             {t("inlineLeadTime")}
           </p>
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-col items-end justify-between gap-2 md:items-end md:justify-center">
+      <div className="flex min-w-0 flex-col items-end justify-between gap-2 lg:items-end lg:justify-center">
         <p className="whitespace-nowrap font-bold text-primary">
           {formatRate(item.estimatedRentalAmount, item.currency, intlLocale)}
         </p>
@@ -589,8 +589,8 @@ export function CartPage() {
                   >
                     {/* Supplier Group Header */}
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-3">
-                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5">
-                        <div className="flex items-center gap-2.5">
+                      <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5">
+                        <div className="flex min-w-0 items-start gap-2.5">
                           <input
                             aria-label={t("selectGroupAria", {
                               supplier: group.supplierName,
@@ -601,11 +601,11 @@ export function CartPage() {
                             onChange={() => toggleGroupSelection(group)}
                             type="checkbox"
                           />
-                          <Store className="size-4 text-primary" />
-                          <span className="font-semibold text-sm text-foreground">
+                          <Store className="size-4 shrink-0 text-primary" />
+                          <span className="min-w-0 flex-1 break-words text-sm font-semibold text-foreground">
                             {group.supplierName}
                           </span>
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                             {t("groupItemsCount", {
                               count: group.items.length,
                             })}
@@ -631,7 +631,7 @@ export function CartPage() {
                     </div>
 
                     {/* Table Columns Title (Desktop) */}
-                    <div className="hidden border-b border-border bg-muted/20 px-4 py-2 text-xs font-medium text-muted-foreground md:grid md:grid-cols-[minmax(0,1fr)_100px_185px_235px] md:gap-4">
+                    <div className="hidden border-b border-border bg-muted/20 px-4 py-2 text-xs font-medium text-muted-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_120px_185px_180px] lg:gap-4">
                       <span>{t("columns.equipment")}</span>
                       <span>{t("columns.quantity")}</span>
                       <span>{t("columns.rentalPeriod")}</span>
@@ -661,13 +661,13 @@ export function CartPage() {
                     </div>
 
                     {/* Group Footer */}
-                    <div className="flex flex-col items-end gap-3 border-t border-border bg-muted/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 flex-col items-stretch gap-3 border-t border-border bg-muted/10 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="text-xs text-muted-foreground">
                         {hasUnpricedInGroup && <p>{t("unpricedNotice")}</p>}
                         <p>{t("approvalNotice")}</p>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-4">
+                      <div className="flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                         <div className="text-right">
                           <span className="text-xs text-muted-foreground">
                             {t("groupSubtotal")}

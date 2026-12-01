@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "node --test --experimental-strip-types tests/*.test.mjs",
     "prepare:e2e": "node scripts/prepare-e2e-standalone.mjs",
-    "test:e2e": "next build && node scripts/prepare-e2e-standalone.mjs && playwright test"
+    "test:e2e": "next build && node scripts/prepare-e2e-standalone.mjs && playwright test",
+    "test:e2e:responsive": "next build && node scripts/prepare-e2e-standalone.mjs && playwright test --config playwright.responsive.config.ts && playwright test --config playwright.site-responsive.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

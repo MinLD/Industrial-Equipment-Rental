@@ -26,7 +26,7 @@ export type AdminManualRefundFinancialPage = {
 };
 
 export type AdminManualRefundFilters = {
-  status?: string;
+  status?: "ALL" | "PendingManualRefund" | "Completed";
 };
 
 export type CompleteManualRefundPayload = {

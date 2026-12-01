@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductCardRatings } from "@/components/reviews/product-card-rating";
 import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -171,20 +172,22 @@ export function ProductList({
           ))}
         </ul>
       ) : (
-        <ul
-          aria-label={t("equipmentListAria")}
-          className={PRODUCT_FEED_GRID_CLASS_NAME}
-        >
-          {items.map((product, index) => (
-            <li key={product.id}>
-              <ProductCard
-                product={product}
-                prioritizeImage={index === 0}
-                imageSizes={PRODUCT_FEED_IMAGE_SIZES}
-              />
-            </li>
-          ))}
-        </ul>
+        <ProductCardRatings products={items}>
+          <ul
+            aria-label={t("equipmentListAria")}
+            className={PRODUCT_FEED_GRID_CLASS_NAME}
+          >
+            {items.map((product, index) => (
+              <li key={product.id}>
+                <ProductCard
+                  product={product}
+                  prioritizeImage={index === 0}
+                  imageSizes={PRODUCT_FEED_IMAGE_SIZES}
+                />
+              </li>
+            ))}
+          </ul>
+        </ProductCardRatings>
       )}
 
       {page < totalPages && (

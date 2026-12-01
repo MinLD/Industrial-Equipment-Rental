@@ -218,7 +218,7 @@ Renter/Supplier xem lịch sử qua `returnRequests` trong detail. GET phản á
 
 ### 6.1. Xem ảnh bằng chứng riêng tư (bàn giao, trả máy, khấu trừ, tranh chấp)
 
-Ảnh bằng chứng là ảnh riêng tư: FE không gọi MediaService trực tiếp được. Mọi ảnh bằng chứng của một mục thuê đều xem qua một endpoint duy nhất, trả URL đọc ngắn hạn (signed read URL):
+Ảnh bằng chứng là ảnh riêng tư: FE không gọi MediaService trực tiếp được. Rental cấp URL đọc ngắn hạn (signed read URL) cho ảnh bằng chứng của mục thuê.
 
 `GET /api/v1/rental/items/{itemId}/evidence/{mediaId}/access`
 
@@ -234,6 +234,11 @@ Renter/Supplier xem lịch sử qua `returnRequests` trong detail. GET phản á
   "expiresAtUtc": "2026-10-28T08:20:00Z"
 }
 ```
+
+Với gallery, dùng `POST /api/v1/rental/items/{itemId}/evidence/access` và body `{ "mediaIds": [...] }`.
+Gửi 1–20 UUID mỗi lô. Kết quả `200 OK` là mảng theo thứ tự xuất hiện đầu tiên của từng ID.
+Mỗi phần tử chứa `mediaId` và `url`, `expiresAtUtc` nếu thành công, hoặc `status` và `code` nếu ảnh đó lỗi.
+Mục thuê không tồn tại hoặc người xem không liên quan nhận `404 Media.EvidenceNotFound` cho cả lô.
 
 ## 7. Task 3 — A kiểm tra và ghi nhận thực nhận
 

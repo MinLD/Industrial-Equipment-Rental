@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Route } from "@playwright/test";
 
 const itemId = "10000000-0000-4000-8000-000000000001";
 const unitId = (n: number) => `20000000-0000-4000-8000-00000000000${n}`;
@@ -6,12 +6,20 @@ const beforeId = (n: number) => `30000000-0000-4000-8000-00000000000${n}`;
 const afterId = (n: number) => `40000000-0000-4000-8000-00000000000${n}`;
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1sAAAAASUVORK5CYII=", "base64");
 
+const batchRoute = "**/api/backend/api/v1/rental/items/*/evidence/access";
+
+function requestedMedia(route: Route): string[] {
+  expect(route.request().method()).toBe("POST");
+  return route.request().postDataJSON().mediaIds;
+}
+
+function signedAccess(mediaId: string, filename = mediaId) {
+  return { mediaId, url: `https://evidence.test/${filename}.png`, expiresAtUtc: new Date(Date.now() + 60_000).toISOString() };
+}
+
 async function setup(page: Page) {
   await page.route("https://evidence.test/**", (route) => route.fulfill({ contentType: "image/png", body: png }));
-  await page.route("**/api/backend/api/v1/rental/items/*/evidence/*/access", (route) => {
-    const mediaId = route.request().url().split("/").at(-2);
-    return route.fulfill({ json: { mediaId, url: `https://evidence.test/${mediaId}.png`, expiresAtUtc: new Date(Date.now() + 60_000).toISOString() } });
-  });
+  await page.route(batchRoute, (route) => route.fulfill({ json: requestedMedia(route).map((id) => signedAccess(id)) }));
   await page.goto("/test-handover?view=evidence");
 }
 
@@ -100,19 +108,53 @@ test("supplier comparison shows handover and renter return photos for the same m
 test("unavailable private photos show a retry and never fall back to public content URLs", async ({ page }) => {
   await setup(page);
   const publicRequests: string[] = [];
+  let accessRequests = 0;
   page.on("request", (request) => { if (/\/media\/.*\/content/.test(request.url())) publicRequests.push(request.url()); });
-  await page.route("**/api/backend/api/v1/rental/items/*/evidence/*/access", (route) => route.fulfill({ status: 404, json: { detail: "Not found" } }));
+  await page.route(batchRoute, (route) => {
+    accessRequests++;
+    return route.fulfill({ status: 404, json: { detail: "Not found" } });
+  });
   await page.getByRole("button", { name: "Mở nhận máy" }).click();
   await expect(page.getByRole("button", { name: "Thử lại", exact: true })).toHaveCount(2);
+  expect(accessRequests).toBe(2);
   expect(publicRequests).toEqual([]);
+});
+
+test("supplier return photo recovers automatically from a transient access failure after each reload", async ({ page }) => {
+  await setup(page);
+  let accessRequests = 0;
+  await page.route(batchRoute, async (route) => {
+    if (!requestedMedia(route).includes(afterId(1))) return route.fallback();
+    if (++accessRequests % 2 === 1) {
+      await route.fulfill({ status: 503, json: { detail: "Storage temporarily unavailable" } });
+    } else {
+      await route.fallback();
+    }
+  });
+  await page.route(`**/supplier/sub-orders/*/items/${itemId}/units/${unitId(1)}`, (route) => route.fulfill({ json: {
+    rentalItemId: itemId, equipmentListingId: itemId, name: "Máy 1",
+    unit: { assignmentId: unitId(1), assetId: unitId(1), status: "HANDED_OVER", returnCondition: null, handoverMediaIds: [] },
+    renterReturnEvidence: [{ returnRequestId: itemId, actualReturnAt: "2026-11-25T00:00:00Z", submittedAt: "2026-11-25T00:00:00Z", note: null, mediaIds: [afterId(1)], status: "PENDING_SUPPLIER_CONFIRMATION" }],
+  } }));
+
+  for (const expectedRequests of [2, 4]) {
+    await page.getByText(/So sánh ảnh trước–sau/).click();
+    const image = page.getByAltText("Ảnh người thuê gửi trả 1", { exact: true });
+    await expect(image).toHaveJSProperty("naturalWidth", 1);
+    await expect(page.getByRole("button", { name: "Thử lại", exact: true })).toHaveCount(0);
+    expect(accessRequests).toBe(expectedRequests);
+    if (expectedRequests === 2) await page.reload();
+  }
 });
 
 test("expired image URLs are renewed once and the lightbox reuses the loaded image immediately", async ({ page }) => {
   await setup(page);
   let accessRequests = 0;
-  await page.route(`**/api/backend/api/v1/rental/items/${itemId}/evidence/${beforeId(1)}/access`, (route) => {
+  await page.route(batchRoute, (route) => {
+    const ids = requestedMedia(route);
+    if (!ids.includes(beforeId(1))) return route.fallback();
     accessRequests++;
-    return route.fulfill({ json: { mediaId: beforeId(1), url: `https://evidence.test/attempt-${accessRequests}.png`, expiresAtUtc: new Date(Date.now() + 60_000).toISOString() } });
+    return route.fulfill({ json: ids.map((id) => signedAccess(id, id === beforeId(1) ? `attempt-${accessRequests}` : id)) });
   });
   await page.route("https://evidence.test/attempt-1.png", (route) => route.fulfill({ status: 403 }));
   await page.getByRole("button", { name: "Mở nhận máy" }).click();
@@ -203,10 +245,9 @@ test("an uncached lightbox shows an image-sized skeleton until the photo is avai
   await setup(page);
   let releaseAccess!: () => void;
   const accessGate = new Promise<void>((resolve) => { releaseAccess = resolve; });
-  await page.route("**/api/backend/api/v1/rental/items/*/evidence/*/access", async (route) => {
+  await page.route(batchRoute, async (route) => {
     await accessGate;
-    const mediaId = route.request().url().split("/").at(-2);
-    await route.fulfill({ json: { mediaId, url: `https://evidence.test/${mediaId}.png`, expiresAtUtc: new Date(Date.now() + 60_000).toISOString() } });
+    await route.fulfill({ json: requestedMedia(route).map((id) => signedAccess(id)) });
   });
   await page.getByRole("button", { name: "Mở trả máy" }).click();
   await page.getByRole("button", { name: "Phóng to ảnh nhà cung cấp bàn giao 1" }).first().click();

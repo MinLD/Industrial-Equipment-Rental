@@ -16,6 +16,9 @@ type SearchableSelectFieldProps = {
   error?: string;
   id?: string;
   label: string;
+  hideLabel?: boolean;
+  /** Gives a portaled list its own scroll lock when opened inside a modal. */
+  modal?: boolean;
   onBlur?: () => void;
   onChange: (value: string) => void;
   options: readonly SelectOption[];
@@ -42,6 +45,8 @@ export const SearchableSelectField = forwardRef<
       error,
       id,
       label,
+      hideLabel = false,
+      modal = false,
       onBlur,
       onChange,
       options,
@@ -78,12 +83,20 @@ export const SearchableSelectField = forwardRef<
     );
 
     useEffect(() => {
-      if (open) {
-        document.getElementById(`${listId}-${activeIndex}`)?.scrollIntoView({
-          block: "nearest",
-        });
+      const list = listRef.current;
+      if (!open || !list) return;
+
+      const option = list.children[activeIndex];
+      if (!(option instanceof HTMLElement) || option.getAttribute("role") !== "option") return;
+
+      const optionTop = option.offsetTop;
+      const optionBottom = optionTop + option.offsetHeight;
+      if (optionTop < list.scrollTop) {
+        list.scrollTop = optionTop;
+      } else if (optionBottom > list.scrollTop + list.clientHeight) {
+        list.scrollTop = optionBottom - list.clientHeight;
       }
-    }, [activeIndex, listId, open]);
+    }, [activeIndex, open, query]);
 
     function handleOpenChange(nextOpen: boolean) {
       setOpen(nextOpen);
@@ -125,13 +138,13 @@ export const SearchableSelectField = forwardRef<
     return (
       <div className="min-w-0 space-y-1.5">
         <label
-          className="block text-xs font-semibold uppercase text-foreground"
+          className={hideLabel ? "sr-only" : "block text-xs font-semibold uppercase text-foreground"}
           htmlFor={fieldId}
         >
           {label}
           {required ? <span className="ml-1 text-error">*</span> : null}
         </label>
-        <Popover.Root onOpenChange={handleOpenChange} open={open}>
+        <Popover.Root modal={modal} onOpenChange={handleOpenChange} open={open}>
           <Popover.Trigger asChild>
             <button
               aria-controls={open ? listId : undefined}
@@ -173,7 +186,7 @@ export const SearchableSelectField = forwardRef<
               aria-label={tForms("selectAriaLabel", {
                 label: label.toLocaleLowerCase(intlLocale),
               })}
-              className="z-50 w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg"
+              className="z-50 flex max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] flex-col rounded-lg border border-border bg-background shadow-lg"
               onOpenAutoFocus={(event) => {
                 event.preventDefault();
                 if (searchable) {
@@ -185,7 +198,7 @@ export const SearchableSelectField = forwardRef<
               sideOffset={5}
             >
               {searchable ? (
-                <div className="relative border-b border-border p-2">
+                <div className="relative shrink-0 border-b border-border p-2">
                   <Search
                     aria-hidden="true"
                     className="absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -219,7 +232,7 @@ export const SearchableSelectField = forwardRef<
                   filtered[activeIndex] ? `${listId}-${activeIndex}` : undefined
                 }
                 aria-label={label}
-                className="max-h-[min(16rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain p-1 outline-none"
+                className="relative max-h-64 min-h-0 overflow-y-auto overscroll-contain p-1 outline-none"
                 id={listId}
                 onKeyDown={!searchable ? handleOptionKeyDown : undefined}
                 ref={listRef}
@@ -236,7 +249,6 @@ export const SearchableSelectField = forwardRef<
                     id={`${listId}-${index}`}
                     key={option.value}
                     onClick={() => selectOption(option)}
-                    onPointerMove={() => setActiveIndex(index)}
                     role="option"
                     tabIndex={-1}
                     type="button"

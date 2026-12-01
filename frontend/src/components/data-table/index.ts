@@ -3,6 +3,7 @@ export {
   DataTablePaginationBar,
 } from "@/components/data-table/data-table";
 export { DataTableState } from "@/components/data-table/data-table-state";
+export { TableAction } from "@/components/data-table/table-action";
 export {
   DataTableBodySkeletonRows,
   DataTableRowsSkeleton,

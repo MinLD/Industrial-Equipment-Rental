@@ -215,21 +215,23 @@ function SpecSchemaOptions({
       </div>
       {fields.map((option, optionIndex) => (
         <div
-          className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2"
+          className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2"
           key={option.id}
         >
-          <TextField
-            error={error?.[optionIndex]?.value?.message}
-            id={`spec-option-${index}-${optionIndex}-value`}
-            label={t("catalog.specSchema.optionValueLabel")}
-            {...register(`fields.${index}.options.${optionIndex}.value`)}
-          />
-          <TextField
-            error={error?.[optionIndex]?.label?.message}
-            id={`spec-option-${index}-${optionIndex}-label`}
-            label={t("catalog.specSchema.optionDisplayLabel")}
-            {...register(`fields.${index}.options.${optionIndex}.label`)}
-          />
+          <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+            <TextField
+              error={error?.[optionIndex]?.value?.message}
+              id={`spec-option-${index}-${optionIndex}-value`}
+              label={t("catalog.specSchema.optionValueLabel")}
+              {...register(`fields.${index}.options.${optionIndex}.value`)}
+            />
+            <TextField
+              error={error?.[optionIndex]?.label?.message}
+              id={`spec-option-${index}-${optionIndex}-label`}
+              label={t("catalog.specSchema.optionDisplayLabel")}
+              {...register(`fields.${index}.options.${optionIndex}.label`)}
+            />
+          </div>
           {!readOnly ? (
             <Button
               aria-label={t("catalog.specSchema.removeOptionAria", {

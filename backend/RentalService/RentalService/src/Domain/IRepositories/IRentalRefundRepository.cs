@@ -1,11 +1,12 @@
 using Dprental.RentalService.Common.Enums;
+using Dprental.RentalService.Domain.Entities;
 
 namespace Dprental.RentalService.Domain.IRepositories;
 
 /// <summary>
 /// Các khoản Rental đã yêu cầu hoàn cho người thuê và xác nhận chuyển khoản của Admin.
 /// Một khoản là một yêu cầu gắn với một dòng thiết bị: <c>RequestRefund</c> (hoàn toàn bộ tiền thuê và cọc)
-/// hoặc <c>SettleRental</c> (hoàn phần cọc còn lại sau khấu trừ; bỏ qua khi phần đó bằng 0). Không theo dõi thay đổi.
+/// hoặc <c>SettleRental</c> (hoàn phần cọc còn lại sau khấu trừ; bỏ qua khi phần đó bằng 0).
 /// </summary>
 public interface IRentalRefundRepository
 {
@@ -22,6 +23,9 @@ public interface IRentalRefundRepository
 
     Task<IReadOnlyList<Guid>> GetReconciliationItemIdsAsync(Guid? after, int take,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Nạp đơn có tracking cùng dòng thuê, yêu cầu hoàn và xác nhận của riêng dòng đó.</summary>
+    Task<RentalOrder?> GetOrderForRefundAsync(Guid orderId, Guid itemId, CancellationToken cancellationToken = default);
 
     /// <summary>Mã giao dịch ngân hàng đã được dùng cho một xác nhận chuyển khoản nào chưa.</summary>
     Task<bool> IsBankTransactionRefUsedAsync(string bankTransactionRef, CancellationToken cancellationToken = default);

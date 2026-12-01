@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Eye } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { DataTable } from "@/components/data-table";
-import { Button } from "@/components/ui/button";
+import { DataTable, TableAction } from "@/components/data-table";
 import { OrderSortSelect } from "@/components/orders/order-sort-select";
 import { DEFAULT_RENTAL_SORT } from "@/lib/validations/rental-sort";
 import {
@@ -142,17 +142,13 @@ export function AdminOrdersTable() {
           </>
         )}
         renderRowActions={(order) => (
-          <Button
-            aria-label={t("orders.viewDetailAria", {
+          <TableAction
+            icon={Eye}
+            label={t("orders.viewDetailAria", {
               code: order.orderCode || order.orderId,
             })}
             onClick={() => void handleOpenDetail(order)}
-            size="sm"
-            type="button"
-            variant="default"
-          >
-            {t("common.details")}
-          </Button>
+          />
         )}
         renderToolbarActions={({ refresh }) => {
           tableRefreshRef.current = refresh;

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductCardRatings } from "@/components/reviews/product-card-rating";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/empty-state";
@@ -93,19 +94,21 @@ export function HomeProductsFeed({
 
   return (
     <>
-      <ul
-        aria-label={isRecommended ? t("recommendedListAriaLabel") : t("newestListAriaLabel")}
-        className={PRODUCT_FEED_GRID_CLASS_NAME}
-      >
-        {products.map((product) => (
-          <li key={product.id}>
-            <ProductCard
-              product={product}
-              imageSizes={PRODUCT_FEED_IMAGE_SIZES}
-            />
-          </li>
-        ))}
-      </ul>
+      <ProductCardRatings products={products}>
+        <ul
+          aria-label={isRecommended ? t("recommendedListAriaLabel") : t("newestListAriaLabel")}
+          className={PRODUCT_FEED_GRID_CLASS_NAME}
+        >
+          {products.map((product) => (
+            <li key={product.id}>
+              <ProductCard
+                product={product}
+                imageSizes={PRODUCT_FEED_IMAGE_SIZES}
+              />
+            </li>
+          ))}
+        </ul>
+      </ProductCardRatings>
       <div
         className={query.isFetchingNextPage
           ? "pt-3 sm:pt-4"

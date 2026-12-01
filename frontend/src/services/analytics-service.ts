@@ -16,16 +16,25 @@ import type {
   SupplierAnalyticsRevenueResponse,
 } from "@/types/analytics";
 
+function getDashboardData<T>(endpoint: string, signal?: AbortSignal) {
+  const timeout = AbortSignal.timeout(12_000);
+  return authApiClientJson<T>(endpoint, {
+    cache: "no-store",
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
+}
+
 /**
  * Lấy 4 thẻ tổng quan Admin toàn sàn
  * Path: GET /api/v1/analytics/overview
  */
 export function getAdminAnalyticsOverview(
   params?: AnalyticsDateRangeParams,
+  signal?: AbortSignal,
 ): Promise<AdminAnalyticsOverviewResponse> {
-  return authApiClientJson<AdminAnalyticsOverviewResponse>(
+  return getDashboardData<AdminAnalyticsOverviewResponse>(
     API_ENDPOINTS.backend.analytics.overview(params),
-    { cache: "no-store" },
+    signal,
   );
 }
 
@@ -35,10 +44,11 @@ export function getAdminAnalyticsOverview(
  */
 export function getAdminAnalyticsRevenue(
   params?: AnalyticsRevenueParams,
+  signal?: AbortSignal,
 ): Promise<AdminAnalyticsRevenueResponse> {
-  return authApiClientJson<AdminAnalyticsRevenueResponse>(
+  return getDashboardData<AdminAnalyticsRevenueResponse>(
     API_ENDPOINTS.backend.analytics.revenue(params),
-    { cache: "no-store" },
+    signal,
   );
 }
 
@@ -87,10 +97,11 @@ export function getAdminAnalyticsSuppliers(
  */
 export function getSupplierAnalyticsOverview(
   params?: AnalyticsDateRangeParams,
+  signal?: AbortSignal,
 ): Promise<SupplierAnalyticsOverviewResponse> {
-  return authApiClientJson<SupplierAnalyticsOverviewResponse>(
+  return getDashboardData<SupplierAnalyticsOverviewResponse>(
     API_ENDPOINTS.backend.analytics.meOverview(params),
-    { cache: "no-store" },
+    signal,
   );
 }
 
@@ -100,10 +111,11 @@ export function getSupplierAnalyticsOverview(
  */
 export function getSupplierAnalyticsRevenue(
   params?: AnalyticsRevenueParams,
+  signal?: AbortSignal,
 ): Promise<SupplierAnalyticsRevenueResponse> {
-  return authApiClientJson<SupplierAnalyticsRevenueResponse>(
+  return getDashboardData<SupplierAnalyticsRevenueResponse>(
     API_ENDPOINTS.backend.analytics.meRevenue(params),
-    { cache: "no-store" },
+    signal,
   );
 }
 
@@ -111,10 +123,10 @@ export function getSupplierAnalyticsRevenue(
  * Lấy thống kê số lượng listing của Nhà cung cấp từ InventoryService
  * Path: GET /api/v1/inventory/equipment-listings/statistics
  */
-export function getSupplierListingStatistics(): Promise<InventoryListingStatisticsResponse> {
-  return authApiClientJson<InventoryListingStatisticsResponse>(
+export function getSupplierListingStatistics(signal?: AbortSignal): Promise<InventoryListingStatisticsResponse> {
+  return getDashboardData<InventoryListingStatisticsResponse>(
     API_ENDPOINTS.backend.inventory.statistics,
-    { cache: "no-store" },
+    signal,
   );
 }
 

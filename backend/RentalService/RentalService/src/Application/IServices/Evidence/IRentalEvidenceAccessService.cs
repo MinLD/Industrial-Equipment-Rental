@@ -14,4 +14,10 @@ public interface IRentalEvidenceAccessService
         Guid mediaId,
         IRentalCallerContext caller,
         CancellationToken cancellationToken = default);
+
+    Task<Result<IReadOnlyList<(Guid MediaId, Result<MediaAccessDto> Access)>>> CreateBatchReadAccessAsync(
+        Guid itemId,
+        IReadOnlyList<Guid>? mediaIds,
+        IRentalCallerContext caller,
+        CancellationToken cancellationToken = default);
 }

@@ -9,7 +9,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -30,6 +30,7 @@ type UserMenuProps = Readonly<{
 }>;
 
 export function UserMenu({ user }: UserMenuProps) {
+  const locale = useLocale();
   const tUser = useTranslations("navigation.userMenu");
   const tAuth = useTranslations("navigation.auth");
   const router = useRouter();
@@ -43,8 +44,8 @@ export function UserMenu({ user }: UserMenuProps) {
   const optimisticAvatarUrl =
     optimisticAvatar?.userId === user.id ? optimisticAvatar.url : "";
   const avatarUrl = optimisticAvatarUrl || user.avatarUrl;
-  const displayName = getAuthUserDisplayName(user);
-  const roleLabel = getAuthUserRoleLabel(user);
+  const displayName = getAuthUserDisplayName(user, locale);
+  const roleLabel = getAuthUserRoleLabel(user, locale);
   const isOwner = Boolean(
     user.roles?.some((role) => {
       const r = role.toLowerCase();

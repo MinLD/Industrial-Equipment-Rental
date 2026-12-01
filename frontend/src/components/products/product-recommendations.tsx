@@ -1,3 +1,4 @@
+import { ProductCardRatings } from "@/components/reviews/product-card-rating";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -64,12 +65,14 @@ async function RecommendedProducts() {
   }
 
   return (
-    <ul aria-label={t("listAria")} className={PRODUCT_FEED_GRID_CLASS_NAME}>
-      {result.data.items.map((product) => (
-        <li key={product.id}>
-          <ProductCard product={product} imageSizes={PRODUCT_FEED_IMAGE_SIZES} />
-        </li>
-      ))}
-    </ul>
+    <ProductCardRatings products={result.data.items}>
+      <ul aria-label={t("listAria")} className={PRODUCT_FEED_GRID_CLASS_NAME}>
+        {result.data.items.map((product) => (
+          <li key={product.id}>
+            <ProductCard product={product} imageSizes={PRODUCT_FEED_IMAGE_SIZES} />
+          </li>
+        ))}
+      </ul>
+    </ProductCardRatings>
   );
 }

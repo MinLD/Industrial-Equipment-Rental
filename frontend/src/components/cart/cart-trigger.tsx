@@ -36,7 +36,7 @@ export function CartTrigger() {
     <div className="group relative">
       <Link
         aria-label={t("ariaLabel", { count: items.length })}
-        className="relative inline-flex size-9 items-center justify-center rounded border border-border text-foreground transition-colors hover:border-primary hover:text-primary"
+        className="relative inline-flex size-11 items-center justify-center rounded border border-border text-foreground transition-colors hover:border-primary hover:text-primary md:size-9"
         href="/cart"
       >
         <ShoppingCart size={20} aria-hidden="true" />

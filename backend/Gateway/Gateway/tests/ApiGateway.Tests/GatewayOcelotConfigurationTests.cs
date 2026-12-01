@@ -64,6 +64,7 @@ public sealed class GatewayOcelotConfigurationTests
         "review-public-listings",
         "review-public-suppliers",
         "review-public-summary",
+        "review-public-summaries",
         "review-reviews",
         "review-service-openapi",
     ];

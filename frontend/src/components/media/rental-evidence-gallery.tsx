@@ -7,53 +7,44 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getIntlLocale } from "@/i18n/locales";
-import { getRentalEvidenceAccess } from "@/services/rental-evidence-service";
+import { loadRentalEvidenceAccess, type RentalEvidenceResult } from "@/services/rental-evidence-service";
 import { cn } from "@/utils/cn";
 
-type EvidenceAccess = Awaited<ReturnType<typeof getRentalEvidenceAccess>>;
-
-function isCurrentAccess(access?: EvidenceAccess) {
-  return Boolean(access && Date.parse(access.expiresAtUtc) > Date.now());
+function isExpired(result?: RentalEvidenceResult) {
+  return result && "expiresAtUtc" in result && Date.parse(result.expiresAtUtc) <= Date.now();
 }
 
-function EvidenceImage({ itemId, mediaId, alt, enlarged = false, initialAccess, onReady }: {
-  itemId: string;
-  mediaId: string;
+function EvidenceImage({ result, alt, enlarged = false, onRetry }: {
+  result?: RentalEvidenceResult;
   alt: string;
   enlarged?: boolean;
-  initialAccess?: EvidenceAccess;
-  onReady?: (mediaId: string, access: EvidenceAccess) => void;
+  onRetry: () => void;
 }) {
   const t = useTranslations("common.media");
   const tActions = useTranslations("common.actions");
-  const [access, setAccess] = useState<EvidenceAccess | null>(() => isCurrentAccess(initialAccess) ? initialAccess! : null);
-  const [loaded, setLoaded] = useState(() => isCurrentAccess(initialAccess));
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const [loadedUrl, setLoadedUrl] = useState<string>();
+  const [failedUrl, setFailedUrl] = useState<string>();
   const retried = useRef(false);
-
-  useEffect(() => {
-    // A loaded thumbnail already has a usable full-size URL. Reuse it when opening the image.
-    if (attempt === 0 && isCurrentAccess(initialAccess)) return;
-    const controller = new AbortController();
-    void getRentalEvidenceAccess(itemId, mediaId, controller.signal)
-      .then((result) => { if (!controller.signal.aborted) setAccess(result); })
-      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    return () => controller.abort();
-  }, [itemId, mediaId, attempt, initialAccess]);
-
-  function reload() {
-    setAccess(null);
-    setLoaded(false);
-    setFailed(false);
-    setAttempt((value) => value + 1);
-  }
+  const access = result && "url" in result ? result : undefined;
+  const loaded = Boolean(access && loadedUrl === access.url);
+  const failed = Boolean(result && ("status" in result || failedUrl === access?.url && failedUrl !== undefined));
 
   if (failed) {
     return (
       <div className="relative z-10 flex h-full min-h-24 flex-col items-center justify-center gap-1 p-1 text-xs">
         <ImageOff className="size-4" aria-label={t("imageLoadFailed")} />
-        <Button className="h-6 px-1 text-[10px]" onClick={reload} type="button" variant="ghost">{tActions("retry")}</Button>
+        <Button
+          className="h-6 px-1 text-[10px]"
+          onClick={() => {
+            retried.current = false;
+            setFailedUrl(undefined);
+            onRetry();
+          }}
+          type="button"
+          variant="ghost"
+        >
+          {tActions("retry")}
+        </Button>
       </div>
     );
   }
@@ -67,14 +58,11 @@ function EvidenceImage({ itemId, mediaId, alt, enlarged = false, initialAccess, 
           alt={alt}
           className={cn("size-full", enlarged ? "object-contain" : "object-cover", !loaded && "opacity-0")}
           src={access.url}
-          onLoad={() => {
-            setLoaded(true);
-            onReady?.(mediaId, access);
-          }}
+          onLoad={() => setLoadedUrl(access.url)}
           onError={() => {
-            if (retried.current) { setFailed(true); return; }
+            if (retried.current) { setFailedUrl(access.url); return; }
             retried.current = true;
-            reload();
+            onRetry();
           }}
         />
       )}
@@ -85,16 +73,50 @@ function EvidenceImage({ itemId, mediaId, alt, enlarged = false, initialAccess, 
 export function RentalEvidenceGallery({ itemId, mediaIds, title }: {
   itemId: string; mediaIds?: string[] | null; title?: string;
 }) {
+  const ids = [...new Set(mediaIds ?? [])];
+  return <EvidenceGallery key={JSON.stringify([itemId, ids])} itemId={itemId} idList={ids.join(",")} title={title} />;
+}
+
+function EvidenceGallery({ itemId, idList, title }: { itemId: string; idList: string; title?: string }) {
   const t = useTranslations("common.media");
   const locale = useLocale();
   const resolvedTitle = title ?? t("evidenceTitle");
-  const [selected, setSelected] = useState<{ mediaId: string; access?: EvidenceAccess } | null>(null);
-  // Keep private links only in this mounted gallery, scoped to their rental item.
-  const loadedAccess = useRef(new Map<string, EvidenceAccess>());
-  const rememberAccess = useCallback((mediaId: string, access: EvidenceAccess) => {
-    loadedAccess.current.set(`${itemId}:${mediaId}`, access);
-  }, [itemId]);
-  const ids = [...new Set(mediaIds ?? [])];
+  const ids = idList ? idList.split(",") : [];
+  const [selected, setSelected] = useState<string | null>(null);
+  const [results, setResults] = useState(new Map<string, RentalEvidenceResult>());
+  const controller = useRef<AbortController | null>(null);
+  const receive = useCallback((entries: RentalEvidenceResult[]) => {
+    setResults((previous) => {
+      const next = new Map(previous);
+      for (const entry of entries) next.set(entry.mediaId, entry);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const request = new AbortController();
+    controller.current = request;
+    if (idList) {
+      void loadRentalEvidenceAccess(itemId, idList.split(","), request.signal, receive);
+    }
+    return () => request.abort();
+  }, [itemId, idList, receive]);
+
+  function reload(mediaId: string) {
+    const request = controller.current;
+    if (!request || request.signal.aborted) return;
+    setResults((previous) => {
+      const next = new Map(previous);
+      next.delete(mediaId);
+      return next;
+    });
+    void loadRentalEvidenceAccess(itemId, [mediaId], request.signal, receive);
+  }
+
+  function openImage(mediaId: string) {
+    if (isExpired(results.get(mediaId))) reload(mediaId);
+    setSelected(mediaId);
+  }
 
   return (
     <div className="space-y-2">
@@ -103,14 +125,14 @@ export function RentalEvidenceGallery({ itemId, mediaIds, title }: {
         <div className="flex flex-wrap gap-2">
           {ids.map((mediaId, index) => (
             <div className="relative size-24 overflow-hidden rounded-lg border border-border bg-muted/30" key={`${itemId}:${mediaId}`}>
-              <EvidenceImage itemId={itemId} mediaId={mediaId} alt={`${resolvedTitle} ${index + 1}`} onReady={rememberAccess} />
+              <EvidenceImage result={results.get(mediaId)} alt={`${resolvedTitle} ${index + 1}`} onRetry={() => reload(mediaId)} />
               <button
                 aria-label={t("zoomEvidenceAriaLabel", {
                   title: resolvedTitle.toLocaleLowerCase(getIntlLocale(locale)),
                   index: index + 1,
                 })}
                 className="absolute inset-0 cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-                onClick={() => setSelected({ mediaId, access: loadedAccess.current.get(`${itemId}:${mediaId}`) })}
+                onClick={() => openImage(mediaId)}
                 type="button"
               >
                 <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 rounded-tl bg-black/60 p-1.5 text-white">
@@ -129,13 +151,11 @@ export function RentalEvidenceGallery({ itemId, mediaIds, title }: {
           </DialogHeader>
           <div className="h-[min(65dvh,640px)] min-h-48 overflow-hidden rounded-md bg-muted/30">
             {selected && <EvidenceImage
-              key={`${itemId}:${selected.mediaId}`}
-              itemId={itemId}
-              mediaId={selected.mediaId}
+              key={selected}
+              result={results.get(selected)}
+              onRetry={() => reload(selected)}
               alt={resolvedTitle}
               enlarged
-              initialAccess={selected.access}
-              onReady={rememberAccess}
             />}
           </div>
         </DialogContent>

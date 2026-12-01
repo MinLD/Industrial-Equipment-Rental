@@ -61,7 +61,7 @@ export async function HomeHeroSection({ promotions, slides }: HomeHeroSectionPro
         <CarouselNext aria-label={t("nextBanner")} className="right-3 hidden sm:inline-flex" />
       </Carousel>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-1">
         {promotions.map((promotion) => {
           const promoTitleKey = `promotions.${promotion.id}.title`;
           const title = t.has(promoTitleKey) ? t(promoTitleKey) : promotion.title;
@@ -75,7 +75,7 @@ export async function HomeHeroSection({ promotions, slides }: HomeHeroSectionPro
               <Image
                 alt={title}
                 className="h-auto w-full object-contain"
-                sizes="(min-width: 1280px) 389px, (min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw"
+                sizes="(min-width: 1280px) 389px, (min-width: 1024px) 32vw, 50vw"
                 src={promotion.imageSrc}
               />
             </Link>

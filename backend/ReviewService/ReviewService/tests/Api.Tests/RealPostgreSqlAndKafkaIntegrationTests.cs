@@ -37,6 +37,44 @@ public sealed partial class RealPostgreSqlAndKafkaIntegrationTests
     }
 
     [Fact]
+    public async Task Postgres_ListingSummaries_GroupOnlyVisibleReviewsByListing()
+    {
+        await using var db = new ReviewServiceDbContext(CreatePostgresOptions());
+        var repo = new ReviewRepository(db);
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var empty = Guid.NewGuid();
+        var supplier = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+
+        Review Create(Guid listing, int rating) => Review.Create(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
+            ReviewDirection.renter_to_supplier_listing, Guid.NewGuid(), supplier, listing,
+            rating, "Rating integration test", now, now.AddDays(7));
+
+        var hidden = Create(first, 1);
+        hidden.AdminHide("Hidden review", now);
+        Review[] reviews = [Create(first, 5), Create(first, 4), Create(second, 3), hidden];
+        db.Reviews.AddRange(reviews);
+        await db.SaveChangesAsync();
+        try
+        {
+            var summaries = await repo.GetRatingSummariesAsync("listing", [second, empty, first]);
+            Assert.Equal(3, summaries.Count);
+            Assert.Equal(4.5, summaries[first].AverageRating);
+            Assert.Equal(2, summaries[first].TotalCount);
+            Assert.Equal(0, summaries[first].Distribution[1]);
+            Assert.Equal(3, summaries[second].AverageRating);
+            Assert.Null(summaries[empty].AverageRating);
+        }
+        finally
+        {
+            db.Reviews.RemoveRange(reviews);
+            await db.SaveChangesAsync();
+        }
+    }
+
+    [Fact]
     public async Task Postgres_Idempotency_SynchronizedConcurrentRequests_SamePayloadReplays_ExactSingleReviewAndSingleOutbox()
     {
         var orderId = Guid.NewGuid();

@@ -46,15 +46,22 @@ export function DashboardSidebar({
   user,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
 
   return (
     <Sidebar
       collapsible="icon"
       className="border-r border-border bg-background"
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest("a[href]")) {
+          setOpenMobile(false);
+        }
+      }}
     >
       <SidebarHeader className=" px-4 py-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-2">
         <Link
           href={homeHref}
+          prefetch={homeHref === "/admin" || homeHref.startsWith("/admin/") ? false : undefined}
           className="flex min-w-0 overflow-hidden group-data-[collapsible=icon]:justify-center"
         >
           <span className="hidden size-9 shrink-0 items-center justify-center overflow-hidden group-data-[collapsible=icon]:flex">
@@ -179,7 +186,7 @@ function DashboardSidebarItem({
           isActive={isActive}
           tooltip={itemLabel}
         >
-          <Link href={item.href}>
+          <Link href={item.href} prefetch={item.href === "/admin" || item.href.startsWith("/admin/") ? false : undefined}>
             <DashboardIcon className="size-4.5" name={item.icon} />
             <span className="whitespace-nowrap opacity-100 transition-opacity delay-150 duration-150 group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0">
               {itemLabel}
@@ -199,7 +206,7 @@ function DashboardSidebarItem({
                   asChild
                   isActive={isChildItemActive(pathname, child.href, item.children)}
                 >
-                  <Link href={child.href}>
+                  <Link href={child.href} prefetch={child.href === "/admin" || child.href.startsWith("/admin/") ? false : undefined}>
                     <span>{childLabel}</span>
                   </Link>
                 </SidebarMenuSubButton>

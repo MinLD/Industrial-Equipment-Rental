@@ -2,6 +2,7 @@ using Dprental.RentalService.Api.Tests.Checkout;
 using Dprental.RentalService.Api.Tests.TestHelpers;
 using Dprental.RentalService.Application.DTOs.Payment;
 using Dprental.RentalService.Application.Services.Refunds;
+using Dprental.RentalService.Domain.Entities;
 using Dprental.RentalService.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -80,6 +81,11 @@ public sealed partial class RentalRefundPostgreSqlTests
             };
             var service = SyncService(db, payment);
             Assert.True((await service.ReconcileAsync(seed.Mixers.Id, false)).Value);
+            Assert.Equal(seed.Mixers.Id, Assert.Single(db.ChangeTracker.Entries<RentalItem>()).Entity.Id);
+            Assert.NotEmpty(db.ChangeTracker.Entries<RentalOperationReceipt>());
+            Assert.All(db.ChangeTracker.Entries<RentalOperationReceipt>(),
+                entry => Assert.Equal(seed.Mixers.Id, entry.Entity.TargetItemId));
+            Assert.Empty(db.ChangeTracker.Entries<RentalUnitAssignment>());
             Assert.False(await db.RentalRefundConfirmations.AnyAsync(c => c.RentalItemId == seed.Mixers.Id));
             Assert.True((await service.ReconcileAsync(seed.Mixers.Id, true)).Value);
             var evidence = await db.RentalRefundConfirmations.SingleAsync(c => c.RentalItemId == seed.Mixers.Id);

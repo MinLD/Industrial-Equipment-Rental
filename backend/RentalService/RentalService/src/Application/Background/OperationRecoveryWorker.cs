@@ -110,12 +110,10 @@ public sealed class OperationRecoveryWorker : BackgroundService
                 cancellationToken);
         }
 
-        if (descriptors.Count == 0)
+        if (descriptors.Count > 0)
         {
-            return 0;
+            _logger.LogInformation("OperationRecoveryWorker recovering {Count} pending operations", descriptors.Count);
         }
-
-        _logger.LogInformation("OperationRecoveryWorker recovering {Count} pending operations", descriptors.Count);
 
         int processed = 0;
         foreach (var descriptor in descriptors)

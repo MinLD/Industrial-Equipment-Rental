@@ -302,31 +302,6 @@ public partial class RentalItem
             }
         }
     }
-    public bool ContainsEvidenceMedia(Guid mediaId)
-    {
-        if (mediaId == Guid.Empty) return false;
-        foreach (var unit in _unitAssignments)
-        {
-            if (unit.HandoverMediaIds.Contains(mediaId) ||
-                unit.ReturnMediaIds.Contains(mediaId) ||
-                unit.DeductionMediaIds.Contains(mediaId))
-            {
-                return true;
-            }
-        }
-
-        if (DeductionProposal?.Dispute is not null)
-        {
-            if (DeductionProposal.Dispute.MediaIds.Contains(mediaId) ||
-                DeductionProposal.Dispute.ResolutionMediaIds.Contains(mediaId))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     public static DateTimeOffset CalculateSupplierConfirmationDeadline(DateTimeOffset paidAt, DateOnly expectedStartDate)
     {
         TimeSpan vnOffset = TimeSpan.FromHours(7);

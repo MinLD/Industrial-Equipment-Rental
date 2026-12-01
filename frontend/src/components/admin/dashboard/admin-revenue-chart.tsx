@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Area,
@@ -84,11 +84,13 @@ function CustomChartTooltip({
 }
 
 export function AdminRevenueChart({
+  error,
   revenue,
   granularity,
   onGranularityChange,
   isLoading,
 }: {
+  error?: ReactNode;
   revenue?: AdminAnalyticsRevenueResponse | null;
   granularity: AnalyticsGranularity;
   onGranularityChange: (granularity: AnalyticsGranularity) => void;
@@ -142,6 +144,7 @@ export function AdminRevenueChart({
   }, [revenue?.buckets]);
 
   const hasData = chartData.length > 0;
+  const summaryPlaceholder = isLoading ? "..." : !revenue && error ? "—" : null;
 
   return (
     <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
@@ -198,7 +201,7 @@ export function AdminRevenueChart({
             {t("dashboard.chart.totalGmv")}
           </span>
           <p className="text-sm font-bold text-primary tabular-nums">
-            {isLoading ? "..." : formatAdminVnd(revenue?.totalGrossRentalValue, locale)}
+            {summaryPlaceholder ?? formatAdminVnd(revenue?.totalGrossRentalValue, locale)}
           </p>
         </div>
         <div>
@@ -206,7 +209,7 @@ export function AdminRevenueChart({
             {t("dashboard.chart.totalPlatformFee")}
           </span>
           <p className="text-sm font-bold text-violet-600 dark:text-violet-400 tabular-nums">
-            {isLoading ? "..." : formatAdminVnd(revenue?.totalPlatformRevenue, locale)}
+            {summaryPlaceholder ?? formatAdminVnd(revenue?.totalPlatformRevenue, locale)}
           </p>
         </div>
         <div>
@@ -214,7 +217,7 @@ export function AdminRevenueChart({
             {t("dashboard.chart.totalSupplierPayout")}
           </span>
           <p className="text-sm font-semibold tabular-nums text-foreground/80">
-            {isLoading ? "..." : formatAdminVnd(revenue?.totalSupplierPayout, locale)}
+            {summaryPlaceholder ?? formatAdminVnd(revenue?.totalSupplierPayout, locale)}
           </p>
         </div>
         <div>
@@ -222,12 +225,13 @@ export function AdminRevenueChart({
             {t("dashboard.chart.totalRefund")}
           </span>
           <p className="text-sm font-semibold tabular-nums text-foreground/80">
-            {isLoading ? "..." : formatAdminVnd(revenue?.totalRefundAmount, locale)}
+            {summaryPlaceholder ?? formatAdminVnd(revenue?.totalRefundAmount, locale)}
           </p>
         </div>
       </div>
 
-      <div className="mt-6 h-[320px] w-full">
+      {error ? <div className="mt-4">{error}</div> : null}
+      <div className={!revenue && error ? undefined : "mt-6 h-[320px] w-full"}>
         {isLoading ? (
           <div className="h-full w-full flex flex-col justify-end gap-3 pb-6">
             <Skeleton className="h-[200px] w-full" />
@@ -238,7 +242,7 @@ export function AdminRevenueChart({
               <Skeleton className="h-4 w-12" />
             </div>
           </div>
-        ) : !hasData ? (
+        ) : !revenue && error ? null : !hasData ? (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
             {t("dashboard.chart.empty")}
           </div>

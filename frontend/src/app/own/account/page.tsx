@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import type { AccountProfileInitialData } from "@/components/account/account-types";
 import {
@@ -40,7 +40,7 @@ export default async function OwnAccountPage({
 }: {
   searchParams: Promise<{ section?: string | string[] }>;
 }) {
-  const t = await getTranslations("own");
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("own")]);
   const params = await searchParams;
   const requestedSection = Array.isArray(params.section)
     ? params.section[0]
@@ -97,10 +97,10 @@ export default async function OwnAccountPage({
     avatarUrl: user.avatarUrl ?? "",
     dateOfBirth: toDateInputValue(user.dateOfBirth),
     email: user.email ?? "",
-    fullName: getAuthUserDisplayName(user),
+    fullName: getAuthUserDisplayName(user, locale),
     identityNumber: getAuthUserIdentityNumber(user),
     phoneNumber: user.phoneNumber ?? "",
-    roleLabel: getAuthUserRoleLabel(user),
+    roleLabel: getAuthUserRoleLabel(user, locale),
   };
 
   return (

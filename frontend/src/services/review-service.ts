@@ -44,7 +44,7 @@ export async function getReviewSummary(
   const cacheKey = `${targetType}:${targetId}`;
   const existing = summaryCache.get(cacheKey);
   if (existing) {
-    return existing;
+    return existing.catch(() => createEmptyReviewSummary(targetType, targetId));
   }
 
   const promise = (async () => {
@@ -65,6 +65,39 @@ export async function getReviewSummary(
 
   summaryCache.set(cacheKey, promise);
   return promise;
+}
+
+export async function getListingReviewSummaries(listingIds: string[]) {
+  const ids = [...new Set(listingIds.map((id) => id.toLowerCase()))];
+  const missing = ids.filter((id) => !summaryCache.has(`listing:${id}`));
+
+  for (let offset = 0; offset < missing.length; offset += 100) {
+    const batch = missing.slice(offset, offset + 100);
+    const summaries = apiClientJson<ReviewSummaryResponse[]>(
+      API_ENDPOINTS.backend.reviews.summaries,
+      { method: "POST", cache: "no-store", json: { listingIds: batch } },
+    ).then((rows) => new Map(rows.map((row) => [row.targetId.toLowerCase(), row])));
+
+    for (const id of batch) {
+      const key = `listing:${id}`;
+      const request = summaries.then((rows) => {
+        const row = rows.get(id);
+        if (!row) throw new Error("Missing listing review summary");
+        return row;
+      }).catch((error: unknown) => {
+        if (summaryCache.get(key) === request) summaryCache.delete(key);
+        throw error;
+      });
+      summaryCache.set(key, request);
+    }
+  }
+
+  const results = await Promise.allSettled(
+    ids.map((id) => summaryCache.get(`listing:${id}`)),
+  );
+  return new Map(results.flatMap((result, index) =>
+    result.status === "fulfilled" && result.value ? [[ids[index], result.value] as const] : [],
+  ));
 }
 
 export function createEmptyReviewSummary(

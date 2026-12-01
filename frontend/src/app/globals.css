@@ -85,6 +85,7 @@
 
   html {
     font-family: var(--font-family-body);
+    scroll-padding-top: calc(var(--site-header-height, 0px) + 1rem);
   }
 
   body {
@@ -92,6 +93,7 @@
     background: var(--background);
     color: var(--foreground);
     font-family: inherit;
+    overflow-wrap: anywhere;
   }
 
   h1,
@@ -123,6 +125,15 @@
 
   .scrollbar-gutter-stable {
     scrollbar-gutter: stable;
+  }
+}
+
+/* Keep iOS from zooming the page when compact form controls receive focus. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 

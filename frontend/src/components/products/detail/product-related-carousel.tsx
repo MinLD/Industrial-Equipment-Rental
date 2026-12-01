@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductCardRatings } from "@/components/reviews/product-card-rating";
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -57,16 +58,18 @@ export function ProductRelatedCarousel({
           </div>
         </div>
 
-        <CarouselContent className="-ml-4">
-          {products.map((product) => (
-            <CarouselItem
-              className={`pl-4 ${SLIDE_CLASS_NAME}`}
-              key={product.id}
-            >
-              <ProductCard product={product} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
+        <ProductCardRatings products={products}>
+          <CarouselContent className="-ml-4">
+            {products.map((product) => (
+              <CarouselItem
+                className={`pl-4 ${SLIDE_CLASS_NAME}`}
+                key={product.id}
+              >
+                <ProductCard product={product} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </ProductCardRatings>
       </Carousel>
     </section>
   );

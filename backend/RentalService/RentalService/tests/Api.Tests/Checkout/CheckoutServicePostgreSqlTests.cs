@@ -202,6 +202,55 @@ public sealed class CheckoutServicePostgreSqlTests
         }
     }
     [Fact]
+    public async Task RecoveryQuery_BlockedRefundLeavesBatchSlotAndBecomesEligibleAfterItsReleaseSucceeds()
+    {
+        var (connectionString, databaseName) = await PostgresTestDatabaseHelper.CreateTestDatabaseAsync();
+        try
+        {
+            var options = PostgresTestDatabaseHelper.CreateOptions(connectionString);
+            var order = PostgresTestDatabaseHelper.CreateOrderWithItem(Guid.NewGuid(), Guid.NewGuid(), _supplierId, 1, Now);
+            var otherOrder = PostgresTestDatabaseHelper.CreateOrderWithItem(Guid.NewGuid(), Guid.NewGuid(), _supplierId, 1, Now);
+            const string releaseId = "release";
+            const string refundId = "refund";
+            await using (var db = new RentalServiceDbContext(options))
+            {
+                await db.Database.MigrateAsync();
+                db.RentalOrders.AddRange(order, otherOrder);
+                db.RentalOperationReceipts.AddRange(
+                    RentalOperationReceipt.CreatePending(Guid.NewGuid(), order.Id, releaseId, "ReleaseAllocation", "fp", Now),
+                    new RentalOperationReceipt(Guid.NewGuid(), otherOrder.Id, releaseId, "ReleaseAllocation", "fp",
+                        isSuccess: true, errorCode: null, errorMessage: null, createdAt: Now),
+                    new RentalOperationReceipt(Guid.NewGuid(), order.Id, refundId, "RequestRefund", "fp",
+                        isSuccess: false, errorCode: null, errorMessage: null, createdAt: Now,
+                        status: RentalOperationReceipt.StatusPending, prerequisiteOperationId: releaseId),
+                    RentalOperationReceipt.CreatePending(Guid.NewGuid(), order.Id, "ready", "CreateInvoice", "fp", Now.AddSeconds(1)));
+                await db.SaveChangesAsync();
+            }
+
+            await using (var db = new RentalServiceDbContext(options))
+            {
+                var repo = new OperationReceiptRepository(db);
+                var batch = await repo.GetPendingOperationDescriptorsAsync(Now.AddSeconds(2), 1, excludedActions: ["ReleaseAllocation"]);
+                Assert.Equal("ready", Assert.Single(batch).OperationId);
+
+                var release = await repo.GetByOperationIdAsync(order.Id, releaseId);
+                Assert.NotNull(release);
+                release.MarkSucceeded(Now.AddSeconds(3));
+                await db.SaveChangesAsync();
+            }
+
+            await using var queryDb = new RentalServiceDbContext(options);
+            var after = await new OperationReceiptRepository(queryDb)
+                .GetPendingOperationDescriptorsAsync(Now.AddSeconds(4), 1, excludedActions: ["ReleaseAllocation"]);
+            Assert.Equal(refundId, Assert.Single(after).OperationId);
+        }
+        finally
+        {
+            await PostgresTestDatabaseHelper.DropTestDatabaseAsync(databaseName);
+        }
+    }
+
+    [Fact]
     public async Task RecoveryQuery_BatchStarvation_ClosesOldReceiptsAndAdvancesToNewOperations()
     {
         if (!await PostgresTestDatabaseHelper.IsPostgreSqlAvailableAsync())

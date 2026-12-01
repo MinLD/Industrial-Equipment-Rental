@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LockKeyhole, Plus, UnlockKeyhole } from "lucide-react";
+import { LockKeyhole, Pencil, Plus, UnlockKeyhole } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { DataTable } from "@/components/data-table";
+import { DataTable, TableAction } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAdminEquipmentTypesController } from "@/hooks/use-admin-equipment-types-controller";
@@ -253,23 +253,19 @@ export function EquipmentTypeManagementTable({
         )}
         renderRowActions={(equipmentType, { refresh }) => (
           <div className="flex justify-end gap-1">
-            <Button
-              aria-label={t("catalog.equipmentTypes.viewDetailAria")}
+            <TableAction
+              icon={Pencil}
+              label={t("catalog.equipmentTypes.viewEditAria")}
               disabled={isLoadingDetail}
               onClick={() => {
                 void handleViewEquipmentType(equipmentType, refresh);
               }}
-              size="sm"
-              title={t("catalog.equipmentTypes.viewDetailAria")}
-              type="button"
-              variant="default"
-            >
-              {t("common.details")}
-            </Button>
+            />
             {equipmentType.status === CATALOG_EQUIPMENT_TYPE_STATUS.Draft ||
             equipmentType.status === CATALOG_EQUIPMENT_TYPE_STATUS.Disabled ? (
-              <Button
-                aria-label={t("catalog.equipmentTypes.publishAria")}
+              <TableAction
+                icon={UnlockKeyhole}
+                label={t("catalog.equipmentTypes.publishAria")}
                 onClick={() =>
                   setPendingAction({
                     action: "publish",
@@ -277,18 +273,14 @@ export function EquipmentTypeManagementTable({
                     refresh,
                   })
                 }
-                size="sm"
-                title={t("catalog.equipmentTypes.publishAria")}
-                type="button"
-                variant="default"
-              >
-                {t("catalog.equipmentTypes.publishButton")}
-              </Button>
+              />
             ) : null}
             {equipmentType.status ===
             CATALOG_EQUIPMENT_TYPE_STATUS.Published ? (
-              <Button
-                aria-label={t("catalog.equipmentTypes.disableAria")}
+              <TableAction
+                danger
+                icon={LockKeyhole}
+                label={t("catalog.equipmentTypes.disableAria")}
                 onClick={() =>
                   setPendingAction({
                     action: "disable",
@@ -296,13 +288,7 @@ export function EquipmentTypeManagementTable({
                     refresh,
                   })
                 }
-                size="sm"
-                title={t("catalog.equipmentTypes.disableAria")}
-                type="button"
-                variant="default"
-              >
-                {t("catalog.equipmentTypes.disableButton")}
-              </Button>
+              />
             ) : null}
           </div>
         )}

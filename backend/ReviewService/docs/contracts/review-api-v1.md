@@ -267,6 +267,10 @@ Dựa trên bảng chiếu (`review_projections`) đã hydrate đầy đủ và 
   ```
 - **Khi `reviewCount == 0`:** `averageRating` trả về `null`.
 
+#### `POST /api/v1/reviews/summaries`
+
+Endpoint công khai, chỉ đọc. Gửi `{"listingIds":["33333333-3333-3333-3333-333333333333"]}` với 1–100 UUID không rỗng. Kết quả `200 OK` là mảng `ReviewSummaryResponse` cho từng ID duy nhất theo thứ tự xuất hiện đầu tiên. ID chưa có đánh giá hiển thị nhận summary rỗng. Dữ liệu thiếu, sai định dạng hoặc vượt giới hạn trả `400 Bad Request`.
+
 ---
 
 ### 3.8 `POST /api/v1/reviews/admin/{reviewId}/hide` & `restore` (Kiểm duyệt Admin)

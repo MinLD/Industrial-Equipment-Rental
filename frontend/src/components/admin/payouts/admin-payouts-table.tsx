@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Eye, HandCoins } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { DataTable } from "@/components/data-table";
-import { Button } from "@/components/ui/button";
+import { DataTable, TableAction } from "@/components/data-table";
 import {
   formatAdminCurrency,
   formatAdminDateTime,
@@ -177,25 +177,15 @@ export function AdminPayoutsTable({ fetchPayouts }: AdminPayoutsTableProps) {
             statusStr === "1";
           return (
             <div className="flex justify-end gap-1">
-              <Button
-                aria-label={
+              <TableAction
+                icon={isPending ? HandCoins : Eye}
+                label={
                   isPending
                     ? t("payouts.transferAria")
                     : t("payouts.viewDetailAria")
                 }
-                className="h-8 px-3 text-xs font-semibold"
                 onClick={() => handleOpenDetail(row)}
-                size="sm"
-                title={
-                  isPending
-                    ? t("payouts.transferAria")
-                    : t("payouts.viewDetailAria")
-                }
-                type="button"
-                variant="default"
-              >
-                {isPending ? t("payouts.transferButton") : t("common.details")}
-              </Button>
+              />
             </div>
           );
         }}

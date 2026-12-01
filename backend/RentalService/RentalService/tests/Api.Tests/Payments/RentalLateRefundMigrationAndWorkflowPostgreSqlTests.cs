@@ -392,7 +392,17 @@ public sealed class RentalLateRefundMigrationAndWorkflowPostgreSqlTests
                 var refund = await verifyCtx.RentalOperationReceipts.SingleAsync(r => r.Action == "RequestRefund");
                 Assert.Equal(RentalOperationReceipt.StatusManualRefundRequired, refund.Status);
                 Assert.False(refund.IsSuccess);
+
+                verifyCtx.RentalOperationReceipts.Add(RentalOperationReceipt.CreatePending(
+                    Guid.NewGuid(), orderId, "stale-handover", "MarkAssetsHandedOver", "fp-stale",
+                    FixedNow.AddHours(-1), itemId));
+                await verifyCtx.SaveChangesAsync();
             }
+
+            Assert.Equal(0, await worker.ProcessBatchAsync(CancellationToken.None));
+            await using var finalCtx = new RentalServiceDbContext(options);
+            var stale = await finalCtx.RentalOperationReceipts.SingleAsync(r => r.OperationId == "stale-handover");
+            Assert.Equal(RentalOperationReceipt.StatusManualReconciliationRequired, stale.Status);
         }
         finally
         {
@@ -780,6 +790,8 @@ public sealed class RentalLateRefundMigrationAndWorkflowPostgreSqlTests
         public Task<RentalOrder?> GetByIdWithDetailsAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<RentalOrder?> GetForCheckoutPollingAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<Guid?> GetRenterIdByOrderIdAsync(Guid orderId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RentalEvidenceReadRecord?> GetEvidenceReadAsync(Guid itemId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public Task<RentalOrder?> GetByItemIdWithDetailsAsync(Guid itemId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<Guid?> GetOrderIdByItemIdAsync(Guid itemId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<IReadOnlyList<Guid>> GetPendingPaymentExpiredOrderIdsAsync(DateTimeOffset utcNow, int batchSize, CancellationToken cancellationToken = default) => throw new NotImplementedException();

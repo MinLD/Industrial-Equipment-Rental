@@ -170,3 +170,24 @@ Repository variable `DEV_DEPLOY_ENABLED=true` bật deploy, `false` ngừng nh�
 Các SSH/VPS secrets không còn được workflow dùng; chưa xóa secret trên GitHub.
 
 Kiểm tra deployment: `python3 -m unittest discover -s tests -p 'test_deploy*.py'`.
+
+## Kiểm thử responsive
+
+Chạy `npm run test:e2e:responsive` để build production và kiểm tra Chromium ở
+320, 360, 390, 430, 768, 1024 và 1440px, cùng màn hình ngang có chiều cao thấp.
+Suite component dùng backend fixture cục bộ tại cổng 3016 và frontend standalone
+tại cổng 3005. Suite toàn site tự lấy danh sách route từ `src/app`, kiểm tra ở
+320, 390, 768 và 1440px với vai trò khách thuê, nhà cung cấp và admin; dùng backend
+fixture 3017 và frontend 3009. Không cần tài khoản thật và không ghi dữ liệu lên
+backend thật. Các route `/test-*` chỉ hoạt động khi bật
+`E2E_TEST_HARNESS=true`.
+
+Các kiểm tra bao gồm tràn ngang, độ rộng tên thiết bị trong giỏ hàng, vùng cuộn
+bảng và phân trang, form trong dialog/drawer, focus menu mobile và đóng overlay
+khi chuyển breakpoint. Suite toàn site bổ sung trạng thái có dữ liệu, rỗng/lỗi,
+tab tài khoản, drawer tạo/xem chi tiết và form lựa chọn thông số thiết bị.
+Sau khi đã build và chạy `npm run prepare:e2e`, có thể chạy riêng suite này bằng
+`npx playwright test --config playwright.site-responsive.config.ts`.
+
+Kiểm thử trình duyệt mô phỏng chưa thay thế việc kiểm tra
+Safari/iPhone và bàn phím ảo trên thiết bị thật.

@@ -118,9 +118,9 @@ export function AdminRefundDetailDrawer({
       onOpenChange={handleOpenChange}
       open={open}
       title={
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
           <span className="shrink-0">{t("refunds.drawer.title")}</span>
-          <span className="truncate font-mono font-bold text-primary" title={`#${displayRef}`}>
+          <span className="break-all font-mono text-sm font-bold text-primary" title={`#${displayRef}`}>
             #{displayRef}
           </span>
         </div>
@@ -129,12 +129,12 @@ export function AdminRefundDetailDrawer({
       <div className="space-y-2 p-2">
         {/* Highlight card: Refund amount & Status */}
         <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
-          <div className="flex items-start justify-between">
-            <div>
+          <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:justify-between">
+            <div className="min-w-0">
               <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 {t("refunds.drawer.refundAmount")}
               </span>
-              <p className="mt-1 text-2xl font-bold tracking-tight text-primary">
+              <p className="mt-1 text-xl font-bold tracking-tight text-primary sm:text-2xl" data-slot="financial-amount">
                 {formatEquipmentListingRate(item.amount, item.currency || "VND", locale)}
               </p>
             </div>

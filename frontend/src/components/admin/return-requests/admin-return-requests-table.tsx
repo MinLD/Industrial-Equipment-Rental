@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Eye } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { DataTable } from "@/components/data-table";
-import { Button } from "@/components/ui/button";
+import { DataTable, TableAction } from "@/components/data-table";
+import { SearchableSelectField } from "@/components/forms/searchable-select-field";
 import type { AppLocale } from "@/i18n/locales";
 import { getAdminReturnRequests } from "@/services/admin-return-requests-service";
 import type {
@@ -88,36 +89,33 @@ export function AdminReturnRequestsTable() {
         initialPageSize={20}
         pageSizeOptions={[10, 20, 50, 100]}
         renderFilters={({ filters, setFilters }) => (
-          <select
-            aria-label={t("returnRequests.filterStatusAria")}
-            className="h-10 w-full cursor-pointer rounded border border-input bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary sm:w-64"
-            onChange={(event) => {
-              const val = event.target.value;
-              setFilters({
+          <div className="w-full sm:w-64">
+            <SearchableSelectField
+              hideLabel
+              label={t("returnRequests.filterStatusAria")}
+              onChange={(value) => setFilters({
                 ...filters,
-                disputed: val === "disputed" ? true : undefined,
-                overdue: val === "overdue" ? true : undefined,
-              });
-            }}
-            value={filters.disputed ? "disputed" : filters.overdue ? "overdue" : ""}
-          >
-            <option value="">{t("returnRequests.filterAll")}</option>
-            <option value="disputed">{t("returnRequests.filterDisputed")}</option>
-            <option value="overdue">{t("returnRequests.filterOverdue")}</option>
-          </select>
+                disputed: value === "disputed" ? true : undefined,
+                overdue: value === "overdue" ? true : undefined,
+              })}
+              options={[
+                { value: "", label: t("returnRequests.filterAll") },
+                { value: "disputed", label: t("returnRequests.filterDisputed") },
+                { value: "overdue", label: t("returnRequests.filterOverdue") },
+              ]}
+              searchable={false}
+              value={filters.disputed ? "disputed" : filters.overdue ? "overdue" : ""}
+            />
+          </div>
         )}
         renderRowActions={(item) => (
-          <Button
-            aria-label={t("returnRequests.viewDetailAria", {
+          <TableAction
+            icon={Eye}
+            label={t("returnRequests.viewDetailAria", {
               code: item.orderCode || item.returnRequestId,
             })}
             onClick={() => handleOpenDetail(item)}
-            size="sm"
-            type="button"
-            variant="default"
-          >
-            {t("common.details")}
-          </Button>
+          />
         )}
         renderToolbarActions={({ refresh }) => {
           tableRefreshRef.current = refresh;
