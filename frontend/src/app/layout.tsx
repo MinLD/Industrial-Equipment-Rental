@@ -9,6 +9,7 @@ import {
   pickMessages,
 } from "@/i18n/messages";
 import { ToastProvider } from "@/providers/toast-provider";
+import { BRAND_NAME } from "@/lib/brand";
 import { TopLoaderProvider } from "@/providers/top-loader-provider";
 
 import "./globals.css";
@@ -28,11 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
       template: t("titleTemplate"),
     },
     description: t("description"),
-    applicationName: "DPU Rental",
+    applicationName: BRAND_NAME,
     openGraph: {
       title: t("titleDefault"),
       description: t("description"),
-      siteName: "DPU Rental",
+      siteName: BRAND_NAME,
       type: "website",
     },
   };

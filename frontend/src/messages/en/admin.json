@@ -1,26 +1,26 @@
 {
   "meta": {
     "dashboard": {
-      "title": "Overview Dashboard - Admin | DPRental",
-      "description": "Admin overview dashboard for DPRental metrics, GMV, and platform fees."
+      "title": "Overview Dashboard - Admin | InduRental",
+      "description": "Admin overview dashboard for InduRental metrics, GMV, and platform fees."
     },
     "notifications": {
       "title": "Notifications - Admin"
     },
     "orders": {
-      "title": "Order Management - Admin | DPRental",
-      "description": "Search and manage all equipment rental orders on the DPRental platform."
+      "title": "Order Management - Admin | InduRental",
+      "description": "Search and manage all equipment rental orders on the InduRental platform."
     },
     "payouts": {
-      "title": "Supplier Payouts - Admin | DPRental",
+      "title": "Supplier Payouts - Admin | InduRental",
       "description": "Manage supplier settlements and rental payouts."
     },
     "refunds": {
-      "title": "Deposit Refunds - Admin | DPRental",
+      "title": "Deposit Refunds - Admin | InduRental",
       "description": "View and scan bank transfer QR codes to refund deposits to renters."
     },
     "returnRequests": {
-      "title": "Return Requests - Admin | DPRental",
+      "title": "Return Requests - Admin | InduRental",
       "description": "Review and adjudicate equipment return requests, disputes, and 24-hour overdue cases."
     }
   },
@@ -69,7 +69,7 @@
   "dashboard": {
     "badge": "Admin Analytics",
     "title": "Platform Admin Overview",
-    "description": "Track total orders, GMV, platform fees, and rental metrics across DPRental.",
+    "description": "Track total orders, GMV, platform fees, and rental metrics across InduRental.",
     "dateFilter": {
       "period": "Period:",
       "last7Days": "Last 7 days",
@@ -325,7 +325,7 @@
   },
   "orders": {
     "title": "Platform Order Management",
-    "description": "Search and manage all equipment rental orders across the DPRental platform",
+    "description": "Search and manage all equipment rental orders across the InduRental platform",
     "emptyState": "No matching rental orders found.",
     "searchPlaceholder": "Search by order code (e.g., DH-2026)...",
     "filterStatusAria": "Filter order status",
@@ -566,7 +566,7 @@
   },
   "payouts": {
     "title": "Supplier Payouts",
-    "description": "Search and manage supplier settlements and rental payouts from DPRental",
+    "description": "Search and manage supplier settlements and rental payouts from InduRental",
     "emptyState": "No matching payouts found.",
     "searchPlaceholder": "Search by order code, supplier ID...",
     "filterStatusAria": "Filter payout status",

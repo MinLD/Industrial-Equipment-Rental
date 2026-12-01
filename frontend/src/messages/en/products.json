@@ -158,7 +158,7 @@
       "imageAlt": "{name} - image {index}"
     },
     "organization": {
-      "defaultName": "DPU Rental Partner",
+      "defaultName": "InduRental Partner",
       "sectionAria": "Rental supplier information",
       "hotline": "Hotline:",
       "email": "Email:"

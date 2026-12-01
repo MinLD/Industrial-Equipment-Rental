@@ -84,6 +84,7 @@ Tạo tại repo → Settings → Environments → New environment → `producti
 | `FIREBASE_AUTH_DOMAIN` | Khớp `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` |
 | `FIREBASE_PROJECT_ID` | Khớp `FIREBASE_PROJECT_ID` |
 | `FIREBASE_APP_ID` | Khớp `NEXT_PUBLIC_FIREBASE_APP_ID` |
+| `SUPPORT_EMAIL` | Email hỗ trợ InduRental hiển thị công khai, tùy chọn |
 
 **Environment secrets** dùng cho SSH khi bật tùy chọn deploy:
 

@@ -8,7 +8,7 @@
     "tocAriaLabel": "Table of contents",
     "tocHeading": "Quick navigation:",
     "coreHighlightsHeading": "Key Takeaways",
-    "operatorHeading": "Responsible Operating Entity: DP UNITY CO., LTD.",
+    "operatorHeading": "Responsible Operating Entity: InduRental",
     "supportPrompt": "For support requests, policy feedback & staff contact:",
     "officialWebsite": "Official website:"
   },
@@ -16,11 +16,11 @@
     "rental-guide": {
       "navLabel": "Equipment Rental Guide",
       "metaTitle": "Equipment Rental Guide",
-      "metaDescription": "A streamlined 5-step process to search, sign contracts, and receive construction site equipment safely and accurately on DP Rental.",
+      "metaDescription": "A streamlined 5-step process to search, sign contracts, and receive construction site equipment safely and accurately on InduRental.",
       "title": "Equipment Rental Guide",
       "lastUpdated": "November 20, 2026",
       "shortDescription": "A streamlined 5-step process to search, sign contracts, and receive construction site equipment safely and accurately.",
-      "introParagraph": "This document provides step-by-step instructions for renting construction machinery and job-site equipment on DP Rental. We maintain transparent standards to protect the interests of both renters and equipment suppliers.",
+      "introParagraph": "This document provides step-by-step instructions for renting construction machinery and job-site equipment on InduRental. We maintain transparent standards to protect the interests of both renters and equipment suppliers.",
       "coreHighlights": [
         {
           "title": "Streamlined 5-step workflow",
@@ -36,7 +36,7 @@
         },
         {
           "title": "Technical breakdown support",
-          "description": "In case of an on-site malfunction, notify DP Rental and the supplier within 2 hours for immediate assistance."
+          "description": "In case of an on-site malfunction, notify InduRental and the supplier within 2 hours for immediate assistance."
         }
       ],
       "sections": [
@@ -68,7 +68,7 @@
             },
             {
               "title": "Pay deposit via escrow account",
-              "content": "Complete your security deposit through our integrated payment gateway. Funds are securely held by DP Rental until final settlement."
+              "content": "Complete your security deposit through our integrated payment gateway. Funds are securely held by InduRental until final settlement."
             }
           ]
         },
@@ -119,15 +119,15 @@
     "rental-policy": {
       "navLabel": "Equipment Rental Policy",
       "metaTitle": "Equipment Rental Policy",
-      "metaDescription": "Standards for equipment technical inspection, wear-and-tear liability allocation, and legal obligations on DP Rental.",
+      "metaDescription": "Standards for equipment technical inspection, wear-and-tear liability allocation, and legal obligations on InduRental.",
       "title": "Equipment Rental Policy",
       "lastUpdated": "November 20, 2026",
       "shortDescription": "Standards for equipment technical quality, wear-and-tear liability allocation, and legal obligations between parties.",
-      "introParagraph": "This policy establishes equipment quality standards and clearly defines the rights and obligations of Renters and Suppliers on the DP Rental platform.",
+      "introParagraph": "This policy establishes equipment quality standards and clearly defines the rights and obligations of Renters and Suppliers on the InduRental platform.",
       "coreHighlights": [
         {
           "title": "Mandatory technical inspection",
-          "description": "100% of equipment listed on DP Rental must hold a valid technical safety inspection certificate."
+          "description": "100% of equipment listed on InduRental must hold a valid technical safety inspection certificate."
         },
         {
           "title": "Clear liability boundaries",
@@ -212,15 +212,15 @@
     "payment-policy": {
       "navLabel": "Payment Policy",
       "metaTitle": "Payment Policy",
-      "metaDescription": "Secure escrow payment mechanism, VietQR and bank card payment channels, and electronic VAT invoicing on DP Rental.",
+      "metaDescription": "Secure escrow payment mechanism, VietQR and bank card payment channels, and electronic VAT invoicing on InduRental.",
       "title": "Payment Policy",
       "lastUpdated": "November 20, 2026",
       "shortDescription": "Secure escrow payment mechanism, diverse bank transfer channels, and electronic VAT invoicing.",
-      "introParagraph": "DP Rental employs a protected escrow payment framework to ensure financial security across every construction equipment rental transaction.",
+      "introParagraph": "InduRental employs a protected escrow payment framework to ensure financial security across every construction equipment rental transaction.",
       "coreHighlights": [
         {
           "title": "Protected Escrow Mechanism",
-          "description": "Security deposits and rental fees are held securely by DP Rental and released only when services are fulfilled as agreed."
+          "description": "Security deposits and rental fees are held securely by InduRental and released only when services are fulfilled as agreed."
         },
         {
           "title": "24/7 Automated Payments",
@@ -250,7 +250,7 @@
             },
             {
               "title": "Corporate Bank Transfer",
-              "content": "Available for enterprise contractors on long-term rentals under master agreements signed directly with DP UNITY."
+              "content": "Available for enterprise contractors on long-term rentals under master agreements signed directly with InduRental."
             }
           ]
         },
@@ -309,11 +309,11 @@
     "cancellation-policy": {
       "navLabel": "Cancellation & Refunds",
       "metaTitle": "Cancellation & Refunds",
-      "metaDescription": "Rental cancellation policy, free cancellation windows, and mobilization transport reimbursement rules on DP Rental.",
+      "metaDescription": "Rental cancellation policy, free cancellation windows, and mobilization transport reimbursement rules on InduRental.",
       "title": "Cancellation & Refunds",
       "lastUpdated": "November 20, 2026",
       "shortDescription": "Rental order cancellation terms, free cancellation windows, and transport mobilization cost rules.",
-      "introParagraph": "To ensure fairness and compensate suppliers for equipment preparation and dispatch costs, DP Rental enforces the following cancellation and refund policy.",
+      "introParagraph": "To ensure fairness and compensate suppliers for equipment preparation and dispatch costs, InduRental enforces the following cancellation and refund policy.",
       "coreHighlights": [
         {
           "title": "Free cancellation ≥ 24 hours in advance",
@@ -398,11 +398,11 @@
     "complaint-policy": {
       "navLabel": "Dispute Resolution",
       "metaTitle": "Dispute Resolution",
-      "metaDescription": "Independent intake, arbitration, and mediation process for technical defects, equipment damage, and delivery delays on DP Rental.",
+      "metaDescription": "Independent intake, arbitration, and mediation process for technical defects, equipment damage, and delivery delays on InduRental.",
       "title": "Dispute Resolution",
       "lastUpdated": "November 20, 2026",
       "shortDescription": "Independent intake, arbitration, and mediation process for technical issues, equipment damage, and delivery delays.",
-      "introParagraph": "DP Rental provides a fair, transparent dispute resolution mechanism grounded in objective technical evidence and digital handover records.",
+      "introParagraph": "InduRental provides a fair, transparent dispute resolution mechanism grounded in objective technical evidence and digital handover records.",
       "coreHighlights": [
         {
           "title": "2-hour golden reporting rule",
@@ -410,7 +410,7 @@
         },
         {
           "title": "Immediate payment freeze",
-          "description": "DP Rental freezes rental payouts and escrow deposits until both parties agree on a resolution."
+          "description": "InduRental freezes rental payouts and escrow deposits until both parties agree on a resolution."
         },
         {
           "title": "Evidence-based decisions",
@@ -453,8 +453,8 @@
               "content": "Renter and Supplier discuss remedies: equipment swap, rental fee reduction, or shared repair costs."
             },
             {
-              "title": "Step 3 — Binding DP Rental arbitration",
-              "content": "If no agreement is reached, DP Rental's technical specialists review the evidence and issue a binding determination."
+              "title": "Step 3 — Binding InduRental arbitration",
+              "content": "If no agreement is reached, InduRental's technical specialists review the evidence and issue a binding determination."
             }
           ]
         },
@@ -487,11 +487,11 @@
     "terms": {
       "navLabel": "Terms of Service",
       "metaTitle": "Terms of Service",
-      "metaDescription": "Legally binding agreement governing user rights, obligations, and conduct on the DP Rental platform.",
+      "metaDescription": "Legally binding agreement governing user rights, obligations, and conduct on the InduRental platform.",
       "title": "Terms of Service",
       "lastUpdated": "November 20, 2026",
-      "shortDescription": "Legally binding terms governing user rights, obligations, and rules of conduct on the DP Rental platform.",
-      "introParagraph": "Welcome to DP Rental. By accessing, creating an account, or using services on DP UNITY's platform, you confirm that you have read, understood, and agreed to be bound by these Terms of Service.",
+      "shortDescription": "Legally binding terms governing user rights, obligations, and rules of conduct on the InduRental platform.",
+      "introParagraph": "Welcome to InduRental. By accessing, creating an account, or using services on InduRental's platform, you confirm that you have read, understood, and agreed to be bound by these Terms of Service.",
       "coreHighlights": [
         {
           "title": "Eligible legal users",
@@ -499,7 +499,7 @@
         },
         {
           "title": "Independent marketplace platform",
-          "description": "DP Rental provides technology to connect parties, coordinate escrow payments, and uphold service standards."
+          "description": "InduRental provides technology to connect parties, coordinate escrow payments, and uphold service standards."
         },
         {
           "title": "Strict ban on off-platform deals",
@@ -563,11 +563,11 @@
           "items": [
             {
               "title": "Job-site occupational accidents",
-              "content": "DP Rental is not liable for workplace accidents caused by the Renter's violation of safe operating procedures."
+              "content": "InduRental is not liable for workplace accidents caused by the Renter's violation of safe operating procedures."
             },
             {
               "title": "Telecommunications outages",
-              "content": "DP Rental strives for 99.9% uptime but is exempt from liability for international fiber outages or force majeure events."
+              "content": "InduRental strives for 99.9% uptime but is exempt from liability for international fiber outages or force majeure events."
             }
           ]
         },
@@ -586,11 +586,11 @@
     "privacy": {
       "navLabel": "Privacy Policy",
       "metaTitle": "Privacy Policy",
-      "metaDescription": "Commitment to safeguarding personal data, project information, and transaction history under Decree 13/2023/ND-CP on DP Rental.",
+      "metaDescription": "Commitment to safeguarding personal data, project information, and transaction history under Decree 13/2023/ND-CP on InduRental.",
       "title": "Privacy Policy",
       "lastUpdated": "November 20, 2026",
       "shortDescription": "Our commitment to protecting personal data, project site details, and transaction history under Decree 13/2023/ND-CP.",
-      "introParagraph": "This policy explains how DP UNITY ('we' or 'DP Rental') collects, uses, and protects your personal information when you use our construction equipment rental platform.",
+      "introParagraph": "This policy explains how InduRental ('we' or 'InduRental') collects, uses, and protects your personal information when you use our construction equipment rental platform.",
       "coreHighlights": [
         {
           "title": "Project data confidentiality",
@@ -598,7 +598,7 @@
         },
         {
           "title": "Zero data commercialization",
-          "description": "DP Rental never sells or monetizes users' personal information to any third party."
+          "description": "InduRental never sells or monetizes users' personal information to any third party."
         },
         {
           "title": "Transparent usage purposes",
@@ -688,7 +688,7 @@
             },
             {
               "title": "Data deletion requests",
-              "content": "Submit account closure and data deletion requests via hotro@dprental.vn after completing equipment returns and deposit settlement."
+              "content": "Submit account closure and data deletion requests via hotro@InduRental.vn after completing equipment returns and deposit settlement."
             }
           ]
         }

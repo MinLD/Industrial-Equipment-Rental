@@ -151,7 +151,7 @@
     "totalAmount": "Total payment"
   },
   "paymentSuccess": {
-    "metadataTitle": "Payment Result | DPU Rental",
+    "metadataTitle": "Payment Result | InduRental",
     "loadOrderError": "Unable to load rental order.",
     "loadInvoiceError": "Unable to load payment result.",
     "errorTitle": "Unable to verify payment result",

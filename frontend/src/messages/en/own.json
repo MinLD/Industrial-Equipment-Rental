@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "dashboardTitle": "Supplier Dashboard | DPRental",
+    "dashboardTitle": "Supplier Dashboard | InduRental",
     "dashboardDescription": "Business overview, equipment rental revenue, and payout disbursements.",
     "accountTitle": "Equipment Owner Account Management",
     "notificationsTitle": "Notifications - Supplier",
     "ordersTitle": "Rental Order Management",
-    "productDetailFallbackTitle": "Product Details | DPRental",
-    "productDetailTitle": "{name} - Details & Physical Units | DPRental",
+    "productDetailFallbackTitle": "Product Details | InduRental",
+    "productDetailTitle": "{name} - Details & Physical Units | InduRental",
     "productDetailDescription": "Manage product information and physical units for {name}."
   },
   "common": {

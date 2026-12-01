@@ -1,4 +1,4 @@
-export const ACCOUNT_PROFILE_UPDATED_EVENT = "dprental:account-profile-updated";
+export const ACCOUNT_PROFILE_UPDATED_EVENT = "indurental:account-profile-updated";
 
 export type AccountProfileUpdatedEventDetail = {
   avatarUrl?: string;

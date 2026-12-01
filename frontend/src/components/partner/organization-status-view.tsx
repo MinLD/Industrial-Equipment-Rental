@@ -18,6 +18,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { getIntlLocale } from "@/i18n/locales";
+import { SUPPORT_EMAIL } from "@/lib/brand";
 import { refreshSession } from "@/services/auth-service";
 import {
   ORGANIZATION_STATUS,
@@ -362,9 +363,9 @@ export function OrganizationStatusView({
                 : t("partner.status.actions.refreshAndEnterPortal")}
           </Button>
         )}
-        {isSuspended && (
+        {isSuspended && SUPPORT_EMAIL && (
           <Button asChild>
-            <a href="mailto:hotro@dprental.vn">
+            <a href={`mailto:${SUPPORT_EMAIL}`}>
               {t("partner.status.actions.contactSupport")}
             </a>
           </Button>

@@ -71,7 +71,7 @@ export function getLegacyV2StorageKey(userId?: string | null): string {
 export function isStorageAvailable(): boolean {
   if (typeof window === "undefined" || !window.sessionStorage) return false;
   try {
-    const testKey = "__dprental_storage_test__";
+    const testKey = "__indurental_storage_test__";
     window.sessionStorage.setItem(testKey, "1");
     window.sessionStorage.removeItem(testKey);
     return true;

@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 
+import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/utils/cn";
 
 type BrandLogoProps = {
@@ -10,7 +12,7 @@ type BrandLogoProps = {
   compact?: boolean;
 };
 
-/** Shared DPU Rental wordmark used across storefront, auth, and dashboard. */
+/** Shared wordmark used across storefront, auth, and dashboard. */
 export function BrandLogo({
   className,
   caption = true,
@@ -20,22 +22,22 @@ export function BrandLogo({
 
   if (compact) {
     return (
-      <span
+      <Image
         aria-hidden="true"
-        className={cn(
-          "inline-grid size-8 shrink-0 place-items-center rounded-md bg-navy text-[10px] font-extrabold tracking-tight text-white",
-          className,
-        )}
-      >
-        <span>DPU</span>
-      </span>
+        alt=""
+        className={cn("size-8 shrink-0", className)}
+        src="/icon.svg"
+        width={32}
+        height={32}
+        unoptimized
+      />
     );
   }
 
   return (
     <span className={cn("inline-flex flex-col leading-none", className)}>
-      <span className="text-lg font-extrabold tracking-tight text-foreground">
-        DPU<span className="text-primary"> RENTAL</span>
+      <span aria-label={BRAND_NAME} className="text-lg font-extrabold tracking-tight text-foreground">
+        Indu<span className="text-primary">Rental</span>
       </span>
       {caption ? (
         <span className="mt-1 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">

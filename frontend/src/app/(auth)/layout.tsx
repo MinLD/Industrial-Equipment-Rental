@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ScopedIntlProvider } from "@/components/i18n/scoped-intl-provider";
 import { AUTH_CLIENT_NAMESPACES } from "@/i18n/messages";
+import { BRAND_NAME } from "@/lib/brand";
 
 type AuthLayoutProps = Readonly<{
   children: ReactNode;
@@ -39,7 +40,7 @@ export default async function AuthLayout({ children }: AuthLayoutProps) {
         </main>
 
         <footer className={styles.copyright}>
-          © 2026 DP UNITY. All rights reserved.
+          © {new Date().getFullYear()} {BRAND_NAME}.
         </footer>
       </div>
     </ScopedIntlProvider>

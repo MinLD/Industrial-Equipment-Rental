@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "titleDefault": "DPU Rental",
-    "titleTemplate": "%s | DPU Rental",
-    "description": "Nền tảng cho thuê thiết bị công trường của DP Unity."
+    "titleDefault": "InduRental",
+    "titleTemplate": "%s | InduRental",
+    "description": "Nền tảng cho thuê thiết bị công trường của InduRental."
   },
   "actions": {
     "retry": "Thử lại",

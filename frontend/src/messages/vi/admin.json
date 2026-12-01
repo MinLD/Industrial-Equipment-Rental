@@ -1,26 +1,26 @@
 {
   "meta": {
     "dashboard": {
-      "title": "Dashboard Tổng quan - Admin | DPRental",
-      "description": "Trang tổng quan quản trị số liệu, doanh số GMV và phí sàn DPRental."
+      "title": "Dashboard Tổng quan - Admin | InduRental",
+      "description": "Trang tổng quan quản trị số liệu, doanh số GMV và phí sàn InduRental."
     },
     "notifications": {
       "title": "Thông báo - Quản trị viên"
     },
     "orders": {
-      "title": "Quản lý đơn thuê - Admin | DPRental",
-      "description": "Tra cứu và quản trị toàn bộ đơn thuê thiết bị trên sàn DPRental."
+      "title": "Quản lý đơn thuê - Admin | InduRental",
+      "description": "Tra cứu và quản trị toàn bộ đơn thuê thiết bị trên sàn InduRental."
     },
     "payouts": {
-      "title": "Quyết toán tiền - Admin | DPRental",
+      "title": "Quyết toán tiền - Admin | InduRental",
       "description": "Quản trị danh sách quyết toán và chi trả tiền thuê (payout) cho nhà cung cấp."
     },
     "refunds": {
-      "title": "Hoàn tiền cọc - Admin | DPRental",
+      "title": "Hoàn tiền cọc - Admin | InduRental",
       "description": "Quản trị viên (Admin) xem và quét mã QR chuyển khoản hoàn cọc cho người thuê."
     },
     "returnRequests": {
-      "title": "Yêu cầu trả máy - Admin | DPRental",
+      "title": "Yêu cầu trả máy - Admin | InduRental",
       "description": "Quản trị viên (Admin) xem và phân xử các yêu cầu trả thiết bị, xử lý bất đồng và quá hạn 24h."
     }
   },
@@ -69,7 +69,7 @@
   "dashboard": {
     "badge": "Admin Analytics",
     "title": "Tổng quan quản trị sàn",
-    "description": "Theo dõi tổng đơn, doanh số GMV, phí sàn và số liệu thuê toàn hệ thống DPRental.",
+    "description": "Theo dõi tổng đơn, doanh số GMV, phí sàn và số liệu thuê toàn hệ thống InduRental.",
     "dateFilter": {
       "period": "Kỳ xem:",
       "last7Days": "7 ngày qua",
@@ -325,7 +325,7 @@
   },
   "orders": {
     "title": "Quản lý đơn thuê toàn sàn",
-    "description": "Tra cứu và quản lý toàn bộ các đơn thuê thiết bị phát sinh trên sàn DPRental",
+    "description": "Tra cứu và quản lý toàn bộ các đơn thuê thiết bị phát sinh trên sàn InduRental",
     "emptyState": "Chưa có đơn thuê nào phù hợp.",
     "searchPlaceholder": "Tìm kiếm theo mã đơn (ví dụ: DH-2026)...",
     "filterStatusAria": "Lọc trạng thái đơn thuê",
@@ -566,7 +566,7 @@
   },
   "payouts": {
     "title": "Quyết toán tiền",
-    "description": "Tra cứu và quản lý các khoản quyết toán, chi trả tiền thuê cho nhà cung cấp từ sàn DPRental",
+    "description": "Tra cứu và quản lý các khoản quyết toán, chi trả tiền thuê cho nhà cung cấp từ sàn InduRental",
     "emptyState": "Không có khoản quyết toán nào phù hợp.",
     "searchPlaceholder": "Tìm theo mã đơn, ID nhà cung cấp...",
     "filterStatusAria": "Lọc trạng thái chi trả",

@@ -61,7 +61,7 @@ test("getIntlLocale and getAcceptLanguageHeader return expected values", () => {
   assert.match(getAcceptLanguageHeader("en"), /^en-US/);
 });
 
-test("getLocaleFromCookieHeader extracts dpu_locale safely", () => {
+test("getLocaleFromCookieHeader extracts indurental_locale safely", () => {
   assert.equal(getLocaleFromCookieHeader(null), "vi");
   assert.equal(getLocaleFromCookieHeader("foo=bar"), "vi");
   assert.equal(

@@ -30,8 +30,8 @@ type MockAccount = {
 };
 type MockState = { accounts: Map<string, MockAccount>; orders: MockOrder[] };
 
-const globalMock = globalThis as typeof globalThis & { __dprentalMockState?: MockState };
-const state: MockState = (globalMock.__dprentalMockState ??= { accounts: new Map<string, MockAccount>(), orders: [] });
+const globalMock = globalThis as typeof globalThis & { __indurentalMockState?: MockState };
+const state: MockState = (globalMock.__indurentalMockState ??= { accounts: new Map<string, MockAccount>(), orders: [] });
 state.orders ??= [];
 const now = () => new Date().toISOString();
 const uuid = () => crypto.randomUUID();
@@ -57,11 +57,11 @@ function getAccount(request: NextRequest) {
 }
 
 function json(body: unknown, status = 200) {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-DPRental-Mock": "true" } });
+  return Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-InduRental-Mock": "true" } });
 }
 
 function empty(status = 204) {
-  return new Response(null, { status, headers: { "Cache-Control": "no-store", "X-DPRental-Mock": "true" } });
+  return new Response(null, { status, headers: { "Cache-Control": "no-store", "X-InduRental-Mock": "true" } });
 }
 
 function problem(status: number, code: string, detail: string) {
