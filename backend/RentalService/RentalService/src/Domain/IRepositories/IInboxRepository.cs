@@ -14,6 +14,8 @@ public sealed record InboxMessageDescriptor(
 
 public interface IInboxRepository
 {
+    Task<DateTimeOffset?> GetNextDueAtAsync(DateTimeOffset utcNow, CancellationToken cancellationToken = default);
+
     Task<RentalInboxMessage?> GetByMessageIdAsync(Guid messageId, CancellationToken cancellationToken = default);
 
     Task<RentalInboxMessage?> GetByIdForProcessingAsync(Guid id, CancellationToken cancellationToken = default);

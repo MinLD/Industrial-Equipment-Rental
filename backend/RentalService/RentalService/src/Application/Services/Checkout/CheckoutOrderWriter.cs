@@ -212,6 +212,7 @@ public sealed class CheckoutOrderWriter : ICheckoutOrderWriter
         }
 
         // Đăng ký order mới cùng snapshot và các assignment để persistence lưu trong phạm vi caller đang quản lý.
+        order.Value.SetRenterName(plan.RenterName);
         await _orders.CreateAsync(order.Value, cancellationToken);
         // Kiểm tra dữ liệu tùy chọn hoặc kết quả tra cứu trước khi dùng; xử lý riêng trường hợp không có giá trị.
         if (_unitOfWork is not null)

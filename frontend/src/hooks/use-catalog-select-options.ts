@@ -19,7 +19,7 @@ export function useCatalogSelectOptions<
   const t = useTranslations("products.catalog");
   const [items, setItems] = useState<TItem[]>(initialItems ?? []);
   const [isLoading, setIsLoading] = useState(
-    !initialItems || initialItems.length === 0,
+    enabled && initialItems === undefined,
   );
   const [error, setError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
@@ -62,7 +62,7 @@ export function useCatalogSelectOptions<
 
   useEffect(() => {
     if (!enabled) return;
-    if (initialItems && initialItems.length > 0) return;
+    if (initialItems !== undefined) return;
     const requestRef = requestIdRef;
     const timeout = window.setTimeout(() => void loadOptions(), 0);
     return () => {

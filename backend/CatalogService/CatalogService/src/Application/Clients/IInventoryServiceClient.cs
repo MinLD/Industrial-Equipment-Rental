@@ -1,3 +1,4 @@
+using Dprental.CatalogService.Application.IServices;
 using Dprental.CatalogService.Common;
 
 namespace Dprental.CatalogService.Application.Clients;
@@ -22,4 +23,24 @@ public interface IInventoryServiceClient
         string scope,
         string? listingStatus,
         CancellationToken cancellationToken = default);
+}
+
+internal static class InventoryDiscoveryStatistics
+{
+    public static Task<Result<InventoryListingStatisticsDto>> GetDiscoveryStatisticsAsync(
+        this IInventoryServiceClient client,
+        ICatalogCallerContext? caller,
+        string? requestedScope,
+        string? listingStatus,
+        CancellationToken cancellationToken)
+    {
+        string scope = string.IsNullOrWhiteSpace(requestedScope) ? "public" : requestedScope.Trim().ToLowerInvariant();
+        if (scope == "mine" && (caller is null || !caller.IsAuthenticated || !caller.UserId.HasValue))
+        {
+            return Task.FromResult<Result<InventoryListingStatisticsDto>>(
+                Error.Unauthorized("AUTH_REQUIRED", "Yêu cầu đăng nhập để truy cập scope=mine."));
+        }
+
+        return client.GetListingStatisticsAsync(scope, listingStatus, cancellationToken);
+    }
 }

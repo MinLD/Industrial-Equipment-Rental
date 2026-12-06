@@ -75,7 +75,7 @@ export function ProductAssetDrawer({
       let result: ApiResult<InventoryAsset>;
       if (mode === "create")
         result = await actions.createAsset(productId, {
-          serialNumber: values.serialNumber?.trim() || null,
+          serialNumber: values.serialNumber.trim(),
         });
       else {
         const request: UpdateInventoryAssetRequest = {};
@@ -139,13 +139,22 @@ export function ProductAssetDrawer({
       tabs={
         mode === "edit"
           ? [
-              { label: t("products.assetDrawer.tabs.information"), value: "information" },
-              { label: t("products.assetDrawer.tabs.bookings"), value: "bookings" },
-              { label: t("products.assetDrawer.tabs.calendar"), value: "calendar" },
+              {
+                label: t("products.assetDrawer.tabs.information"),
+                value: "information",
+              },
+              {
+                label: t("products.assetDrawer.tabs.bookings"),
+                value: "bookings",
+              },
+              {
+                label: t("products.assetDrawer.tabs.calendar"),
+                value: "calendar",
+              },
             ]
           : undefined
       }
-      className="sm:max-w-2xl"
+      className="detail-view sm:max-w-2xl"
       description={productName}
       footer={
         <div className="flex w-full flex-wrap justify-end gap-2">
@@ -340,8 +349,18 @@ function InventoryAssetForm({
           disabled={isSubmitting}
           error={form.formState.errors.serialNumber?.message}
           id="own-asset-serial"
-          label={t("products.assetDrawer.serialLabel")}
-          placeholder={t("products.assetDrawer.serialPlaceholder")}
+          label={t(
+            mode === "create"
+              ? "products.assetDrawer.serialRequiredLabel"
+              : "products.assetDrawer.serialLabel",
+          )}
+          placeholder={t(
+            mode === "create"
+              ? "products.assetDrawer.serialRequiredPlaceholder"
+              : "products.assetDrawer.serialPlaceholder",
+          )}
+          required={mode === "create"}
+          maxLength={100}
         />
         {mode === "edit" ? (
           <TextField

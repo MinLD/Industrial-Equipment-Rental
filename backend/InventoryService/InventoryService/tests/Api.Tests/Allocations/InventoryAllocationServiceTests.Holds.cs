@@ -156,7 +156,7 @@ public sealed class InventoryAllocationServiceHoldTests
         Assert.True(result.IsSuccess);
         Assert.False(result.Value.IsReplay);
         Assert.Equal(microsecondAboveNow, result.Value.Allocation.HoldExpiresAt);
-        Assert.Single(tx.StagedOutbox);
+        Assert.Single(tx.StagedOutbox, m => m.Topic == "inventory.asset.events.v1");
     }
 
     [Fact]
@@ -271,7 +271,7 @@ public sealed class InventoryAllocationServiceHoldTests
 
         Assert.True(result.IsSuccess);
         Assert.False(result.Value.IsReplay);
-        Assert.Single(tx.StagedOutbox);
+        Assert.Single(tx.StagedOutbox, m => m.Topic == "inventory.asset.events.v1");
     }
 
     [Fact]
@@ -360,8 +360,10 @@ public sealed class InventoryAllocationServiceHoldTests
         Assert.Equal(FixedToday.AddDays(5), resp.StartDate);
         Assert.Equal(FixedToday.AddDays(7), resp.EndDate);
 
-        Assert.Single(tx.StagedOutbox);
-        var outbox = tx.StagedOutbox[0];
+        var outbox = Assert.Single(tx.StagedOutbox, m => m.Topic == "inventory.asset.events.v1");
+        var deadline = Assert.Single(tx.StagedOutbox, m => m.KafkaKey.StartsWith("calendar-deadline:", StringComparison.Ordinal));
+        Assert.Equal(result.Value.Allocation.HoldExpiresAt, deadline.NextAttemptAt);
+        Assert.Single(tx.StagedOutbox, m => m.Topic == "inventory.calendar.events.v1" && m.Id != deadline.Id);
         Assert.Equal(assetId.ToString("D"), outbox.KafkaKey);
         Assert.Equal("inventory.asset.events.v1", outbox.Topic);
     }

@@ -107,7 +107,7 @@ export function ProductEditDrawer(props: ProductDetailDrawerProps) {
   return (
     <FormDrawer
       activeTab={activeTab}
-      className="sm:max-w-2xl"
+      className="detail-view sm:max-w-2xl"
       description={
         props.product
           ? getEquipmentListingName(props.product, locale)

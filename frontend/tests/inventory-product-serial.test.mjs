@@ -55,18 +55,18 @@ test("inventory-product-serial: createEquipmentListingRequestSchema accepts null
   assert.equal(result.data.serialNumber, null);
 });
 
-test("inventory-product-serial: asset schemas permit empty/null serialNumber", () => {
-  const createAssetReq = createInventoryAssetRequestSchema.safeParse({ serialNumber: null });
-  assert.equal(createAssetReq.success, true, "Asset creation request accepts null serial");
-
-  const assetCreateForm = inventoryAssetCreateFormSchema.safeParse({ serialNumber: "" });
-  assert.equal(assetCreateForm.success, true, "Asset create form accepts empty serial");
-
-  const assetEditForm = inventoryAssetEditFormSchema.safeParse({ serialNumber: "", manufactureYear: "2023" });
-  assert.equal(assetEditForm.success, true, "Asset edit form accepts empty serial");
-
-  const assetForm = inventoryAssetFormSchema.safeParse({ serialNumber: "", manufactureYear: "" });
-  assert.equal(assetForm.success, true, "Asset form accepts empty serial and year");
+test("inventory-product-serial: physical asset creation requires a trimmed serial number", () => {
+  for (const serialNumber of [undefined, null, "", "   "]) {
+    assert.equal(createInventoryAssetRequestSchema.safeParse({ serialNumber }).success, false);
+    assert.equal(inventoryAssetCreateFormSchema.safeParse({ serialNumber }).success, false);
+  }
+  for (const schema of [createInventoryAssetRequestSchema, inventoryAssetCreateFormSchema]) {
+    const result = schema.parse({ serialNumber: "  SN-001  " });
+    assert.equal(result.serialNumber, "SN-001");
+    assert.equal(schema.safeParse({ serialNumber: "x".repeat(101) }).success, false);
+  }
+  assert.equal(inventoryAssetEditFormSchema.safeParse({ serialNumber: "", manufactureYear: "2023" }).success, true);
+  assert.equal(inventoryAssetFormSchema.safeParse({ serialNumber: "", manufactureYear: "" }).success, true);
 });
 
 test("inventory-product-serial: allows saving draft product information without images or rates", () => {

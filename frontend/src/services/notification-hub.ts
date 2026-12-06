@@ -14,7 +14,5 @@ export function createNotificationHubConnection(
   return createSignalRConnection(hubUrl, {
     ...options,
     hubTag: "NotificationHub",
-    notFoundFallbackMessage:
-      "Status code '404': SignalR Notification Hub endpoint not found. System operates normally via REST polling.",
   });
 }

@@ -7,8 +7,9 @@ import { useFormContext } from "react-hook-form";
 import { ProvinceWardFormFields } from "@/components/forms/province-ward-form-fields";
 import { TextField } from "@/components/forms/text-field";
 import type { PartnerRegistrationFormValues } from "@/lib/validations/partner-registration";
+import { cn } from "@/utils/cn";
 
-export function ContactInformationStep() {
+export function ContactInformationStep({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("account");
   const {
     control,
@@ -17,8 +18,8 @@ export function ContactInformationStep() {
   } = useFormContext<PartnerRegistrationFormValues>();
 
   return (
-    <div className="mt-8 space-y-8">
-      <section aria-labelledby="partner-contact-heading" className="space-y-4">
+    <div className={cn("mt-8 space-y-8", compact && "mt-0 space-y-5")}>
+      <section aria-labelledby="partner-contact-heading" className={compact ? "space-y-3" : "space-y-4"}>
         <h2
           className="text-sm font-semibold text-foreground"
           id="partner-contact-heading"
@@ -50,7 +51,7 @@ export function ContactInformationStep() {
           />
         </div>
       </section>
-      <section aria-labelledby="partner-address-heading" className="space-y-4">
+      <section aria-labelledby="partner-address-heading" className={compact ? "space-y-3" : "space-y-4"}>
         <h2
           className="text-sm font-semibold text-foreground"
           id="partner-address-heading"

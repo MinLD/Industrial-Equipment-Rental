@@ -1,3 +1,5 @@
+using Dprental.NotificationService.Application.Email;
+using Microsoft.Extensions.Configuration;
 using System.Security.Claims;
 using Moq;
 using Dprental.NotificationService.Api.Controllers;
@@ -41,6 +43,37 @@ public sealed class NotificationApiEndpointTests
 
         var identity = new ClaimsIdentity(claims, "TestAuth");
         return new ClaimsPrincipal(identity);
+    }
+
+    [Theory]
+    [InlineData(null, EmailSendOutcome.Success, 401)]
+    [InlineData("wrong-key", EmailSendOutcome.Success, 401)]
+    [InlineData("internal-key", EmailSendOutcome.Success, 204)]
+    [InlineData("internal-key", EmailSendOutcome.PermanentRejection, 422)]
+    [InlineData("internal-key", EmailSendOutcome.PreDataError, 503)]
+    public async Task PasswordResetEmail_RequiresInternalKeyAndReportsDeliveryResult(
+        string? supplied, EmailSendOutcome outcome, int expectedStatus)
+    {
+        var request = new PasswordResetEmailRequest(Guid.NewGuid(), "user@example.com", "123456");
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["InternalAuthentication:ApiKey"] = "internal-key"
+        }).Build();
+        var sender = new Mock<IEmailSender>();
+        sender.Setup(service => service.SendEmailAsync(request.OtpId, request.Email, It.IsAny<string>(),
+            It.Is<string>(body => body.Contains(request.Otp, StringComparison.Ordinal)), CancellationToken.None))
+            .ReturnsAsync(new EmailSendResult(outcome, null, null, null));
+        var context = new DefaultHttpContext();
+        if (supplied is not null)
+            context.Request.Headers["X-Api-Key"] = supplied;
+        var controller = new PasswordResetEmailController(sender.Object, config)
+        {
+            ControllerContext = new ControllerContext { HttpContext = context }
+        };
+        var result = await controller.SendAsync(request, CancellationToken.None);
+        Assert.Equal(expectedStatus, Assert.IsAssignableFrom<StatusCodeResult>(result).StatusCode);
+        sender.Verify(service => service.SendEmailAsync(request.OtpId, request.Email, It.IsAny<string>(),
+            It.IsAny<string>(), CancellationToken.None), expectedStatus == 401 ? Times.Never() : Times.Once());
     }
 
     [Fact]

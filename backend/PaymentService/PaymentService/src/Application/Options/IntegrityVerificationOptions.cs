@@ -18,5 +18,5 @@ public sealed class IntegrityVerificationOptions
 
     public string Audience { get; set; } = "payment-api";
 
-    public int ServerBudgetMilliseconds { get; set; } = 900;
+    public int ServerBudgetMilliseconds { get; set; } = 3000;
 }

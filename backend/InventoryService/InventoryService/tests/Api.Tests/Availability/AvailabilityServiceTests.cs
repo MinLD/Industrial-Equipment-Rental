@@ -389,6 +389,7 @@ public sealed class AvailabilityServiceTests
             FixedNow,
             2024).Value;
 
+        Assert.True(listing.UpdateStatus(EquipmentListingStatus.Active, true, FixedNow).IsSuccess);
         var asset = InventoryAsset.Create(id, listing.Id, $"SN-{id:N}", FixedNow).Value;
         typeof(InventoryAsset).GetProperty(nameof(InventoryAsset.Listing))?.SetValue(asset, listing);
 

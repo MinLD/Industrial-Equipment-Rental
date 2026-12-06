@@ -270,11 +270,15 @@ services:
     image: ${AUTH_SERVICE_IMAGE:?Set AUTH_SERVICE_IMAGE in .env}
     restart: unless-stopped
     healthcheck: *application-healthcheck
+    volumes:
+      - auth-data-protection:/app/keys
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:?Set POSTGRES_DB in .env};Username=${POSTGRES_USER:?Set POSTGRES_USER in .env};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       ConnectionStrings__Redis: valkey:6379
+      PasswordResetEmail__BaseUrl: ${PASSWORD_RESET_EMAIL_BASE_URL:-}
+      PasswordResetEmail__KeyPath: /app/keys
       Auth__Jwt__Issuer: ${AUTH_JWT_ISSUER:?Set AUTH_JWT_ISSUER in .env}
       Auth__Jwt__Audience: ${AUTH_JWT_AUDIENCE:?Set AUTH_JWT_AUDIENCE in .env}
       Auth__AdminBootstrap__CreationKey: ${AUTH_ADMIN_BOOTSTRAP_CREATION_KEY:?Set AUTH_ADMIN_BOOTSTRAP_CREATION_KEY in .env}
@@ -364,6 +368,7 @@ services:
     restart: unless-stopped
     healthcheck: *application-healthcheck
     environment:
+      Services__Rental__BaseUrl: http://rental-service:8080
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:-authservice};Username=${POSTGRES_USER:-authservice};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -411,6 +416,11 @@ services:
     restart: unless-stopped
     healthcheck: *application-healthcheck
     environment:
+      OrderHub__BackplaneConnectionString: valkey:6379,abortConnect=false
+      OrderHub__AllowedOrigins__0: https://${DEV_APP_DOMAIN:?Set DEV_APP_DOMAIN in .env}
+      Kafka__PaymentProofIssuer: ${KAFKA_PROOF_ISSUER:-dprental-integrity-host}
+      Kafka__PaymentProofEnvironment: ${KAFKA_PROOF_ENVIRONMENT:-staging}
+      Kafka__PaymentProofPublicKeys__dev-payment-integrity-v1: ${PAYMENT_INTEGRITY_PUBLIC_KEY_BASE64:?Set PAYMENT_INTEGRITY_PUBLIC_KEY_BASE64 in .env}
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Staging}
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:?Set POSTGRES_DB in .env};Username=${POSTGRES_USER:?Set POSTGRES_USER in .env};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -654,6 +664,7 @@ secrets:
     file: ${SECRETS_DIR:?Set SECRETS_DIR in .env}/auth-jwt-public.pem
 
 volumes:
+  auth-data-protection:
   caddy-data:
   caddy-config:
   postgres-data:

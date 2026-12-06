@@ -38,7 +38,7 @@
     "title": "Personal Information",
     "description": "Update editable fields in your user profile.",
     "missingNoticeAriaLabel": "Profile completion notice",
-    "missingNotice": "To rent equipment or register an organization, please add <bold>{fields}</bold> and save your information.",
+    "missingNotice": "To register an organization, please add <bold>{fields}</bold> and save your information.",
     "missingFields": {
       "citizenId": "Citizen ID",
       "dateOfBirth": "date of birth",
@@ -261,8 +261,7 @@
         "continueDraft": "Continue completing application",
         "editAndResubmit": "Edit and resubmit application",
         "updatingPermissions": "Updating permissions...",
-        "enterPortal": "Go to management portal",
-        "refreshAndEnterPortal": "Refresh permissions and enter portal",
+        "enterPortal": "Go to organization management",
         "contactSupport": "Contact support",
         "checking": "Checking...",
         "checkStatusAgain": "Check status again"

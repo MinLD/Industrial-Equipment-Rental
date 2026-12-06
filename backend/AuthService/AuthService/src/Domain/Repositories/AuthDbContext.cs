@@ -28,6 +28,10 @@ public sealed class AuthDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<RecoveryToken>().HasIndex(token => token.CreatedAtUtc)
+            .HasDatabaseName("IX_RecoveryTokens_PendingEmail")
+            .HasFilter("\"ProtectedOtp\" IS NOT NULL");
+
         // Approved organizations retain their identifiers even while suspended.
         modelBuilder.Entity<Organization>().HasIndex(o => o.Slug).IsUnique().HasFilter("\"Status\" IN (1, 3)");
         modelBuilder.Entity<Organization>().HasIndex(o => o.TaxCode).IsUnique().HasFilter("\"Status\" IN (1, 3)");

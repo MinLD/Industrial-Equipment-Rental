@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Dprental.RecommendationService.Application.IServices;
 using Dprental.RecommendationService.Domain.IRepositories;
 using Microsoft.Extensions.Logging;
@@ -31,65 +32,8 @@ public sealed class SnapshotPublishingService : ISnapshotPublishingService
 
     public async Task<PublishResult> PublishUserAsync(Guid userId, CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        using var internalCts = new CancellationTokenSource(PublishDeadline);
-        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, internalCts.Token);
-        var token = linkedCts.Token;
-
-        RankingLease? lease = null;
-        try
-        {
-            var acquireResult = await _valkeyRepository.TryAcquireUserLeaseAsync(userId, token);
-            if (acquireResult.Status == LeaseAcquireStatus.Busy)
-            {
-                return new PublishResult(PublishOutcome.Busy, acquireResult.Reason ?? "User ranking is busy.");
-            }
-
-            if (acquireResult.Status == LeaseAcquireStatus.Unavailable)
-            {
-                return new PublishResult(PublishOutcome.Unavailable, acquireResult.Reason ?? "Valkey is unavailable.");
-            }
-
-            if (acquireResult.Status == LeaseAcquireStatus.Failed || acquireResult.Lease == null)
-            {
-                return new PublishResult(PublishOutcome.Failed, acquireResult.Reason ?? "Failed to acquire user lease.");
-            }
-
-            lease = acquireResult.Lease;
-
-            var items = await _userInterestRepository.GetTopInterestsAsync(userId, MaxUserInterests, token);
-            var outcome = await _valkeyRepository.ReplaceUserRankingAsync(lease, items, SnapshotTtl, token);
-            return new PublishResult(outcome);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (OperationCanceledException) when (internalCts.IsCancellationRequested)
-        {
-            _logger.LogWarning("Publish user ranking for {UserId} exceeded 5-second deadline.", userId);
-            return new PublishResult(PublishOutcome.Unavailable, "Publish user ranking timed out after 5 seconds.");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Unexpected error publishing user ranking for {UserId}.", userId);
-            return new PublishResult(PublishOutcome.Failed, "An error occurred while publishing user ranking.");
-        }
-        finally
-        {
-            if (lease != null)
-            {
-                try
-                {
-                    await _valkeyRepository.ReleaseLeaseAsync(lease, token);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Failed to release user lease for {UserId} during cleanup.", userId);
-                }
-            }
-        }
+        var outcomes = await PublishUsersAsync([userId], cancellationToken);
+        return outcomes[0].Result;
     }
 
     public async Task<PublishResult> PublishGlobalAsync(CancellationToken cancellationToken)
@@ -155,8 +99,82 @@ public sealed class SnapshotPublishingService : ISnapshotPublishingService
         }
     }
 
+    private async Task<(Guid UserId, PublishResult Result)[]> PublishUsersAsync(Guid[] userIds, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(PublishDeadline);
+        CancellationToken token = deadline.Token;
+
+        var leases = new Dictionary<Guid, RankingLease>();
+        var outcomes = new Dictionary<Guid, PublishResult>();
+        try
+        {
+            foreach (Guid userId in userIds)
+            {
+                var acquired = await _valkeyRepository.TryAcquireUserLeaseAsync(userId, token);
+                if (GetLeaseFailure(acquired) is { } failure)
+                    outcomes.Add(userId, failure);
+                else
+                    leases.Add(userId, acquired.Lease!);
+                token.ThrowIfCancellationRequested();
+            }
+
+            // Read after acquiring leases so a sweep cannot overwrite a newer publish for the same user.
+            if (leases.Count > 0)
+            {
+                var rankings = await _userInterestRepository.GetTopInterestsForUsersAsync(
+                    leases.Keys.ToArray(), MaxUserInterests, token);
+                foreach (var (userId, lease) in leases)
+                {
+                    var items = rankings.GetValueOrDefault(userId) ?? [];
+                    outcomes.Add(userId, new PublishResult(
+                        await _valkeyRepository.ReplaceUserRankingAsync(lease, items, SnapshotTtl, token)));
+                }
+            }
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "Failed to publish a batch of {Count} user rankings.", userIds.Length);
+            var failure = deadline.IsCancellationRequested
+                ? new PublishResult(PublishOutcome.Unavailable, "Publish user ranking timed out after 5 seconds.")
+                : new PublishResult(PublishOutcome.Failed, "An error occurred while publishing user ranking.");
+            foreach (Guid userId in userIds)
+                outcomes.TryAdd(userId, failure);
+        }
+        finally
+        {
+            using var cleanup = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
+            foreach (var (userId, lease) in leases)
+            {
+                if (outcomes.GetValueOrDefault(userId)?.Outcome is PublishOutcome.Published or PublishOutcome.LeaseLost)
+                    continue;
+
+                try
+                {
+                    await _valkeyRepository.ReleaseLeaseAsync(lease, cleanup.Token);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to release a user ranking lease.");
+                }
+            }
+        }
+
+        return userIds.Select(userId => (userId, outcomes[userId])).ToArray();
+    }
+
+    private static PublishResult? GetLeaseFailure(LeaseAcquireResult result) => result.Status switch
+    {
+        LeaseAcquireStatus.Busy => new PublishResult(PublishOutcome.Busy, result.Reason ?? "User ranking is busy."),
+        LeaseAcquireStatus.Unavailable => new PublishResult(PublishOutcome.Unavailable, result.Reason ?? "Valkey is unavailable."),
+        LeaseAcquireStatus.Acquired when result.Lease is not null => null,
+        _ => new PublishResult(PublishOutcome.Failed, result.Reason ?? "Failed to acquire user lease.")
+    };
+
     public async Task<RebuildCacheResult> RebuildCacheAsync(CancellationToken cancellationToken)
     {
+        long startedAt = Stopwatch.GetTimestamp();
         int totalEvaluated = 0;
         int publishedCount = 0;
         int busyCount = 0;
@@ -216,12 +234,12 @@ public sealed class SnapshotPublishingService : ISnapshotPublishingService
                 break;
             }
 
-            foreach (var userId in userIds)
+            foreach (var batch in userIds.Chunk(20))
+            foreach (var (userId, userResult) in await PublishUsersAsync(batch, cancellationToken))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 totalEvaluated++;
 
-                var userResult = await PublishUserAsync(userId, cancellationToken);
                 switch (userResult.Outcome)
                 {
                     case PublishOutcome.Published:
@@ -251,8 +269,9 @@ public sealed class SnapshotPublishingService : ISnapshotPublishingService
         cancellationToken.ThrowIfCancellationRequested();
 
         _logger.LogInformation(
-            "Cache rebuild cycle summary: Evaluated={Total}, Published={Published}, Busy={Busy}, LeaseLost={LeaseLost}, Failed={Failed}, Errors={Errors}.",
-            totalEvaluated, publishedCount, busyCount, leaseLostCount, failedCount, errors.Count);
+            "Cache rebuild cycle summary: Evaluated={Total}, Published={Published}, Busy={Busy}, LeaseLost={LeaseLost}, Failed={Failed}, Errors={Errors}, DurationMs={DurationMs}.",
+            totalEvaluated, publishedCount, busyCount, leaseLostCount, failedCount, errors.Count,
+            Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
 
         return new RebuildCacheResult(totalEvaluated, publishedCount, busyCount, leaseLostCount, failedCount, errors);
     }

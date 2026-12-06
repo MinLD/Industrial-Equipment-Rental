@@ -1,3 +1,4 @@
+using Dprental.RentalService.Application.Hubs;
 using System.Text.Json;
 using Dprental.RentalService.Api.Tests.TestHelpers;
 using Dprental.RentalService.Application.Clients;
@@ -510,6 +511,61 @@ public sealed class KafkaRuntimeAndIntakeIntegrationTests
     }
 
     [Fact]
+    public async Task CalendarPushFailure_DoesNotDelayOrCommitPaymentWorker()
+    {
+        const string paymentTopic = "payment.events.v1";
+        const string calendarTopic = CalendarEventRelay.Topic;
+        var notice = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            messageType = "InventoryCalendarChanged",
+            messageId = Guid.NewGuid(),
+            occurredAt = DateTimeOffset.UtcNow,
+            payload = new { ownerUserId = Guid.NewGuid(), listingId = Guid.NewGuid(),
+                assetIds = Array.Empty<Guid>(), changeType = "ListingChanged" }
+        });
+        var paymentConsumer = CalendarTestConsumer(paymentTopic, "{}");
+        var calendarConsumer = CalendarTestConsumer(calendarTopic, notice);
+        var push = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var notifier = new Mock<ICalendarHubNotifier>();
+        notifier.Setup(n => n.NotifyAsync(It.IsAny<Guid>(), It.IsAny<CalendarHubChange>(), It.IsAny<CancellationToken>()))
+            .Returns(push.Task);
+        var dispatcher = new Mock<IPaymentEventsDispatcher>();
+        dispatcher.Setup(d => d.ReceiveMessageAsync(
+            It.IsAny<string>(), paymentTopic, It.IsAny<int?>(), It.IsAny<long?>(), It.IsAny<string>(), It.IsAny<string>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(Result.Success(KafkaIntakeDisposition.InboxStored));
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddScoped<ICalendarHubNotifier>(_ => notifier.Object);
+        services.AddScoped<CalendarEventRelay>();
+        services.AddScoped<IPaymentEventsDispatcher>(_ => dispatcher.Object);
+        using var provider = services.BuildServiceProvider();
+        var scopeFactory = provider.GetRequiredService<IServiceScopeFactory>();
+        var options = Options.Create(new KafkaOptions { Enabled = true, PaymentEventsTopic = paymentTopic });
+        var logger = NullLogger<KafkaPaymentEventsConsumerWorker>.Instance;
+        using var calendar = new KafkaPaymentEventsConsumerWorker(scopeFactory, calendarConsumer.Object, options, logger, true);
+        using var payment = new KafkaPaymentEventsConsumerWorker(scopeFactory, paymentConsumer.Object, options, logger);
+
+        var stalled = calendar.ConsumeNextMessageAsync(CancellationToken.None);
+        Assert.False(stalled.IsCompleted);
+        Assert.True((await payment.ConsumeNextMessageAsync(CancellationToken.None)).IsSuccess);
+        push.SetException(new InvalidOperationException("Simulated Valkey outage"));
+        Assert.True((await stalled).IsFailure);
+        paymentConsumer.Verify(c => c.Commit(It.IsAny<ConsumeResult<string, string>>()), Times.Once);
+        calendarConsumer.Verify(c => c.Commit(It.IsAny<ConsumeResult<string, string>>()), Times.Never);
+    }
+
+    private static Mock<IConsumer<string, string>> CalendarTestConsumer(string topic, string value)
+    {
+        var consumer = new Mock<IConsumer<string, string>>();
+        consumer.Setup(c => c.Assignment).Returns([new TopicPartition(topic, 0)]);
+        consumer.Setup(c => c.Consume(It.IsAny<TimeSpan>())).Returns(new ConsumeResult<string, string>
+        {
+            Topic = topic, Partition = 0, Offset = 1, Message = new Message<string, string> { Key = "fixture", Value = value }
+        });
+        return consumer;
+    }
+
+    [Fact]
     public async Task Consumer_Cancellation_DoesNotRouteToDlqOrCommit()
     {
         string topic = "payment.events.v1";
@@ -607,8 +663,8 @@ public sealed class KafkaRuntimeAndIntakeIntegrationTests
         var inboxWorker = new InboxProcessingWorker(scopeFactory, disabledOptions, NullLogger<InboxProcessingWorker>.Instance);
         var consumerWorker = new KafkaPaymentEventsConsumerWorker(scopeFactory, disabledOptions, NullLogger<KafkaPaymentEventsConsumerWorker>.Instance);
 
-        int published = await publisherWorker.ProcessBatchAsync(CancellationToken.None);
-        int processed = await inboxWorker.ProcessBatchAsync(CancellationToken.None);
+        int published = (await publisherWorker.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
+        int processed = (await inboxWorker.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
         var consumeResult = await consumerWorker.ConsumeNextMessageAsync(CancellationToken.None);
 
         Assert.Equal(0, published);

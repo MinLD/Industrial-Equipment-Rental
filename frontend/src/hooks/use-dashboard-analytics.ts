@@ -20,7 +20,7 @@ type DateRange = { from: string; to: string };
 
 const ANALYTICS_EVENT = "AnalyticsDataChanged";
 const REFRESH_WINDOW_MS = 750;
-export const DASHBOARD_POLL_INTERVAL_MS = 60_000;
+export const DASHBOARD_CACHE_TIME_MS = 60_000;
 
 function isValidRange({ from, to }: DateRange) {
   if (!Number.isFinite(Date.parse(from)) || !Number.isFinite(Date.parse(to))) return false;
@@ -35,7 +35,6 @@ function isValidRange({ from, to }: DateRange) {
 export function useDashboardAnalytics(scope: DashboardScope, initialRange: DateRange) {
   const [range, setRange] = useState(initialRange);
   const [granularity, setGranularity] = useState<AnalyticsGranularity>("day");
-  const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const queryClient = useQueryClient();
   const rangeIsValid = isValidRange(range);
   const queryKey = ["dashboard-analytics", scope] as const;
@@ -44,14 +43,12 @@ export function useDashboardAnalytics(scope: DashboardScope, initialRange: DateR
 
   const queryOptions = {
     enabled: rangeIsValid,
-    gcTime: DASHBOARD_POLL_INTERVAL_MS,
+    gcTime: DASHBOARD_CACHE_TIME_MS,
     staleTime: 30_000,
     retry: false,
     refetchOnMount: "always" as const,
-    refetchInterval: (query: { state: { status: string } }): number | false =>
-      !isRealtimeConnected || query.state.status === "error"
-        ? DASHBOARD_POLL_INTERVAL_MS
-        : false,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
   };
 
   const overviewQuery = useQuery({
@@ -84,7 +81,7 @@ export function useDashboardAnalytics(scope: DashboardScope, initialRange: DateR
       if (disposed || document.visibilityState !== "visible") return;
       refreshing = true;
       try {
-        // Join an in-flight initial load, poll or manual refresh before reconciling.
+        // Join an in-flight load before fetching again for the hub event.
         await queryClient.refetchQueries(
           { queryKey: key, type: "active", fetchStatus: "fetching" },
           { cancelRefetch: false },
@@ -110,7 +107,6 @@ export function useDashboardAnalytics(scope: DashboardScope, initialRange: DateR
 
     function connected() {
       if (disposed) return;
-      setIsRealtimeConnected(true);
       if (needsReconciliation) queueRefresh();
       needsReconciliation = false;
     }
@@ -118,7 +114,6 @@ export function useDashboardAnalytics(scope: DashboardScope, initialRange: DateR
     function disconnected() {
       if (disposed) return;
       needsReconciliation = true;
-      setIsRealtimeConnected(false);
     }
 
     const hub = createSignalRConnection("/hubs/analytics", {

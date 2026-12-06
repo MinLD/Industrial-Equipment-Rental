@@ -152,7 +152,7 @@ Module thông báo tích hợp chuông thông báo, badge chưa đọc realtime,
   - Hub endpoint: `/api/v1/notifications/hubs/inbox`.
   - Sự kiện: `NotificationInboxChanged` đóng vai trò tín hiệu vô hiệu hóa cache (invalidation signal), gom dồn các sự kiện trong 250ms để tối ưu số lần gọi API REST.
   - Xác thực qua HttpOnly cookie với `withCredentials: true`, hỗ trợ WebSockets và Long Polling.
-  - Cơ chế tự phục hồi: Tự động reconcile qua REST khi kết nối lại, fallback polling mỗi 30s khi mất kết nối trong tab hiển thị.
+  - Cơ chế tự phục hồi: Đồng bộ lại qua REST khi kết nối lại hoặc khi người dùng quay lại tab. Khu vực khách thuê còn có polling dự phòng mỗi 30 giây khi mất kết nối trong tab hiển thị.
 
 ### Biến môi trường
 - `NOTIFICATION_API_BASE_URL`: Địa chỉ Gateway/Notification API (phục vụ rewrite Next.js cho hub endpoint, ví dụ `http://localhost:64837`).

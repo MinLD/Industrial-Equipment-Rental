@@ -167,6 +167,12 @@ export function useAdminEquipmentTypesController({
     }
   }
 
+  function syncEquipmentTypeStatus(updated: CatalogEquipmentTypeDetail) {
+    setEquipmentTypeDetail((current) =>
+      current?.id === updated.id ? { ...current, status: updated.status } : current,
+    );
+  }
+
   return {
     closeEquipmentTypeDetail,
     detailError,
@@ -184,5 +190,6 @@ export function useAdminEquipmentTypesController({
     selectedEquipmentType,
     setIsCreateDrawerOpen,
     setPendingAction,
+    syncEquipmentTypeStatus,
   };
 }

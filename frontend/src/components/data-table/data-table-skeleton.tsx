@@ -13,6 +13,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/utils/cn";
+import {
+  DATA_TABLE_DEFAULT_ACTIONS_WIDTH,
+  DATA_TABLE_DEFAULT_ROW_HEIGHT,
+  type DataTableContentLines,
+} from "./data-table-layout";
 
 type DataTableSkeletonProps = {
   className?: string;
@@ -96,10 +101,45 @@ type DataTableRowsSkeletonProps = {
 
 type DataTableSkeletonColumn = {
   className?: string;
+  lines?: DataTableContentLines;
   minWidth?: number;
   skeleton?: ReactNode;
   width?: number | string;
 };
+
+export function DataTableImageCellSkeleton({
+  showText = true,
+  shape = "square",
+  textLines = 1,
+}: {
+  showText?: boolean;
+  shape?: "square" | "circle";
+  textLines?: DataTableContentLines;
+}) {
+  return (
+    <div
+      className="flex min-w-0 items-center gap-3"
+      data-slot="data-table-image-skeleton"
+    >
+      <Skeleton
+        className={cn(
+          "size-10 shrink-0",
+          shape === "circle" ? "rounded-full" : "rounded",
+        )}
+      />
+      {showText ? (
+        <div className="min-w-0 flex-1 space-y-1">
+          {Array.from({ length: textLines }, (_, index) => (
+            <Skeleton
+              className={index ? "h-4 w-1/2" : "h-4 w-3/4"}
+              key={index}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export function DataTableRowsSkeleton({
   columnCount,
@@ -151,18 +191,21 @@ export function DataTableBodySkeletonRows({
   columns,
   rowCount,
   showActions = true,
+  actionsWidth = DATA_TABLE_DEFAULT_ACTIONS_WIDTH,
+  rowHeight = DATA_TABLE_DEFAULT_ROW_HEIGHT,
 }: Omit<DataTableRowsSkeletonProps, "columnCount" | "showHeader"> & {
   columnCount?: number;
   columns?: DataTableSkeletonColumn[];
+  actionsWidth?: number;
+  rowHeight?: number;
 }) {
   const skeletonColumns: DataTableSkeletonColumn[] =
-    columns ??
-    Array.from({ length: columnCount ?? 0 }, () => ({}));
+    columns ?? Array.from({ length: columnCount ?? 0 }, () => ({}));
 
   return (
     <>
       {Array.from({ length: rowCount }, (_, rowIndex) => (
-        <TableRow key={rowIndex}>
+        <TableRow key={rowIndex} style={{ height: rowHeight }}>
           {skeletonColumns.map((column, columnIndex) => (
             <TableCell
               className={cn("min-w-0 overflow-hidden", column.className)}
@@ -172,30 +215,22 @@ export function DataTableBodySkeletonRows({
                 minWidth: column.minWidth,
               }}
             >
-              {column.skeleton ??
-                (columnIndex === 0 ? (
-                  <div className="flex min-w-0 items-center gap-3">
-                    <Skeleton className="size-9 shrink-0 rounded-full" />
-                    <Skeleton className="h-4 w-28 max-w-[calc(100%-48px)]" />
-                  </div>
-                ) : (
-                  <Skeleton
-                    className={cn(
-                      "h-4 max-w-[75%]",
-                      columnIndex % 3 === 0
-                        ? "w-16"
-                        : columnIndex % 2 === 0
-                          ? "w-24"
-                          : "w-20",
-                    )}
-                  />
-                ))}
+              {column.skeleton ?? (
+                <div className="space-y-1">
+                  {Array.from({ length: column.lines ?? 1 }, (_, index) => (
+                    <Skeleton
+                      className={index ? "h-4 w-1/2" : "h-4 w-3/4"}
+                      key={index}
+                    />
+                  ))}
+                </div>
+              )}
             </TableCell>
           ))}
           {showActions ? (
             <TableCell
               className="sticky right-0 z-10 whitespace-nowrap bg-background text-right"
-              style={{ width: 120, minWidth: 120 }}
+              style={{ width: actionsWidth, minWidth: actionsWidth }}
             >
               <div className="inline-flex w-max items-center justify-end">
                 <Skeleton className="size-8" />

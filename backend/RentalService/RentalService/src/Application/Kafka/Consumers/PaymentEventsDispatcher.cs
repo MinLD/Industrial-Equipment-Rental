@@ -33,7 +33,7 @@ namespace Dprental.RentalService.Application.Kafka.Consumers;
 /// ProcessInboxMessageAsync khóa và đọc lại dữ liệu, chọn handler, lưu thay đổi nghiệp vụ cùng Inbox/Outbox.
 /// Consumer commit offset sau tiếp nhận an toàn; nghiệp vụ có thể vẫn đang chờ InboxProcessingWorker xử lý hoặc retry.
 /// </remarks>
-public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
+public sealed partial class PaymentEventsDispatcher : IPaymentEventsDispatcher
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -186,254 +186,8 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
 
 
 
-    // Giai đoạn tiếp nhận từ broker: chỉ kiểm tra và lưu bền vững, chưa áp dụng trạng thái đơn.
-    // Kết quả thành công cho phép consumer commit offset; lỗi lưu Inbox/DLQ phải trả về để nhận lại.
-    public async Task<Result<KafkaIntakeDisposition>> ReceiveMessageAsync(
-        string messageJson,
-        string? topic = null,
-        int? partition = null,
-        long? offset = null,
-        string? publicationProof = null,
-        string? messageKey = null,
-        CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(messageJson))
-        {
-            var dlqResult = await RouteToDlqAsync(messageJson ?? string.Empty, "EMPTY_MESSAGE", "Message không được rỗng.", topic, partition, offset, null, cancellationToken);
-            if (dlqResult.IsFailure)
-            {
-                return dlqResult.Error;
-            }
-            return KafkaIntakeDisposition.DlqStored;
-        }
-
-        DateTimeOffset utcNow = _timeProvider.GetUtcNow();
-        JsonDocument doc;
-        try
-        {
-            doc = JsonDocument.Parse(messageJson);
-        }
-        catch (JsonException ex)
-        {
-            _logger.LogWarning("JSON parse failure on payment event record [T:{Topic}, P:{Partition}, O:{Offset}]: {Error}", topic, partition, offset, ex.Message);
-            var dlqResult = await RouteToDlqAsync(messageJson, "MALFORMED_JSON", ex.Message, topic, partition, offset, null, cancellationToken);
-            if (dlqResult.IsFailure)
-            {
-                return dlqResult.Error;
-            }
-            return KafkaIntakeDisposition.DlqStored;
-        }
-
-        using (doc)
-        {
-            var root = doc.RootElement;
-            if (root.ValueKind != JsonValueKind.Object)
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "MALFORMED_ROOT", "Root phải là JSON object.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            if (!root.TryGetProperty("messageType", out var msgTypeProp) ||
-                msgTypeProp.ValueKind != JsonValueKind.String ||
-                string.IsNullOrWhiteSpace(msgTypeProp.GetString()))
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "MISSING_MESSAGE_TYPE", "Thiếu trường messageType hoặc kiểu dữ liệu không phải string.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            string messageType = msgTypeProp.GetString()!;
-
-            if (!root.TryGetProperty("messageId", out var msgIdProp) ||
-                msgIdProp.ValueKind != JsonValueKind.String ||
-                !msgIdProp.TryGetGuid(out var messageId) ||
-                messageId == Guid.Empty)
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "MISSING_MESSAGE_ID", "Trường messageId bị thiếu hoặc không phải Guid hợp lệ.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            if (!root.TryGetProperty("version", out var versionProp) ||
-                versionProp.ValueKind != JsonValueKind.Number ||
-                !versionProp.TryGetInt32(out var version) ||
-                version != KafkaContractSpec.CurrentEnvelopeVersion)
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "UNSUPPORTED_VERSION", "Chỉ hỗ trợ envelope version 1.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            if (!root.TryGetProperty("producer", out var prodProp) ||
-                prodProp.ValueKind != JsonValueKind.String)
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "INVALID_PRODUCER", "Trường producer bị thiếu hoặc không phải string.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            string producer = prodProp.GetString()!;
-            bool isPaymentProducer = string.Equals(producer, KafkaContractSpec.Producers.PaymentService, StringComparison.OrdinalIgnoreCase) ||
-                                     string.Equals(producer, "payment-service", StringComparison.OrdinalIgnoreCase);
-            bool isInventoryProducer = string.Equals(producer, KafkaContractSpec.Producers.InventoryService, StringComparison.OrdinalIgnoreCase) ||
-                                       string.Equals(producer, "inventory-service", StringComparison.OrdinalIgnoreCase);
-
-            if (!isPaymentProducer && !isInventoryProducer)
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "INVALID_PRODUCER", $"Producer không hợp lệ: '{producer}'.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            if (!root.TryGetProperty("aggregateId", out var aggProp) ||
-                aggProp.ValueKind != JsonValueKind.String ||
-                string.IsNullOrWhiteSpace(aggProp.GetString()) ||
-                !Guid.TryParse(aggProp.GetString(), out _))
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "INVALID_AGGREGATE_ID", "AggregateId phải là Guid hợp lệ.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            string aggregateId = aggProp.GetString()!;
-
-            if (!root.TryGetProperty("occurredAt", out var occurredAtProp) ||
-                occurredAtProp.ValueKind != JsonValueKind.String ||
-                !DateTimeOffset.TryParse(occurredAtProp.GetString(), out var occurredAt) || occurredAt == default)
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "INVALID_OCCURRED_AT", "OccurredAt must be a valid timestamp.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            if (!root.TryGetProperty("payload", out var payloadProp) || payloadProp.ValueKind != JsonValueKind.Object)
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "INVALID_PAYLOAD", "Payload phải là JSON object.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-            if (!payloadProp.TryGetProperty("rentalOrderId", out var payloadOrderProp) ||
-                !payloadOrderProp.TryGetGuid(out var payloadOrderId) ||
-                !Guid.TryParse(aggregateId, out Guid aggregateGuid) || aggregateGuid != payloadOrderId)
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "AGGREGATE_PAYLOAD_MISMATCH",
-                    "AggregateId must equal payload RentalOrderId.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            string? correlationId = root.TryGetProperty("correlationId", out var corrProp) && corrProp.ValueKind == JsonValueKind.String ? corrProp.GetString() : null;
-            Guid? causationId = root.TryGetProperty("causationId", out var causProp) && causProp.ValueKind == JsonValueKind.String && causProp.TryGetGuid(out var causGuid) ? causGuid : null;
-
-            bool isPaymentEvent = string.Equals(messageType, KafkaContractSpec.EventTypes.InvoicePaid, StringComparison.OrdinalIgnoreCase) ||
-                                  string.Equals(messageType, KafkaContractSpec.EventTypes.RefundCompleted, StringComparison.OrdinalIgnoreCase) ||
-                                  string.Equals(messageType, KafkaContractSpec.EventTypes.RentalSettled, StringComparison.OrdinalIgnoreCase);
-            bool isAllocationEvent = string.Equals(messageType, KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, StringComparison.OrdinalIgnoreCase) ||
-                                     string.Equals(messageType, KafkaContractSpec.EventTypes.InventoryAllocationCommandRejected, StringComparison.OrdinalIgnoreCase) ||
-                                     string.Equals(messageType, KafkaContractSpec.EventTypes.ReturnedUnitsApplied, StringComparison.OrdinalIgnoreCase) ||
-                                     string.Equals(messageType, KafkaContractSpec.EventTypes.ReturnedUnitsRejected, StringComparison.OrdinalIgnoreCase);
-
-            if ((isPaymentEvent && (!isPaymentProducer || topic is not null && !string.Equals(topic, _kafkaOptions.PaymentEventsTopic, StringComparison.Ordinal))) ||
-                (isAllocationEvent && (!isInventoryProducer || topic is not null && !string.Equals(topic, _kafkaOptions.InventoryAllocationEventsTopic, StringComparison.Ordinal))))
-            {
-                var dlqRes = await RouteToDlqAsync(messageJson, "PRODUCER_TOPIC_MISMATCH",
-                    "MessageType, producer và topic không khớp contract.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            if (!isPaymentEvent && !isAllocationEvent)
-            {
-                _logger.LogInformation("Ignored unhandled event type: {Type}", messageType);
-                return Result.Success(KafkaIntakeDisposition.Ignored);
-            }
-
-            if (isPaymentEvent)
-            {
-                var proofResult = PaymentPublicationProofVerifier.Verify(messageJson, publicationProof, topic, messageKey, _kafkaOptions, utcNow);
-                if (proofResult.IsFailure && proofResult.Error.Code != "PAYMENT_PROOF_KEY_UNAVAILABLE")
-                {
-                    var dlqResult = await RouteToDlqAsync(messageJson, proofResult.Error.Code, proofResult.Error.Message,
-                        topic, partition, offset, null, cancellationToken);
-                    return dlqResult.IsFailure ? dlqResult.Error : KafkaIntakeDisposition.DlqStored;
-                }
-            }
-
-            // Chuẩn hóa thứ tự thuộc tính JSON để so nội dung; MessageId trùng nhưng payload khác phải đi DLQ.
-            string canonicalNew = CanonicalJson.Normalize(messageJson);
-            string fingerprint = ComputeSha256Hex(canonicalNew);
-
-            var existing = await _inboxRepository.GetByMessageIdAsync(messageId, cancellationToken);
-            if (existing != null)
-            {
-                if (string.Equals(existing.MessageType, messageType, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(existing.Producer, producer, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(existing.AggregateId, aggregateId, StringComparison.OrdinalIgnoreCase) &&
-                    CanonicalJson.AreEquivalent(existing.Payload, messageJson))
-                {
-                    _logger.LogInformation("Idempotent duplicate Kafka payment event {MessageId} matched existing inbox", messageId);
-                    return Result.Success(KafkaIntakeDisposition.Duplicate);
-                }
-
-                _logger.LogWarning("Conflicting Kafka payment event for messageId {MessageId}. Routing to DLQ.", messageId);
-                var dlqRes = await RouteToDlqAsync(messageJson, "MESSAGE_CONFLICT", "MessageId đã tồn tại với nội dung mâu thuẫn.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-
-            var inboxMessage = new RentalInboxMessage(
-                Guid.NewGuid(),
-                messageId,
-                messageType,
-                producer,
-                aggregateId,
-                correlationId,
-                causationId,
-                messageJson,
-                utcNow,
-                fingerprint,
-                topic,
-                partition,
-                offset);
-
-            if (isPaymentEvent) inboxMessage.AssignPublicationProof(publicationProof, messageKey ?? aggregateId);
-
-            try
-            {
-                await _inboxRepository.AddAsync(inboxMessage, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-                _logger.LogInformation("Persisted inbox message {MessageId} (Type: {Type}, Aggregate: {AggregateId})",
-                    messageId, messageType, aggregateId);
-                return Result.Success(KafkaIntakeDisposition.InboxStored);
-            }
-            catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
-            {
-                _unitOfWork.DiscardChanges();
-                var reloaded = await _inboxRepository.GetByMessageIdAsync(messageId, cancellationToken);
-                if (reloaded != null &&
-                    string.Equals(reloaded.MessageType, messageType, StringComparison.OrdinalIgnoreCase) &&
-                    CanonicalJson.AreEquivalent(reloaded.Payload, messageJson))
-                {
-                    return Result.Success(KafkaIntakeDisposition.Duplicate);
-                }
-
-                var dlqRes = await RouteToDlqAsync(messageJson, "MESSAGE_CONFLICT", "Xung đột khóa MessageId trên database.", topic, partition, offset, null, cancellationToken);
-                if (dlqRes.IsFailure) return dlqRes.Error;
-                return KafkaIntakeDisposition.DlqStored;
-            }
-            catch (Exception ex)
-            {
-                _unitOfWork.DiscardChanges();
-                _logger.LogError(ex, "Database persistence error while saving Inbox message {MessageId}", messageId);
-                return Error.Failure("INBOX_PERSISTENCE_FAILED", ex.Message);
-            }
-        }
-    }
-
-    // Giai đoạn nghiệp vụ do InboxProcessingWorker gọi: kiểm tra lịch retry, lấy khóa và đọc lại Inbox.
-    // Handler Staged chuẩn bị thay đổi; dispatcher quyết định commit, rollback, retry hoặc đưa DLQ.
-    public async Task<Result> ProcessInboxMessageAsync(
+    // Inbox đã được lưu trước khi worker xử lý nghiệp vụ trong giao dịch riêng.
+    public async Task<Result<bool>> ProcessInboxMessageAsync(
         Guid inboxMessageId,
         CancellationToken cancellationToken = default)
     {
@@ -445,13 +199,13 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
 
         if (descriptor.Status == RentalInboxMessage.StatusProcessed || descriptor.Status == RentalInboxMessage.StatusDeadLettered)
         {
-            return Result.Success();
+            return Result.Success(false);
         }
 
         DateTimeOffset utcNow = _timeProvider.GetUtcNow();
         if (descriptor.NextRetryAt.HasValue && descriptor.NextRetryAt.Value > utcNow)
         {
-            return Result.Success();
+            return Result.Success(false);
         }
 
         if (!Guid.TryParse(descriptor.AggregateId, out var orderId))
@@ -525,17 +279,17 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
         var msg = await _inboxRepository.GetByIdForProcessingAsync(inboxMessageId, cancellationToken);
         if (msg == null || msg.Status == RentalInboxMessage.StatusProcessed || msg.Status == RentalInboxMessage.StatusDeadLettered)
         {
-            return Result.Success();
+            return Result.Success(false);
         }
 
         if (msg.NextRetryAt.HasValue && msg.NextRetryAt.Value > utcNow)
         {
-            return Result.Success();
+            return Result.Success(false);
         }
 
         if (msg.RetryCount >= 10)
         {
-            return Result.Success();
+            return Result.Success(false);
         }
 
         bool isAllocationEvent = string.Equals(msg.MessageType, KafkaContractSpec.EventTypes.InventoryAllocationCommandSucceeded, StringComparison.OrdinalIgnoreCase) ||
@@ -683,7 +437,7 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
                         _logger.LogError(ex, "Failed to emit ReturnRecorded notification for message {MessageId}", msg.Id);
                     }
                 }
-                return Result.Success();
+                return Result.Success(true);
             }
             catch
             {
@@ -693,297 +447,7 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
             }
         }
 
-        // Kiểm tra lại proof đã lưu trước khi áp dụng tiền/trạng thái, kể cả khi message đã qua intake.
-        // Thiếu key tạm thời được retry để chờ đồng bộ luân chuyển khóa; proof không hợp lệ phải đi DLQ.
-        if (msg.MessageType is "InvoicePaid" or "RefundCompleted" or "RentalSettled")
-        {
-            var proofResult = PaymentPublicationProofVerifier.Verify(msg.Payload, msg.PublicationProofJson,
-                msg.KafkaTopic, msg.KafkaMessageKey, _kafkaOptions, utcNow);
-            if (proofResult.IsSuccess)
-            {
-                using var envelope = JsonDocument.Parse(msg.Payload);
-                var root = envelope.RootElement;
-                bool inboxBindingMatches = root.GetProperty("messageId").GetGuid() == msg.MessageId &&
-                    string.Equals(root.GetProperty("messageType").GetString(), msg.MessageType, StringComparison.Ordinal) &&
-                    string.Equals(root.GetProperty("aggregateId").GetString(), msg.AggregateId, StringComparison.Ordinal) &&
-                    (string.Equals(root.GetProperty("producer").GetString(), KafkaContractSpec.Producers.PaymentService, StringComparison.OrdinalIgnoreCase) ||
-                     string.Equals(root.GetProperty("producer").GetString(), "payment-service", StringComparison.OrdinalIgnoreCase));
-                if (!inboxBindingMatches)
-                    proofResult = Error.Validation("PAYMENT_PROOF_INBOX_METADATA_MISMATCH", "Stored inbox metadata differs from signed event envelope.");
-            }
-            if (proofResult.IsFailure)
-            {
-                if (proofResult.Error.Code == "PAYMENT_PROOF_KEY_UNAVAILABLE" && msg.RetryCount < 9)
-                {
-                    msg.MarkFailed(proofResult.Error.Message, utcNow.AddSeconds(Math.Min(60, Math.Pow(2, msg.RetryCount))));
-                    _inboxRepository.Update(msg);
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    return proofResult;
-                }
-                return await DeadLetterInboxAsync(msg.Id, proofResult.Error.Code, proofResult.Error.Message, cancellationToken);
-            }
-        }
-
-        Result<bool> result;
-        if (string.Equals(msg.MessageType, KafkaContractSpec.EventTypes.InvoicePaid, StringComparison.OrdinalIgnoreCase))
-        {
-            KafkaMessageEnvelope<InvoicePaidPayload>? envelope;
-            try
-            {
-                envelope = JsonSerializer.Deserialize<KafkaMessageEnvelope<InvoicePaidPayload>>(msg.Payload, JsonOptions);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning("Failed to deserialize stored InvoicePaid envelope {MessageId}: {Error}", msg.MessageId, ex.Message);
-                await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
-                try
-                {
-                    msg.MarkDeadLettered(ex.Message);
-                    _inboxRepository.Update(msg);
-                    var dlqRes = await RouteToDlqAsync(msg.Payload, "DESERIALIZATION_FAILED", ex.Message, msg.KafkaTopic, msg.KafkaPartition, msg.KafkaOffset, msg.Id, cancellationToken);
-                    if (dlqRes.IsFailure)
-                    {
-                        await tx.RollbackAsync(cancellationToken);
-                        _unitOfWork.DiscardChanges();
-                        return dlqRes.Error;
-                    }
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    await tx.CommitAsync(cancellationToken);
-                    return Error.Validation("DESERIALIZATION_FAILED", "Không thể deserialize stored InvoicePaid envelope.");
-                }
-                catch (Exception tex)
-                {
-                    await tx.RollbackAsync(cancellationToken);
-                    _unitOfWork.DiscardChanges();
-                    return Error.Failure("DLQ_TRANSACTION_FAILED", tex.Message);
-                }
-            }
-
-            if (envelope == null || envelope.Payload == null)
-            {
-                await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
-                try
-                {
-                    msg.MarkDeadLettered("Stored InvoicePaid envelope or payload is null.");
-                    _inboxRepository.Update(msg);
-                    var dlqRes = await RouteToDlqAsync(msg.Payload, "DESERIALIZATION_FAILED", "Stored envelope is null", msg.KafkaTopic, msg.KafkaPartition, msg.KafkaOffset, msg.Id, cancellationToken);
-                    if (dlqRes.IsFailure)
-                    {
-                        await tx.RollbackAsync(cancellationToken);
-                        _unitOfWork.DiscardChanges();
-                        return dlqRes.Error;
-                    }
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    await tx.CommitAsync(cancellationToken);
-                    return Error.Validation("DESERIALIZATION_FAILED", "Stored envelope is null.");
-                }
-                catch (Exception tex)
-                {
-                    await tx.RollbackAsync(cancellationToken);
-                    _unitOfWork.DiscardChanges();
-                    return Error.Failure("DLQ_TRANSACTION_FAILED", tex.Message);
-                }
-            }
-            PaymentApplyResult? paymentResult = null;
-            var applyResult = await ApplyStagedPaymentEventAsync(msg, order!,
-                async () =>
-                {
-                    var res = await _paymentWorkflowService.ApplyInvoicePaidStagedAsync(order!, envelope!, msg, cancellationToken);
-                    if (res.IsSuccess) paymentResult = res.Value;
-                    return res;
-                }, cancellationToken);
-            if (applyResult.IsSuccess) return applyResult;
-            result = applyResult.Error;
-        }
-        else if (string.Equals(msg.MessageType, KafkaContractSpec.EventTypes.RefundCompleted, StringComparison.OrdinalIgnoreCase))
-        {
-            KafkaMessageEnvelope<RefundCompletedPayload>? envelope;
-            try
-            {
-                envelope = JsonSerializer.Deserialize<KafkaMessageEnvelope<RefundCompletedPayload>>(msg.Payload, JsonOptions);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning("Failed to deserialize stored RefundCompleted envelope {MessageId}: {Error}", msg.MessageId, ex.Message);
-                await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
-                try
-                {
-                    msg.MarkDeadLettered(ex.Message);
-                    _inboxRepository.Update(msg);
-                    var dlqRes = await RouteToDlqAsync(msg.Payload, "DESERIALIZATION_FAILED", ex.Message, msg.KafkaTopic, msg.KafkaPartition, msg.KafkaOffset, msg.Id, cancellationToken);
-                    if (dlqRes.IsFailure)
-                    {
-                        await tx.RollbackAsync(cancellationToken);
-                        _unitOfWork.DiscardChanges();
-                        return dlqRes.Error;
-                    }
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    await tx.CommitAsync(cancellationToken);
-                    return Error.Validation("DESERIALIZATION_FAILED", "Không thể deserialize stored RefundCompleted envelope.");
-                }
-                catch (Exception tex)
-                {
-                    await tx.RollbackAsync(cancellationToken);
-                    _unitOfWork.DiscardChanges();
-                    return Error.Failure("DLQ_TRANSACTION_FAILED", tex.Message);
-                }
-            }
-
-            if (envelope == null || envelope.Payload == null)
-            {
-                await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
-                try
-                {
-                    msg.MarkDeadLettered("Stored RefundCompleted envelope or payload is null.");
-                    _inboxRepository.Update(msg);
-                    var dlqRes = await RouteToDlqAsync(msg.Payload, "DESERIALIZATION_FAILED", "Stored envelope is null", msg.KafkaTopic, msg.KafkaPartition, msg.KafkaOffset, msg.Id, cancellationToken);
-                    if (dlqRes.IsFailure)
-                    {
-                        await tx.RollbackAsync(cancellationToken);
-                        _unitOfWork.DiscardChanges();
-                        return dlqRes.Error;
-                    }
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    await tx.CommitAsync(cancellationToken);
-                    return Error.Validation("DESERIALIZATION_FAILED", "Stored envelope is null.");
-                }
-                catch (Exception tex)
-                {
-                    await tx.RollbackAsync(cancellationToken);
-                    _unitOfWork.DiscardChanges();
-                    return Error.Failure("DLQ_TRANSACTION_FAILED", tex.Message);
-                }
-            }
-
-            var applyResult = await ApplyStagedEventAsync(msg, order!,
-                () => _refundCompletedConsumer.ApplyRefundCompletedStagedAsync(order!, envelope!, msg, cancellationToken), cancellationToken);
-            if (applyResult.IsSuccess) return applyResult;
-            result = applyResult.Error;
-        }
-        else if (string.Equals(msg.MessageType, KafkaContractSpec.EventTypes.RentalSettled, StringComparison.OrdinalIgnoreCase))
-        {
-            KafkaMessageEnvelope<RentalSettledPayload>? envelope = null;
-            try { envelope = JsonSerializer.Deserialize<KafkaMessageEnvelope<RentalSettledPayload>>(msg.Payload, JsonOptions); }
-            catch (JsonException) { /* The shared failure path writes a DLQ record. */ }
-            if (envelope?.Payload is null)
-            {
-                result = Error.Validation("DESERIALIZATION_FAILED", "Invalid RentalSettled event payload.");
-            }
-            else
-            {
-                var applyResult = await ApplyStagedEventAsync(msg, order!,
-                    () => _rentalSettledConsumer.ApplyRentalSettledStagedAsync(order!, envelope, msg, cancellationToken), cancellationToken);
-                if (applyResult.IsSuccess) return applyResult;
-                result = applyResult.Error;
-            }
-        }
-        else
-        {
-            msg.MarkProcessed(utcNow);
-            _inboxRepository.Update(msg);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-
-        if (result.IsSuccess)
-        {
-            await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
-            try
-            {
-                msg.MarkProcessed(utcNow);
-                _inboxRepository.Update(msg);
-
-                if (result.Value)
-                {
-                    await _orderRepository.UpdateAsync(order!, cancellationToken);
-                }
-
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-                await tx.CommitAsync(cancellationToken);
-                _logger.LogInformation("Successfully processed inbox message {Id} ({Type}) for Order {OrderId}",
-                    msg.Id, msg.MessageType, order!.Id);
-
-                if (result.Value && _notifier != null)
-                {
-                    if (string.Equals(msg.MessageType, KafkaContractSpec.EventTypes.InvoicePaid, StringComparison.OrdinalIgnoreCase))
-                    {
-                        DateTimeOffset occurredAt = order!.PaymentConfirmedAt ?? utcNow;
-                        await _notifier.NotifyRenterOrderChangedAsync(
-                            order.RenterId,
-                            new RenterOrderChangedNotification(
-                                Guid.NewGuid(),
-                                order.Id,
-                                order.Version,
-                                OrderChangeTypes.PaymentConfirmed,
-                                occurredAt),
-                            cancellationToken);
-
-                        foreach (var subOrder in order.SubOrders)
-                        {
-                            await _notifier.NotifySupplierSubOrderChangedAsync(
-                                subOrder.SupplierId,
-                                new SupplierSubOrderChangedNotification(
-                                    Guid.NewGuid(),
-                                    order.Id,
-                                    subOrder.Id,
-                                    order.Version,
-                                    OrderChangeTypes.PaymentConfirmed,
-                                    occurredAt),
-                                cancellationToken);
-                        }
-                    }
-                }
-                return Result.Success();
-            }
-            catch (Exception ex)
-            {
-                await tx.RollbackAsync(cancellationToken);
-                _unitOfWork.DiscardChanges();
-                _logger.LogError(ex, "Transaction failed while committing workflow changes for inbox message {Id}", msg.Id);
-                throw;
-            }
-        }
-        else
-        {
-            bool isRetryable = result.Error.Code is "INVOICE_NOT_ATTACHED" or "ORDER_NOT_FOUND" or "INVENTORY_CLOSURE_PENDING";
-            if (isRetryable && msg.RetryCount < 9)
-            {
-                double baseDelay = Math.Min(60, Math.Pow(2, msg.RetryCount));
-                int jitterMs = Random.Shared.Next(0, 1000);
-                DateTimeOffset nextRetry = utcNow.AddSeconds(baseDelay).AddMilliseconds(jitterMs);
-
-                msg.MarkFailed(result.Error.Message, nextRetry);
-                _inboxRepository.Update(msg);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-                return result;
-            }
-            else
-            {
-                await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
-                try
-                {
-                    msg.MarkDeadLettered(result.Error.Message);
-                    _inboxRepository.Update(msg);
-                    var dlqRes = await RouteToDlqAsync(msg.Payload, result.Error.Code, result.Error.Message, msg.KafkaTopic, msg.KafkaPartition, msg.KafkaOffset, msg.Id, cancellationToken);
-                    if (dlqRes.IsFailure)
-                    {
-                        await tx.RollbackAsync(cancellationToken);
-                        _unitOfWork.DiscardChanges();
-                        return dlqRes.Error;
-                    }
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    await tx.CommitAsync(cancellationToken);
-                    return result;
-                }
-                catch (Exception ex)
-                {
-                    await tx.RollbackAsync(cancellationToken);
-                    _unitOfWork.DiscardChanges();
-                    _logger.LogError(ex, "Failed to persist DLQ and DeadLettered status for inbox message {Id}", msg.Id);
-                    return Error.Failure("DLQ_PERSISTENCE_FAILED", ex.Message);
-                }
-            }
-        }
+        return await ProcessPaymentEventAsync(msg, order!, utcNow, cancellationToken);
     }
 
     private static Guid ReadPayloadOrderId(string json)
@@ -998,11 +462,11 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
         catch (JsonException) { return Guid.Empty; }
     }
 
-    private async Task<Result> DeadLetterInboxAsync(Guid inboxMessageId, string code, string reason, CancellationToken ct)
+    private async Task<Result<bool>> DeadLetterInboxAsync(Guid inboxMessageId, string code, string reason, CancellationToken ct)
     {
         var message = await _inboxRepository.GetByIdForProcessingAsync(inboxMessageId, ct);
         if (message is null || message.Status is RentalInboxMessage.StatusProcessed or RentalInboxMessage.StatusDeadLettered)
-            return Result.Success();
+            return Result.Success(false);
         await using var tx = await _unitOfWork.BeginTransactionAsync(ct);
         try
         {
@@ -1018,7 +482,7 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
             }
             await _unitOfWork.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
-            return Result.Success();
+            return Result.Success(true);
         }
         catch
         {
@@ -1028,11 +492,11 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
         }
     }
 
-    private async Task<Result> RecordProcessingFailureAsync(Guid inboxMessageId, Error error, CancellationToken ct)
+    private async Task<Result<bool>> RecordProcessingFailureAsync(Guid inboxMessageId, Error error, CancellationToken ct)
     {
         var message = await _inboxRepository.GetByIdForProcessingAsync(inboxMessageId, ct);
         if (message is null || message.Status is RentalInboxMessage.StatusProcessed or RentalInboxMessage.StatusDeadLettered)
-            return Result.Success();
+            return Result.Success(false);
 
         await using var tx = await _unitOfWork.BeginTransactionAsync(ct);
         try
@@ -1063,7 +527,7 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
             }
             await _unitOfWork.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
-            return Result.Success();
+            return Result.Success(true);
         }
         catch
         {
@@ -1072,177 +536,6 @@ public sealed class PaymentEventsDispatcher : IPaymentEventsDispatcher
             throw;
         }
     }
-    private async Task<Result> ApplyStagedPaymentEventAsync(
-        RentalInboxMessage message,
-        RentalOrder order,
-        Func<Task<Result<PaymentApplyResult>>> apply,
-        CancellationToken cancellationToken)
-    {
-        await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            Result<PaymentApplyResult> result = await apply();
-            if (result.IsFailure)
-            {
-                await tx.RollbackAsync(cancellationToken);
-                _unitOfWork.DiscardChanges();
-                return result.Error;
-            }
-
-            DateTimeOffset now = _timeProvider.GetUtcNow();
-            message.MarkProcessed(now);
-            _inboxRepository.Update(message);
-            if (result.Value.Changed)
-            {
-                await _orderRepository.UpdateAsync(order, cancellationToken);
-            }
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            await tx.CommitAsync(cancellationToken);
-
-            if (_notifier != null && result.Value.Metadata is { } meta)
-            {
-                if (meta.RenterNotification is { } renterNote)
-                {
-                    await _notifier.NotifyRenterOrderChangedAsync(order.RenterId, renterNote, cancellationToken);
-                }
-
-                foreach (var (supplierId, supplierNote) in meta.SupplierNotifications)
-                {
-                    await _notifier.NotifySupplierSubOrderChangedAsync(supplierId, supplierNote, cancellationToken);
-                }
-            }
-            return Result.Success();
-        }
-        catch
-        {
-            await tx.RollbackAsync(cancellationToken);
-            _unitOfWork.DiscardChanges();
-            throw;
-        }
-    }
-
-    private async Task<Result> ApplyStagedEventAsync(
-        RentalInboxMessage message,
-        RentalOrder order,
-        Func<Task<Result<bool>>> apply,
-        CancellationToken cancellationToken)
-    {
-        await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            Result<bool> result = await apply();
-            if (result.IsFailure)
-            {
-                await tx.RollbackAsync(cancellationToken);
-                _unitOfWork.DiscardChanges();
-                return result.Error;
-            }
-
-            DateTimeOffset now = _timeProvider.GetUtcNow();
-            message.MarkProcessed(now);
-            _inboxRepository.Update(message);
-            if (result.Value)
-            {
-                await _orderRepository.UpdateAsync(order, cancellationToken);
-            }
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            await tx.CommitAsync(cancellationToken);
-
-            if (result.Value && _notifier != null)
-            {
-                if (string.Equals(message.MessageType, KafkaContractSpec.EventTypes.InvoicePaid, StringComparison.OrdinalIgnoreCase))
-                {
-                    DateTimeOffset occurredAt = order.PaymentConfirmedAt ?? now;
-                    await _notifier.NotifyRenterOrderChangedAsync(
-                        order.RenterId,
-                        new RenterOrderChangedNotification(
-                            Guid.NewGuid(),
-                            order.Id,
-                            order.Version,
-                            OrderChangeTypes.PaymentConfirmed,
-                            occurredAt),
-                        cancellationToken);
-
-                    foreach (var subOrder in order.SubOrders)
-                    {
-                        await _notifier.NotifySupplierSubOrderChangedAsync(
-                            subOrder.SupplierId,
-                            new SupplierSubOrderChangedNotification(
-                                Guid.NewGuid(),
-                                order.Id,
-                                subOrder.Id,
-                                order.Version,
-                                OrderChangeTypes.PaymentConfirmed,
-                                occurredAt),
-                            cancellationToken);
-                    }
-                }
-                else if (string.Equals(message.MessageType, KafkaContractSpec.EventTypes.RefundCompleted, StringComparison.OrdinalIgnoreCase))
-                {
-                    await _notifier.NotifyRenterOrderChangedAsync(
-                        order.RenterId,
-                        new RenterOrderChangedNotification(
-                            Guid.NewGuid(),
-                            order.Id,
-                            order.Version,
-                            OrderChangeTypes.RefundChanged,
-                            now),
-                        cancellationToken);
-                }
-                else if (string.Equals(message.MessageType, KafkaContractSpec.EventTypes.RentalSettled, StringComparison.OrdinalIgnoreCase))
-                {
-                    await _notifier.NotifyRenterOrderChangedAsync(
-                        order.RenterId,
-                        new RenterOrderChangedNotification(
-                            Guid.NewGuid(),
-                            order.Id,
-                            order.Version,
-                            OrderChangeTypes.SettlementChanged,
-                            now),
-                        cancellationToken);
-
-                    try
-                    {
-                        using var doc = JsonDocument.Parse(message.Payload);
-                        if (doc.RootElement.TryGetProperty("payload", out var payloadElem))
-                        {
-                            Guid rentalItemId = payloadElem.TryGetProperty("rentalItemId", out var riProp) && riProp.TryGetGuid(out var ri) ? ri : Guid.Empty;
-                            var item = order.Items.FirstOrDefault(i => i.Id == rentalItemId);
-                            if (item != null)
-                            {
-                                var subOrder = order.SubOrders.FirstOrDefault(s => s.SupplierId == item.SupplierId);
-                                if (subOrder != null)
-                                {
-                                    await _notifier.NotifySupplierSubOrderChangedAsync(
-                                        item.SupplierId,
-                                        new SupplierSubOrderChangedNotification(
-                                            Guid.NewGuid(),
-                                            order.Id,
-                                            subOrder.Id,
-                                            order.Version,
-                                            OrderChangeTypes.SettlementChanged,
-                                            now),
-                                        cancellationToken);
-                                }
-                            }
-                        }
-                    }
-                    catch
-                    {
-                        // Không dựng được dữ liệu thông báo; bỏ riêng thông báo này, không thay đổi kết quả nghiệp vụ đã lưu.
-                    }
-                }
-            }
-            return Result.Success();
-        }
-        catch
-        {
-            await tx.RollbackAsync(cancellationToken);
-            _unitOfWork.DiscardChanges();
-            throw;
-        }
-    }
-
     private static string ComputeSha256Hex(string input)
     {
         byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));

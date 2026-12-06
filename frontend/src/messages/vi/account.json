@@ -38,7 +38,7 @@
     "title": "Thông tin cá nhân",
     "description": "Cập nhật các trường có thể chỉnh sửa trong hồ sơ người dùng.",
     "missingNoticeAriaLabel": "Lưu ý hoàn thiện thông tin",
-    "missingNotice": "Để thuê thiết bị hoặc đăng ký tổ chức, vui lòng bổ sung <bold>{fields}</bold> và lưu thông tin.",
+    "missingNotice": "Để đăng ký tổ chức, vui lòng bổ sung <bold>{fields}</bold> và lưu thông tin.",
     "missingFields": {
       "citizenId": "CCCD/CMND",
       "dateOfBirth": "ngày sinh",
@@ -261,8 +261,7 @@
         "continueDraft": "Tiếp tục hoàn thiện hồ sơ",
         "editAndResubmit": "Chỉnh sửa và gửi lại hồ sơ",
         "updatingPermissions": "Đang cập nhật quyền...",
-        "enterPortal": "Vào trang quản lý",
-        "refreshAndEnterPortal": "Làm mới quyền và vào trang quản lý",
+        "enterPortal": "Vào trang quản lý tổ chức",
         "contactSupport": "Liên hệ hỗ trợ",
         "checking": "Đang kiểm tra...",
         "checkStatusAgain": "Kiểm tra lại trạng thái"

@@ -1,6 +1,20 @@
+using Dprental.PaymentService.Common;
 using Dprental.PaymentService.Domain.Events;
 
 namespace Dprental.PaymentService.Domain.Entities;
+
+public sealed record OutgoingTransferEvidence(string PaymentRef, string? ReferenceCode)
+{
+    public static Error? RequireUnique(IReadOnlyList<OutgoingTransferEvidence> matches, string paymentRef)
+    {
+        if (matches.Count > 1)
+            return Error.Conflict("Payment.OutgoingTransferAmbiguous", "Có nhiều giao dịch khớp khoản chi, cần đối soát.");
+        if (matches.Count == 0 || matches[0].PaymentRef != paymentRef || string.IsNullOrWhiteSpace(matches[0].ReferenceCode))
+            return Error.Conflict("Payment.OutgoingTransferEvidenceMissing", "Thiếu bằng chứng giao dịch ngân hàng khớp khoản chi.");
+
+        return null;
+    }
+}
 
 public sealed class PaymentTransaction
 {

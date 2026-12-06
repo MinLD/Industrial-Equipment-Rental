@@ -1,3 +1,4 @@
+using Dprental.InventoryService.Domain.Policies;
 using Dprental.InventoryService.Application.DTOs.Listings;
 using Dprental.InventoryService.Application.Clients;
 using Dprental.InventoryService.Application.DTOs.Pagination;
@@ -59,8 +60,7 @@ public sealed partial class PublicEquipmentListingService
                     a.AcceptingBookings &&
                     a.CalendarBlocks.Count == 0 &&
                     !a.Allocations.Any(al =>
-                        al.Status == AllocationStatus.Allocated ||
-                        (al.Status == AllocationStatus.Held && al.HoldExpiresAt > evaluationNowUtc)));
+                        AssetAvailabilityPolicy.GetDisplayOccupiedInterval(al, today, today, evaluationNowUtc).HasValue));
 
                 var response = PublicEquipmentListingMapper.ToResponse(
                     snapshot,

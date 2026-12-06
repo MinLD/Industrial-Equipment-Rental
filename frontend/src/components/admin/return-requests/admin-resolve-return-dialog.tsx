@@ -204,12 +204,12 @@ export function AdminResolveReturnDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="detail-view max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t("returnRequests.resolveDialog.title")}</DialogTitle>
+          <DialogTitle className="text-sm">{t("returnRequests.resolveDialog.title")}</DialogTitle>
           <DialogDescription>
             {t("returnRequests.resolveDialog.descriptionPrefix")}{" "}
-            <code>{requestId.slice(-8)}</code>.
+            <code className="font-sans">{requestId.slice(-8)}</code>.
           </DialogDescription>
         </DialogHeader>
 
@@ -232,7 +232,7 @@ export function AdminResolveReturnDialog({
                 }`}
               >
                 <RadioGroupItem className="mt-0.5" id="decision-confirm" value="ConfirmReceived" />
-                <label className="cursor-pointer space-y-0.5 text-xs" htmlFor="decision-confirm">
+                <label className="cursor-pointer space-y-0.5 text-sm" htmlFor="decision-confirm">
                   <span className="font-bold text-emerald-800 text-sm flex items-center gap-1">
                     <CheckCircle2 className="size-4" />{" "}
                     {t("returnRequests.resolveDialog.confirmReceivedTitle")}
@@ -251,7 +251,7 @@ export function AdminResolveReturnDialog({
                 }`}
               >
                 <RadioGroupItem className="mt-0.5" id="decision-reject" value="RejectRequest" />
-                <label className="cursor-pointer space-y-0.5 text-xs" htmlFor="decision-reject">
+                <label className="cursor-pointer space-y-0.5 text-sm" htmlFor="decision-reject">
                   <span className="font-bold text-rose-800 text-sm flex items-center gap-1">
                     <XCircle className="size-4" />{" "}
                     {t("returnRequests.resolveDialog.rejectRequestTitle")}
@@ -283,7 +283,7 @@ export function AdminResolveReturnDialog({
 
                 return (
                   <div
-                    className={`rounded-md border p-3 text-xs space-y-2.5 ${
+                    className={`rounded-md border p-3 text-sm space-y-2.5 ${
                       isChecked ? "border-primary/50 bg-background" : "border-border bg-muted/20 opacity-60"
                     }`}
                     key={unit.rentalUnitAssignmentId}
@@ -304,7 +304,7 @@ export function AdminResolveReturnDialog({
                           })}
                         </span>
                       </label>
-                      <span className="font-mono text-muted-foreground text-[11px]">
+                      <span className="text-muted-foreground text-sm">
                         {unit.rentalUnitAssignmentId.slice(-8)}
                       </span>
                     </div>

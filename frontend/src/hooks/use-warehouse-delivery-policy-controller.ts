@@ -7,6 +7,7 @@ import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { toast } from "sonner";
 
 import { useApiResource } from "@/hooks/use-api-resource";
+import type { ApiResult } from "@/services/api-error";
 import {
   updateWarehouseDeliveryPolicyRequestSchema,
   type UpdateWarehouseDeliveryPolicyRequest,
@@ -23,6 +24,7 @@ export type WarehouseDeliveryPolicyFormProps = {
   warehouse: Warehouse;
   onReloadWarehouse?: () => Promise<void>;
   initialPolicy?: WarehouseDeliveryPolicy | null;
+  initialPolicyResult?: ApiResult<WarehouseDeliveryPolicy | null>;
 };
 
 function getFormValues(
@@ -45,6 +47,7 @@ export function useWarehouseDeliveryPolicyController({
   warehouse,
   onReloadWarehouse,
   initialPolicy,
+  initialPolicyResult,
 }: WarehouseDeliveryPolicyFormProps) {
   const t = useTranslations("own");
   const request = useCallback(
@@ -54,7 +57,7 @@ export function useWarehouseDeliveryPolicyController({
   const policy = useApiResource(
     request,
     true,
-    initialPolicy === undefined ? undefined : { success: true, data: initialPolicy },
+    initialPolicyResult ?? (initialPolicy === undefined ? undefined : { success: true, data: initialPolicy }),
   );
   const [saveError, setSaveError] = useState<string | null>(null);
   const [hasConflict, setHasConflict] = useState(false);
@@ -135,7 +138,7 @@ export function useWarehouseDeliveryPolicyController({
     setValue,
     closedDays,
     isPickupEnabled,
-    isLoading: policy.isLoading,
+    isLoading: policy.isLoading && !policy.data,
     loadError: policy.error,
     isSubmitting,
     saveError,

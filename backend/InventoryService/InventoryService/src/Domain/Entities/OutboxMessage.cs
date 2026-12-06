@@ -102,7 +102,7 @@ public sealed class OutboxMessage
         string kafkaKey,
         string payload,
         DateTimeOffset now,
-        string? headers = null)
+        string? headers = null, DateTimeOffset? notBefore = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(topic);
         ArgumentException.ThrowIfNullOrWhiteSpace(kafkaKey);
@@ -116,7 +116,7 @@ public sealed class OutboxMessage
             Payload = payload,
             Headers = headers,
             CreatedAt = now,
-            NextAttemptAt = now,
+            NextAttemptAt = notBefore ?? now,
             RetryCount = 0
         };
     }

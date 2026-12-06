@@ -9,6 +9,11 @@ using Dprental.AuthService.Domain.DTOs.User;
 
 namespace Dprental.AuthService.Application.IServices;
 
+public interface IUserActivityReader
+{
+    Task<Result> ValidateActiveUserAsync(Guid userId, CancellationToken cancellationToken = default);
+}
+
 public interface IUserService
 {
     Task<Result<CurrentUserResponse>> GetCurrentUserProfileAsync(Guid userId, CancellationToken cancellationToken = default);
@@ -26,7 +31,5 @@ public interface IUserService
     Task<Result<Guid>> CreateUserAsync(CreateUserRequest request, Guid? adminId = null, CancellationToken cancellationToken = default);
     Task<Result> UpdateUserAsync(Guid id, UpdateUserRequest request, Guid? adminId = null, CancellationToken cancellationToken = default);
 
-    /// <summary>Kiểm tra user tồn tại và đang active (dùng cho JWT Kill Switch).</summary>
-    Task<Result> ValidateActiveUserAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<Result<IReadOnlyList<RoleDto>>> GetAllRolesAsync(Guid? adminId = null, CancellationToken cancellationToken = default);
 }

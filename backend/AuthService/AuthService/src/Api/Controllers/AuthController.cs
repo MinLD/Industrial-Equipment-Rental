@@ -166,7 +166,7 @@ public sealed class AuthController(
             return Ok(new { Message = "Mã OTP khôi phục mật khẩu đã được gửi.", Otp = otp, Token = otp });
         }
 
-        return Ok(new { Message = "Mã OTP khôi phục mật khẩu đã được gửi." });
+        return Ok(new { Message = "Nếu tài khoản đủ điều kiện, mã OTP khôi phục mật khẩu sẽ được gửi." });
     }
 
     /// <summary>Xác thực mã OTP khôi phục mật khẩu, gắn token vào HttpOnly Cookie để tiến hành đổi mật khẩu.</summary>

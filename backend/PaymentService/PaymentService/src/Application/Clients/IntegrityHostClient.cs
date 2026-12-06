@@ -41,9 +41,8 @@ public sealed class IntegrityHostClient : ITransactionIntegrityChecker
         ArgumentNullException.ThrowIfNull(request);
 
         var config = _options.CurrentValue;
-        int budgetMs = config.ServerBudgetMilliseconds > 0 ? config.ServerBudgetMilliseconds : 900;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        cts.CancelAfter(TimeSpan.FromMilliseconds(budgetMs));
+        cts.CancelAfter(TimeSpan.FromMilliseconds(config.ServerBudgetMilliseconds));
 
         var now = _timeProvider.GetUtcNow();
 
@@ -56,7 +55,15 @@ public sealed class IntegrityHostClient : ITransactionIntegrityChecker
 
             if (!httpResponse.IsSuccessStatusCode)
             {
+                if (httpResponse.StatusCode == HttpStatusCode.GatewayTimeout)
+                    return Error.Failure("Payment.Verification.Timeout", "IntegrityHost hết thời gian kiểm chứng.");
+                if (httpResponse.StatusCode == HttpStatusCode.ServiceUnavailable)
+                    return Error.Failure("IntegrityHost.Unavailable", "IntegrityHost tạm thời không khả dụng.");
+
                 string errorBody = await httpResponse.Content.ReadAsStringAsync(cts.Token);
+                if (httpResponse.StatusCode == HttpStatusCode.BadRequest &&
+                    TryReadLegacyTimeout(errorBody) is { } legacyTimeout)
+                    return legacyTimeout;
                 return Error.Failure("IntegrityHost.Error", string.IsNullOrWhiteSpace(errorBody) ? $"IntegrityHost returned {(int)httpResponse.StatusCode}" : errorBody);
             }
 
@@ -235,6 +242,20 @@ public sealed class IntegrityHostClient : ITransactionIntegrityChecker
         {
             _logger.LogError(ex, "HTTP failure contacting IntegrityHost.");
             return Error.Failure("IntegrityHost.Unavailable", $"Không thể kết nối đến IntegrityHost: {ex.Message}");
+        }
+    }
+
+    private static Error? TryReadLegacyTimeout(string body)
+    {
+        // Images deployed before the 504 mapping return the same typed error in a 400 response.
+        try
+        {
+            var error = System.Text.Json.JsonSerializer.Deserialize<Error>(body, System.Text.Json.JsonSerializerOptions.Web);
+            return error?.Code == "Payment.Verification.Timeout" ? error : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
         }
     }
 

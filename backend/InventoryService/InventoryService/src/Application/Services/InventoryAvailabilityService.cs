@@ -96,7 +96,7 @@ public sealed class InventoryAvailabilityService : IInventoryAvailabilityService
 
         string dateHash = Dprental.InventoryService.Application.Caching.CacheKeyHelper.ComputeWindowHash(validStart, validEnd);
         var targets = deduplicatedIds
-            .Select(id => new Dprental.InventoryService.Application.Caching.CacheTarget($"asset:{id:D}", "check-avail", dateHash))
+            .Select(id => new Dprental.InventoryService.Application.Caching.CacheTarget($"asset:{id:D}", "check-avail-v2", dateHash))
             .ToList();
 
         var bulkResult = await _cache.GetOrCreateBulkAsync<AssetAvailabilityCheckCachedDto>(
@@ -136,7 +136,7 @@ public sealed class InventoryAvailabilityService : IInventoryAvailabilityService
                         asset.Allocations,
                         asset.CalendarBlocks);
 
-                    bool isAvail = checkResult.IsSuccess;
+                    bool isAvail = asset.Listing?.Status == EquipmentListingStatus.Active && checkResult.IsSuccess;
                     var baseTtl = TimeSpan.FromSeconds(_cacheOptions.DynamicTtlSeconds > 0 ? _cacheOptions.DynamicTtlSeconds : 15);
                     DateTimeOffset? nearestHold = asset.Allocations
                         .Where(a => a.Status == AllocationStatus.Held && a.HoldExpiresAt.HasValue && a.HoldExpiresAt.Value > evaluationNowUtc)
@@ -168,9 +168,8 @@ public sealed class InventoryAvailabilityService : IInventoryAvailabilityService
         var unavailableAssetIds = new List<Guid>();
         var notFoundAssetIds = new List<Guid>();
 
-        foreach (var id in deduplicatedIds)
+        foreach (var (id, target) in deduplicatedIds.Zip(targets))
         {
-            var target = new Dprental.InventoryService.Application.Caching.CacheTarget($"asset:{id:D}", "check-avail", dateHash);
             if (bulkResult.Value.TryGetValue(target, out var dto))
             {
                 if (dto.IsNotFound)
@@ -253,10 +252,7 @@ public sealed class InventoryAvailabilityService : IInventoryAvailabilityService
                     a.AcceptingBookings &&
                     !a.CalendarBlocks.Any(cb => cb.StartDate <= validEnd && cb.EndDate >= validStart) &&
                     !a.Allocations.Any(al =>
-                        (al.Status == AllocationStatus.Allocated ||
-                         (al.Status == AllocationStatus.Held && al.HoldExpiresAt > evaluationNowUtc)) &&
-                        al.RentalPeriod.StartDate <= validEnd &&
-                        al.RentalPeriod.EndDate >= validStart));
+                        AssetAvailabilityPolicy.GetDisplayOccupiedInterval(al, validStart, validEnd, evaluationNowUtc).HasValue));
 
                 bool isAvailable = availableQuantity >= request.RequestedQuantity;
 

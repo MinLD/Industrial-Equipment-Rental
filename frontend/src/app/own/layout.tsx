@@ -10,6 +10,7 @@ import { OW_NAVIGATION } from "@/config/ow-navigation";
 import { AUTH_COOKIE_NAMES } from "@/services/auth-cookie";
 import { getJwtPermissions } from "@/services/auth-token";
 import { getCurrentUser } from "@/services/session-service";
+import { getOwnWarehouseForServer } from "@/services/queries/warehouse-queries";
 import {
   getInitialNotificationsForServer,
   getUnreadCountForServer,
@@ -23,10 +24,11 @@ export default async function OwLayout({ children }: LayoutProps<"/own">) {
     OW_NAVIGATION,
     permissions,
   );
-  const [user, initialUnreadCount, initialNotifications] = await Promise.all([
+  const [user, initialUnreadCount, initialNotifications, initialWarehouse] = await Promise.all([
     getCurrentUser(),
     getUnreadCountForServer(),
     getInitialNotificationsForServer(),
+    permissions.includes("inventory.asset.manage") ? getOwnWarehouseForServer() : Promise.resolve(null),
   ]);
 
   return (
@@ -36,9 +38,10 @@ export default async function OwLayout({ children }: LayoutProps<"/own">) {
         userId={user?.id ?? null}
         initialUnreadCount={initialUnreadCount}
         initialNotifications={initialNotifications}
+        pollWhenDisconnected={false}
       >
         <DashboardShell homeHref="/own" navigation={navigation} user={user}>
-          {user && permissions.includes("inventory.asset.manage") && <InitializeWarehouse key={user.id} />}
+          {user && initialWarehouse && <InitializeWarehouse initialResult={initialWarehouse} key={user.id} />}
           {children}
         </DashboardShell>
       </NotificationProvider>

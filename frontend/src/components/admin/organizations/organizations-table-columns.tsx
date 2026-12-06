@@ -2,7 +2,7 @@ import type { DataTableColumn } from "@/components/data-table";
 import { ClickToCopy } from "@/components/ui/click-to-copy";
 import { OrganizationStatusBadge } from "@/components/organization/organization-status-badge";
 import { AvatarWithSkeleton } from "@/components/ui/avatar-with-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DataTableImageCellSkeleton } from "@/components/data-table/data-table-skeleton";
 import { formatAdminOrgDate } from "@/components/admin/admin-format";
 import type { AdminOrganizationSummary } from "@/types/admin-organizations";
 import { getOrganizationInitials } from "@/utils/organization";
@@ -31,8 +31,9 @@ export function getOrganizationColumns(
     {
       id: "logo",
       header: t("organizations.columns.logo"),
-      width: 64,
-      skeleton: <Skeleton className="size-10 rounded-full" />,
+      minWidth: 80,
+      width: 80,
+      skeleton: <DataTableImageCellSkeleton showText={false} shape="circle" />,
       cell: (organization) => (
         <AvatarWithSkeleton
           alt={organization.name ?? t("organizations.logoAlt")}
@@ -49,12 +50,16 @@ export function getOrganizationColumns(
       minWidth: 260,
       width: 300,
       cell: (organization) => (
-        <span className="block truncate font-semibold" title={organization.name ?? undefined}>
+        <span
+          className="block truncate font-semibold"
+          title={organization.name ?? undefined}
+        >
           {organization.name || t("organizations.unnamed")}
         </span>
       ),
     },
     {
+      truncate: true,
       id: "slug",
       header: t("common.slug"),
       minWidth: 170,
@@ -80,9 +85,11 @@ export function getOrganizationColumns(
     {
       id: "status",
       header: t("organizations.columns.status"),
-      minWidth: 120,
-      width: 130,
-      cell: (organization) => <OrganizationStatusBadge status={organization.status} />,
+      minWidth: 240,
+      width: 240,
+      cell: (organization) => (
+        <OrganizationStatusBadge status={organization.status} />
+      ),
     },
     {
       id: "province",
@@ -90,7 +97,10 @@ export function getOrganizationColumns(
       minWidth: 140,
       width: 150,
       cell: (organization) => (
-        <span className="block truncate text-muted-foreground" title={organization.province ?? undefined}>
+        <span
+          className="block truncate text-muted-foreground"
+          title={organization.province ?? undefined}
+        >
           {organization.province || "—"}
         </span>
       ),

@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="AdaptiveBackgroundProcessing" />
+    <PackageReference Include="AdaptiveBackgroundProcessing.PostgreSql" />
     <PackageReference Include="Confluent.Kafka" />
   </ItemGroup>
   <ItemGroup>

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -104,16 +105,23 @@ public sealed class RentalRealtimeGatewayEndToEndTests
         private readonly RSA _rsa;
         private readonly string _keyId;
         private readonly DateTimeOffset _now;
+        private readonly string? _backplane;
 
         public string ServerAddress => ClientOptions.BaseAddress.ToString().TrimEnd('/');
         public IServiceProvider RentalServices => Services;
 
-        public KestrelRentalServer(string connectionString, RSA rsa, string keyId, DateTimeOffset? now = null)
+        public KestrelRentalServer(
+            string connectionString,
+            RSA rsa,
+            string keyId,
+            DateTimeOffset? now = null,
+            string? backplane = null)
         {
             _connectionString = connectionString;
             _rsa = rsa;
             _keyId = keyId;
             _now = now ?? FixedNow;
+            _backplane = backplane;
             UseKestrel(0);
         }
 
@@ -127,6 +135,8 @@ public sealed class RentalRealtimeGatewayEndToEndTests
             builder.UseSetting("Authentication:Jwt:JwksUri", "http://localhost/test-jwks");
             builder.UseSetting("OrderHub:AllowedOrigins:0", "http://localhost:3000");
             builder.UseSetting("Kafka:Enabled", "false");
+            if (_backplane is not null)
+                builder.UseSetting("OrderHub:BackplaneConnectionString", _backplane);
 
             builder.ConfigureTestServices(services =>
             {
@@ -240,18 +250,21 @@ public sealed class RentalRealtimeGatewayEndToEndTests
         return builder.Build();
     }
 
-    private static RentalOrder SeedOrder(RentalServiceDbContext db, Guid orderId, Guid renterId, Guid supplierA, Guid supplierB)
+    private static RentalOrder SeedOrder(RentalServiceDbContext db, Guid orderId, Guid renterId, Guid supplierA, Guid supplierB, DateTimeOffset? createdAt = null)
     {
+        var now = createdAt ?? FixedNow;
+        var start = createdAt.HasValue ? DateOnly.FromDateTime(now.UtcDateTime).AddDays(7) : new DateOnly(2026, 11, 1);
+        var end = start.AddDays(4);
         var itemA = new InitialRentalItemDto(
             Guid.NewGuid(), Guid.NewGuid(), supplierA, 1,
-            new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 5),
+            start, end,
             "Máy xúc A", "Desc", "Kho 1", 1_000_000m, 5_000_000m,
             "grp-A", [new InitialRentalUnitAssignmentDto(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid())],
             new RentalItemListingSnapshotDto(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Máy xúc", Guid.Parse("22222222-2222-2222-2222-222222222222"), "Cat", "320D", 1, "{}", null));
 
         var itemB = new InitialRentalItemDto(
             Guid.NewGuid(), Guid.NewGuid(), supplierB, 1,
-            new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 5),
+            start, end,
             "Máy ủi B", "Desc", "Kho 2", 1_000_000m, 5_000_000m,
             "grp-B", [new InitialRentalUnitAssignmentDto(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid())],
             new RentalItemListingSnapshotDto(Guid.Parse("33333333-3333-3333-3333-333333333333"), "Máy ủi", Guid.Parse("44444444-4444-4444-4444-444444444444"), "Komatsu", "D65", 1, "{}", null));
@@ -259,12 +272,82 @@ public sealed class RentalRealtimeGatewayEndToEndTests
         var order = RentalOrder.Create(
             orderId, "DH-GW-E2E-01", renterId, "VND", "Pickup",
             "Trần Thị B", "0901234567", "Hà Nội", null,
-            "v1.0", "terms", "hash", "op-gw-create", FixedNow,
+            "v1.0", "terms", "hash", "op-gw-create", now,
             [itemA, itemB]).Value;
 
-        order.AttachInvoice("INV-GW-01", FixedNow);
+        order.AttachInvoice("INV-GW-01", now);
         db.RentalOrders.Add(order);
         return order;
+    }
+
+    [Fact]
+    public async Task CalendarInvalidationReachesBothOwnerSessionsAndExcludesAnotherAccount()
+    {
+        var (connection, databaseName) = await CreatePostgreSqlDatabaseAsync();
+        try
+        {
+            var options = new DbContextOptionsBuilder<RentalServiceDbContext>().UseNpgsql(connection).Options;
+            await using (var db = new RentalServiceDbContext(options))
+                await db.Database.EnsureCreatedAsync();
+
+            using var rsa = RSA.Create(2048);
+            const string key = "gw-calendar-key";
+            await using var jwks = new LoopbackTestService(CreateJwks(rsa, key));
+            var backplane = Environment.GetEnvironmentVariable("RENTAL_TEST_ORDER_HUB_REDIS");
+            await using var rental = new KestrelRentalServer(connection, rsa, key, backplane: backplane);
+            _ = rental.CreateClient();
+            await using var gateway = new KestrelGatewayServer(new Uri(rental.ServerAddress),
+                new Uri(jwks.BaseAddress, "/.well-known/jwks.json").ToString());
+            _ = gateway.CreateClient();
+            await using var replica = string.IsNullOrEmpty(backplane) ? null : new KestrelRentalServer(connection, rsa, key, backplane: backplane);
+            using var replicaClient = replica?.CreateClient();
+            await using var replicaGateway = replica is null ? null : new KestrelGatewayServer(new Uri(replica.ServerAddress),
+                new Uri(jwks.BaseAddress, "/.well-known/jwks.json").ToString());
+            using var replicaGatewayClient = replicaGateway?.CreateClient();
+            var secondAddress = replicaGateway?.ServerAddress ?? gateway.ServerAddress;
+
+            var owner = Guid.NewGuid();
+            var token = CreateJwtToken(rsa, key, owner);
+            await using var first = CreateGatewayHubConnection(gateway.ServerAddress, token);
+            await using var second = CreateGatewayHubConnection(secondAddress, token);
+            await using var stranger = CreateGatewayHubConnection(secondAddress, CreateJwtToken(rsa, key, Guid.NewGuid()));
+            var firstSignal = new TaskCompletionSource<CalendarHubChange>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var secondSignal = new TaskCompletionSource<CalendarHubChange>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var strangerSignal = new TaskCompletionSource<CalendarHubChange>(TaskCreationOptions.RunContinuationsAsynchronously);
+            first.On<CalendarHubChange>("InventoryCalendarChanged", value => firstSignal.TrySetResult(value));
+            second.On<CalendarHubChange>("InventoryCalendarChanged", value => secondSignal.TrySetResult(value));
+            stranger.On<CalendarHubChange>("InventoryCalendarChanged", value => strangerSignal.TrySetResult(value));
+            await Task.WhenAll(first.StartAsync(), second.StartAsync(), stranger.StartAsync());
+
+            var day = new DateOnly(2026, 12, 3);
+            var asset = Guid.NewGuid();
+            var listing = Guid.NewGuid();
+            var eventId = Guid.NewGuid();
+            using var scope = rental.RentalServices.CreateScope();
+            var relay = scope.ServiceProvider.GetRequiredService<CalendarEventRelay>();
+            var message = JsonSerializer.Serialize(new
+            {
+                messageId = eventId,
+                messageType = "InventoryCalendarChanged",
+                occurredAt = FixedNow,
+                payload = new { ownerUserId = owner, listingId = listing, assetIds = new[] { asset },
+                    from = day, to = day.AddDays(2), changeType = "BlockUpdated" }
+            });
+            await relay.ForwardAsync(message, CancellationToken.None);
+            var delivered = await Task.WhenAll(firstSignal.Task, secondSignal.Task).WaitAsync(ReceiveTimeout);
+            Assert.All(delivered, change =>
+            {
+                Assert.Equal(eventId.ToString("D"), change.EventId);
+                Assert.Equal(listing, change.ListingId);
+                Assert.Equal(asset, Assert.Single(change.AssetIds));
+                Assert.Equal(day.AddDays(2), change.To);
+            });
+            await Assert.ThrowsAsync<TimeoutException>(() => strangerSignal.Task.WaitAsync(TimeSpan.FromMilliseconds(500)));
+        }
+        finally
+        {
+            await DropPostgreSqlDatabaseAsync(databaseName);
+        }
     }
 
     [Fact]
@@ -278,11 +361,12 @@ public sealed class RentalRealtimeGatewayEndToEndTests
             Guid renterId = Guid.NewGuid();
             Guid supplierA = Guid.NewGuid();
             Guid supplierB = Guid.NewGuid();
+            var now = DateTimeOffset.UtcNow;
 
             await using (var seedDb = new RentalServiceDbContext(dbOptions))
             {
                 await seedDb.Database.EnsureCreatedAsync();
-                SeedOrder(seedDb, orderId, renterId, supplierA, supplierB);
+                SeedOrder(seedDb, orderId, renterId, supplierA, supplierB, now);
                 await seedDb.SaveChangesAsync();
             }
 
@@ -323,11 +407,11 @@ public sealed class RentalRealtimeGatewayEndToEndTests
                 var workflow = scope.ServiceProvider.GetRequiredService<IPaymentWorkflowService>();
                 var paidPayload = new InvoicePaidPayload(
                     orderId, renterId, "INV-GW-01", "PAY-GW-01",
-                    18_000_000m, "VND", FixedNow);
+                    18_000_000m, "VND", now);
 
                 var env = new KafkaMessageEnvelope<InvoicePaidPayload>(
                     Guid.NewGuid(), "InvoicePaid", 1, "payment-service",
-                    orderId.ToString("D"), FixedNow, "corr-gw-pay", null, paidPayload);
+                    orderId.ToString("D"), now, "corr-gw-pay", null, paidPayload);
 
                 var res = await workflow.ProcessInvoicePaidAsync(env);
                 Assert.True(res.IsSuccess);
@@ -358,6 +442,33 @@ public sealed class RentalRealtimeGatewayEndToEndTests
 
             await renterConn.StopAsync();
             await supplierConn.StopAsync();
+
+            // Confirm the private lookup joins stored allocation and machine IDs and keeps supplier scope.
+            using (var scope = rentalServer.RentalServices.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<RentalServiceDbContext>();
+                var units = await db.RentalUnitAssignments.AsNoTracking().ToArrayAsync();
+                var allocationIds = units.Select(unit => unit.AllocationId).ToArray();
+                using var internalClient = rentalServer.CreateClient();
+                const string lookupPath = "/internal/owner-calendar/orders";
+                using var lookup = await internalClient.PostAsJsonAsync(lookupPath, new { supplierId = supplierA, allocationIds });
+                lookup.EnsureSuccessStatusCode();
+                using var items = JsonDocument.Parse(await lookup.Content.ReadAsStringAsync());
+                var row = Assert.Single(items.RootElement.EnumerateArray());
+                var assignment = Assert.Single(units, unit => unit.AllocationId == row.GetProperty("allocationId").GetGuid());
+                Assert.Equal(assignment.Id, row.GetProperty("assignmentId").GetGuid());
+                Assert.Equal(assignment.AssetId, row.GetProperty("assetId").GetGuid());
+                using var unrelated = await internalClient.PostAsJsonAsync(lookupPath, new { supplierId = renterId, allocationIds });
+                unrelated.EnsureSuccessStatusCode();
+                using var unrelatedItems = JsonDocument.Parse(await unrelated.Content.ReadAsStringAsync());
+                Assert.Empty(unrelatedItems.RootElement.EnumerateArray());
+
+                using var gatewayClient = new HttpClient { BaseAddress = new Uri(gatewayServer.ServerAddress) };
+                gatewayClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", supplierAToken);
+                using var blocked = await gatewayClient.PostAsJsonAsync("/api/v1/rental" + lookupPath,
+                    new { supplierId = supplierA, allocationIds });
+                Assert.Equal(HttpStatusCode.Forbidden, blocked.StatusCode);
+            }
         }
         finally
         {

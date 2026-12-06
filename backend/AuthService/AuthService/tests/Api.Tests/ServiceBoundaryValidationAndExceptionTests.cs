@@ -1,3 +1,5 @@
+using Dprental.AuthService.Api.Security;
+using Microsoft.AspNetCore.DataProtection;
 using Dprental.AuthService.Application.DTOs.Auth;
 using Dprental.AuthService.Application.DTOs.Organization;
 using Dprental.AuthService.Application.DTOs.User;
@@ -401,7 +403,7 @@ public sealed class ServiceBoundaryValidationAndExceptionTests
             new RecordingAuditLogRepo(),
             new RecordingSessionRepo(),
             new RecordingRecoveryTokenRepo(),
-            FakeMediaUrlResolver.Instance);
+            FakeMediaUrlResolver.Instance, new PasswordResetCodeProtection(new EphemeralDataProtectionProvider()));
     }
 
     private static AuthSessionService CreateAuthSessionService(
@@ -470,9 +472,11 @@ public sealed class ServiceBoundaryValidationAndExceptionTests
 
     private sealed class RecordingRecoveryTokenRepo : IRecoveryTokenRepository
     {
-        public Task AddAsync(RecoveryToken token, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task IssueOtpAsync(RecoveryToken token, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<IReadOnlyList<RecoveryEmailDelivery>> ClaimPendingEmailsAsync(DateTime now, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task CompleteEmailAsync(Guid otpId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<RecoveryToken?> FindByHashAsync(string tokenHash, CancellationToken cancellationToken = default) => Task.FromResult<RecoveryToken?>(null);
-        public Task UpdateAsync(RecoveryToken token, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<bool> ExchangeOtpAsync(Guid otpId, RecoveryToken resetToken, CancellationToken cancellationToken = default) => Task.FromResult(false);
         public Task<int> InvalidateActiveByUserAndPurposeAsync(Guid userId, string purpose, DateTime utcNow, CancellationToken cancellationToken = default) => Task.FromResult(0);
     }
 

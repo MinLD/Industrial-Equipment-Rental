@@ -92,16 +92,16 @@ export function AdminRefundDetailDrawer({
 
   return (
     <FormDrawer
-      className="sm:max-w-xl"
+      className="detail-view sm:max-w-xl"
       description={
-        <div className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
-          <span>{t("common.id")}:</span>
-          <ClickToCopy text={item.requirementId} />
+        <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+          <span className="shrink-0">{t("common.id")}:</span>
+          <ClickToCopy className="min-w-0 flex-1" text={item.requirementId} />
         </div>
       }
       footer={
         <div className="flex w-full items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {isPending
               ? t("refunds.drawer.footerPending")
               : t("refunds.drawer.footerCompleted")}
@@ -118,9 +118,9 @@ export function AdminRefundDetailDrawer({
       onOpenChange={handleOpenChange}
       open={open}
       title={
-        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="shrink-0">{t("refunds.drawer.title")}</span>
-          <span className="break-all font-mono text-sm font-bold text-primary" title={`#${displayRef}`}>
+          <span className="block min-w-0 max-w-full truncate text-sm font-bold text-primary" title={`#${displayRef}`}>
             #{displayRef}
           </span>
         </div>
@@ -131,16 +131,16 @@ export function AdminRefundDetailDrawer({
         <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
           <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:justify-between">
             <div className="min-w-0">
-              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <span className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
                 {t("refunds.drawer.refundAmount")}
               </span>
-              <p className="mt-1 text-xl font-bold tracking-tight text-primary sm:text-2xl" data-slot="financial-amount">
+              <p className="mt-1 text-base font-bold tracking-tight text-primary" data-slot="financial-amount">
                 {formatEquipmentListingRate(item.amount, item.currency || "VND", locale)}
               </p>
             </div>
             {getManualRefundStatusBadge(item.status, locale)}
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <div className="flex items-center gap-1">
               <Calendar className="size-3.5 text-muted-foreground" />
               <span>
@@ -168,7 +168,7 @@ export function AdminRefundDetailDrawer({
             <Building2 className="size-4 text-primary" />
             <span>{t("refunds.drawer.bankSection")}</span>
           </div>
-          <div className="space-y-2 text-xs sm:text-sm">
+          <div className="space-y-2 text-sm">
             <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-muted-foreground">
                 {t("refunds.drawer.accountHolder")}
@@ -183,7 +183,7 @@ export function AdminRefundDetailDrawer({
                 {t("refunds.drawer.accountNumber")}
               </span>
               <div className="flex items-center gap-2">
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-bold text-foreground">
                   {item.recipientAccountNumber || "—"}
                 </span>
                 {item.recipientAccountNumber ? (
@@ -216,7 +216,7 @@ export function AdminRefundDetailDrawer({
           {/* QR image */}
           {item.qrUrl ? (
             <div className="mt-3 flex flex-col items-center">
-              <span className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <span className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
                 <QrCode className="size-3.5 text-primary" />
                 {t("refunds.drawer.qrHeading")}
               </span>
@@ -226,7 +226,7 @@ export function AdminRefundDetailDrawer({
                     fallback={
                       <>
                         <QrCode aria-hidden="true" className="size-6" />
-                        <span className="px-3 text-center text-xs text-muted-foreground">
+                        <span className="px-3 text-center text-sm text-muted-foreground">
                           {t("refunds.drawer.qrErrorFallback")}
                         </span>
                       </>
@@ -241,7 +241,7 @@ export function AdminRefundDetailDrawer({
                 </div>
               </div>
               <a
-                className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
                 href={item.qrUrl}
                 rel="noreferrer"
                 target="_blank"
@@ -253,7 +253,7 @@ export function AdminRefundDetailDrawer({
           ) : (
             <div className="mt-2 flex flex-col items-center justify-center rounded p-3 text-center">
               <QrCode className="mb-1.5 size-6 text-muted-foreground/40" />
-              <span className="text-xs text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {t("refunds.drawer.noQr")}
               </span>
             </div>
@@ -266,13 +266,13 @@ export function AdminRefundDetailDrawer({
             <CreditCard className="size-4 text-primary" />
             <span>{t("refunds.drawer.transferContentSection")}</span>
           </div>
-          <div className="flex items-center justify-between rounded-lg bg-background p-2.5 border border-border/60">
-            <span className="font-mono text-sm font-bold text-foreground">
+          <div className="flex items-center justify-between gap-3 rounded-lg bg-background p-2.5 border border-border/60">
+            <span className="min-w-0 flex-1 break-words text-sm font-bold text-foreground">
               {item.transferCode || "—"}
             </span>
             {item.transferCode ? (
               <button
-                className="flex items-center gap-1 rounded border border-border bg-muted/50 px-2 py-1 text-xs font-medium text-foreground hover:bg-muted"
+                className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-border bg-muted/50 px-2 py-1 text-sm font-medium text-foreground hover:bg-muted"
                 onClick={() => handleCopy(item.transferCode!, "transferCode")}
                 type="button"
               >
@@ -290,7 +290,7 @@ export function AdminRefundDetailDrawer({
               </button>
             ) : null}
           </div>
-          <p className="mt-1.5 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {t("refunds.drawer.transferContentHint")}
           </p>
         </div>
@@ -307,22 +307,22 @@ export function AdminRefundDetailDrawer({
                 {entities?.renter?.avatarUrl ? (
                   <AvatarImage alt={entities.renter.name} src={entities.renter.avatarUrl} />
                 ) : null}
-                <AvatarFallback className="rounded-full bg-primary/10 text-xs font-bold text-primary">
+                <AvatarFallback className="rounded-full bg-primary/10 text-sm font-bold text-primary">
                   {entities?.renter?.name?.slice(0, 2).toUpperCase() || <User className="size-5" />}
                 </AvatarFallback>
               </Avatar>
-              <div className="min-w-0 flex-1 space-y-1 text-xs sm:text-sm">
+              <div className="min-w-0 flex-1 space-y-1 text-sm">
                 <div>
-                  <h4 className="font-bold text-foreground text-sm sm:text-base">
+                  <h4 className="font-bold text-foreground text-sm">
                     {entities?.renter?.name || t("common.renterFallback")}
                   </h4>
-                  <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                  <div className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
                     <span>{t("common.id")}:</span>
                     <ClickToCopy display={item.renterId.slice(0, 8) + "..."} text={item.renterId} />
                   </div>
                 </div>
                 {entities?.renter?.phoneNumber ? (
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground pt-0.5">
+                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground pt-0.5">
                     <Phone className="size-3.5 text-primary shrink-0" />
                     <a className="font-medium text-foreground hover:text-primary hover:underline" href={`tel:${entities.renter.phoneNumber}`}>
                       {entities.renter.phoneNumber}
@@ -330,7 +330,7 @@ export function AdminRefundDetailDrawer({
                   </div>
                 ) : null}
                 {entities?.renter?.email ? (
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                     <Mail className="size-3.5 text-primary shrink-0" />
                     <a className="hover:text-primary hover:underline break-all" href={`mailto:${entities.renter.email}`}>
                       {entities.renter.email}
@@ -365,11 +365,11 @@ export function AdminRefundDetailDrawer({
                 </div>
               )}
               <div className="min-w-0 flex-1 space-y-0.5">
-                <h5 className="truncate text-xs sm:text-sm font-bold text-foreground">
+                <h5 className="truncate text-sm font-bold text-foreground">
                   {entities.order.device.name}
                 </h5>
                 {entities.order.device.startDate && entities.order.device.endDate ? (
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p className="truncate text-sm text-muted-foreground">
                     {t("refunds.drawer.rentalPeriod", {
                       start: formatSupplierOrderDate(
                         entities.order.device.startDate,
@@ -390,7 +390,7 @@ export function AdminRefundDetailDrawer({
             </div>
           ) : null}
 
-          <div className="space-y-1.5 text-xs sm:text-sm">
+          <div className="space-y-1.5 text-sm">
             {entities?.order?.orderCode ? (
               <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-muted-foreground">
@@ -418,17 +418,17 @@ export function AdminRefundDetailDrawer({
                   {t("refunds.drawer.recipientPhone")}
                 </span>
                 <ClickToCopy
-                  className="font-mono font-medium text-foreground"
+                  className="font-medium text-foreground"
                   text={entities.order.recipientPhone}
                 />
               </div>
             ) : null}
             {entities?.order?.address ? (
               <div className="flex flex-col gap-1 pt-1">
-                <span className="text-muted-foreground text-xs">
+                <span className="text-muted-foreground text-sm">
                   {t("refunds.drawer.deliveryAddress")}
                 </span>
-                <p className="font-medium text-foreground leading-relaxed break-words bg-muted/40 p-2.5 rounded-lg border border-border/50 text-xs sm:text-sm">
+                <p className="font-medium text-foreground leading-relaxed break-words bg-muted/40 p-2.5 rounded-lg border border-border/50 text-sm">
                   {entities.order.address}
                 </p>
               </div>
@@ -439,7 +439,7 @@ export function AdminRefundDetailDrawer({
                   {t("refunds.drawer.rentalItemId")}
                 </span>
                 <ClickToCopy
-                  className="font-mono text-xs text-foreground min-w-0"
+                  className="text-sm text-foreground min-w-0"
                   display={item.rentalItemId.slice(0, 8) + "..."}
                   text={item.rentalItemId}
                 />
@@ -451,7 +451,7 @@ export function AdminRefundDetailDrawer({
                   {t("refunds.drawer.settlementRef")}
                 </span>
                 <ClickToCopy
-                  className="font-mono text-xs text-foreground min-w-0"
+                  className="text-sm text-foreground min-w-0"
                   display={
                     item.settlementRef.length > 20
                       ? `${item.settlementRef.slice(0, 16)}...`
@@ -467,7 +467,7 @@ export function AdminRefundDetailDrawer({
                   {t("refunds.drawer.externalRef")}
                 </span>
                 <ClickToCopy
-                  className="font-mono text-xs text-foreground min-w-0"
+                  className="text-sm text-foreground min-w-0"
                   display={
                     item.externalTransferReference.length > 24
                       ? `${item.externalTransferReference.slice(0, 20)}...`
@@ -487,7 +487,7 @@ export function AdminRefundDetailDrawer({
                     {entities?.completedByUser?.name || t("common.adminFallback")}
                   </span>
                   <ClickToCopy
-                    className="font-mono text-xs text-muted-foreground"
+                    className="text-sm text-muted-foreground"
                     display={item.completedBy.slice(0, 8) + "..."}
                     text={item.completedBy}
                   />

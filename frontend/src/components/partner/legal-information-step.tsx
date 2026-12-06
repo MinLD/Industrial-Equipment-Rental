@@ -12,14 +12,17 @@ import {
 } from "@/lib/validations/partner-registration";
 import { uploadMediaFile } from "@/services/media-service";
 import type { MediaDocumentReference } from "@/types/media";
+import { cn } from "@/utils/cn";
 
 type LegalInformationStepProps = {
+  compact?: boolean;
   licenseDocument: MediaDocumentReference | null;
   onLicenseDocumentChange: (upload: MediaDocumentReference | null) => void;
   onLicenseUploadingChange: (isUploading: boolean) => void;
 };
 
 export function LegalInformationStep({
+  compact = false,
   licenseDocument,
   onLicenseDocumentChange,
   onLicenseUploadingChange,
@@ -49,8 +52,8 @@ export function LegalInformationStep({
   );
 
   return (
-    <div className="mt-8 space-y-8">
-      <section aria-labelledby="partner-license-heading" className="space-y-4">
+    <div className={cn("mt-8 space-y-8", compact && "mt-0 space-y-5")}>
+      <section aria-labelledby="partner-license-heading" className={compact ? "space-y-3" : "space-y-4"}>
         <h2
           className="text-xs font-bold uppercase text-foreground"
           id="partner-license-heading"
@@ -86,7 +89,7 @@ export function LegalInformationStep({
 
       <section
         aria-labelledby="partner-representative-heading"
-        className="space-y-4"
+        className={compact ? "space-y-3" : "space-y-4"}
       >
         <h2
           className="text-xs font-bold uppercase text-foreground"

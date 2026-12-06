@@ -36,6 +36,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IPublicEquipmentListingService, PublicEquipmentListingService>();
         services.AddScoped<IBehaviorEventRecorder, BehaviorEventRecorder>();
         services.AddScoped<ICalendarService, CalendarService>();
+        services.AddScoped<OwnerCalendarService>();
+        services.AddHttpClient<Dprental.InventoryService.Application.Clients.OwnerCalendarOrderClient>(client =>
+            client.Timeout = TimeSpan.FromSeconds(3));
         services.AddScoped<IInventoryMediaService, InventoryMediaService>();
         services.AddScoped<IInventoryAllocationService, InventoryAllocationService>();
         services.AddOptions<InventoryCacheOptions>();

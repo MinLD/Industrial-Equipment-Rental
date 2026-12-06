@@ -729,6 +729,10 @@ namespace Dprental.PaymentService.Domain.Migrations
 
                     b.HasIndex("InvoiceRef");
 
+                    b.HasIndex("PaymentCode")
+                        .HasDatabaseName("IX_payment_transactions_outgoing_PaymentCode")
+                        .HasFilter("\"TransferType\" = 'out'");
+
                     b.HasIndex("PaymentRef");
 
                     b.HasIndex("Provider", "ProviderTransactionId")

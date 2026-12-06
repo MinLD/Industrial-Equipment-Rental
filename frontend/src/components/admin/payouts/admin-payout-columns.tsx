@@ -52,7 +52,11 @@ export function getPayoutStatusBadge(
   ) {
     return <Badge variant="warning">{t("payouts.badges.pending")}</Badge>;
   }
-  if (str.includes("FAIL") || str.includes("CANCEL") || str.includes("REJECT")) {
+  if (
+    str.includes("FAIL") ||
+    str.includes("CANCEL") ||
+    str.includes("REJECT")
+  ) {
     return <Badge variant="destructive">{t("payouts.badges.failed")}</Badge>;
   }
 
@@ -65,6 +69,7 @@ export function getAdminPayoutColumns(
 ): DataTableColumn<AdminPayoutListItem>[] {
   return [
     {
+      truncate: true,
       id: "payoutRef",
       header: t("payouts.columns.payoutRef"),
       minWidth: 170,
@@ -80,11 +85,12 @@ export function getAdminPayoutColumns(
     {
       id: "status",
       header: t("common.status"),
-      minWidth: 120,
-      width: 130,
+      minWidth: 240,
+      width: 240,
       cell: (item) => getPayoutStatusBadge(item.status, t),
     },
     {
+      truncate: true,
       id: "orderCode",
       header: t("payouts.columns.orderCode"),
       minWidth: 175,
@@ -101,6 +107,7 @@ export function getAdminPayoutColumns(
       },
     },
     {
+      truncate: true,
       id: "supplierId",
       header: t("payouts.columns.supplier"),
       minWidth: 115,
@@ -116,8 +123,8 @@ export function getAdminPayoutColumns(
     {
       id: "amount",
       header: t("payouts.columns.amount"),
-      minWidth: 120,
-      width: 130,
+      minWidth: 190,
+      width: 190,
       cell: (item) => (
         <span className="font-bold text-success tabular-nums">
           {formatAdminCurrency(item.amount, item.currency || "VND", locale)}
@@ -127,12 +134,16 @@ export function getAdminPayoutColumns(
     {
       id: "rentalAmount",
       header: t("payouts.columns.rentalAmount"),
-      minWidth: 105,
-      width: 115,
+      minWidth: 190,
+      width: 190,
       cell: (item) => (
         <span className="tabular-nums font-medium text-foreground">
           {item.rentalAmount !== undefined
-            ? formatAdminCurrency(item.rentalAmount, item.currency || "VND", locale)
+            ? formatAdminCurrency(
+                item.rentalAmount,
+                item.currency || "VND",
+                locale,
+              )
             : "—"}
         </span>
       ),
@@ -140,12 +151,16 @@ export function getAdminPayoutColumns(
     {
       id: "platformFeeAmount",
       header: t("payouts.columns.platformFee"),
-      minWidth: 85,
-      width: 95,
+      minWidth: 190,
+      width: 190,
       cell: (item) => (
         <span className="tabular-nums text-muted-foreground">
           {item.platformFeeAmount !== undefined
-            ? formatAdminCurrency(item.platformFeeAmount, item.currency || "VND", locale)
+            ? formatAdminCurrency(
+                item.platformFeeAmount,
+                item.currency || "VND",
+                locale,
+              )
             : "—"}
         </span>
       ),
@@ -153,12 +168,16 @@ export function getAdminPayoutColumns(
     {
       id: "finalDeductionAmount",
       header: t("payouts.columns.deduction"),
-      minWidth: 85,
-      width: 95,
+      minWidth: 190,
+      width: 190,
       cell: (item) => (
         <span className="tabular-nums text-muted-foreground">
           {item.finalDeductionAmount !== undefined
-            ? formatAdminCurrency(item.finalDeductionAmount, item.currency || "VND", locale)
+            ? formatAdminCurrency(
+                item.finalDeductionAmount,
+                item.currency || "VND",
+                locale,
+              )
             : "—"}
         </span>
       ),

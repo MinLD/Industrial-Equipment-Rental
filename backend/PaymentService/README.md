@@ -124,6 +124,7 @@ SePay gửi webhook JSON với các trường: `id`, `gateway`, `transactionDate
   - `MANUAL_REFUND_REQUIRED`: Khớp đầy đủ nhưng giao dịch ngân hàng đến hạn hoặc muộn, hoặc hóa đơn đã `EXPIRED`/`CANCELLED`. Nếu webhook chỉ được xử lý sau deadline thì vẫn là thanh toán trễ, kể cả `transactionDate` sớm hơn deadline. Hóa đơn đã đóng không được mở lại. Payment ghi transaction/journal/outbox trong cùng transaction; Rental đăng ký refund qua API Payment và admin chuyển khoản ngoài hệ thống rồi xác nhận.
 - **Idempotency & Khóa hàng:** Claim ID nhà cung cấp (`Provider = "SEPAY"`, `ProviderTransactionId = id`) và khóa hàng hóa đơn `FOR UPDATE` trong cùng một database transaction. Giao dịch duplicate cùng ID trả 200 `{"success": true}` đã lưu; trùng ID nhưng dữ liệu nghiệp vụ khác trả 409 Conflict.
 - **Tích hợp Kafka:** `InvoicePaidOutboxPublisherWorker` publish `InvoicePaid`, `RefundCompleted` và `RentalSettled` sau khi journal được xác nhận. Header `x-dprental-proof` mang bằng chứng ECDSA bền vững, ràng buộc payload, topic, key, message/event/operation IDs và không hết hạn theo thời gian Kafka backlog.
+  - Publisher được đánh thức qua PostgreSQL khi journal có xác nhận hoặc khi ghi Outbox có journal đã xác nhận. Bản tin đang chờ đúng journal theo `EventId` có thể được lấy ngay sau khi journal được ký. Thời hạn thử lại vì lỗi Kafka hoặc Integrity vẫn áp dụng. `Kafka:PollingIntervalSeconds` là nhịp quét dự phòng. Trên dev nhịp này là 3 giây. Đặt `Kafka:OutboxSignalsEnabled=false` và khởi động lại để chạy theo nhịp quét dự phòng mà không mở listener. Giá trị batch đăng ký lúc khởi động là giới hạn trên của mỗi lượt.
 
 ### Settlement và refund
 
@@ -132,6 +133,23 @@ SePay gửi webhook JSON với các trường: `id`, `gateway`, `transactionDate
 - `GET /api/v1/payment/manual-refunds` và `GET /api/v1/payment/manual-refunds/{id}`: admin truy vấn các yêu cầu cần xử lý.
 - `POST /api/v1/payment/manual-refunds/{id}/complete`: admin xác nhận chuyển khoản ngoài hệ thống bằng `ExternalTransferReference` và `OperationKey`. Payment phát `RefundCompleted` hoặc `RentalSettled` sau khi journal được xác nhận.
 - Service-to-service ghi hóa đơn, settlement và refund dùng `X-Api-Key` riêng cho Rental→Payment. JWT vẫn bảo vệ endpoint khách hàng và thao tác admin.
+
+### Thời hạn kiểm chứng toàn vẹn
+
+IntegrityHost có 3 giây để kiểm chứng. PaymentService có 4 giây cho cả cuộc gọi HTTP, bao gồm đọc phản hồi. Có thể điều chỉnh bằng `IntegrityVerification__ServerBudgetMilliseconds` riêng trong mỗi tiến trình. Đặt giới hạn phía PaymentService lớn hơn giới hạn phía IntegrityHost để chừa thời gian gửi và nhận phản hồi.
+
+IntegrityHost trả HTTP 504 khi hết thời gian kiểm chứng. PaymentService giữ mã `Payment.Verification.Timeout` và trả HTTP 503 từ API kiểm chứng công khai. PaymentService cũng nhận diện phản hồi timeout HTTP 400 của IntegrityHost cũ trong lúc triển khai.
+
+### Thiết kế backfill xác nhận tiền ra
+
+Backfill là tác vụ vận hành của PaymentService để xác nhận giao dịch SePay đã chuyển và đã được lưu, dùng cho hoàn tiền (`DRF`) và payout (`DPO`). Mặc định chạy dry-run với mốc thời gian cố định và số lượng giới hạn như backfill analytics. Báo cáo theo mã khoản chi, mã giao dịch và lý do, giữ thông tin tài khoản ngoài kết quả.
+
+1. Đọc khoản hoàn hoặc payout đang chờ và các giao dịch tiền ra đã lưu trong PaymentService. Một khoản đủ điều kiện áp dụng khi có đúng một giao dịch `MATCHED` với đúng loại, mã chi, số tiền và tham chiếu ngân hàng. Kiểm tra thời điểm chuyển so với thời điểm tạo khoản chi. Thiếu bằng chứng, dữ liệu mâu thuẫn hoặc nhiều giao dịch cùng mã cần đối soát thủ công. Đếm cả các giao dịch liên quan mới hơn mốc backfill để tránh bỏ sót trường hợp chuyển hai lần.
+2. Chế độ apply yêu cầu quyền vận hành và áp dụng theo danh sách đã duyệt. Kiểm tra lại điều kiện ngay trước khi ghi. Webhook và backfill dùng chung `CompleteFromBankAsync`. Luồng này kiểm tra lại số giao dịch đã khớp dưới cùng khóa theo mã chi mà webhook dùng khi ghi nhận giao dịch. Với hoàn tiền, gọi IntegrityHost trước khi mở transaction ghi.
+3. Gọi `CompleteFromBankAsync` bằng mã giao dịch SePay gốc để dùng lại operation key và khóa hàng. Luồng hiện có ghi trạng thái, journal và outbox cùng transaction. Chạy lại cùng bằng chứng trả kết quả cũ. Nếu người vận hành đã xác nhận bằng bằng chứng khác, đưa khoản chi vào báo cáo đối soát. Backfill chỉ ghi nhận khoản đã chuyển, còn việc phát sự kiện cho RentalService đi qua outbox hiện có.
+4. Giữ mã lỗi timeout hoặc dịch vụ kiểm chứng tạm thời không khả dụng từ cả hai phía HTTP để báo trạng thái thử lại. Giới hạn số lần thử, tăng khoảng chờ và tiếp tục các khoản khác nếu một khoản lỗi. Báo riêng các khoản thiếu bằng chứng, có nhiều giao dịch hoặc vướng lỗi vĩnh viễn.
+
+Khi triển khai, kiểm thử dry-run chỉ đọc, một giao dịch hợp lệ, hai giao dịch với tham chiếu ngân hàng khác nhau, sai số tiền, timeout, chạy lại, và webhook đến đồng thời. Với hoàn cọc thành công, kiểm tra đúng một sự kiện `RentalSettled` được tạo và RentalService đóng đơn sau khi tiêu thụ sự kiện.
 
 ## Lịch sử và kiểm chứng giao dịch Payment theo SOLID
 

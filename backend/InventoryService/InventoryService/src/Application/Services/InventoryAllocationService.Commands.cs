@@ -99,8 +99,7 @@ public sealed partial class InventoryAllocationService
             ctx.Allocations.Add(hold);
             createdAllocations.Add(hold);
 
-            var outboxMsg = InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(unit.Id, nowUtc);
-            ctx.StageOutbox(outboxMsg);
+            OwnerCalendarEvents.StageAllocation(ctx, unit, hold, "HoldCreated", nowUtc, listing.OwnerUserId);
         }
 
         var groupScopes = new HashSet<string>(StringComparer.Ordinal) { $"listing:{listingId:D}", "public-discovery" };
@@ -287,6 +286,7 @@ public sealed partial class InventoryAllocationService
 
                     var extendRes = alloc.ExtendHold(canonicalNewHoldExpiresAt, nowUtc, "system", command.OperationKey);
                     if (extendRes.IsFailure) return extendRes.Error;
+                    OwnerCalendarEvents.StageAllocation(ctx, alloc.Asset, alloc, "HoldExtended", nowUtc);
                 }
                 var extendScopes = new HashSet<string>(StringComparer.Ordinal) { "public-discovery" };
                 foreach (var a in groupAllocations)
@@ -354,6 +354,7 @@ public sealed partial class InventoryAllocationService
 
             var allocateRes = alloc.Allocate(nowUtc, "system", operationKey);
             if (allocateRes.IsFailure) return allocateRes.Error;
+            OwnerCalendarEvents.StageAllocation(ctx, alloc.Asset, alloc, "Allocated", nowUtc);
         }
 
         var confirmScopes = new HashSet<string>(StringComparer.Ordinal) { "public-discovery" };
@@ -664,7 +665,7 @@ public sealed partial class InventoryAllocationService
                         if (relRes.IsFailure) return relRes.Error;
                     }
 
-                    ctx.StageOutbox(InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(alloc.AssetId, nowUtc));
+                    OwnerCalendarEvents.StageAllocation(ctx, alloc.Asset, alloc, "Released", nowUtc);
                 }
                 var releaseScopes = new HashSet<string>(StringComparer.Ordinal) { "public-discovery" };
                 foreach (var a in groupAllocations)
@@ -755,7 +756,7 @@ public sealed partial class InventoryAllocationService
                     var handoverRes = alloc.Handover(normalizedHandedOverAt, nowUtc, "system", command.OperationKey);
                     if (handoverRes.IsFailure) return handoverRes.Error;
 
-                    ctx.StageOutbox(InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(alloc.AssetId, nowUtc));
+                    OwnerCalendarEvents.StageAllocation(ctx, alloc.Asset, alloc, "HandedOver", nowUtc);
                 }
                 var handoverScopes = new HashSet<string>(StringComparer.Ordinal) { "public-discovery" };
                 foreach (var a in groupAllocations)
@@ -977,7 +978,7 @@ public sealed partial class InventoryAllocationService
                         nowUtc,
                         damageDispositionRef));
 
-                    ctx.StageOutbox(InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(alloc.AssetId, nowUtc));
+                    OwnerCalendarEvents.StageAllocation(ctx, alloc.Asset, alloc, "Returned", nowUtc);
                 }
                 var returnScopes = new HashSet<string>(StringComparer.Ordinal) { "public-discovery" };
                 foreach (var unit in command.Units)

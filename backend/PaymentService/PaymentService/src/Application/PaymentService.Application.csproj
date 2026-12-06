@@ -3,6 +3,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="AdaptiveBackgroundProcessing" />
+    <PackageReference Include="AdaptiveBackgroundProcessing.PostgreSql" />
     <PackageReference Include="Confluent.Kafka" />
   </ItemGroup>
   <ItemGroup>

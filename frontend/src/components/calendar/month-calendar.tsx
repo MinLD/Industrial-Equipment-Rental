@@ -14,6 +14,7 @@ export function MonthCalendar({
   onMonthChange,
   today,
   isLoading,
+  isRefreshing = false,
   onRefresh,
   renderDay,
   legend,
@@ -24,6 +25,7 @@ export function MonthCalendar({
   onMonthChange: (month: string) => void;
   today: string;
   isLoading?: boolean;
+  isRefreshing?: boolean;
   onRefresh: () => void;
   renderDay: (date: string) => ReactNode;
   legend?: ReactNode;
@@ -99,7 +101,7 @@ export function MonthCalendar({
           {productSelector}
           {!isCurrentMonth ? (
             <Button
-              className="h-9 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+            className="h-9 px-2.5 text-sm text-muted-foreground hover:text-foreground"
               onClick={() => onMonthChange(today.slice(0, 7))}
               size="sm"
               type="button"
@@ -113,24 +115,24 @@ export function MonthCalendar({
           {legend}
           <Button
             className="h-9 shrink-0"
-            disabled={isLoading}
+            disabled={isLoading || isRefreshing}
             onClick={onRefresh}
             size="sm"
             type="button"
             variant="secondary"
           >
-            <RefreshCw className={cn("size-3.5", isLoading && "animate-spin")} />
+            <RefreshCw className={cn("size-4", (isLoading || isRefreshing) && "animate-spin")} />
             <span className="hidden sm:inline">{tActions("reload")}</span>
           </Button>
         </div>
       </div>
       {errorState ?? (
         <div className="overflow-x-auto rounded border border-border">
-          <div aria-busy={isLoading} className="min-w-[700px]">
+          <div aria-busy={Boolean(isLoading || isRefreshing)} className="min-w-[840px]">
             <div className="grid grid-cols-7 border-b border-border bg-muted/40">
               {weekdays.map((day) => (
                 <div
-                  className="p-3 text-center text-xs font-semibold text-muted-foreground"
+                  className="p-3 text-center text-sm font-medium text-muted-foreground"
                   key={day}
                 >
                   {day}
@@ -140,10 +142,11 @@ export function MonthCalendar({
             <div className="grid grid-cols-7">
               {getMonthDays(month).map((date, index) => (
                 <div
+                  data-date={date ?? undefined}
                   className={cn(
-                    "min-h-28 border-b border-r border-border/70 p-2 sm:min-h-32 sm:p-2.5 [&:nth-child(7n)]:border-r-0",
+                    "min-h-28 border-b border-r border-border/70 p-2.5 [&:nth-child(7n)]:border-r-0",
                     !date && "bg-muted/15",
-                    date === today && "bg-primary/[0.03] ring-1 ring-inset ring-primary/25",
+                    date === today && "bg-muted/20",
                   )}
                   key={date ?? `blank-${index}`}
                 >
@@ -151,17 +154,18 @@ export function MonthCalendar({
                     <>
                       <div className="mb-1.5 flex items-center justify-between">
                         <span
+                          aria-current={date === today ? "date" : undefined}
                           className={cn(
-                            "inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
+                            "inline-flex size-7 items-center justify-center rounded-full text-sm font-medium tabular-nums",
                             date === today
-                              ? "bg-primary font-bold text-primary-foreground shadow-xs"
+                              ? "bg-primary font-semibold text-primary-foreground"
                               : "text-foreground/90",
                           )}
                         >
                           {Number(date.slice(-2))}
                         </span>
                         {date === today ? (
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary uppercase">
+                          <span className="text-sm text-muted-foreground">
                             {t("today")}
                           </span>
                         ) : null}

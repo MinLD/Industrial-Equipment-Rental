@@ -63,7 +63,7 @@ export function OrganizationDetailDrawer({
     <FormDrawer
       activeTab={activeTab}
       bodyClassName={activeTab === "history" ? "overflow-hidden" : undefined}
-      className="sm:max-w-2xl"
+      className="detail-view sm:max-w-2xl"
       description={selectedName || t("organizations.drawer.fallbackDesc")}
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-2">

@@ -1,3 +1,4 @@
+import { handleOwnerCalendarFixture } from "./owner-calendar.mjs";
 import { createServer } from "node:http";
 
 export const id = (n) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -60,6 +61,7 @@ createServer(async (req, res) => {
     }
     return json(profile);
   }
+  if (await handleOwnerCalendarFixture(req, url, dashboardProfile, product, json)) return;
   if (path === "/api/v1/auth/users/me") return json(user || { detail: "Guest fixture" }, user ? 200 : 401);
   if (path === "/api/v1/auth/users/me/citizen-id") return json({ citizenId: "001090123456" });
   if (path === "/api/v1/auth/users/organizations") return json(user?.organizations || []);
@@ -72,6 +74,29 @@ createServer(async (req, res) => {
       `refreshToken=rotated-${profileId}; Path=/; HttpOnly`,
     ]);
     return json({});
+  }
+  if (path === "/api/v1/catalog/categories" && dashboardProfile?.calendarCategoryDelay) {
+    dashboardProfile.calendarCategoriesPending = true;
+    await new Promise((resolve) => setTimeout(resolve, dashboardProfile.calendarCategoryDelay));
+    dashboardProfile.calendarCategoriesPending = false;
+  }
+  const trackedLoadingResource = path === "/api/v1/inventory/warehouse/me" || path.includes("/warehouse/") && path.endsWith("delivery-policy") || path === "/api/v1/catalog/brands" || path === "/api/v1/catalog/equipment-types";
+  if (dashboardProfile && trackedLoadingResource) {
+    (dashboardProfile.loadingRequests ??= []).push({ path, query: url.search, method: req.method });
+    if (dashboardProfile.delays.loading) await new Promise((resolve) => setTimeout(resolve, dashboardProfile.delays.loading));
+    if (path.endsWith("delivery-policy") && req.method === "PUT" && dashboardProfile.forcePolicyConflict) {
+      dashboardProfile.forcePolicyConflict = false;
+      dashboardProfile.warehouseVersion = 2;
+      return json({ detail: "Warehouse version conflict" }, 409);
+    }
+    if (path.endsWith("delivery-policy") && req.method === "PUT" && dashboardProfile.warehouseVersion) {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const payload = JSON.parse(body);
+      if (payload.expectedVersion !== dashboardProfile.warehouseVersion) return json({ detail: "Warehouse version conflict" }, 409);
+      dashboardProfile.policySavedVersion = payload.expectedVersion;
+      dashboardProfile.warehouseVersion++;
+    }
   }
   if (state === "error") return json({ title: "Responsive fixture error", detail: "Không thể tải dữ liệu kiểm thử. Vui lòng thử lại sau." }, 503);
   const dashboardResource = path.includes("/analytics/") && path.endsWith("/overview") ? "overview"
@@ -116,21 +141,61 @@ createServer(async (req, res) => {
   if (path.startsWith("/api/v1/auth/admin/users/")) return json({ ...user, fullName: "Nguyễn Văn Người Dùng Kiểm Thử Responsive", roles: ["cus"], globalRoles: ["cus"], isActive: true, createdAtUtc: now, citizenId: "001090123456" });
   if (path.startsWith("/api/v1/catalog/")) {
     const selected = path.includes("brands") ? brand : path.includes("categories") ? category : equipmentType;
+    if (state === "catalog-options" && ["/api/v1/catalog/brands", "/api/v1/catalog/equipment-types"].includes(path)) {
+      return json(paged(Array.from({ length: 20 }, (_, i) => ({
+        ...selected, id: id(200 + i), name: `${selected.name} ${i + 1}`,
+      }))));
+    }
+    if (state === "catalog-status" && dashboardProfile && selected === equipmentType) {
+      const current = { ...equipmentType, status: dashboardProfile.equipmentTypeStatus ?? 0 };
+      if (path.endsWith("/publish") && req.method === "POST") {
+        dashboardProfile.publishRequests = (dashboardProfile.publishRequests ?? 0) + 1;
+        if (dashboardProfile.rejectPublish) {
+          dashboardProfile.rejectPublish = false;
+          return json({ detail: "Chưa thể công khai loại thiết bị." }, 409);
+        }
+        dashboardProfile.equipmentTypeStatus = 1;
+        return json({ ...current, status: 1 });
+      }
+      return json(path.endsWith(equipmentType.id) ? current : paged([current]));
+    }
     if (path.includes("/schemas/") || /\/schema$/.test(path)) return json({ equipmentTypeId: equipmentType.id, version: 1, schemaVersion: 1, fields });
     if (path.includes("spec-schemas")) return json(path.endsWith("spec-schemas") ? [{ id: id(90), version: 1, status: "Published", definition: { fields } }] : { id: id(90), version: 1, status: "Published", definition: { fields } });
     return json(/\/[0-9a-f-]{36}$/.test(path) ? selected : paged([selected]));
   }
   if (path.includes("/warehouse/") && path.endsWith("delivery-policy")) return json(policy);
-  if (path === "/api/v1/inventory/warehouse/me") return json(warehouse);
+  if (path === "/api/v1/inventory/warehouse/me") return json({ ...warehouse, version: dashboardProfile?.warehouseVersion ?? warehouse.version });
   if (path.includes("/equipment-listings/") && path.endsWith("availability/check")) return json({ listingId: product.id, availableQuantity: 4, isAvailable: true, startDate: rentalFrom, endDate: rentalTo, requestedQuantity: 1 });
+  if (path.includes("/equipment-listings/") && path.endsWith("assets") && req.method === "POST") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const payload = JSON.parse(body);
+    if (dashboardProfile) (dashboardProfile.assetCreateRequests ??= []).push(payload);
+    return json({ ...asset, serialNumber: payload.serialNumber }, 201);
+  }
   if (path.includes("/equipment-listings/") && path.endsWith("assets")) return json(paged([asset, { ...asset, id: id(71), assetCode: "MAY-002", serialNumber: "SN-002" }]));
   if (path.includes("/equipment-listings/") && path.endsWith("calendar")) {
     const from = url.searchParams.get("from") || "2026-12-01"; const to = url.searchParams.get("to") || "2026-12-31";
-    return json({ listingId: product.id, from, to, totalQuantity: 5, days: Array.from({ length: 31 }, (_, i) => ({ date: `2026-12-${String(i + 1).padStart(2, "0")}`, occupiedQuantity: 1, blockedQuantity: 1, availableQuantity: 3, suspendedOccupiedQuantity: 0, suspendedBlockedQuantity: 0 })) });
+    const listingId = path.split("/equipment-listings/")[1].split("/")[0];
+    if (dashboardProfile) {
+      (dashboardProfile.calendarRequests ??= []).push({ listingId, from, to });
+      if (dashboardProfile.delays.calendar) await new Promise((resolve) => setTimeout(resolve, dashboardProfile.delays.calendar));
+      if (dashboardProfile.failures.calendar) return json({ detail: "Calendar fixture failure" }, dashboardProfile.failures.calendar);
+    }
+    const count = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+    return json({ listingId, from, to, totalQuantity: 5, days: Array.from({ length: count }, (_, i) => ({ date: new Date(Date.parse(from) + i * 86400000).toISOString().slice(0, 10), occupiedQuantity: 1, blockedQuantity: 1, availableQuantity: 3, suspendedOccupiedQuantity: 0, suspendedBlockedQuantity: 0 })) });
   }
   if (path.includes("/assets/") && path.endsWith("calendar")) return json({ assetId: asset.id, startDate: "2026-12-01", endDate: "2026-12-31", entries: [{ id: id(73), type: "Maintenance", startDate: "2026-12-05", endDate: rentalFrom, reason: "Maintenance", note: longName, holdExpiresAt: null }] });
   if (path.includes("/assets/")) return json(asset);
-  if (path.includes("/equipment-listings")) return json(/\/[0-9a-f-]{36}$/.test(path) ? product : paged([product, { ...product, id: id(72), name: `${product.name} - phiên bản thứ hai` }]));
+  if (path === "/api/v1/inventory/public/equipment-listings" && url.searchParams.get("sort") === "recommended") {
+    return json(paged(Array.from({ length: 6 }, (_, i) => ({
+      ...product, id: id(101 + i), name: `Thiết bị gợi ý ${i + 1}`,
+    }))));
+  }
+  if (path.includes("/equipment-listings")) {
+    const detailProduct = { ...product, totalQuantity: dashboardProfile?.productQuantity ?? product.totalQuantity };
+    return json(/\/[0-9a-f-]{36}$/.test(path) ? detailProduct : paged([product, { ...product, id: id(72), name: `${product.name} - phiên bản thứ hai` }]));
+  }
   if (path.endsWith("/me/addresses")) return json(state === "empty" ? [] : [address]);
   if (path.endsWith("/me/bank-accounts")) return json(state === "empty" ? [] : [bank]);
   if (path.endsWith("/cart")) return json({ cartId: id(42), items: state === "empty" ? [] : [{ cartItemId: id(43), equipmentListingId: product.id, supplierId: id(1), supplierName: longName, quantity: 1, expectedStartDate: rentalFrom, expectedEndDate: rentalTo, currentDailyRate: 1200000, currentDeposit: 5000000, estimatedRentalAmount: 7200000, currentPriceVersion: "1", status: "AVAILABLE", interactionStatus: "ENABLED", message: null }] });
@@ -140,11 +205,15 @@ createServer(async (req, res) => {
   if (path.endsWith("/admin/return-requests")) return json(paged([returnSummary]));
   if (path.includes("/admin/return-requests/")) return json({ request, orderId: order.orderId, orderCode: order.orderCode, renterId: id(1), supplierId: id(1), itemStatus: "IN_RENTAL", inventoryUnits: [{ rentalUnitAssignmentId: unit.assignmentId, assetId: asset.id, allocationId: id(9), assignmentStatus: unit.status, returnRecordId: null, returnCondition: null, allocationClosedAt: null, inventoryDispositionRef: null }] });
   if (path.endsWith("/admin/orders") || path === "/api/v1/rental/orders") return json(paged([order]));
-  if (/\/orders\/[0-9a-f-]{36}$/.test(path)) return json(order);
+  if (/\/orders\/[0-9a-f-]{36}$/.test(path)) {
+    if (!dashboardProfile?.deductionStatus) return json(order);
+    const settlement = { returnsCompletedAt: now, deductionDeadline: now, deductionStatus: dashboardProfile.deductionStatus, proposedDeductionAmount: 1000, renterResponseDeadline: "2026-12-31T23:59:59Z", finalDeductionAmount: dashboardProfile.deductionStatus === "ACCEPTED" || dashboardProfile.deductionStatus === "RESOLVED" ? 1000 : null, depositRefundAmount: null, settledAt: null };
+    return json({ ...order, status: "PENDING_SETTLEMENT", subOrders: order.subOrders.map((sub) => ({ ...sub, status: "PENDING_SETTLEMENT", items: sub.items.map((line) => ({ ...line, status: "PENDING_SETTLEMENT", settlement })) })) });
+  }
   if (path.endsWith("/supplier/sub-orders")) return json(paged([subOrder]));
   if (path.includes("/supplier/sub-orders/") && path.includes("/units/")) return json({ rentalItemId: item.rentalItemId, equipmentListingId: product.id, name: product.name, unit, renterReturnEvidence: [] });
-  if (path.includes("/supplier/sub-orders/")) return json(subOrder);
-  if (path.includes("/manual-refunds") || path.includes("/payouts")) return json(paged([{ ...financial, status: path.includes("payouts") ? "PENDING_PAYOUT" : "PendingManualRefund" }]));
+  if (path.includes("/supplier/sub-orders/")) return json({ ...subOrder, renterName: "Khách thuê riêng", delivery: { ...subOrder.delivery, recipientName: "Người nhận máy riêng" } });
+  if (path.includes("/manual-refunds") || path.includes("/payouts")) return json(paged([{ ...financial, ...dashboardProfile?.financialOverrides, status: dashboardProfile?.financialStatus ?? (path.includes("payouts") ? "PENDING_PAYOUT" : "PendingManualRefund") }]));
   if (path.includes("/settlements/")) return json({ id: id(32), ...financial, payout: financial, refund: financial, items: [item], summary: { rentalAmount: 7200000, platformFeeAmount: 1000000, finalDeductionAmount: 0, payoutAmount: 6200000 } });
   if (path.includes("/reviews")) {
     if (path.includes("summary") || path.includes("reputation")) return json({ targetId: product.id, targetType: "listing", averageRating: 4.8, reviewCount: 0, totalReviews: 0, ratingDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } });

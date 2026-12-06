@@ -395,8 +395,8 @@ Khi bật (`Enabled = true`), nếu thiếu `BootstrapServers` hoặc các thôn
     "DeliveryTimeoutSeconds": 10,
     "LeaseDurationSeconds": 30,
     "MaxBatchPerRound": 50,
-    "OutboxPollingIntervalSeconds": 1,
-    "InboxPollingIntervalSeconds": 1
+    "OutboxPollingIntervalSeconds": 10,
+    "InboxPollingIntervalSeconds": 10
   }
 }
 ```
@@ -409,3 +409,5 @@ Khi bật (`Enabled = true`), nếu thiếu `BootstrapServers` hoặc các thôn
 - `Kafka__SaslMechanism=Plain` (hoặc `ScramSha256`, `ScramSha512`)
 - `Kafka__SaslUsername=...`
 - `Kafka__SaslPassword=...`
+
+Rental đánh thức Inbox và Outbox qua một kết nối PostgreSQL mỗi replica. Khi listener khỏe, hai worker quét dự phòng mỗi 10 giây theo mặc định. Khi phát hiện mất kết nối, chúng quét mỗi giây và quét lại ngay khi đăng ký nghe thành công. Các thời điểm thử lại và hết lease được đọc từ hàng đợi bền vững.

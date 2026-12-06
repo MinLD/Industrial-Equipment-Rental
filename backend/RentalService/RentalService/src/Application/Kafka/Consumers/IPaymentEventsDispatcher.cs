@@ -22,7 +22,8 @@ public interface IPaymentEventsDispatcher
     /// Đọc lại Inbox dưới khóa order, phân phối sự kiện Payment hoặc kết quả Inventory tới handler.
     /// Lưu trạng thái nghiệp vụ, Inbox và Outbox phát sinh trong cùng transaction.
     /// </summary>
-    Task<Result> ProcessInboxMessageAsync(
+    /// <returns>True khi lượt xử lý đã ghi thay đổi, false khi bỏ qua.</returns>
+    Task<Result<bool>> ProcessInboxMessageAsync(
         Guid inboxMessageId,
         CancellationToken cancellationToken = default);
 

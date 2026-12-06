@@ -39,6 +39,7 @@ export default async function AdminLayout({
         userId={user?.id ?? null}
         initialUnreadCount={initialUnreadCount}
         initialNotifications={initialNotifications}
+        pollWhenDisconnected={false}
       >
         <DashboardShell navigation={navigation} user={user}>
           {children}

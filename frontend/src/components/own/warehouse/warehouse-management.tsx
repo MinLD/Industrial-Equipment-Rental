@@ -34,6 +34,7 @@ import {
   type Warehouse,
   type WarehouseFormValues,
   type WarehouseRequest,
+  type WarehouseDeliveryPolicy,
 } from "@/lib/validations/warehouse";
 import type { ApiResult } from "@/services/api-error";
 import type { MapCoordinates } from "@/types/map";
@@ -44,6 +45,8 @@ type WarehouseManagementProps = {
   section?: "warehouse" | "delivery-policy";
   fetchWarehouse: () => Promise<ApiResult<Warehouse | null>>;
   saveWarehouse: (request: WarehouseRequest) => Promise<ApiResult<Warehouse>>;
+  initialWarehouse?: ApiResult<Warehouse | null>;
+  initialPolicyResult?: ApiResult<WarehouseDeliveryPolicy | null>;
 };
 
 const PROVINCE_OPTIONS = VIETNAM_PROVINCES.map(({ code, name }) => ({
@@ -66,6 +69,8 @@ export function WarehouseManagement({
   section = "warehouse",
   fetchWarehouse,
   saveWarehouse,
+  initialWarehouse,
+  initialPolicyResult,
 }: WarehouseManagementProps) {
   const t = useTranslations("own");
   const {
@@ -74,7 +79,7 @@ export function WarehouseManagement({
     isLoading,
     refresh,
     setData,
-  } = useApiResource(fetchWarehouse);
+  } = useApiResource(fetchWarehouse, true, initialWarehouse);
 
   const content = (
     <>
@@ -93,7 +98,13 @@ export function WarehouseManagement({
         </header>
       ) : null}
 
-      {isLoading ? (
+      {error && warehouse && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-error/20 p-3 text-sm text-error" role="alert">
+          <p>{error}</p>
+          <Button disabled={isLoading} onClick={() => void refresh()} type="button" variant="secondary">{t("common.retry")}</Button>
+        </div>
+      )}
+      {isLoading && !warehouse ? (
           <div
             aria-label={t("warehouse.loadingAria")}
             className="space-y-5 rounded-lg border border-border p-5"
@@ -108,7 +119,7 @@ export function WarehouseManagement({
             </div>
             <span className="sr-only">{t("warehouse.loadingSrOnly")}</span>
           </div>
-        ) : error ? (
+        ) : error && !warehouse ? (
           <ErrorState
             action={
               <Button onClick={() => void refresh()} type="button" variant="secondary">
@@ -129,7 +140,8 @@ export function WarehouseManagement({
               warehouse={warehouse}
             /> : warehouse?.hasValidAddress ? (
               <WarehouseDeliveryPolicyForm
-                key={`policy-${warehouse.ownerUserId}-${warehouse.version}`}
+                key={`policy-${warehouse.ownerUserId}`}
+                initialPolicyResult={initialPolicyResult}
                 onReloadWarehouse={refresh}
                 warehouse={warehouse}
               />

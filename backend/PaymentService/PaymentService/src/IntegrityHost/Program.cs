@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Dprental.PaymentService.Domain.DependencyInjection;
 using Dprental.PaymentService.Application.DTOs.Verification;
+using Dprental.PaymentService.Application.Options;
 using Dprental.PaymentService.IntegrityHost.Options;
 using Dprental.PaymentService.Domain.Repositories;
 using Dprental.PaymentService.IntegrityHost.Services;
@@ -26,6 +27,10 @@ public static class IntegrityHostProgram
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.Configure<IntegrityHostOptions>(builder.Configuration.GetSection(IntegrityHostOptions.SectionName));
+        builder.Services.AddOptions<IntegrityVerificationOptions>()
+            .BindConfiguration(IntegrityVerificationOptions.SectionName)
+            .Validate(options => options.ServerBudgetMilliseconds > 0, "Integrity verification budget must be positive.")
+            .ValidateOnStart();
 
         // 1. Separate PostgreSQL database for Integrity evidence store
         string? integrityConn = builder.Configuration.GetConnectionString("IntegrityPostgres")
@@ -145,7 +150,10 @@ public static class IntegrityHostProgram
         app.MapPost("/internal/v1/integrity/verify", async (TransactionVerificationRequest req, Dprental.PaymentService.Application.IServices.IIntegrityVerificationService engine, CancellationToken ct) =>
         {
             var result = await engine.VerifyAsync(req, ct);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
+            if (result.IsSuccess) return Results.Ok(result.Value);
+            return result.Error.Code == "Payment.Verification.Timeout"
+                ? Results.Json(result.Error, statusCode: StatusCodes.Status504GatewayTimeout)
+                : Results.BadRequest(result.Error);
         });
 
         return app;

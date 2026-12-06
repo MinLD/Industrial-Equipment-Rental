@@ -77,6 +77,7 @@ export type NotificationProviderProps = {
   userId?: string | null;
   hubUrl?: string;
   enabled?: boolean;
+  pollWhenDisconnected?: boolean;
   initialUnreadCount?: number | null;
   initialNotifications?: NotificationListResponse | null;
 };
@@ -86,6 +87,7 @@ function NotificationProviderInner({
   userId = null,
   hubUrl,
   enabled = true,
+  pollWhenDisconnected = true,
   initialUnreadCount = null,
   initialNotifications = null,
 }: NotificationProviderProps) {
@@ -129,7 +131,11 @@ function NotificationProviderInner({
       initialUnreadCount !== null && initialUnreadCount !== undefined
         ? { unreadCount: initialUnreadCount }
         : undefined,
-    staleTime: 10_000,
+    staleTime: Infinity,
+    retry: false,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   const unreadCount = isGuest
@@ -156,6 +162,7 @@ function NotificationProviderInner({
     let retryTimer: NodeJS.Timeout | number | null = null;
     let coalesceTimer: NodeJS.Timeout | number | null = null;
     let retryIndex = 0;
+    let hasConnected = false;
 
     const hub = createNotificationHubConnection(resolvedHubUrl, {
       isDisposed: () => disposed,
@@ -169,9 +176,7 @@ function NotificationProviderInner({
         accessRejected = "forbidden";
         setIsRealtimeConnected(false);
         if (!disposed) {
-          console.warn(
-            "NotificationHub access denied (403); retries stopped.",
-          );
+          console.warn("NotificationHub access denied (403); retries stopped.");
         }
       },
     });
@@ -180,7 +185,8 @@ function NotificationProviderInner({
       if (disposed) return;
       retryIndex = 0;
       setIsRealtimeConnected(true);
-      void reconcile();
+      if (hasConnected) void reconcile();
+      hasConnected = true;
     }
 
     function scheduleStart() {
@@ -241,40 +247,30 @@ function NotificationProviderInner({
     };
   }, [isGuest, reconcile, resolvedHubUrl, router]);
 
-  // Fallback polling when not realtime connected
+  // Reconcile on return to the tab. The public layout also polls during outages.
   useEffect(() => {
     if (isGuest) return;
 
-    let pollInterval: NodeJS.Timeout | number | null = null;
-
-    function pollIfVisible() {
-      if (typeof document !== "undefined" && document.visibilityState === "visible") {
-        void queryClient.invalidateQueries({
-          queryKey: NOTIFICATION_QUERY_KEYS.unreadCount(userId),
-        });
-        void queryClient.invalidateQueries({
-          queryKey: NOTIFICATION_QUERY_KEYS.lists(userId),
-        });
-      }
+    function reconcileIfVisible() {
+      if (document.visibilityState === "visible") void reconcile();
     }
 
-    function handleVisibilityOrFocus() {
-      pollIfVisible();
-    }
+    const pollInterval =
+      pollWhenDisconnected && !isRealtimeConnected
+        ? window.setInterval(reconcileIfVisible, FALLBACK_POLL_INTERVAL_MS)
+        : undefined;
 
-    if (!isRealtimeConnected) {
-      pollInterval = setInterval(pollIfVisible, FALLBACK_POLL_INTERVAL_MS);
+    if (pollWhenDisconnected) {
+      document.addEventListener("visibilitychange", reconcileIfVisible);
+      window.addEventListener("focus", reconcileIfVisible);
     }
-
-    window.addEventListener("visibilitychange", handleVisibilityOrFocus);
-    window.addEventListener("focus", handleVisibilityOrFocus);
 
     return () => {
-      clearInterval(pollInterval ?? undefined);
-      window.removeEventListener("visibilitychange", handleVisibilityOrFocus);
-      window.removeEventListener("focus", handleVisibilityOrFocus);
+      window.clearInterval(pollInterval);
+      document.removeEventListener("visibilitychange", reconcileIfVisible);
+      window.removeEventListener("focus", reconcileIfVisible);
     };
-  }, [isGuest, isRealtimeConnected, queryClient, userId]);
+  }, [isGuest, isRealtimeConnected, pollWhenDisconnected, reconcile]);
 
   const markAsRead = useCallback(
     async (id: string) => {

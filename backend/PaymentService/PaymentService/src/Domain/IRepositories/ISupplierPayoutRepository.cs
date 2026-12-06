@@ -3,7 +3,7 @@
 namespace Dprental.PaymentService.Domain.IRepositories;
 
 public sealed record CompleteSupplierPayoutCommand(
-    Guid PayoutId, Guid AdminId, string OperationKey, string ExternalTransferReference, string AuditReason);
+    Guid PayoutId, Guid AdminId, string OperationKey, string ExternalTransferReference, string AuditReason, bool ConfirmedFromBank = false);
 
 public sealed record SupplierPayoutWriteResult(
     Guid PayoutId, string PayoutRef, string Status,

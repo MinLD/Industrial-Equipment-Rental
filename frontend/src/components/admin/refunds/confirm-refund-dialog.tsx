@@ -95,9 +95,9 @@ export function ConfirmRefundDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="detail-view sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>{t("refunds.confirmDialog.title")}</DialogTitle>
+          <DialogTitle className="text-sm">{t("refunds.confirmDialog.title")}</DialogTitle>
           <DialogDescription>
             {t("refunds.confirmDialog.description")}
           </DialogDescription>
@@ -125,14 +125,14 @@ export function ConfirmRefundDialog({
               </span>
               <span className="font-medium">{item.renterName} ({item.renterPhone})</span>
             </div>
-            <div className="flex justify-between border-t border-border pt-2 text-base font-bold text-primary">
+            <div className="flex justify-between border-t border-border pt-2 text-sm font-bold text-primary">
               <span>{t("refunds.confirmDialog.refundAmount")}</span>
-              <span>{formatEquipmentListingRate(item.refundAmount, "VND", locale)}</span>
+              <span className="text-base">{formatEquipmentListingRate(item.refundAmount, "VND", locale)}</span>
             </div>
           </div>
 
           <div className="rounded-lg border border-border p-3.5 text-sm space-y-1.5">
-            <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-1">
+            <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider mb-1">
               {t("refunds.confirmDialog.bankSection")}
             </h4>
             <div className="flex justify-between">
@@ -145,7 +145,7 @@ export function ConfirmRefundDialog({
               <span className="text-muted-foreground">
                 {t("refunds.confirmDialog.accountNumber")}
               </span>
-              <span className="font-mono font-semibold">
+              <span className="font-semibold">
                 {refundAccount?.accountNumber || refundAccount?.maskedAccountNumber || "—"}
               </span>
             </div>

@@ -2,7 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ChevronDown,
+  Globe,
   LoaderCircle,
+  LockKeyhole,
   Plus,
   RefreshCw,
   Save,
@@ -10,8 +13,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { DropdownMenu } from "radix-ui";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import {
   Controller,
   FormProvider,
@@ -21,7 +25,7 @@ import {
   type FieldErrors,
 } from "react-hook-form";
 
-import { FormDrawer } from "@/components/forms/form-drawer";
+import { FormDrawer, FormDrawerPortalContext } from "@/components/forms/form-drawer";
 import { TextareaField } from "@/components/forms/textarea-field";
 import { TextField } from "@/components/forms/text-field";
 import { MediaAvatarUpload } from "@/components/media/media-avatar-upload";
@@ -41,16 +45,17 @@ import {
   toSpecDefinition,
 } from "@/lib/validations/catalog-spec-schema";
 import { uploadMediaFiles } from "@/services/media-service";
-import type {
-  CatalogCategoryDetail,
-  CatalogEquipmentTypeDetail,
-  CreateCatalogEquipmentTypeRequest,
-  UpdateCatalogEquipmentTypeRequest,
+import {
+  CATALOG_EQUIPMENT_TYPE_STATUS,
+  type CatalogCategoryDetail,
+  type CatalogEquipmentTypeDetail,
+  type CreateCatalogEquipmentTypeRequest,
+  type UpdateCatalogEquipmentTypeRequest,
 } from "@/types/catalog";
 import type { MediaUploadResponse } from "@/types/media";
 
 import { EquipmentTypeStatusBadge } from "./equipment-type-table-columns";
-import type { CatalogSpecSchemaActions } from "./equipment-type-management-types";
+import type { CatalogSpecSchemaActions, EquipmentTypeStatusAction } from "./equipment-type-management-types";
 import { SpecSchemaPanel } from "./spec-schema-panel";
 import { SpecSchemaFieldEditor } from "./spec-schema-field-editor";
 
@@ -139,6 +144,7 @@ export function EquipmentTypeCreateDrawer({
 type EquipmentTypeDetailDrawerProps = {
   schemaActions: CatalogSpecSchemaActions;
   onSchemaPublished: () => void;
+  onStatusAction: (action: EquipmentTypeStatusAction) => void;
   categories: CatalogCategoryDetail[];
   equipmentType: CatalogEquipmentTypeDetail | null;
   error?: string | null;
@@ -157,6 +163,7 @@ type EquipmentTypeDetailDrawerProps = {
 export function EquipmentTypeDetailDrawer({
   schemaActions,
   onSchemaPublished,
+  onStatusAction,
   categories,
   equipmentType,
   error,
@@ -199,7 +206,7 @@ export function EquipmentTypeDetailDrawer({
     <>
       <FormDrawer
         activeTab={activeTab}
-        className="sm:max-w-2xl"
+        className="detail-view sm:max-w-2xl"
         description={
           equipmentType?.code ??
           selectedName ??
@@ -278,7 +285,14 @@ export function EquipmentTypeDetailDrawer({
           </div>
         ) : equipmentType ? (
           <>
-            <div hidden={activeTab !== "detail"}>
+            <div className="space-y-5" hidden={activeTab !== "detail"}>
+              {equipmentType.status !== undefined ? (
+                <EquipmentTypeStatusMenu
+                  disabled={isBusy || schemaState.busy || schemaState.dirty}
+                  onAction={onStatusAction}
+                  status={equipmentType.status}
+                />
+              ) : null}
               <EquipmentTypeForm
                 categories={categories}
                 equipmentType={equipmentType}
@@ -318,6 +332,62 @@ export function EquipmentTypeDetailDrawer({
         variant="danger"
       />
     </>
+  );
+}
+
+function EquipmentTypeStatusMenu({
+  disabled,
+  onAction,
+  status,
+}: {
+  disabled: boolean;
+  onAction: (action: EquipmentTypeStatusAction) => void;
+  status: NonNullable<CatalogEquipmentTypeDetail["status"]>;
+}) {
+  const t = useTranslations("admin");
+  const portalContainer = useContext(FormDrawerPortalContext);
+  const isPublished = status === CATALOG_EQUIPMENT_TYPE_STATUS.Published;
+  const ActionIcon = isPublished ? LockKeyhole : Globe;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold uppercase text-muted-foreground">
+          {t("common.status")}
+        </span>
+        <EquipmentTypeStatusBadge status={status} />
+      </div>
+      <DropdownMenu.Root modal={false}>
+        <DropdownMenu.Trigger asChild>
+          <Button
+            className="group w-full justify-between data-[state=open]:border-primary sm:w-auto"
+            disabled={disabled}
+            type="button"
+            variant="secondary"
+          >
+            {t("catalog.equipmentTypes.changeStatus")}
+            <ChevronDown aria-hidden="true" className="size-4 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+          </Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal container={portalContainer}>
+          <DropdownMenu.Content
+            align="end"
+            className="z-50 min-w-[var(--radix-dropdown-menu-trigger-width)] rounded-lg border border-border bg-background p-1 shadow-lg"
+            collisionBoundary={portalContainer}
+            collisionPadding={8}
+            sideOffset={4}
+          >
+            <DropdownMenu.Item
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-medium outline-none data-[highlighted]:bg-hover-accent md:min-h-9"
+              onSelect={() => onAction(isPublished ? "disable" : "publish")}
+            >
+              <ActionIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              {t(isPublished ? "catalog.equipmentTypes.disableButton" : "catalog.equipmentTypes.publishButton")}
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+    </div>
   );
 }
 
@@ -399,15 +469,6 @@ function EquipmentTypeForm({
       >
         <div hidden={activeTab !== "detail"}>
           <div className="grid gap-5">
-            {equipmentType?.status !== undefined ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-border bg-muted/40 px-3 py-2">
-                <p className="text-xs font-semibold uppercase text-muted-foreground">
-                  {t("common.status")}
-                </p>
-                <EquipmentTypeStatusBadge status={equipmentType.status} />
-              </div>
-            ) : null}
-
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 disabled={isSubmitting}

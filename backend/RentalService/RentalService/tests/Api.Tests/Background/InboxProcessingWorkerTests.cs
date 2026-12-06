@@ -114,7 +114,7 @@ public sealed class InboxProcessingWorkerTests
         var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
 
         var worker = new InboxProcessingWorker(scopeFactory, Options.Create(Dprental.RentalService.Api.Tests.TestHelpers.PaymentPublicationProofTestFixture.Configure(new KafkaOptions { Enabled = true })), NullLogger<InboxProcessingWorker>.Instance);
-        int processed = await worker.ProcessBatchAsync(CancellationToken.None);
+        int processed = (await worker.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
 
         Assert.Equal(1, processed);
 
@@ -170,7 +170,7 @@ public sealed class InboxProcessingWorkerTests
         var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
 
         var worker = new InboxProcessingWorker(scopeFactory, Options.Create(Dprental.RentalService.Api.Tests.TestHelpers.PaymentPublicationProofTestFixture.Configure(new KafkaOptions { Enabled = true })), NullLogger<InboxProcessingWorker>.Instance);
-        int processed = await worker.ProcessBatchAsync(CancellationToken.None);
+        int processed = (await worker.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
 
         Assert.Equal(0, processed);
 

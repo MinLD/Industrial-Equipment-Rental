@@ -1,3 +1,4 @@
+using Dprental.ReviewService.Domain.IRepositories;
 using AdaptiveBackgroundProcessing;
 using System.Net;
 using System.Text.Json;
@@ -34,6 +35,37 @@ public sealed partial class RealPostgreSqlAndKafkaIntegrationTests
         return new DbContextOptionsBuilder<ReviewServiceDbContext>()
             .UseNpgsql(PostgresConnectionString)
             .Options;
+    }
+
+    [Fact]
+    public async Task Postgres_ConcurrentReviewIdentityConflictUsesStorageContract()
+    {
+        await using var db = new ReviewServiceDbContext(CreatePostgresOptions());
+        Guid item = Guid.NewGuid();
+        Guid order = Guid.NewGuid();
+        Guid author = Guid.NewGuid();
+        Guid supplier = Guid.NewGuid();
+        Guid listing = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        Review Create() => Review.Create(Guid.NewGuid(), order, item,
+            ReviewDirection.renter_to_supplier_listing, author, supplier, listing,
+            5, "Review", now, now.AddDays(7));
+
+        var first = Create();
+        db.Reviews.Add(first);
+        await db.CommitAsync();
+        try
+        {
+            await using var duplicate = new ReviewServiceDbContext(CreatePostgresOptions());
+            duplicate.Reviews.Add(Create());
+            var error = await Assert.ThrowsAsync<ReviewWriteConflictException>(() => duplicate.CommitAsync());
+            Assert.Equal(ReviewWriteConflict.ExistingReview, error.Conflict);
+        }
+        finally
+        {
+            db.Reviews.Remove(first);
+            await db.SaveChangesAsync();
+        }
     }
 
     [Fact]

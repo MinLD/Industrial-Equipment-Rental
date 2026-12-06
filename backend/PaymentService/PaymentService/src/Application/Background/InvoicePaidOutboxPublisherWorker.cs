@@ -8,7 +8,7 @@ using Dprental.PaymentService.Domain.IRepositories;
 using Dprental.PaymentService.Application.DTOs.Verification;
 using Dprental.PaymentService.Application.IServices;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using AdaptiveBackgroundProcessing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Dprental.PaymentService.Domain.Entities;
@@ -17,7 +17,7 @@ using Dprental.PaymentService.Common;
 
 namespace Dprental.PaymentService.Application.Background;
 
-public sealed class InvoicePaidOutboxPublisherWorker : BackgroundService
+public sealed class InvoicePaidOutboxPublisherWorker : IBackgroundBatchProcessor
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IOptionsMonitor<PaymentKafkaOptions> _options;
@@ -41,58 +41,14 @@ public sealed class InvoicePaidOutboxPublisherWorker : BackgroundService
 
     public string WorkerId => _workerId;
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public const string WorkerName = "payment-outbox";
+
+    public async Task<BatchResult> ProcessAsync(int batchSize, CancellationToken cancellationToken)
     {
         var config = _options.CurrentValue;
         if (!config.Enabled)
         {
-            _logger.LogInformation("InvoicePaidOutboxPublisherWorker is disabled via configuration.");
-            return;
-        }
-
-        _logger.LogInformation("InvoicePaidOutboxPublisherWorker started with worker ID {WorkerId}, polling interval {Interval}s",
-            _workerId, config.PollingIntervalSeconds);
-
-        var interval = TimeSpan.FromSeconds(Math.Max(1, config.PollingIntervalSeconds));
-        using var timer = new PeriodicTimer(interval, _timeProvider);
-
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try
-            {
-                await ProcessPendingMessagesAsync(stoppingToken);
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Unhandled error in InvoicePaidOutboxPublisherWorker processing cycle.");
-            }
-
-            try
-            {
-                if (!await timer.WaitForNextTickAsync(stoppingToken))
-                {
-                    break;
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
-        }
-
-        _logger.LogInformation("InvoicePaidOutboxPublisherWorker stopped.");
-    }
-
-    public async Task<int> ProcessPendingMessagesAsync(CancellationToken cancellationToken)
-    {
-        var config = _options.CurrentValue;
-        if (!config.Enabled)
-        {
-            return 0;
+            return new BatchResult(0, false);
         }
 
         using var scope = _scopeFactory.CreateScope();
@@ -102,8 +58,10 @@ public sealed class InvoicePaidOutboxPublisherWorker : BackgroundService
 
         var leaseDuration = TimeSpan.FromSeconds(Math.Max(5, config.LeaseDurationSeconds));
         int publishedCount = 0;
+        int claimedCount = 0;
+        int limit = Math.Min(batchSize, config.BatchSize);
 
-        for (int i = 0; i < config.BatchSize; i++)
+        for (int i = 0; i < limit; i++)
         {
             if (cancellationToken.IsCancellationRequested)
             {
@@ -123,6 +81,7 @@ public sealed class InvoicePaidOutboxPublisherWorker : BackgroundService
                 break;
             }
 
+            claimedCount++;
             var message = claimedMessages[0];
             var backlogAge = utcNow - message.CreatedAt;
             _logger.LogInformation("Claimed outbox message {MessageId} for order {AggregateId} (backlog age: {Age}s, retries: {Retries})",
@@ -162,7 +121,7 @@ public sealed class InvoicePaidOutboxPublisherWorker : BackgroundService
             if (!journalEntry.IsConfirmed || string.IsNullOrWhiteSpace(journalEntry.ProofSignature))
             {
                 _logger.LogInformation("Outbox message {MessageId} awaiting integrity confirmation before publish; deferring lease.", message.MessageId);
-                await outboxRepo.DeferMessageAsync(message.Id, _workerId, utcNow.AddSeconds(5), "AWAITING_CONFIRMATION", cancellationToken);
+                await outboxRepo.DeferMessageAsync(message.Id, _workerId, utcNow.AddSeconds(5), OutboxMessage.AwaitingConfirmation, cancellationToken);
                 continue;
             }
 
@@ -257,6 +216,9 @@ public sealed class InvoicePaidOutboxPublisherWorker : BackgroundService
             }
         }
 
-        return publishedCount;
+        return new BatchResult(claimedCount, claimedCount > 0 && claimedCount == limit)
+        {
+            CompletedCount = publishedCount
+        };
     }
 }

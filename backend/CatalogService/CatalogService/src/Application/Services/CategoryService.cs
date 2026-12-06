@@ -71,17 +71,8 @@ public partial class CategoryService : ICategoryService
             return valResult.Error;
         }
 
-        string scope = string.IsNullOrWhiteSpace(request.Scope) ? "public" : request.Scope.Trim().ToLowerInvariant();
-        if (scope == "mine")
-        {
-            if (_caller == null || !_caller.IsAuthenticated || !_caller.UserId.HasValue)
-            {
-                return Error.Unauthorized("AUTH_REQUIRED", "Yêu cầu đăng nhập để truy cập scope=mine.");
-            }
-        }
-
-        string? effectiveListingStatus = request.ListingStatus;
-        var statsResult = await _inventoryClient.GetListingStatisticsAsync(scope, effectiveListingStatus, cancellationToken);
+        var statsResult = await _inventoryClient.GetDiscoveryStatisticsAsync(
+            _caller, request.Scope, request.ListingStatus, cancellationToken);
         if (statsResult.IsFailure)
         {
             return statsResult.Error;

@@ -126,10 +126,10 @@ internal sealed class InventoryReplySimulator(
         foreach (Guid inboxId in pending)
         {
             await using RentalServiceDbContext context = newContext();
-            Result result = await CreateDispatcher(context).ProcessInboxMessageAsync(inboxId);
+            var result = await CreateDispatcher(context).ProcessInboxMessageAsync(inboxId);
             if (result.IsFailure)
             {
-                return result;
+                return result.Error;
             }
         }
 
@@ -164,7 +164,8 @@ internal sealed class InventoryReplySimulator(
         }
 
         Guid inboxId = (await new InboxRepository(context).GetByMessageIdAsync(envelope.MessageId))!.Id;
-        return await dispatcher.ProcessInboxMessageAsync(inboxId);
+        var result = await dispatcher.ProcessInboxMessageAsync(inboxId);
+        return result.IsSuccess ? Result.Success() : result.Error;
     }
 
     private PaymentEventsDispatcher CreateDispatcher(RentalServiceDbContext context)

@@ -369,7 +369,7 @@ public sealed class PostgresRealDatabaseIntegrationTests : IClassFixture<Postgre
             await userRepo.UpsertAsync(userId, typeA, 5, now, CancellationToken.None);
             await userRepo.UpsertAsync(userId, typeB, 5, now, CancellationToken.None);
 
-            var topTypes = await userRepo.GetTopInterestsAsync(userId, 10, CancellationToken.None);
+            var topTypes = (await userRepo.GetTopInterestsForUsersAsync([userId], 10, CancellationToken.None))[userId];
             Assert.Equal(2, topTypes.Count);
             // Both have score 5; tie-break DESC puts typeB before typeA
             Assert.Equal(typeB, topTypes[0].EquipmentTypeId);
@@ -385,6 +385,12 @@ public sealed class PostgresRealDatabaseIntegrationTests : IClassFixture<Postgre
             }
 
             userIds.Sort();
+
+            var batched = await userRepo.GetTopInterestsForUsersAsync([userId, userIds[0], userIds[1]], 1, CancellationToken.None);
+            Assert.Equal(3, batched.Count);
+            Assert.Equal(typeB, Assert.Single(batched[userId]).EquipmentTypeId);
+            Assert.Single(batched[userIds[0]]);
+            Assert.Single(batched[userIds[1]]);
 
             // Page 1: take 2
             var page1 = await userRepo.GetDistinctUserIdsAsync(null, 2, CancellationToken.None);

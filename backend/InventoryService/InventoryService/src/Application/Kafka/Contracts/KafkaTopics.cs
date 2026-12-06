@@ -9,6 +9,8 @@ public static class KafkaTopics
 {
     public const string InventoryAllocationCommandsV1 = "inventory.allocation.commands.v1";
     public const string InventoryAllocationEventsV1 = "inventory.allocation.events.v1";
+    public const string InventoryCalendarEventsV1 = "inventory.calendar.events.v1";
+
     public const string InventoryAssetEventsV1 = "inventory.asset.events.v1";
     public const string InventoryProjectionEventsV1 = "inventory.projection.events.v1";
     public const string InventoryBehaviorEventsV1 = "inventory.behavior.events.v1";
@@ -18,6 +20,7 @@ public static class KafkaTopics
         InventoryAllocationCommandsV1,
         InventoryAllocationEventsV1,
         InventoryAssetEventsV1,
+        InventoryCalendarEventsV1,
         InventoryProjectionEventsV1,
         InventoryBehaviorEventsV1
     ];

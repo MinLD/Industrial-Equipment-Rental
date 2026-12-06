@@ -63,9 +63,9 @@ const UNIT_STATUS_KEYS = new Set([
 
 function InfoRow({ label, value }: { label: string; value?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-1 text-xs">
-      <dt className="w-36 shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 flex-1 text-right font-medium text-foreground">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-start gap-4 py-1.5 text-sm sm:grid-cols-[200px_minmax(0,1fr)]">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-medium text-foreground">
         {value || "—"}
       </dd>
     </div>
@@ -181,7 +181,7 @@ export function AdminOrderDetailDrawer({
   return (
     <FormDrawer
       activeTab={activeTab}
-      className="sm:max-w-2xl"
+      className="detail-view sm:max-w-2xl"
       description={
         selectedOrder?.orderCode ||
         selectedOrder?.orderId ||
@@ -233,7 +233,7 @@ export function AdminOrderDetailDrawer({
           <Skeleton className="h-32 w-full" />
         </div>
       ) : error ? (
-        <div className="space-y-3 rounded-lg border border-error/20 bg-error/5 p-4 text-xs text-error">
+        <div className="space-y-3 rounded-lg border border-error/20 bg-error/5 p-4 text-sm text-error">
           <p>{error}</p>
           <Button onClick={onRefresh} size="sm" variant="secondary">
             {t("common.retry")}
@@ -247,12 +247,12 @@ export function AdminOrderDetailDrawer({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <h3 className="text-base font-bold text-foreground">
+                      <h3 className="text-sm font-bold text-foreground">
                         {order.orderCode || order.orderId}
                       </h3>
                       <ClickToCopy text={order.orderCode || order.orderId} display="" />
                     </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
+                    <p className="mt-0.5 text-sm text-muted-foreground">
                       {t("orders.drawer.orderedAt", {
                         date: formatDate(order.createdAt),
                       })}
@@ -261,7 +261,7 @@ export function AdminOrderDetailDrawer({
                   <OrderStatusBadge status={order.status} />
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-sm text-muted-foreground">
                     {t("orders.drawer.totalPayment")}
                   </span>
                   <span className="text-base font-bold text-primary">
@@ -271,10 +271,10 @@ export function AdminOrderDetailDrawer({
               </div>
 
               <div className="space-y-2.5 px-1">
-                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                   {t("orders.drawer.orderDetailsSection")}
                 </h4>
-                <dl className="space-y-1.5 text-xs">
+                <dl className="space-y-1.5 text-sm">
                   <InfoRow
                     label={t("orders.drawer.paymentState")}
                     value={
@@ -309,10 +309,10 @@ export function AdminOrderDetailDrawer({
                   />
                   {order.delivery?.address ? (
                     <div className="flex flex-col gap-1 pt-1 border-t border-border/40">
-                      <span className="text-muted-foreground text-xs">
+                      <span className="text-muted-foreground text-sm">
                         {t("orders.drawer.deliveryAddress")}
                       </span>
-                      <p className="font-medium text-foreground leading-relaxed break-words bg-background p-2 rounded border border-border/40 text-xs">
+                      <p className="font-medium text-foreground leading-relaxed break-words bg-background p-2 rounded border border-border/40 text-sm">
                         {order.delivery.address}
                       </p>
                     </div>
@@ -337,10 +337,10 @@ export function AdminOrderDetailDrawer({
               </div>
 
               <div className="space-y-2 px-1 pt-3 border-t border-border/50">
-                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                   {t("orders.drawer.costSection")}
                 </h4>
-                <dl className="space-y-1.5 text-xs">
+                <dl className="space-y-1.5 text-sm">
                   <InfoRow
                     label={t("orders.drawer.rentalFee")}
                     value={formatAdminCurrency(order.totalRentalAmount, order.currency, locale)}
@@ -354,7 +354,7 @@ export function AdminOrderDetailDrawer({
 
               {order.renterId ? (
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-3.5 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                  <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                     <User className="size-3.5 text-primary" />
                     <span>{t("orders.drawer.renterSection")}</span>
                   </div>
@@ -363,23 +363,23 @@ export function AdminOrderDetailDrawer({
                       {entities?.renter?.avatarUrl ? (
                         <AvatarImage alt={entities.renter.name} src={entities.renter.avatarUrl ?? undefined} />
                       ) : null}
-                      <AvatarFallback className="rounded-full bg-primary/10 text-xs font-bold text-primary">
+                      <AvatarFallback className="rounded-full bg-primary/10 text-sm font-bold text-primary">
                         {entities?.renter?.name?.slice(0, 2).toUpperCase() || <User className="size-4" />}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="min-w-0 flex-1 space-y-1 text-xs">
+                    <div className="min-w-0 flex-1 space-y-1 text-sm">
                       <div className="flex items-center justify-between gap-2">
                         <h4 className="font-bold text-foreground text-sm">
                           {entities?.renter?.name || t("common.renterFallback")}
                         </h4>
                         <ClickToCopy
-                          className="font-mono text-xs text-muted-foreground"
+                          className="text-sm text-muted-foreground"
                           display={order.renterId.slice(0, 8) + "..."}
                           text={order.renterId}
                         />
                       </div>
                       {entities?.renter?.phoneNumber ? (
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                           <Phone className="size-3 text-primary shrink-0" />
                           <a
                             className="font-medium text-foreground hover:text-primary hover:underline"
@@ -390,7 +390,7 @@ export function AdminOrderDetailDrawer({
                         </div>
                       ) : null}
                       {entities?.renter?.email ? (
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                           <Mail className="size-3 text-primary shrink-0" />
                           <a
                             className="hover:text-primary hover:underline break-all"
@@ -406,17 +406,17 @@ export function AdminOrderDetailDrawer({
               ) : null}
 
               <div className="space-y-2 px-1 pt-3 border-t border-border/50">
-                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                   {t("orders.drawer.reconciliationSection")}
                 </h4>
-                <dl className="space-y-1 text-[11px]">
+                <dl className="space-y-1 text-sm">
                   <InfoRow
                     label={t("orders.drawer.invoiceRef")}
-                    value={<span className="font-mono text-muted-foreground select-all break-all">{order.invoiceRef || "—"}</span>}
+                    value={<span className="text-muted-foreground select-all break-all">{order.invoiceRef || "—"}</span>}
                   />
                   <InfoRow
                     label={t("orders.drawer.orderId")}
-                    value={<span className="font-mono text-muted-foreground select-all break-all">{order.orderId}</span>}
+                    value={<span className="text-muted-foreground select-all break-all">{order.orderId}</span>}
                   />
                 </dl>
               </div>
@@ -448,27 +448,27 @@ export function AdminOrderDetailDrawer({
                               src={entities.suppliersMap[subOrder.supplierId].logoUrl ?? undefined}
                             />
                           ) : null}
-                          <AvatarFallback className="rounded-lg bg-primary/10 text-xs font-bold text-primary">
+                          <AvatarFallback className="rounded-lg bg-primary/10 text-sm font-bold text-primary">
                             {entities?.suppliersMap?.[subOrder.supplierId]?.name?.slice(0, 2).toUpperCase() || (
                               <Building2 className="size-3.5" />
                             )}
                           </AvatarFallback>
                         </Avatar>
-                        <div className="min-w-0 flex-1 space-y-0.5 text-xs">
+                        <div className="min-w-0 flex-1 space-y-0.5 text-sm">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-foreground truncate">
                               {entities?.suppliersMap?.[subOrder.supplierId]?.name ||
                                 t("common.supplierFallback")}
                             </span>
                             <ClickToCopy
-                              className="font-mono text-xs text-muted-foreground shrink-0"
+                              className="text-sm text-muted-foreground shrink-0"
                               display={subOrder.supplierId.slice(0, 8) + "..."}
                               text={subOrder.supplierId}
                             />
                           </div>
                           {entities?.suppliersMap?.[subOrder.supplierId]?.contactPhone ||
                           entities?.suppliersMap?.[subOrder.supplierId]?.contactEmail ? (
-                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
                               {entities.suppliersMap[subOrder.supplierId].contactPhone ? (
                                 <a
                                   className="inline-flex items-center gap-1 hover:text-primary hover:underline text-foreground"
@@ -501,12 +501,12 @@ export function AdminOrderDetailDrawer({
                         return (
                           <div key={item.rentalItemId} className="rounded-lg bg-muted/40 p-3 space-y-2">
                             <div className="flex flex-wrap items-start justify-between gap-2">
-                              <h5 className="font-semibold text-xs text-foreground">
+                              <h5 className="font-semibold text-sm text-foreground">
                                 {item.name || t("common.rentalEquipmentFallback")}
                               </h5>
                               {isDifferentStatus ? <OrderStatusBadge status={item.status} /> : null}
                             </div>
-                            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                               <CalendarDays className="size-3.5 shrink-0" />
                               {t("orders.drawer.rentalPeriod", {
                                 start: formatDate(item.startDate, false),
@@ -515,7 +515,7 @@ export function AdminOrderDetailDrawer({
                                 quantity: item.quantity,
                               })}
                             </p>
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-border/40">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-sm pt-1 border-t border-border/40">
                               <span className="text-muted-foreground">
                                 {t("orders.drawer.dailyRateLabel")}{" "}
                                 <strong className="text-foreground">
@@ -542,15 +542,15 @@ export function AdminOrderDetailDrawer({
 
                             {item.units?.length ? (
                               <div className="pt-1.5">
-                                <p className="text-[11px] font-semibold text-muted-foreground mb-1">
+                                <p className="text-sm font-semibold text-muted-foreground mb-1">
                                   {t("orders.drawer.assignedUnits", {
                                     count: item.units.length,
                                   })}
                                 </p>
                                 <div className="space-y-1">
                                   {item.units.map((unit) => (
-                                    <div key={unit.assignmentId} className="flex items-center justify-between text-[11px] bg-background px-2.5 py-1 rounded border border-border/60">
-                                      <span className="font-mono text-foreground">{unit.assetId}</span>
+                                    <div key={unit.assignmentId} className="flex items-center justify-between text-sm bg-background px-2.5 py-1 rounded border border-border/60">
+                                      <span className="text-foreground">{unit.assetId}</span>
                                       <span className="font-medium text-emerald-600 dark:text-emerald-400">{formatUnitStatus(unit.status)}</span>
                                     </div>
                                   ))}
@@ -562,7 +562,7 @@ export function AdminOrderDetailDrawer({
                       })}
                     </div>
 
-                    <div className="flex justify-between border-t border-border pt-2 text-xs font-bold">
+                    <div className="flex justify-between border-t border-border pt-2 text-sm font-bold">
                       <span>{t("orders.drawer.subOrderTotal")}</span>
                       <span className="text-primary">
                         {formatAdminCurrency(subOrder.totalAmount, order.currency, locale)}
@@ -571,7 +571,7 @@ export function AdminOrderDetailDrawer({
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-muted-foreground text-center py-8">
+                <p className="text-sm text-muted-foreground text-center py-8">
                   {t("orders.drawer.noSubOrders")}
                 </p>
               )}
@@ -580,7 +580,7 @@ export function AdminOrderDetailDrawer({
 
           {activeTab === "history" && (
             <div className="space-y-5">
-              <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h4 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 <History className="size-4 text-primary" />
                 {t("orders.drawer.historyHeading", {
                   count: order.history?.length ?? 0,
@@ -597,12 +597,12 @@ export function AdminOrderDetailDrawer({
                           <span className="font-bold text-sm text-foreground">
                             {formatActionLabel(record.action)}
                           </span>
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-sm text-muted-foreground">
                             {formatDate(record.occurredAt)}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 text-xs">
+                        <div className="flex items-center gap-2 text-sm">
                           {record.fromState ? (
                             <OrderStatusBadge status={record.fromState} />
                           ) : (
@@ -614,7 +614,7 @@ export function AdminOrderDetailDrawer({
                           <OrderStatusBadge status={record.toState} />
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                           <span>
                             {t("orders.drawer.actorRoleLabel")}{" "}
                             <strong className="font-medium text-foreground">
@@ -635,7 +635,7 @@ export function AdminOrderDetailDrawer({
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground text-center py-8">
+                <p className="text-sm text-muted-foreground text-center py-8">
                   {t("orders.drawer.noHistory")}
                 </p>
               )}

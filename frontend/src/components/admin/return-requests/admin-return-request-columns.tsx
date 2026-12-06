@@ -10,10 +10,7 @@ type AdminTranslate = (
   values?: Record<string, string | number>,
 ) => string;
 
-function formatDate(
-  value: string | null | undefined,
-  locale: AppLocale,
-) {
+function formatDate(value: string | null | undefined, locale: AppLocale) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -30,6 +27,7 @@ export function getAdminReturnRequestColumns(
 ): DataTableColumn<AdminReturnRequestSummary>[] {
   return [
     {
+      truncate: true,
       id: "orderCode",
       header: t("returnRequests.columns.orderCode"),
       minWidth: 170,
@@ -43,6 +41,7 @@ export function getAdminReturnRequestColumns(
       ),
     },
     {
+      truncate: true,
       id: "returnRequestId",
       header: t("returnRequests.columns.requestId"),
       minWidth: 140,
@@ -56,16 +55,18 @@ export function getAdminReturnRequestColumns(
       ),
     },
     {
+      minWidth: 240,
       id: "status",
+      lines: 2,
       header: t("common.status"),
-      width: 180,
+      width: 240,
       cell: (row) => {
         const { label, variant } = formatReturnRequestStatus(
           row.status,
           locale,
         );
         return (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 flex-col items-start gap-1.5">
             <Badge variant={variant}>{label}</Badge>
             {row.isOverdue && (
               <Badge variant="destructive">
@@ -78,6 +79,7 @@ export function getAdminReturnRequestColumns(
     },
     {
       id: "units",
+      lines: 3,
       header: t("returnRequests.columns.units"),
       width: 150,
       cell: (row) => (

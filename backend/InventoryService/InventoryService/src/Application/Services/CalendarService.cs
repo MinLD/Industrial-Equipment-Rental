@@ -101,6 +101,8 @@ public sealed class CalendarService : ICalendarService
                         EndDate = block.EndDate,
                         Reason = block.Reason.ToString(),
                         Note = block.Notes,
+                        Version = block.Version,
+                        UpdatedAt = block.UpdatedAt ?? block.CreatedAt,
                         HoldExpiresAt = null
                     });
                 }
@@ -258,7 +260,7 @@ public sealed class CalendarService : ICalendarService
                         {
                             if (isOccupied) occupied++;
                             if (isBlocked) blocked++;
-                            if (!isOccupied && !isBlocked) available++;
+                            if (!isOccupied && !isBlocked && snapshot.Status == EquipmentListingStatus.Active) available++;
                         }
                         else
                         {
@@ -328,11 +330,19 @@ public sealed class CalendarService : ICalendarService
     /// <summary>
     /// Tạo khoảng chặn lịch mới trên tài sản dưới advisory lock của PostgreSQL và lưu cùng Outbox event.
     /// </summary>
-    public async Task<Result<CalendarBlockResponse>> CreateCalendarBlockAsync(
-        Guid assetId,
-        CreateCalendarBlockRequest request,
-        IInventoryCallerContext caller,
-        CancellationToken cancellationToken = default)
+    public Task<Result<CalendarBlockResponse>> CreateCalendarBlockAsync(
+        Guid assetId, CreateCalendarBlockRequest request, IInventoryCallerContext caller,
+        CancellationToken cancellationToken = default) =>
+        SaveCalendarBlockAsync(assetId, null, request, null, caller, cancellationToken);
+
+    public Task<Result<CalendarBlockResponse>> UpdateCalendarBlockAsync(
+        Guid assetId, Guid blockId, UpdateCalendarBlockRequest request, IInventoryCallerContext caller,
+        CancellationToken cancellationToken = default) =>
+        SaveCalendarBlockAsync(assetId, blockId, request, request.ExpectedVersion, caller, cancellationToken);
+
+    private async Task<Result<CalendarBlockResponse>> SaveCalendarBlockAsync(
+        Guid assetId, Guid? blockId, CreateCalendarBlockRequest request, uint? expectedVersion,
+        IInventoryCallerContext caller, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(caller);
@@ -349,15 +359,17 @@ public sealed class CalendarService : ICalendarService
 
         if (request.StartDate == default)
         {
-            return Error.Validation("START_DATE_REQUIRED", "Ngày bắt đầu không được để trống.");
+            return Error.Validation("START_DATE_REQUIRED", "Ngày bắt đầu không được để trống.",
+                [new ValidationError("startDate", "START_DATE_REQUIRED", "Ngày bắt đầu không được để trống.")]);
         }
 
         if (request.EndDate == default)
         {
-            return Error.Validation("END_DATE_REQUIRED", "Ngày kết thúc không được để trống.");
+            return Error.Validation("END_DATE_REQUIRED", "Ngày kết thúc không được để trống.",
+                [new ValidationError("endDate", "END_DATE_REQUIRED", "Ngày kết thúc không được để trống.")]);
         }
 
-        return await _writeTransaction.ExecuteAsync(assetId, async (ctx, ct) =>
+        var result = await _writeTransaction.ExecuteAsync<CalendarBlock>(assetId, async (ctx, ct) =>
         {
             // 1. Đọc lại asset sau khi đã giành lock
             var asset = await ctx.Assets.GetByIdAsync(assetId, ct);
@@ -376,25 +388,39 @@ public sealed class CalendarService : ICalendarService
             var nowUtc = BusinessDateTime.NormalizeUtc(_timeProvider.GetUtcNow());
             var today = BusinessDateTime.ToVietnamDate(nowUtc);
 
-            // 4. Validate và tạo thực thể CalendarBlock
-            var blockId = Guid.NewGuid();
-            var blockResult = CalendarBlock.Create(
-                id: blockId,
-                assetId: assetId,
-                startDate: request.StartDate,
-                endDate: request.EndDate,
-                reason: request.Reason,
-                createdBy: caller.UserId.Value.ToString("D"),
-                now: nowUtc,
-                today: today,
-                notes: request.Note);
-
-            if (blockResult.IsFailure)
+            CalendarBlock block;
+            var from = request.StartDate;
+            var to = request.EndDate;
+            if (blockId is { } id)
             {
-                return blockResult.Error;
+                var existing = await ctx.CalendarBlocks.GetByIdAsync(id, ct);
+                if (existing is null || existing.AssetId != assetId)
+                {
+                    return Error.NotFound("CALENDAR_BLOCK_NOT_FOUND", "Không tìm thấy khoảng chặn trên máy.");
+                }
+                if (existing.Version != expectedVersion)
+                {
+                    return StaleBlock();
+                }
+                from = existing.StartDate < from ? existing.StartDate : from;
+                to = existing.EndDate > to ? existing.EndDate : to;
+                var update = existing.Update(request.StartDate, request.EndDate, request.Reason, request.Note, nowUtc, today);
+                if (update.IsFailure)
+                {
+                    return BlockFieldError(update.Error);
+                }
+                block = existing;
             }
-
-            var block = blockResult.Value;
+            else
+            {
+                var create = CalendarBlock.Create(Guid.NewGuid(), assetId, request.StartDate, request.EndDate,
+                    request.Reason, caller.UserId.Value.ToString("D"), nowUtc, today, request.Note);
+                if (create.IsFailure)
+                {
+                    return BlockFieldError(create.Error);
+                }
+                block = create.Value;
+            }
 
             // 5. Đọc candidate allocations và overlapping blocks hiện có
             var overlappingBlocks = await ctx.CalendarBlocks.GetOverlappingBlocksAsync(
@@ -408,7 +434,7 @@ public sealed class CalendarService : ICalendarService
                 request.EndDate,
                 nowUtc,
                 candidateAllocations,
-                overlappingBlocks);
+                overlappingBlocks.Where(other => other.Id != block.Id));
 
             if (overlapResult.IsFailure)
             {
@@ -416,26 +442,49 @@ public sealed class CalendarService : ICalendarService
             }
 
             // 7. Stage block
-            ctx.CalendarBlocks.Add(block);
+            if (blockId is null)
+            {
+                ctx.CalendarBlocks.Add(block);
+            }
 
             // 8. Stage availability outbox message
-            var outboxMessage = CreateAvailabilityChangedOutboxMessage(asset, nowUtc);
-            ctx.StageOutbox(outboxMessage);
+            ctx.StageOutbox(InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(asset.Id, nowUtc));
+            OwnerCalendarEvents.Stage(ctx,
+                OwnerCalendarEvents.ForAsset(asset, blockId is null ? "BlockCreated" : "BlockUpdated", from, to), nowUtc);
             ctx.StageCacheInvalidation([$"asset:{asset.Id:D}", $"listing:{asset.EquipmentListingId:D}", "public-discovery"]);
 
-            // 9. Trả response DTO
-            var response = new CalendarBlockResponse(
-                Id: block.Id,
-                AssetId: block.AssetId,
-                StartDate: block.StartDate,
-                EndDate: block.EndDate,
-                Reason: block.Reason,
-                Note: block.Notes,
-                CreatedAt: block.CreatedAt);
-
-            return Result.Success(response);
+            return Result.Success(block);
         }, cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return result.Error;
+        }
+
+        var saved = result.Value;
+        return new CalendarBlockResponse(saved.Id, saved.AssetId, saved.StartDate, saved.EndDate,
+            saved.Reason, saved.Notes, saved.CreatedAt)
+        {
+            Version = saved.Version,
+            UpdatedAt = saved.UpdatedAt ?? saved.CreatedAt
+        };
     }
+
+    private static Error BlockFieldError(Error error)
+    {
+        var field = error.Code switch
+        {
+            "INVALID_BLOCK_REASON" => "reason",
+            "INVALID_BLOCK_NOTES" => "note",
+            "START_DATE_IN_PAST" => "startDate",
+            "INVALID_DATE_ORDER" or "EXCEEDS_BLOCK_HORIZON" or "END_DATE_IN_PAST" or "CALENDAR_BLOCK_ENDED" => "endDate",
+            _ => null
+        };
+        return field is null ? error : error with { Errors = [new ValidationError(field, error.Code, error.Message)] };
+    }
+
+    private static Error StaleBlock() =>
+        Error.Conflict("STALE_INVENTORY_WRITE", "Dữ liệu đã được thay đổi; đọc lại trước khi thử lại.");
 
     /// <summary>
     /// Xóa khoảng chặn lịch trên tài sản dưới advisory lock của PostgreSQL và lưu cùng Outbox event.
@@ -444,6 +493,7 @@ public sealed class CalendarService : ICalendarService
         Guid assetId,
         Guid blockId,
         IInventoryCallerContext caller,
+        uint? expectedVersion = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(caller);
@@ -482,23 +532,24 @@ public sealed class CalendarService : ICalendarService
 
             var nowUtc = BusinessDateTime.NormalizeUtc(_timeProvider.GetUtcNow());
 
+            if (expectedVersion.HasValue && block.Version != expectedVersion.Value)
+            {
+                return StaleBlock();
+            }
+
             // 4. Xóa vật lý
             ctx.CalendarBlocks.Remove(block);
 
             // 5. Stage availability outbox message
-            var outboxMessage = CreateAvailabilityChangedOutboxMessage(asset, nowUtc);
-            ctx.StageOutbox(outboxMessage);
+            ctx.StageOutbox(InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(asset.Id, nowUtc));
+            OwnerCalendarEvents.Stage(ctx,
+                OwnerCalendarEvents.ForAsset(asset, "BlockDeleted", block.StartDate, block.EndDate), nowUtc);
             ctx.StageCacheInvalidation([$"asset:{asset.Id:D}", $"listing:{asset.EquipmentListingId:D}", "public-discovery"]);
 
             return Result.Success(true);
         }, cancellationToken);
 
         return deleteResult.IsSuccess ? Result.Success() : deleteResult.Error;
-    }
-
-    private static OutboxMessage CreateAvailabilityChangedOutboxMessage(InventoryAsset asset, DateTimeOffset nowUtc)
-    {
-        return InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(asset.Id, nowUtc);
     }
 
     internal sealed record CachedCalendarPayload(

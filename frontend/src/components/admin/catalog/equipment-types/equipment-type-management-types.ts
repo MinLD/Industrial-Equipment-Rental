@@ -16,8 +16,10 @@ import type {
 
 export type EquipmentTypeRefreshHandler = () => void;
 
+export type EquipmentTypeStatusAction = "disable" | "publish";
+
 export type EquipmentTypePendingAction = {
-  action: "disable" | "publish";
+  action: EquipmentTypeStatusAction;
   equipmentType: CatalogEquipmentTypeListItem | CatalogEquipmentTypeDetail;
   refresh: EquipmentTypeRefreshHandler;
 } | null;

@@ -75,6 +75,12 @@ public sealed class InboxRepository : IInboxRepository
             .ToListAsync(cancellationToken);
     }
 
+    public Task<DateTimeOffset?> GetNextDueAtAsync(DateTimeOffset utcNow, CancellationToken cancellationToken = default) =>
+        _dbContext.RentalInboxMessages
+            .Where(m => (m.Status == RentalInboxMessage.StatusReceived || m.Status == RentalInboxMessage.StatusFailed) &&
+                m.RetryCount < 10 && m.NextRetryAt > utcNow)
+            .MinAsync(m => m.NextRetryAt, cancellationToken);
+
     public async Task AddAsync(RentalInboxMessage message, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(message);

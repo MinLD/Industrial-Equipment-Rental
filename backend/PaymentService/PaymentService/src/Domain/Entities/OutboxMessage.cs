@@ -2,6 +2,8 @@ namespace Dprental.PaymentService.Domain.Entities;
 
 public sealed class OutboxMessage
 {
+    public const string AwaitingConfirmation = "AWAITING_CONFIRMATION";
+
     public Guid Id { get; private set; }
     public Guid MessageId { get; private set; }
     public string MessageType { get; private set; } = string.Empty;

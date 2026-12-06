@@ -1,56 +1,34 @@
-import { ProductCalendarView } from "@/components/own/products/product-calendar-view";
-import {
-  getCatalogBrandAction,
-  getCatalogEquipmentTypeAction,
-  getCatalogEquipmentTypeSchemaVersionAction,
-  listCatalogBrandsAction,
-} from "@/services/actions/catalog-actions";
-import {
-  createOwnInventoryAssetAction,
-  createOwnInventoryCalendarBlockAction,
-  deleteOwnInventoryCalendarBlockAction,
-  getOwnEquipmentListingAction,
-  getOwnEquipmentListingAssetsAction,
-  getOwnEquipmentListingCalendarAction,
-  getOwnEquipmentListingsAction,
-  getOwnInventoryAssetAction,
-  getOwnInventoryAssetCalendarAction,
-  updateOwnEquipmentListingAction,
-  updateOwnEquipmentListingRentalRateAction,
-  updateOwnInventoryAssetAction,
-  updateOwnInventoryAssetBookingsAction,
-} from "@/services/actions/inventory-actions";
+import { EquipmentTimeline } from "@/components/own/products/calendar-timeline/equipment-timeline";
+import { QueryProvider } from "@/providers/query-provider";
+import { listActiveCatalogCategoriesAction } from "@/services/actions/catalog-actions";
+import { getOwnerCalendar } from "@/services/queries/owner-calendar-queries";
+import { getTodayDate } from "@/utils/calendar";
+import { initialOwnerCalendarQuery } from "@/utils/owner-calendar";
 
-export default async function OwnProductsCalendarPage() {
-  const productsResult = await getOwnEquipmentListingsAction({
-    keyword: "",
-    page: 1,
-    pageSize: 100,
-  });
-
-  const initialProducts = productsResult.success ? productsResult.data.data : [];
-
+export default async function OwnProductsCalendarPage({
+  searchParams,
+}: PageProps<"/own/products/calendar">) {
+  const search = await searchParams;
+  const listingId =
+    typeof search.productId === "string"
+      ? search.productId
+      : typeof search.listingId === "string"
+        ? search.listingId
+        : undefined;
+  const today = getTodayDate();
+  const params = initialOwnerCalendarQuery(today, listingId);
+  const categories = listActiveCatalogCategoriesAction().then((response) =>
+    response.success ? response.data.map(({ id, name }) => ({ id, name })) : [],
+  );
+  const calendar = await getOwnerCalendar(params);
   return (
-    <ProductCalendarView
-      actions={{
-        fetch: getOwnEquipmentListingAction,
-        updateInformation: updateOwnEquipmentListingAction,
-        updateRentalRate: updateOwnEquipmentListingRentalRateAction,
-        fetchBrand: getCatalogBrandAction,
-        fetchEquipmentType: getCatalogEquipmentTypeAction,
-        fetchSchemaVersion: getCatalogEquipmentTypeSchemaVersionAction,
-        fetchBrands: listCatalogBrandsAction,
-        fetchAssets: getOwnEquipmentListingAssetsAction,
-        createAsset: createOwnInventoryAssetAction,
-        fetchAsset: getOwnInventoryAssetAction,
-        updateAsset: updateOwnInventoryAssetAction,
-        updateAssetBookings: updateOwnInventoryAssetBookingsAction,
-        fetchAssetCalendar: getOwnInventoryAssetCalendarAction,
-        createCalendarBlock: createOwnInventoryCalendarBlockAction,
-        deleteCalendarBlock: deleteOwnInventoryCalendarBlockAction,
-        fetchCalendar: getOwnEquipmentListingCalendarAction,
-      }}
-      initialProducts={initialProducts}
-    />
+    <QueryProvider>
+      <EquipmentTimeline
+        initialToday={today}
+        initialParams={params}
+        initialResult={calendar}
+        categories={categories}
+      />
+    </QueryProvider>
   );
 }

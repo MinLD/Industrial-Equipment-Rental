@@ -36,6 +36,9 @@ public sealed class PaymentTransactionConfiguration : IEntityTypeConfiguration<P
         builder.HasIndex(t => new { t.Provider, t.ProviderTransactionId }).IsUnique();
         builder.HasIndex(t => t.PaymentRef);
         builder.HasIndex(t => t.InvoiceRef);
+        builder.HasIndex(t => t.PaymentCode)
+            .HasDatabaseName("IX_payment_transactions_outgoing_PaymentCode")
+            .HasFilter("\"TransferType\" = 'out'");
     }
 }
 

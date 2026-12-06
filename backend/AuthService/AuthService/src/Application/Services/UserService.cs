@@ -46,8 +46,9 @@ public sealed class UserService(
     IAuthSessionRepository authSessionRepository,
     IRecoveryTokenRepository recoveryTokenRepository,
     IMediaUrlResolver mediaUrlResolver,
+    IPasswordResetCodeProtection codeProtection,
     IOrganizationMembershipRepository? organizationMembershipRepository = null,
-    IOrganizationRepository? organizationRepository = null) : IUserService
+    IOrganizationRepository? organizationRepository = null) : IUserService, IUserActivityReader
 {
     private const string ResetPasswordOtpPurpose = "ResetPasswordOtp";
     private const int MaxOtpVerifyAttempts = 5;
@@ -226,9 +227,6 @@ public sealed class UserService(
         }
 
         DateTime utcNow = timeProvider.GetUtcNow().UtcDateTime;
-        await recoveryTokenRepository.InvalidateActiveByUserAndPurposeAsync(user.Id, ResetPasswordOtpPurpose, utcNow, cancellationToken);
-        FailedOtpAttempts.TryRemove(user.Id, out _);
-
         string otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         RecoveryToken recoveryToken = new()
@@ -237,11 +235,13 @@ public sealed class UserService(
             UserId = user.Id,
             TokenHash = RefreshTokenUtility.ComputeHash($"{user.Id:N}:{otp}"),
             Purpose = ResetPasswordOtpPurpose,
+            ProtectedOtp = codeProtection.Protect(otp),
             CreatedAtUtc = utcNow,
             ExpiresAtUtc = utcNow.AddMinutes(15)
         };
 
-        await recoveryTokenRepository.AddAsync(recoveryToken, cancellationToken);
+        await recoveryTokenRepository.IssueOtpAsync(recoveryToken, cancellationToken);
+        FailedOtpAttempts.TryRemove(user.Id, out _);
         await LogAuditAsync(user.Id, user.Id.ToString(), "Password_ResetRequest", "Success", corrId, cancellationToken);
 
         return Result.Success<string?>(IsAdminCreationKeyValid(testKey) ? otp : null);
@@ -291,10 +291,6 @@ public sealed class UserService(
         }
 
         // Đánh dấu OTP đã dùng và đổi sang token 256-bit riêng cho bước đặt lại mật khẩu
-        recoveryToken.UsedAtUtc = utcNow;
-        await recoveryTokenRepository.UpdateAsync(recoveryToken, cancellationToken);
-        FailedOtpAttempts.TryRemove(user.Id, out _);
-
         string resetToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         RecoveryToken resetSessionToken = new()
         {
@@ -305,7 +301,12 @@ public sealed class UserService(
             CreatedAtUtc = utcNow,
             ExpiresAtUtc = utcNow.AddMinutes(15)
         };
-        await recoveryTokenRepository.AddAsync(resetSessionToken, cancellationToken);
+        if (!await recoveryTokenRepository.ExchangeOtpAsync(recoveryToken.Id, resetSessionToken, cancellationToken))
+        {
+            await LogAuditAsync(user.Id, user.Id.ToString(), "Password_VerifyOtp", "Failed_InvalidOrReusedOtp", corrId, cancellationToken);
+            return Result.Failure<string>(Error.Unauthorized("Auth.InvalidOtp", "Mã OTP không hợp lệ hoặc đã được sử dụng."));
+        }
+        FailedOtpAttempts.TryRemove(user.Id, out _);
 
         await LogAuditAsync(user.Id, user.Id.ToString(), "Password_VerifyOtp", "Success", corrId, cancellationToken);
         return Result.Success(resetToken);

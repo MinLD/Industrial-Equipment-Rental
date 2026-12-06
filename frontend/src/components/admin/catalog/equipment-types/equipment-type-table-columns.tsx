@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { DataTableColumn } from "@/components/data-table";
+import { DataTableImageCellSkeleton } from "@/components/data-table/data-table-skeleton";
 import { AvatarWithSkeleton } from "@/components/ui/avatar-with-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ClickToCopy } from "@/components/ui/click-to-copy";
@@ -40,6 +41,8 @@ export function getEquipmentTypeColumns(
       ),
       header: t("catalog.equipmentTypes.columnEquipmentType"),
       id: "equipmentType",
+      lines: 2,
+      skeleton: <DataTableImageCellSkeleton textLines={2} />,
       minWidth: 300,
       width: 340,
     },
@@ -73,8 +76,8 @@ export function getEquipmentTypeColumns(
       ),
       header: t("common.status"),
       id: "status",
-      minWidth: 150,
-      width: 170,
+      minWidth: 240,
+      width: 240,
     },
     {
       cell: (equipmentType) => (

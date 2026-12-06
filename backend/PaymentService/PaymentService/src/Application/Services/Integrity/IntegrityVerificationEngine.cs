@@ -69,7 +69,7 @@ public sealed class IntegrityVerificationEngine : Dprental.PaymentService.Applic
         }
 
         var now = _timeProvider.GetUtcNow();
-        int budgetMs = _options.CurrentValue.ServerBudgetMilliseconds > 0 ? _options.CurrentValue.ServerBudgetMilliseconds : 900;
+        int budgetMs = _options.CurrentValue.ServerBudgetMilliseconds;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(TimeSpan.FromMilliseconds(budgetMs));
 
@@ -642,7 +642,7 @@ public sealed class IntegrityVerificationEngine : Dprental.PaymentService.Applic
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
-            return Error.Failure("Payment.Verification.Timeout", "Quá thời gian xử lý kiểm chứng trong ngân sách 900ms.");
+            return Error.Failure("Payment.Verification.Timeout", $"Quá thời gian xử lý kiểm chứng trong ngân sách {budgetMs} ms.");
         }
     }
 

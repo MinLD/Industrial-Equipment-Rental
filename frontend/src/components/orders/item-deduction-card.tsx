@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, CheckCircle2, Clock, ImagePlus, Loader2, ShieldAlert, X } from "lucide-react";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { AvatarWithSkeleton } from "@/components/ui/avatar-with-skeleton";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -61,6 +62,8 @@ export function ItemDeductionCard({
   const router = useRouter();
 
   const [isDisputeOpen, setIsDisputeOpen] = useState(false);
+  const [isAcceptOpen, setIsAcceptOpen] = useState(false);
+  const acceptRequestRef = useRef(false);
   const [disputeReason, setDisputeReason] = useState("");
   const [uploadedMedia, setUploadedMedia] = useState<Array<{ mediaId: string; previewUrl: string }>>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,10 +76,8 @@ export function ItemDeductionCard({
   const { deductionStatus, proposedDeductionAmount, finalDeductionAmount, renterResponseDeadline } = settlement;
 
   const handleAcceptDeduction = async () => {
-    if (!window.confirm(t("deductionCard.confirmAccept"))) {
-      return;
-    }
-
+    if (acceptRequestRef.current) return;
+    acceptRequestRef.current = true;
     setIsAccepting(true);
     try {
       const result = await respondRentalDeduction(itemId, {
@@ -88,11 +89,13 @@ export function ItemDeductionCard({
         return;
       }
 
+      setIsAcceptOpen(false);
       toast.success(t("deductionCard.acceptSuccess"));
       router.refresh();
     } catch {
       toast.error(t("deductionCard.acceptException"));
     } finally {
+      acceptRequestRef.current = false;
       setIsAccepting(false);
     }
   };
@@ -137,32 +140,32 @@ export function ItemDeductionCard({
   if (deductionStatus === "SUBMITTED") {
     return (
       <>
-        <div className="mt-3 rounded-md border border-amber-300 bg-amber-50/90 p-3.5 text-xs text-amber-950 space-y-2.5">
+        <div data-testid="deduction-card" className="mt-3 space-y-3 rounded-lg border border-border p-4 text-sm text-foreground">
           <div className="flex items-start gap-2">
             <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-600" />
             <div className="flex-1 space-y-1">
-              <h4 className="font-semibold text-amber-950 text-sm">
+              <h4 className="font-semibold text-foreground text-sm">
                 {t("deductionCard.submittedTitle")}
               </h4>
-              <p className="text-amber-900">
+              <p className="text-muted-foreground">
                 {t("deductionCard.submittedBodyPrefix")}
-                <strong className="font-bold text-amber-950 text-sm">
+                <strong className="font-semibold text-foreground text-sm">
                   {formatEquipmentListingRate(proposedDeductionAmount || 0, currency)}
                 </strong>
               </p>
               {renterResponseDeadline && (
-                <p className="flex items-center gap-1 text-amber-800 text-[11px]">
-                  <Clock className="size-3" /> {t("deductionCard.responseDeadline", { date: formatDate(renterResponseDeadline, intlLocale, true) })}
+                <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Clock className="size-3.5 shrink-0" /> {t("deductionCard.responseDeadline", { date: formatDate(renterResponseDeadline, intlLocale, true) })}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-amber-200">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               className="bg-emerald-600 text-white hover:bg-emerald-700"
               disabled={isAccepting}
-              onClick={handleAcceptDeduction}
+              onClick={() => setIsAcceptOpen(true)}
               size="sm"
               type="button"
             >
@@ -179,18 +182,30 @@ export function ItemDeductionCard({
               )}
             </Button>
             <Button
-              className="border-amber-400 bg-white text-amber-900 hover:bg-amber-100"
               disabled={isAccepting}
               onClick={() => setIsDisputeOpen(true)}
               size="sm"
               type="button"
               variant="secondary"
             >
-              <ShieldAlert className="mr-1.5 size-3.5 text-amber-700" />
+              <ShieldAlert className="mr-1.5 size-3.5" />
               {t("deductionCard.disputeButton")}
             </Button>
           </div>
         </div>
+
+        <ConfirmDialog
+          open={isAcceptOpen}
+          onOpenChange={setIsAcceptOpen}
+          title={t("deductionCard.acceptDialogTitle")}
+          description={t("deductionCard.confirmAcceptAmount", { amount: formatEquipmentListingRate(proposedDeductionAmount ?? 0, currency) })}
+          confirmLabel={t("deductionCard.acceptButton")}
+          cancelLabel={t("deductionCard.cancel")}
+          submittingLabel={t("deductionCard.processing")}
+          isSubmitting={isAccepting}
+          onConfirm={() => void handleAcceptDeduction()}
+          icon={<CheckCircle2 className="size-5" />}
+        />
 
         {/* Dispute Modal */}
         <Dialog onOpenChange={setIsDisputeOpen} open={isDisputeOpen}>
@@ -310,13 +325,13 @@ export function ItemDeductionCard({
   // 2. Disputed status
   if (deductionStatus === "DISPUTED") {
     return (
-      <div className="mt-3 rounded-md border border-amber-300 bg-amber-50/70 p-3 text-xs text-amber-950 flex items-start gap-2">
+      <div data-testid="deduction-card" className="mt-3 flex items-start gap-2 rounded-lg border border-border p-4 text-sm text-foreground">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
         <div className="space-y-1">
-          <span className="font-semibold text-amber-950">
+          <span className="font-semibold text-foreground">
             {t("deductionCard.disputedTitle")}
           </span>
-          <p className="text-amber-900">
+          <p className="text-muted-foreground">
             {t("deductionCard.disputedBody", {
               amount: formatEquipmentListingRate(proposedDeductionAmount || 0, currency),
             })}
@@ -329,15 +344,15 @@ export function ItemDeductionCard({
   // 3. Accepted or Resolved
   if (deductionStatus === "ACCEPTED" || deductionStatus === "RESOLVED") {
     return (
-      <div className="mt-3 rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 flex items-start gap-2">
+      <div data-testid="deduction-card" className="mt-3 flex items-start gap-2 rounded-lg border border-border p-4 text-sm text-foreground">
         <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
         <div className="space-y-1">
-          <span className="font-semibold text-emerald-950">
+          <span className="font-semibold text-foreground">
             {deductionStatus === "RESOLVED"
               ? t("deductionCard.resolvedTitle")
               : t("deductionCard.acceptedTitle")}
           </span>
-          <p className="text-emerald-900">
+          <p className="text-muted-foreground">
             {t("deductionCard.finalizedBodyBefore")}
             <strong>{formatEquipmentListingRate(finalDeductionAmount ?? proposedDeductionAmount ?? 0, currency)}</strong>
             {t("deductionCard.finalizedBodyAfter")}

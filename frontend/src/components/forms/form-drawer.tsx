@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { createContext, useState, type ReactNode } from "react";
 
 import {
   Sheet,
@@ -11,6 +11,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { cn } from "@/utils/cn";
+
+export const FormDrawerPortalContext = createContext<HTMLDivElement | null>(null);
 
 type FormDrawerProps = {
   activeTab?: string;
@@ -42,10 +44,15 @@ export function FormDrawer({
   tabs,
   title,
 }: FormDrawerProps) {
+  const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className={cn("w-full gap-0 p-0 sm:max-w-lg", className)}>
-        <div className="flex h-full min-h-0 flex-col">
+      <SheetContent
+        className={cn("w-full gap-0 overflow-clip p-0 sm:max-w-lg", className)}
+        ref={setPortalContainer}
+      >
+        <div className="flex min-h-0 flex-1 flex-col">
           <SheetHeader className="shrink-0 border-b border-border px-4 py-4 pr-14 sm:px-6 sm:py-5 sm:pr-14">
             <SheetTitle className="break-words">{title}</SheetTitle>
             {description ? (
@@ -90,7 +97,9 @@ export function FormDrawer({
               bodyClassName,
             )}
           >
-            {children}
+            <FormDrawerPortalContext.Provider value={portalContainer}>
+              {children}
+            </FormDrawerPortalContext.Provider>
           </div>
 
           {footer ? (

@@ -920,6 +920,7 @@ public sealed class PostgresIdempotencyAndConcurrencyTests
                 Assert.True(cancelResult.IsSuccess);
                 // An on-time transfer arriving after cancellation is retained for review.
                 Assert.Null(finalInvoice.PaymentRef);
+                Assert.Equal(invoiceRef, bankTransaction.InvoiceRef);
                 Assert.Equal(PaymentTransactionStatus.ReviewRequired, bankTransaction.Status);
                 Assert.Equal(PaymentTransactionReason.OnTimePaymentInvoiceClosed, bankTransaction.ReasonCode);
                 Assert.False(await verifyCtx.OutboxMessages.AnyAsync(message => message.MessageType == "InvoicePaid"));

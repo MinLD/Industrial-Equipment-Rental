@@ -1,3 +1,7 @@
+using Error = Dprental.AnalyticsService.Common.Error;
+using Confluent.Kafka;
+using Confluent.Kafka.Admin;
+using Dprental.AnalyticsService.Api.Background;
 using Dprental.AnalyticsService.Application.Events;
 using Dprental.AnalyticsService.Application.Hub;
 using Dprental.AnalyticsService.Application.Hub.Contracts;
@@ -15,6 +19,67 @@ namespace Dprental.AnalyticsService.Api.Tests.Ingestion;
 public sealed class KafkaRecordProcessorTests
 {
     private static readonly KafkaRecord Record = new("rental.events.v1", 0, 42, null, "{}");
+
+    [KafkaBrokerFact]
+    public async Task WorkerProcessesPaymentWithIdleRentalTopic()
+    {
+        string bootstrap = Environment.GetEnvironmentVariable("ANALYTICS_TEST_KAFKA_BOOTSTRAP_SERVERS")!;
+        string run = Guid.NewGuid().ToString("N");
+        var options = new AnalyticsKafkaOptions
+        {
+            BootstrapServers = bootstrap, GroupId = $"analytics-test-{run}",
+            RentalTopic = $"rental-test-{run}", PaymentTopic = $"payment-test-{run}"
+        };
+        using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = bootstrap }).Build();
+        await admin.CreateTopicsAsync([
+            new TopicSpecification { Name = options.RentalTopic, NumPartitions = 1, ReplicationFactor = 1 },
+            new TopicSpecification { Name = options.PaymentTopic, NumPartitions = 1, ReplicationFactor = 1 }
+        ]);
+
+        try
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var dispatcher = new SignalingDispatcher();
+            using var worker = new AnalyticsKafkaConsumerWorker(
+                CreateProcessor(dispatcher), Options.Create(options), NullLogger<AnalyticsKafkaConsumerWorker>.Instance);
+            await worker.StartAsync(deadline.Token);
+            try
+            {
+                using var producer = new ProducerBuilder<string, string>(new ProducerConfig { BootstrapServers = bootstrap }).Build();
+                await producer.ProduceAsync(options.PaymentTopic, new Message<string, string> { Key = "payment", Value = "{}" }, deadline.Token);
+                KafkaRecord record = await dispatcher.Received.Task.WaitAsync(deadline.Token);
+                Assert.Equal(options.PaymentTopic, record.Topic);
+            }
+            finally
+            {
+                await worker.StopAsync(CancellationToken.None);
+            }
+        }
+        finally
+        {
+            await admin.DeleteTopicsAsync([options.RentalTopic, options.PaymentTopic]);
+        }
+    }
+
+    private sealed class KafkaBrokerFactAttribute : FactAttribute
+    {
+        public KafkaBrokerFactAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANALYTICS_TEST_KAFKA_BOOTSTRAP_SERVERS")))
+                Skip = "Set ANALYTICS_TEST_KAFKA_BOOTSTRAP_SERVERS to run against a real broker.";
+        }
+    }
+
+    private sealed class SignalingDispatcher : IAnalyticsEventDispatcher
+    {
+        public TaskCompletionSource<KafkaRecord> Received { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<DispatchResult> DispatchAsync(KafkaRecord record, CancellationToken cancellationToken)
+        {
+            Received.TrySetResult(record);
+            return Task.FromResult(new DispatchResult(DispatchOutcome.Skipped));
+        }
+    }
 
     [Fact]
     public async Task RetryLater_IsRetriedOnSameMessage_UntilItCanCommit()

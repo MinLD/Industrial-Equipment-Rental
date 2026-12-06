@@ -1,3 +1,8 @@
+using Dprental.InventoryService.Application.Clients;
+using Dprental.InventoryService.Application.DTOs.Catalog;
+using Dprental.InventoryService.Common;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -50,6 +55,75 @@ public sealed class CalendarHttpIntegrationTests : IClassFixture<PostgresFixture
     {
         await using var db = CreateDbContext();
         return await IntegrationTestHelper.InsertTestAssetAsync(db, ownerId: ownerUserId, acceptingBookings: acceptingBookings, now: FixedNow);
+    }
+
+    [Fact]
+    public async Task OwnerCalendar_ReturnsEntriesWhenCatalogDoesNotRespond()
+    {
+        await using var factory = CreateFactory();
+        using var stalled = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.AddScoped<ICatalogServiceClient, StalledCatalog>()));
+        using var client = stalled.CreateClient();
+        var owner = Guid.NewGuid();
+        var org = Guid.NewGuid();
+        await SeedAssetAsync(owner, org);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", factory.CreateHumanToken(owner, orgId: org));
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+
+        using var response = await client.GetAsync("/api/v1/inventory/owner-calendar?from=2026-10-02&to=2026-10-03", deadline.Token);
+        response.EnsureSuccessStatusCode();
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(deadline.Token));
+        var group = Assert.Single(document.RootElement.GetProperty("groups").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, group.GetProperty("categoryIds").ValueKind);
+        Assert.Single(group.GetProperty("assets").EnumerateArray());
+    }
+
+    private sealed class StalledCatalog : ICatalogServiceClient
+    {
+        public async Task<Result<CatalogEquipmentTypeResponse>> GetPublishedEquipmentTypeAsync(Guid equipmentTypeId, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            throw new InvalidOperationException("The request must be cancelled.");
+        }
+
+        public Task<Result<CatalogBrandResponse>> GetBrandAsync(Guid brandId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Result> ValidateSpecificationAsync(Guid equipmentTypeId, int schemaVersion, string specValues,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public async Task OwnerCalendar_HttpBinding_Uses_Authenticated_Owner_And_Default_Paging()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        var ownerId = Guid.NewGuid();
+        var orgId = Guid.NewGuid();
+        var asset = await SeedAssetAsync(ownerId, orgId);
+        const string url = "/api/v1/inventory/owner-calendar?from=2026-10-02&to=2026-10-03";
+        using var anonymous = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            factory.CreateHumanToken(ownerId, permissions: null, orgId: orgId));
+        using var owner = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, owner.StatusCode);
+        using var ownerDocument = JsonDocument.Parse(await owner.Content.ReadAsStringAsync());
+        var root = ownerDocument.RootElement;
+        Assert.Equal(1, root.GetProperty("totalCount").GetInt32());
+        Assert.Equal(20, root.GetProperty("pageSize").GetInt32());
+        var item = root.GetProperty("groups")[0].GetProperty("assets")[0].GetProperty("asset");
+        Assert.Equal(asset.Id, item.GetProperty("assetId").GetGuid());
+        using var malformed = await client.GetAsync(url + "&status=unknown");
+        Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            factory.CreateHumanToken(Guid.NewGuid(), permissions: null, orgId: orgId));
+        using var stranger = await client.GetAsync(url + $"&ownerUserId={ownerId:D}");
+        Assert.Equal(HttpStatusCode.OK, stranger.StatusCode);
+        using var strangerDocument = JsonDocument.Parse(await stranger.Content.ReadAsStringAsync());
+        Assert.Equal(0, strangerDocument.RootElement.GetProperty("totalCount").GetInt32());
     }
 
     [Fact]

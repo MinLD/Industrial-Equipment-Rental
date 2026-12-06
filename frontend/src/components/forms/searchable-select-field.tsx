@@ -3,8 +3,9 @@
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Popover } from "radix-ui";
-import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { forwardRef, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { FormDrawerPortalContext } from "@/components/forms/form-drawer";
 import { Input } from "@/components/ui/input";
 import { getIntlLocale } from "@/i18n/locales";
 import { cn } from "@/utils/cn";
@@ -17,7 +18,7 @@ type SearchableSelectFieldProps = {
   id?: string;
   label: string;
   hideLabel?: boolean;
-  /** Gives a portaled list its own scroll lock when opened inside a modal. */
+  /** Enables scroll locking in dialogs that do not provide a FormDrawer portal. */
   modal?: boolean;
   onBlur?: () => void;
   onChange: (value: string) => void;
@@ -57,6 +58,7 @@ export const SearchableSelectField = forwardRef<
     },
     ref,
   ) => {
+    const drawerContainer = useContext(FormDrawerPortalContext);
     const tForms = useTranslations("common.forms");
     const locale = useLocale();
     const intlLocale = getIntlLocale(locale);
@@ -67,6 +69,9 @@ export const SearchableSelectField = forwardRef<
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [activeIndex, setActiveIndex] = useState(0);
+    const [keyboardHighlight, setKeyboardHighlight] = useState(false);
+    const tabbingOut = useRef(false);
+    const openedByTouch = useRef(false);
     const searchRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const selectedOption = options.find((option) => option.value === value);
@@ -101,6 +106,7 @@ export const SearchableSelectField = forwardRef<
     function handleOpenChange(nextOpen: boolean) {
       setOpen(nextOpen);
       if (nextOpen) {
+        tabbingOut.current = false;
         setQuery("");
         setActiveIndex(Math.max(
           0,
@@ -116,8 +122,22 @@ export const SearchableSelectField = forwardRef<
       handleOpenChange(false);
     }
     function handleOptionKeyDown(event: React.KeyboardEvent) {
+      if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+      if (event.key === "Tab" && drawerContainer) {
+        // Resume native tab order at the field instead of looping inside the popup.
+        tabbingOut.current = true;
+        handleOpenChange(false);
+        event.currentTarget.ownerDocument.getElementById(fieldId)?.focus({ preventScroll: true });
+        return;
+      }
+      if (
+        event.target === searchRef.current && query &&
+        (event.key === "Home" || event.key === "End")
+      ) return;
+
       if (["ArrowDown", "ArrowUp", "Enter", "Home", "End"].includes(event.key)) {
         event.preventDefault();
+        setKeyboardHighlight(true);
       }
       if (event.key === "ArrowDown") {
         setActiveIndex((index) => Math.max(0, Math.min(index + 1, filtered.length - 1)));
@@ -134,7 +154,6 @@ export const SearchableSelectField = forwardRef<
       }
     }
 
-
     return (
       <div className="min-w-0 space-y-1.5">
         <label
@@ -144,7 +163,7 @@ export const SearchableSelectField = forwardRef<
           {label}
           {required ? <span className="ml-1 text-error">*</span> : null}
         </label>
-        <Popover.Root modal={modal} onOpenChange={handleOpenChange} open={open}>
+        <Popover.Root modal={modal && !drawerContainer} onOpenChange={handleOpenChange} open={open}>
           <Popover.Trigger asChild>
             <button
               aria-controls={open ? listId : undefined}
@@ -154,7 +173,7 @@ export const SearchableSelectField = forwardRef<
               aria-invalid={Boolean(error)}
               aria-required={required}
               className={cn(
-                "flex h-10 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded border border-input bg-background px-3 text-left text-base text-foreground outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-60 md:text-sm",
+                "group flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded border border-input bg-background px-3 text-left text-base text-foreground outline-none transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/30 data-[state=open]:border-primary disabled:cursor-not-allowed disabled:opacity-60 md:h-10 md:text-sm",
                 !selectedOption && "text-muted-foreground",
                 error && "border-error",
               )}
@@ -164,10 +183,16 @@ export const SearchableSelectField = forwardRef<
                 if (!open) onBlur?.();
               }}
               onKeyDown={(event) => {
+                openedByTouch.current = false;
+                setKeyboardHighlight(true);
                 if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                   event.preventDefault();
                   handleOpenChange(true);
                 }
+              }}
+              onPointerDown={(event) => {
+                openedByTouch.current = event.pointerType === "touch";
+                setKeyboardHighlight(false);
               }}
               ref={ref}
               role="combobox"
@@ -176,24 +201,29 @@ export const SearchableSelectField = forwardRef<
               <span className="truncate">{selectedOption?.label ?? resolvedPlaceholder}</span>
               <ChevronDown
                 aria-hidden="true"
-                className="size-4 shrink-0 text-muted-foreground"
+                className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
               />
             </button>
           </Popover.Trigger>
-          <Popover.Portal>
+          <Popover.Portal container={drawerContainer}>
             <Popover.Content
               align="start"
               aria-label={tForms("selectAriaLabel", {
                 label: label.toLocaleLowerCase(intlLocale),
               })}
-              className="z-50 flex max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] flex-col rounded-lg border border-border bg-background shadow-lg"
+              className="z-50 flex max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border border-border bg-background shadow-lg"
+              collisionBoundary={drawerContainer}
+              collisionPadding={8}
+              hideWhenDetached
+              onCloseAutoFocus={(event) => {
+                if (tabbingOut.current) event.preventDefault();
+              }}
               onOpenAutoFocus={(event) => {
                 event.preventDefault();
-                if (searchable) {
-                  searchRef.current?.focus();
-                } else {
-                  listRef.current?.focus();
-                }
+                const focusTarget = searchable && !(drawerContainer && openedByTouch.current)
+                  ? searchRef.current
+                  : listRef.current;
+                focusTarget?.focus({ preventScroll: true });
               }}
               sideOffset={5}
             >
@@ -218,6 +248,7 @@ export const SearchableSelectField = forwardRef<
                     onChange={(event) => {
                       setQuery(event.target.value);
                       setActiveIndex(0);
+                      setKeyboardHighlight(true);
                     }}
                     onKeyDown={handleOptionKeyDown}
                     placeholder={tForms("searchInputPlaceholder")}
@@ -234,17 +265,19 @@ export const SearchableSelectField = forwardRef<
                 aria-label={label}
                 className="relative max-h-64 min-h-0 overflow-y-auto overscroll-contain p-1 outline-none"
                 id={listId}
-                onKeyDown={!searchable ? handleOptionKeyDown : undefined}
+                onKeyDown={handleOptionKeyDown}
+                onPointerMove={() => setKeyboardHighlight(false)}
                 ref={listRef}
                 role="listbox"
-                tabIndex={!searchable ? 0 : undefined}
+                tabIndex={searchable ? -1 : 0}
               >
                 {filtered.length ? filtered.map((option, index) => (
                   <button
                     aria-selected={option.value === value}
                     className={cn(
-                      "flex w-full cursor-pointer items-center justify-between gap-2 rounded px-3 py-2 text-left text-sm text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground",
-                      index === activeIndex && "bg-hover-accent text-hover-accent-foreground",
+                      "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground md:min-h-9",
+                      option.value === value && "font-semibold",
+                      keyboardHighlight && index === activeIndex && "bg-hover-accent text-hover-accent-foreground",
                     )}
                     id={`${listId}-${index}`}
                     key={option.value}
@@ -253,7 +286,7 @@ export const SearchableSelectField = forwardRef<
                     tabIndex={-1}
                     type="button"
                   >
-                    <span>{option.label}</span>
+                    <span className="min-w-0 wrap-break-word">{option.label}</span>
                     {option.value === value ? (
                       <Check aria-hidden="true" className="size-4 shrink-0 text-primary" />
                     ) : null}

@@ -165,11 +165,11 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
   } = useBuyNowCheckoutController(props);
 
   return (
-    <div className="flex-1 bg-[#f5f7fa] py-6 sm:py-8">
+    <div className="detail-view flex-1 bg-[#f5f7fa] py-6 sm:py-8">
       <Container>
         <nav
           aria-label={t("breadcrumbAria")}
-          className="mb-5 flex items-center gap-2 text-xs text-muted-foreground"
+          className="mb-5 flex items-center gap-2 text-sm text-muted-foreground"
         >
           <Link
             className="hover:text-primary"
@@ -221,7 +221,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
               <AlertCircle className="mt-0.5 size-5 shrink-0 text-warning" />
               <div>
                 <p className="font-semibold">{t("priceChangedTitle")}</p>
-                <p className="mt-0.5 text-xs text-foreground">
+                <p className="mt-0.5 text-sm text-foreground">
                   {priceChangeWarning}
                 </p>
               </div>
@@ -246,7 +246,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
               <AlertCircle className="mt-0.5 size-5 shrink-0 text-warning" />
               <div>
                 <p className="font-semibold">{t("indeterminateTitle")}</p>
-                <p className="mt-0.5 text-xs text-foreground">
+                <p className="mt-0.5 text-sm text-foreground">
                   {indeterminateError}
                 </p>
               </div>
@@ -274,7 +274,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
           >
             <div>
               <p className="font-semibold text-sm">{t("otherAttemptTitle")}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-sm text-muted-foreground">
                 {t("otherAttemptDescription", {
                   id: otherAttempt.reference.id,
                 })}
@@ -309,13 +309,13 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
           >
             <div>
               <p className="font-semibold text-sm">{t("legacyAttemptTitle")}</p>
-              <p className="mt-0.5 text-xs text-foreground">
+              <p className="mt-0.5 text-sm text-foreground">
                 {t("legacyAttemptDescription", {
                   id: legacyAttempt.operationId,
                 })}
               </p>
               {legacyReconcileError && (
-                <p className="mt-1 text-xs text-error font-medium">
+                <p className="mt-1 text-sm text-error font-medium">
                   {legacyReconcileError}
                 </p>
               )}
@@ -361,7 +361,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                     {operation?.errorMessage || t("operationFailedFallback")}
                   </p>
                   {operationId && (
-                    <p className="mt-1 text-xs text-muted-foreground font-mono">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {t("operationCode", { id: operationId })}
                     </p>
                   )}
@@ -387,7 +387,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                     {t("operationVerifyErrorDescription")}
                   </p>
                   {operationId && (
-                    <p className="mt-1 text-xs text-muted-foreground font-mono">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {t("referenceCode", { id: operationId })}
                     </p>
                   )}
@@ -415,7 +415,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                     {t("operationCheckErrorDescription")}
                   </p>
                   {operationId && (
-                    <p className="mt-1 text-xs text-muted-foreground font-mono">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {t("referenceCode", { id: operationId })}
                     </p>
                   )}
@@ -437,7 +437,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                     <p className="font-medium text-sm">
                       {t("operationPreparingInvoice")}
                     </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
+                    <p className="mt-0.5 text-sm text-muted-foreground">
                       {t("orderCode", {
                         code: operation.orderCode || operation.orderId,
                       })}
@@ -481,7 +481,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
           <div className="min-w-0 space-y-5">
             {/* Delivery Method Selection */}
             <section className="rounded-lg border border-border bg-background p-5 shadow-sm sm:p-6">
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-base font-semibold">
                 {t("deliveryMethodHeading")}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -512,7 +512,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                       className={cn(
                         "flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-left transition-colors",
                         field.value === "Delivery"
-                          ? "border-primary bg-primary/5 text-foreground ring-1 ring-primary"
+                          ? "border-primary bg-background text-foreground ring-1 ring-primary"
                           : "border-border hover:border-border/80",
                       )}
                       htmlFor="checkout-delivery-delivery"
@@ -528,7 +528,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                         <p className="text-sm font-semibold">
                           {t("deliveryOptionTitle")}
                         </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-sm text-muted-foreground">
                           {t("deliveryOptionDescription")}
                         </p>
                       </div>
@@ -537,7 +537,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                       className={cn(
                         "flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-left transition-colors",
                         field.value === "Pickup"
-                          ? "border-primary bg-primary/5 text-foreground ring-1 ring-primary"
+                          ? "border-primary bg-background text-foreground ring-1 ring-primary"
                           : "border-border hover:border-border/80",
                       )}
                       htmlFor="checkout-delivery-pickup"
@@ -553,7 +553,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                         <p className="text-sm font-semibold">
                           {t("pickupOptionTitle")}
                         </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-sm text-muted-foreground">
                           {t("pickupOptionDescription")}
                         </p>
                       </div>
@@ -562,7 +562,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                 )}
               />
               {errors.deliveryMethod && (
-                <p className="mt-2 text-xs text-error" role="alert">
+                <p className="mt-2 text-sm text-error" role="alert">
                   {errors.deliveryMethod.message}
                 </p>
               )}
@@ -573,7 +573,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
               <section className="rounded-lg border border-border bg-background p-5 shadow-sm sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold">
+                    <h2 className="text-base font-semibold">
                       {t("addressHeading")}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -657,7 +657,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                                     {address.recipientPhone}
                                   </span>
                                   {address.isDefault && (
-                                    <span className="text-xs text-primary font-medium">
+                                    <span className="text-sm text-primary font-medium">
                                       {t("defaultBadge")}
                                     </span>
                                   )}
@@ -709,7 +709,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                   />
                 ) : null}
                 {errors.addressId && (
-                  <p className="mt-2 text-xs text-error" role="alert">
+                  <p className="mt-2 text-sm text-error" role="alert">
                     {errors.addressId.message}
                   </p>
                 )}
@@ -734,9 +734,9 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                       >
                         <label
                           className={cn(
-                            "flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-left transition-colors text-xs",
+                            "flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-left transition-colors text-sm",
                             field.value === "Return"
-                              ? "border-primary bg-primary/5 text-foreground ring-1 ring-primary"
+                              ? "border-primary bg-background text-foreground ring-1 ring-primary"
                               : "border-border hover:border-border/80",
                           )}
                           htmlFor="checkout-return-return"
@@ -759,9 +759,9 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                         </label>
                         <label
                           className={cn(
-                            "flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-left transition-colors text-xs",
+                            "flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-left transition-colors text-sm",
                             field.value === "Pickup"
-                              ? "border-primary bg-primary/5 text-foreground ring-1 ring-primary"
+                              ? "border-primary bg-background text-foreground ring-1 ring-primary"
                               : "border-border hover:border-border/80",
                           )}
                           htmlFor="checkout-return-pickup"
@@ -786,7 +786,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                     )}
                   />
                   {errors.returnMethod && (
-                    <p className="mt-1 text-xs text-error" role="alert">
+                    <p className="mt-1 text-sm text-error" role="alert">
                       {errors.returnMethod.message}
                     </p>
                   )}
@@ -808,7 +808,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
               <section className="rounded-lg border border-border bg-background p-5 shadow-sm sm:p-6">
                 <div className="flex items-center gap-2">
                   <Package className="size-5 text-primary" />
-                  <h2 className="text-lg font-semibold">
+                  <h2 className="text-base font-semibold">
                     {t("pickupHeading")}
                   </h2>
                 </div>
@@ -842,7 +842,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                     </p>
                   )}
 
-                  <div className="space-y-1 border-t border-border/60 pt-2 text-xs text-muted-foreground">
+                  <div className="space-y-1 border-t border-border/60 pt-2 text-sm text-muted-foreground">
                     <p>
                       <strong>{t("pickupHoursLabel")}</strong>{" "}
                       {t("pickupHoursValue")}
@@ -881,14 +881,14 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                       />
                       {Boolean(trimmedWatchedPhone) &&
                         /^(?:0|\+84)\d{9}$/.test(trimmedWatchedPhone) && (
-                          <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                          <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                             <ShieldCheck className="size-3.5 text-primary" />
                             <span>{t("phoneDeclaredBadge")}</span>
                           </p>
                         )}
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {t("recipientPrefillNote")}
                   </p>
 
@@ -904,13 +904,13 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                       />
                       <div className="space-y-1">
                         <label
-                          className="flex cursor-pointer flex-wrap items-center gap-1.5 text-xs font-semibold text-foreground"
+                          className="flex cursor-pointer flex-wrap items-center gap-1.5 text-sm font-semibold text-foreground"
                           htmlFor="checkout-save-contact"
                         >
                           <span>{t("saveContactLabel")}</span>
                           {Boolean(trimmedWatchedPhone) &&
                             trimmedWatchedPhone !== trimmedUserPhone && (
-                              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
+                              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-sm font-medium text-primary">
                                 {trimmedUserPhone
                                   ? t("saveContactUpdateFromTo", {
                                       from: trimmedUserPhone,
@@ -922,7 +922,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                               </span>
                             )}
                         </label>
-                        <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        <p className="text-sm leading-relaxed text-muted-foreground">
                           {t("saveContactNote")}
                         </p>
                       </div>
@@ -947,7 +947,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
             <section className="rounded-lg border border-border bg-background p-5 shadow-sm sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold">
+                  <h2 className="text-base font-semibold">
                     {t("refundAccountHeading")}
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -1029,11 +1029,11 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                                 <strong>
                                   {account.bankCode || t("bankFallback")}
                                 </strong>
-                                <span className="font-mono text-muted-foreground">
+                                <span className="text-muted-foreground">
                                   {account.accountNumber}
                                 </span>
                                 {account.isDefault && (
-                                  <span className="text-xs text-primary font-medium">
+                                  <span className="text-sm text-primary font-medium">
                                     {t("defaultBadge")}
                                   </span>
                                 )}
@@ -1087,7 +1087,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                 />
               ) : null}
               {errors.bankAccountId && (
-                <p className="mt-2 text-xs text-error" role="alert">
+                <p className="mt-2 text-sm text-error" role="alert">
                   {errors.bankAccountId.message}
                 </p>
               )}
@@ -1097,7 +1097,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
           {/* Breakdown Aside */}
           <aside className="min-w-0 rounded-lg border border-border bg-background p-4 shadow-sm sm:p-6 lg:sticky lg:top-[calc(var(--site-header-height,0px)+1.5rem)]">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-base font-semibold">
                 {t("orderSummaryHeading")}
               </h2>
               {isPreviewLoading && (
@@ -1121,7 +1121,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                         src={item.thumbnailUrl}
                       />
                     </div>
-                    <div className="min-w-0 flex-1 text-xs">
+                    <div className="min-w-0 flex-1 text-sm">
                       <p className="font-semibold line-clamp-1">{item.name}</p>
                       <p className="mt-0.5 text-muted-foreground">
                         {t("itemQuantityAndDays", {
@@ -1171,7 +1171,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                   <p className="font-semibold">{name}</p>
                   {selection ? (
                     <>
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-sm text-muted-foreground">
                         {t("itemQuantityAndDays", {
                           quantity: selection.quantity,
                           days: getRentalDayCount(
@@ -1180,7 +1180,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                           ),
                         })}
                       </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-sm text-muted-foreground">
                         {formatIsoRentalDate(
                           selection.expectedStartDate,
                           locale,
@@ -1195,7 +1195,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                       </p>
                       <div className="mt-3 space-y-1.5">
                         <label
-                          className="block text-xs font-medium"
+                          className="block text-sm font-medium"
                           htmlFor="checkout-quantity"
                         >
                           {t("rentalQuantityLabel")}
@@ -1253,7 +1253,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                         </div>
                         <p
                           className={cn(
-                            "text-xs",
+                            "text-sm",
                             quantityError
                               ? "text-error"
                               : "text-muted-foreground",
@@ -1274,7 +1274,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
             <Separator className="my-4" />
 
             <dl className="space-y-2.5 text-sm">
-              <div className="flex justify-between gap-3 text-xs sm:text-sm">
+              <div className="flex justify-between gap-3 text-sm">
                 <dt className="text-muted-foreground">
                   {isCartMode
                     ? t("rentalFeeCart", { count: cartItems!.length })
@@ -1282,11 +1282,11 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                 </dt>
                 <dd className="font-medium">{price(displayRentalAmount)}</dd>
               </div>
-              <div className="flex justify-between gap-3 text-xs sm:text-sm">
+              <div className="flex justify-between gap-3 text-sm">
                 <dt className="text-muted-foreground">{t("depositFee")}</dt>
                 <dd className="font-medium">{price(displayDepositAmount)}</dd>
               </div>
-              <div className="flex justify-between gap-3 text-xs sm:text-sm">
+              <div className="flex justify-between gap-3 text-sm">
                 <dt className="text-muted-foreground">{t("deliveryFee")}</dt>
                 <dd className="font-medium">
                   {deliveryMethod === "Pickup"
@@ -1298,7 +1298,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                         : t("zeroFee")}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3 text-xs sm:text-sm">
+              <div className="flex justify-between gap-3 text-sm">
                 <dt className="text-muted-foreground">{t("returnFee")}</dt>
                 <dd className="font-medium">
                   {deliveryMethod === "Pickup" || returnMethod === "Pickup"
@@ -1312,17 +1312,17 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-3 font-semibold">
                 <dt>{t("totalPayment")}</dt>
-                <dd className="ml-auto text-right text-lg text-primary">
+                <dd className="ml-auto text-right text-base text-primary">
                   {price(displayTotalAmount)}
                 </dd>
               </div>
             </dl>
 
             {previewError && (
-              <p className="mt-2 text-xs text-error">{previewError}</p>
+              <p className="mt-2 text-sm text-error">{previewError}</p>
             )}
 
-            <p className="mt-3 text-xs leading-5 text-muted-foreground">
+            <p className="mt-3 text-sm leading-5 text-muted-foreground">
               {t("realtimeQuoteNote")}
             </p>
 
@@ -1361,12 +1361,12 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
               )}
             />
             {errors.termsAccepted && (
-              <p className="mt-1 text-xs text-error" role="alert">
+              <p className="mt-1 text-sm text-error" role="alert">
                 {errors.termsAccepted.message}
               </p>
             )}
 
-            <div className="mt-4 rounded-lg border border-primary/20 bg-primary/5 p-3.5 text-xs text-muted-foreground space-y-1.5">
+            <div className="mt-4 rounded-lg border border-primary/20 bg-primary/5 p-3.5 text-sm text-muted-foreground space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold text-primary">
                 <Clock className="size-3.5" />
                 <span>{t("approvalProcessTitle")}</span>

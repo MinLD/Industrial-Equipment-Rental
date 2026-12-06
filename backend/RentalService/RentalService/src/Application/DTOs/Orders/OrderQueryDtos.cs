@@ -306,6 +306,8 @@ public sealed record SupplierSubOrderDetailResponse(
     decimal DeliveryFee = 0m,
     decimal ReturnFee = 0m)
 {
+    public string? RenterName { get; init; }
+
     public SupplierSubOrderDetailResponse(
         Guid subOrderId,
         string subOrderCode,

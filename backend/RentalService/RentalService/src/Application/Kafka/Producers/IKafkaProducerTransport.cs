@@ -11,5 +11,4 @@ public interface IKafkaProducerTransport : IDisposable
         string payload,
         CancellationToken cancellationToken = default);
 
-    void Flush(TimeSpan timeout);
 }

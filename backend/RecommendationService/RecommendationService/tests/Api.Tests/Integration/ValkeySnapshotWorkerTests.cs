@@ -167,6 +167,9 @@ public sealed class ValkeySnapshotWorkerTests
     public async Task RebuildCache_AggregatesOutcomesCorrectly()
     {
         var userInterestRepoMock = new Mock<IUserEquipmentTypeInterestRepository>();
+        userInterestRepoMock
+            .Setup(r => r.GetTopInterestsForUsersAsync(It.IsAny<Guid[]>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<UserEquipmentTypeInterestItem>>());
         var listingPopularityRepoMock = new Mock<IListingPopularityRepository>();
         var valkeyRepoMock = new Mock<IValkeyProjectionRepository>();
 
@@ -217,12 +220,17 @@ public sealed class ValkeySnapshotWorkerTests
         Assert.Equal(1, result.BusyCount);      // 1 user busy
         Assert.Equal(1, result.SkippedCount);
         Assert.Equal(0, result.FailedCount);
+        userInterestRepoMock.Verify(repository => repository.GetTopInterestsForUsersAsync(
+            It.Is<Guid[]>(ids => ids.Length == 1 && ids[0] == userId2), 20, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task RebuildCache_GlobalSucceeds_FirstPageEnumerationFails_IsSuccessfulFalse()
     {
         var userInterestRepoMock = new Mock<IUserEquipmentTypeInterestRepository>();
+        userInterestRepoMock
+            .Setup(r => r.GetTopInterestsForUsersAsync(It.IsAny<Guid[]>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<UserEquipmentTypeInterestItem>>());
         var listingPopularityRepoMock = new Mock<IListingPopularityRepository>();
         var valkeyRepoMock = new Mock<IValkeyProjectionRepository>();
 
@@ -258,6 +266,9 @@ public sealed class ValkeySnapshotWorkerTests
     public async Task RebuildCache_EnumerationFailsAfterSomePages_RetainsProcessedStats_IsSuccessfulFalse()
     {
         var userInterestRepoMock = new Mock<IUserEquipmentTypeInterestRepository>();
+        userInterestRepoMock
+            .Setup(r => r.GetTopInterestsForUsersAsync(It.IsAny<Guid[]>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<UserEquipmentTypeInterestItem>>());
         var listingPopularityRepoMock = new Mock<IListingPopularityRepository>();
         var valkeyRepoMock = new Mock<IValkeyProjectionRepository>();
 
@@ -310,6 +321,9 @@ public sealed class ValkeySnapshotWorkerTests
     public async Task RebuildCache_CancellationBetweenPages_ThrowsOperationCanceledException()
     {
         var userInterestRepoMock = new Mock<IUserEquipmentTypeInterestRepository>();
+        userInterestRepoMock
+            .Setup(r => r.GetTopInterestsForUsersAsync(It.IsAny<Guid[]>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<UserEquipmentTypeInterestItem>>());
         var listingPopularityRepoMock = new Mock<IListingPopularityRepository>();
         var valkeyRepoMock = new Mock<IValkeyProjectionRepository>();
 
@@ -440,6 +454,9 @@ public sealed class ValkeySnapshotWorkerTests
     public async Task PublishUser_DeadlineExceeded_ReturnsUnavailable_WithoutExtraCleanupWait()
     {
         var userInterestRepoMock = new Mock<IUserEquipmentTypeInterestRepository>();
+        userInterestRepoMock
+            .Setup(r => r.GetTopInterestsForUsersAsync(It.IsAny<Guid[]>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<UserEquipmentTypeInterestItem>>());
         var listingPopularityRepoMock = new Mock<IListingPopularityRepository>();
         var valkeyRepoMock = new Mock<IValkeyProjectionRepository>();
 

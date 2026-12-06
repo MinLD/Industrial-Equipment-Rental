@@ -201,7 +201,7 @@ export type InventoryAssetListResponse = {
   totalPages: number;
 };
 
-export type CreateInventoryAssetRequest = { serialNumber?: string | null };
+export type CreateInventoryAssetRequest = { serialNumber: string };
 export type UpdateInventoryAssetRequest = {
   serialNumber?: string | null;
   manufactureYear?: number | null;
@@ -232,6 +232,8 @@ export type InventoryAssetCalendarEntry = {
   reason: string | null;
   note: string | null;
   holdExpiresAt: string | null;
+  version?: number | null;
+  updatedAt?: string | null;
 };
 export type InventoryAssetCalendar = {
   assetId: string;
@@ -252,4 +254,6 @@ export type InventoryCalendarBlock = CreateInventoryCalendarBlockRequest & {
   id: string;
   assetId: string;
   createdAt: string;
+  updatedAt?: string | null;
+  version?: number;
 };

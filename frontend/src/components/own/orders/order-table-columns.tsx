@@ -31,7 +31,9 @@ function formatOrderDate(
   withTime = true,
 ): string {
   if (!value) return "—";
-  const date = new Date(value.length === 10 ? `${value}T00:00:00+07:00` : value);
+  const date = new Date(
+    value.length === 10 ? `${value}T00:00:00+07:00` : value,
+  );
   if (!Number.isFinite(date.getTime())) return "—";
   return new Intl.DateTimeFormat(intlLocale, {
     dateStyle: "short",
@@ -46,6 +48,7 @@ export function createOrderColumns(
 ): DataTableColumn<SupplierOrderSummary>[] {
   return [
     {
+      truncate: true,
       id: "subOrderCode",
       header: t("orders.columns.subOrderCode"),
       minWidth: 200,
@@ -58,6 +61,7 @@ export function createOrderColumns(
       ),
     },
     {
+      truncate: true,
       id: "orderCode",
       header: t("orders.columns.orderCode"),
       minWidth: 170,
@@ -70,33 +74,45 @@ export function createOrderColumns(
       ),
     },
     {
+      minWidth: 240,
       id: "status",
       header: t("orders.columns.status"),
-      width: 170,
+      width: 240,
       cell: (order) => <OrderStatusBadge status={order.status} />,
     },
     {
       id: "itemCount",
       header: t("orders.columns.itemCount"),
-      width: 115,
+      headerClassName: "whitespace-nowrap",
+      minWidth: 150,
+      width: 150,
       cell: (order) => order.itemCount,
     },
     {
+      minWidth: 190,
       id: "totalRentalAmount",
       header: t("orders.columns.totalRentalAmount"),
-      width: 160,
-      cell: (order) => formatCurrencyRate(order.totalRentalAmount, order.currency, intlLocale),
+      width: 190,
+      cell: (order) =>
+        formatCurrencyRate(order.totalRentalAmount, order.currency, intlLocale),
     },
     {
+      minWidth: 190,
       id: "totalDepositAmount",
       header: t("orders.columns.totalDepositAmount"),
-      width: 160,
-      cell: (order) => formatCurrencyRate(order.totalDepositAmount, order.currency, intlLocale),
+      width: 190,
+      cell: (order) =>
+        formatCurrencyRate(
+          order.totalDepositAmount,
+          order.currency,
+          intlLocale,
+        ),
     },
     {
+      minWidth: 190,
       id: "totalAmount",
       header: t("orders.columns.totalAmount"),
-      width: 170,
+      width: 190,
       cell: (order) => (
         <span className="font-semibold">
           {formatCurrencyRate(order.totalAmount, order.currency, intlLocale)}

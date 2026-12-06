@@ -46,14 +46,31 @@ type NotificationDropdownProps = {
 function SeverityIcon({ severity }: { severity: string }) {
   switch (severity?.toUpperCase()) {
     case "SUCCESS":
-      return <CheckCircle2 className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />;
+      return (
+        <CheckCircle2
+          className="size-4 shrink-0 text-emerald-600"
+          aria-hidden="true"
+        />
+      );
     case "WARNING":
-      return <AlertTriangle className="size-4 shrink-0 text-amber-500" aria-hidden="true" />;
+      return (
+        <AlertTriangle
+          className="size-4 shrink-0 text-amber-500"
+          aria-hidden="true"
+        />
+      );
     case "ERROR":
-      return <AlertCircle className="size-4 shrink-0 text-destructive" aria-hidden="true" />;
+      return (
+        <AlertCircle
+          className="size-4 shrink-0 text-destructive"
+          aria-hidden="true"
+        />
+      );
     case "INFO":
     default:
-      return <Info className="size-4 shrink-0 text-blue-500" aria-hidden="true" />;
+      return (
+        <Info className="size-4 shrink-0 text-blue-500" aria-hidden="true" />
+      );
   }
 }
 
@@ -70,7 +87,12 @@ export function NotificationDropdown({
 
   const getCategoryLabel = (category: string) => {
     const key = category as "ORDER" | "PAYMENT" | "HANDOVER" | "RETURN";
-    if (key === "ORDER" || key === "PAYMENT" || key === "HANDOVER" || key === "RETURN") {
+    if (
+      key === "ORDER" ||
+      key === "PAYMENT" ||
+      key === "HANDOVER" ||
+      key === "RETURN"
+    ) {
       return t(`categories.${key}`);
     }
     return NOTIFICATION_CATEGORY_LABELS[category] ?? category;
@@ -93,18 +115,23 @@ export function NotificationDropdown({
       ? "/own/notifications"
       : "/notifications";
 
-  const { data, isLoading, isError, refetch } = useQuery<NotificationListResponse>({
-    queryKey: NOTIFICATION_QUERY_KEYS.list(userId, { page: 1, pageSize: 10 }),
-    queryFn: ({ signal }) => getNotifications({ page: 1, pageSize: 10 }, signal),
-    enabled: isAuthenticated && Boolean(userId),
-    initialData: initialNotifications ?? undefined,
-    initialDataUpdatedAt: 0,
-    staleTime: 5_000,
-  });
+  const { data, isLoading, isError, refetch } =
+    useQuery<NotificationListResponse>({
+      queryKey: NOTIFICATION_QUERY_KEYS.list(userId, { page: 1, pageSize: 10 }),
+      queryFn: ({ signal }) =>
+        getNotifications({ page: 1, pageSize: 10 }, signal),
+      enabled: isOpen && isAuthenticated && Boolean(userId),
+      initialData: initialNotifications ?? undefined,
+      staleTime: Infinity,
+      retry: false,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    });
 
   useEffect(() => {
     if (isOpen) {
-      void refetch();
+      void refetch({ cancelRefetch: false });
     }
   }, [isOpen, refetch]);
 
@@ -253,8 +280,10 @@ export function NotificationDropdown({
                   {data.items.map((item) => {
                     const isRead = isItemRead(item);
                     const isClickable = Boolean(
-                      (item.isActionable && item.actionUrl && isSafeRelativeUrl(item.actionUrl)) ||
-                        (item.deepLinkUrl && isSafeRelativeUrl(item.deepLinkUrl)),
+                      (item.isActionable &&
+                        item.actionUrl &&
+                        isSafeRelativeUrl(item.actionUrl)) ||
+                      (item.deepLinkUrl && isSafeRelativeUrl(item.deepLinkUrl)),
                     );
 
                     return (
@@ -264,7 +293,10 @@ export function NotificationDropdown({
                           tabIndex={isClickable ? 0 : undefined}
                           onClick={() => handleItemClick(item)}
                           onKeyDown={(e) => {
-                            if (isClickable && (e.key === "Enter" || e.key === " ")) {
+                            if (
+                              isClickable &&
+                              (e.key === "Enter" || e.key === " ")
+                            ) {
                               e.preventDefault();
                               handleItemClick(item);
                             }
@@ -283,13 +315,17 @@ export function NotificationDropdown({
                                 {getCategoryLabel(item.category)}
                               </span>
                               <span className="text-[11px] text-muted-foreground">
-                                {formatVietnameseNotificationTime(item.occurredAt)}
+                                {formatVietnameseNotificationTime(
+                                  item.occurredAt,
+                                )}
                               </span>
                             </div>
                             <p
                               className={cn(
                                 "mt-0.5 text-sm leading-snug line-clamp-1",
-                                !isRead ? "font-semibold text-foreground" : "font-medium text-foreground/90",
+                                !isRead
+                                  ? "font-semibold text-foreground"
+                                  : "font-medium text-foreground/90",
                               )}
                             >
                               {formatNotificationTitle(item.title)}
@@ -313,7 +349,10 @@ export function NotificationDropdown({
               ) : (
                 <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
                   <Bell className="size-8 text-muted-foreground/40" />
-                  <p className="mt-3 text-sm text-muted-foreground" role="status">
+                  <p
+                    className="mt-3 text-sm text-muted-foreground"
+                    role="status"
+                  >
                     {t("dropdown.empty")}
                   </p>
                 </div>

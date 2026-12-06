@@ -20,6 +20,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
+using Npgsql;
+using AdaptiveBackgroundProcessing;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using System.Threading.Channels;
 using Xunit;
 
 namespace Dprental.PaymentService.Api.Tests.Integration;
@@ -97,7 +102,7 @@ public class InvoicePaidOutboxPublisherTests
         return (services.BuildServiceProvider(), fakeProducer, timeProvider);
     }
 
-    private static TransactionJournalEntry AddConfirmedJournal(PaymentServiceDbContext ctx, OutboxMessage outbox, FinancialWorkflowHarness harness)
+    private static TransactionJournalEntry AddConfirmedJournal(PaymentServiceDbContext ctx, OutboxMessage outbox, FinancialWorkflowHarness harness, bool confirmed = true, bool hasOutbox = true)
     {
         var journal = JournalEntryFactory.CreateEntry(
             operationId: outbox.OperationId!.Value,
@@ -114,10 +119,10 @@ public class InvoicePaidOutboxPublisherTests
             timestampUtc: FixedNow.AddMinutes(-5),
             previousHash: CanonicalJournalHasher.GenesisHash,
             encryptor: new PaymentDataEncryptor(new byte[32]),
-            outboxDigest: CanonicalJournalHasher.ComputeOutboxDigest(outbox.Payload),
-            outboxMessageId: outbox.MessageId);
+            outboxDigest: CanonicalJournalHasher.ComputeOutboxDigest(hasOutbox ? outbox.Payload : null),
+            outboxMessageId: hasOutbox ? outbox.MessageId : null);
 
-        harness.SignJournal(journal, FixedNow.AddMinutes(-4));
+        if (confirmed) harness.SignJournal(journal, FixedNow.AddMinutes(-4));
         ctx.TransactionJournals.Add(journal);
         return journal;
     }
@@ -128,6 +133,158 @@ public class InvoicePaidOutboxPublisherTests
         public T CurrentValue { get; set; }
         public T Get(string? name) => CurrentValue;
         public IDisposable? OnChange(Action<T, string?> listener) => null;
+    }
+
+    [Fact]
+    public async Task Outbox_wakeup_is_sent_on_commit_when_journal_and_outbox_are_ready()
+    {
+        var (connectionString, databaseName) = await PostgresTestDatabaseHelper.CreateTestDatabaseAsync();
+        try
+        {
+            await using var harness = await FinancialWorkflowHarness.AttachPaymentDatabaseAsync(connectionString);
+            await using var db = new PaymentServiceDbContext(PostgresTestDatabaseHelper.CreateOptions(connectionString));
+            await db.Database.MigrateAsync();
+            await using var listener = new NpgsqlConnection(connectionString);
+            await listener.OpenAsync();
+            await using var listen = new NpgsqlCommand("LISTEN payment_work_available", listener);
+            await listen.ExecuteNonQueryAsync();
+            var notifications = new List<string>();
+            listener.Notification += (_, notification) => notifications.Add(notification.Payload);
+
+            var withoutOutbox = CreateOutbox("InvoicePaid", Guid.NewGuid(), FixedNow);
+            AddConfirmedJournal(db, withoutOutbox, harness, hasOutbox: false);
+            await db.SaveChangesAsync();
+            Assert.False(await listener.WaitAsync(100));
+
+            var pending = CreateOutbox("InvoicePaid", Guid.NewGuid(), FixedNow);
+            db.OutboxMessages.Add(pending);
+            var journal = AddConfirmedJournal(db, pending, harness, confirmed: false);
+            await db.SaveChangesAsync();
+            Assert.False(await listener.WaitAsync(100));
+
+            await using (var transaction = await db.Database.BeginTransactionAsync())
+            {
+                harness.SignJournal(journal, FixedNow);
+                await db.SaveChangesAsync();
+                Assert.False(await listener.WaitAsync(100));
+                await transaction.RollbackAsync();
+            }
+            Assert.False(await listener.WaitAsync(100));
+            await db.Entry(journal).ReloadAsync();
+            harness.SignJournal(journal, FixedNow);
+            await db.SaveChangesAsync();
+            Assert.True(await listener.WaitAsync(3_000));
+
+            var later = CreateOutbox("InvoicePaid", Guid.NewGuid(), FixedNow);
+            AddConfirmedJournal(db, later, harness);
+            await db.SaveChangesAsync();
+            Assert.True(await listener.WaitAsync(3_000));
+            db.OutboxMessages.Add(later);
+            await db.SaveChangesAsync();
+            Assert.True(await listener.WaitAsync(3_000));
+            Assert.Equal(["outbox", "outbox", "outbox"], notifications);
+        }
+        finally
+        {
+            await PostgresTestDatabaseHelper.DropTestDatabaseAsync(databaseName);
+        }
+    }
+
+    [Fact]
+    public async Task Publisher_reclaims_after_journal_confirmation_without_waiting_for_retry()
+    {
+        await using var harness = await FinancialWorkflowHarness.CreateAsync();
+        await using var db = new PaymentServiceDbContext(harness.PaymentOptions);
+        var eventToConfirm = CreateOutbox("InvoicePaid", Guid.NewGuid(), FixedNow);
+        db.OutboxMessages.Add(eventToConfirm);
+        var journal = AddConfirmedJournal(db, eventToConfirm, harness, confirmed: false);
+        await db.SaveChangesAsync();
+
+        var clock = new FakeTimeProvider(FixedNow);
+        var (provider, producer, _) = BuildTestServices(db.Database.GetConnectionString()!, clock, harness.Checker());
+        using var disposableProvider = (IDisposable)provider;
+        var worker = new InvoicePaidOutboxPublisherWorker(provider.GetRequiredService<IServiceScopeFactory>(),
+            provider.GetRequiredService<IOptionsMonitor<PaymentKafkaOptions>>(),
+            NullLogger<InvoicePaidOutboxPublisherWorker>.Instance, clock);
+
+        var first = await worker.ProcessAsync(1, CancellationToken.None);
+        Assert.Equal(1, first.ClaimedCount);
+        Assert.Equal(0, first.CompletedCount);
+        var deferred = await db.OutboxMessages.AsNoTracking().SingleAsync();
+        Assert.Equal(OutboxMessage.AwaitingConfirmation, deferred.LastErrorMessage);
+        Assert.Equal(FixedNow.AddSeconds(5), deferred.NextRetryAt);
+        Assert.Equal(0, (await worker.ProcessAsync(1, CancellationToken.None)).ClaimedCount);
+
+        await using (var transaction = await db.Database.BeginTransactionAsync())
+        {
+            harness.SignJournal(journal, FixedNow);
+            await db.SaveChangesAsync();
+            Assert.Equal(0, (await worker.ProcessAsync(1, CancellationToken.None)).ClaimedCount);
+            await transaction.RollbackAsync();
+        }
+        Assert.Equal(0, (await worker.ProcessAsync(1, CancellationToken.None)).ClaimedCount);
+
+        await db.Entry(journal).ReloadAsync();
+        harness.SignJournal(journal, FixedNow);
+        await harness.RecordJournalAttestationAsync(journal);
+        await db.SaveChangesAsync();
+        Assert.Equal(1, (await worker.ProcessAsync(1, CancellationToken.None)).CompletedCount);
+        Assert.Single(producer.ProducedMessages);
+        Assert.Equal(FixedNow, (await db.OutboxMessages.AsNoTracking().SingleAsync()).PublishedAt);
+    }
+
+    [Fact]
+    public async Task Worker_replays_committed_work_on_startup_and_fallback_without_notifications()
+    {
+        await using var harness = await FinancialWorkflowHarness.CreateAsync();
+        await using var db = new PaymentServiceDbContext(harness.PaymentOptions);
+        string connection = db.Database.GetConnectionString()!;
+        var accepted = Channel.CreateUnbounded<string>();
+        var kafka = new FakeKafkaProducer
+        {
+            OnProduce = (_, key, _) =>
+            {
+                accepted.Writer.TryWrite(key);
+                return Task.CompletedTask;
+            }
+        };
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        async Task<string> CommitReadyEventAsync()
+        {
+            var orderId = Guid.NewGuid();
+            var message = CreateOutbox("InvoicePaid", orderId, FixedNow);
+            db.OutboxMessages.Add(message);
+            var journal = AddConfirmedJournal(db, message, harness);
+            await harness.RecordJournalAttestationAsync(journal);
+            await db.SaveChangesAsync(deadline.Token);
+            return orderId.ToString("D");
+        }
+
+        string beforeStartup = await CommitReadyEventAsync();
+        var builder = Host.CreateApplicationBuilder();
+        builder.Logging.ClearProviders();
+        builder.Services.AddDbContext<PaymentServiceDbContext>(options => options.UseNpgsql(connection));
+        builder.Services.AddScoped<IOutboxRepository, EfOutboxRepository>();
+        builder.Services.AddScoped<ITransactionJournalRepository, EfTransactionJournalRepository>();
+        builder.Services.AddSingleton<ITransactionIntegrityChecker>(harness.Checker());
+        builder.Services.AddSingleton<IInvoicePaidKafkaProducer>(kafka);
+        builder.Services.AddSingleton<IOptionsMonitor<PaymentKafkaOptions>>(
+            new TestOptionsMonitor<PaymentKafkaOptions>(new PaymentKafkaOptions()));
+        builder.Services.AddAdaptiveBackgroundProcessing().AddWorker<InvoicePaidOutboxPublisherWorker>(
+            InvoicePaidOutboxPublisherWorker.WorkerName, options => options.FallbackInterval = TimeSpan.FromMilliseconds(250));
+        using var host = builder.Build();
+        await host.StartAsync(deadline.Token);
+        try
+        {
+            Assert.Equal(beforeStartup, await accepted.Reader.ReadAsync(deadline.Token));
+            string afterStartup = await CommitReadyEventAsync();
+            Assert.Equal(afterStartup, await accepted.Reader.ReadAsync(deadline.Token));
+        }
+        finally
+        {
+            await host.StopAsync();
+        }
     }
 
     [Fact]
@@ -163,7 +320,7 @@ public class InvoicePaidOutboxPublisherTests
                     provider.GetRequiredService<IOptionsMonitor<PaymentKafkaOptions>>(),
                     NullLogger<InvoicePaidOutboxPublisherWorker>.Instance, clock);
 
-                Assert.Equal(2, await worker.ProcessPendingMessagesAsync(CancellationToken.None));
+                Assert.Equal(2, (await worker.ProcessAsync(int.MaxValue, CancellationToken.None)).CompletedCount.GetValueOrDefault());
                 Assert.Equal(2, producer.ProducedMessages.Count);
                 Assert.Contains("InvoicePaid", producer.ProducedMessages.ElementAt(0).Payload, StringComparison.Ordinal);
                 Assert.Contains("RentalSettled", producer.ProducedMessages.ElementAt(1).Payload, StringComparison.Ordinal);
@@ -171,7 +328,7 @@ public class InvoicePaidOutboxPublisherTests
                     Assert.Equal(orderId.ToString("D"), produced.Key));
 
                 // Re-running produces no duplicates
-                Assert.Equal(0, await worker.ProcessPendingMessagesAsync(CancellationToken.None));
+                Assert.Equal(0, (await worker.ProcessAsync(int.MaxValue, CancellationToken.None)).CompletedCount.GetValueOrDefault());
                 Assert.Equal(2, producer.ProducedMessages.Count);
 
                 await using var verify = new PaymentServiceDbContext(options);
@@ -218,7 +375,7 @@ public class InvoicePaidOutboxPublisherTests
                 timeProvider,
                 "worker-test-1");
 
-            int published = await worker.ProcessPendingMessagesAsync(CancellationToken.None);
+            int published = (await worker.ProcessAsync(int.MaxValue, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.Equal(1, published);
 
             // Verify message published with key = RentalOrderId
@@ -286,8 +443,8 @@ public class InvoicePaidOutboxPublisherTests
                 "worker-concurrent-2");
 
             // Run concurrently
-            var task1 = worker1.ProcessPendingMessagesAsync(CancellationToken.None);
-            var task2 = worker2.ProcessPendingMessagesAsync(CancellationToken.None);
+            var task1 = worker1.ProcessAsync(int.MaxValue, CancellationToken.None);
+            var task2 = worker2.ProcessAsync(int.MaxValue, CancellationToken.None);
 
             await Task.WhenAll(task1, task2);
 
@@ -303,6 +460,48 @@ public class InvoicePaidOutboxPublisherTests
         {
             await PostgresTestDatabaseHelper.DropTestDatabaseAsync(dbName);
         }
+    }
+
+    [Fact]
+    public async Task Publisher_reuses_event_identity_when_ack_cannot_be_marked_before_lease_expires()
+    {
+        await using var harness = await FinancialWorkflowHarness.CreateAsync();
+        var clock = new FakeTimeProvider(FixedNow);
+        var row = CreateOutbox("InvoicePaid", Guid.NewGuid(), FixedNow);
+        await using (var db = new PaymentServiceDbContext(harness.PaymentOptions))
+        {
+            db.OutboxMessages.Add(row);
+            var journal = AddConfirmedJournal(db, row, harness);
+            await db.SaveChangesAsync();
+            await harness.RecordJournalAttestationAsync(journal);
+        }
+
+        var kafka = new FakeKafkaProducer
+        {
+            OnProduce = (_, _, _) =>
+            {
+                clock.Advance(TimeSpan.FromSeconds(31));
+                return Task.CompletedTask;
+            }
+        };
+        await using var seed = new PaymentServiceDbContext(harness.PaymentOptions);
+        var (provider, _, _) = BuildTestServices(seed.Database.GetConnectionString()!, clock, harness.Checker(), producer: kafka);
+        using var disposableProvider = (IDisposable)provider;
+        var worker = new InvoicePaidOutboxPublisherWorker(provider.GetRequiredService<IServiceScopeFactory>(),
+            provider.GetRequiredService<IOptionsMonitor<PaymentKafkaOptions>>(),
+            NullLogger<InvoicePaidOutboxPublisherWorker>.Instance, clock);
+        var first = await worker.ProcessAsync(1, CancellationToken.None);
+        Assert.Equal(1, first.ClaimedCount);
+        Assert.Equal(0, first.CompletedCount);
+        Assert.Null((await seed.OutboxMessages.AsNoTracking().SingleAsync()).PublishedAt);
+
+        kafka.OnProduce = null;
+        var second = await worker.ProcessAsync(1, CancellationToken.None);
+        Assert.Equal(1, second.CompletedCount);
+        var sent = kafka.ProducedMessages.ToArray();
+        Assert.Equal(2, sent.Length);
+        Assert.Equal(sent[0], sent[1]);
+        Assert.NotNull((await seed.OutboxMessages.AsNoTracking().SingleAsync()).PublishedAt);
     }
 
     [Fact]
@@ -345,7 +544,7 @@ public class InvoicePaidOutboxPublisherTests
                 "worker-fail");
 
             // Attempt 1: fails, sets NextRetryAt
-            int count1 = await worker.ProcessPendingMessagesAsync(CancellationToken.None);
+            int count1 = (await worker.ProcessAsync(int.MaxValue, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.Equal(0, count1);
 
             DateTimeOffset nextRetry;
@@ -361,14 +560,14 @@ public class InvoicePaidOutboxPublisherTests
             }
 
             // Immediately retrying before NextRetryAt does not process
-            int countBeforeRetry = await worker.ProcessPendingMessagesAsync(CancellationToken.None);
+            int countBeforeRetry = (await worker.ProcessAsync(int.MaxValue, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.Equal(0, countBeforeRetry);
 
             // Advance time past NextRetryAt and simulate 9 more retries up to 10
             for (int attempt = 2; attempt <= 10; attempt++)
             {
                 timeProvider.Advance(TimeSpan.FromSeconds(120));
-                await worker.ProcessPendingMessagesAsync(CancellationToken.None);
+                await worker.ProcessAsync(int.MaxValue, CancellationToken.None);
             }
 
             // Verify state after 10 attempts: RetryCount == 10, NOT deleted, NOT published, NextRetryAt is still set (continuous resilient retry)
@@ -386,7 +585,7 @@ public class InvoicePaidOutboxPublisherTests
             // Recover broker: next retry publishes without losing message or processing twice
             fakeProducer.OnProduce = null;
             timeProvider.Advance(TimeSpan.FromSeconds(120));
-            int countRecovered = await worker.ProcessPendingMessagesAsync(CancellationToken.None);
+            int countRecovered = (await worker.ProcessAsync(int.MaxValue, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.Equal(1, countRecovered);
             Assert.Single(fakeProducer.ProducedMessages);
             await using (var verifyCtx = new PaymentServiceDbContext(options))
@@ -397,7 +596,7 @@ public class InvoicePaidOutboxPublisherTests
             }
 
             // Subsequent pass does not re-publish
-            int countSubsequent = await worker.ProcessPendingMessagesAsync(CancellationToken.None);
+            int countSubsequent = (await worker.ProcessAsync(int.MaxValue, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.Equal(0, countSubsequent);
             Assert.Single(fakeProducer.ProducedMessages);
         }

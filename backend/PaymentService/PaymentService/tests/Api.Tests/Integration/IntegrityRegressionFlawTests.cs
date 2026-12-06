@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Dprental.PaymentService.Api.Tests.TestHelpers;
+using Dprental.PaymentService.Application.DependencyInjection;
 using Dprental.PaymentService.Application.DTOs.Invoice;
 using Dprental.PaymentService.Application.DTOs.Verification;
 using Dprental.PaymentService.Application.Options;
@@ -10,9 +11,11 @@ using Dprental.PaymentService.Domain.Repositories;
 using Dprental.PaymentService.Domain.IRepositories;
 using Dprental.PaymentService.Domain.Repositories;
 using Dprental.PaymentService.Domain.Entities.Integrity;
+using Dprental.PaymentService.IntegrityHost;
 using Dprental.PaymentService.IntegrityHost.Options;
 using Dprental.PaymentService.IntegrityHost.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -49,6 +52,46 @@ public sealed class IntegrityRegressionFlawTests
         });
 
         Assert.Throws<InvalidOperationException>(() => new IntegrityKeyManager(options));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("2500")]
+    [InlineData("0")]
+    public async Task IntegrityBudget_IsBoundSeparatelyInBothHosts(string? configuredBudget)
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var settings = new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:Postgres"] = "Host=localhost;Database=payment_test",
+            ["ConnectionStrings:IntegrityPostgres"] = "Host=localhost;Database=integrity_test",
+            ["IntegrityHost:InternalApiKey"] = "test-integrity-host-configuration-key",
+            ["IntegrityHost:PrivateKeyBase64"] = EcdsaAttestation.ExportPrivateKeyBase64(key),
+            ["PaymentEncryption:ActiveKeyId"] = "test-payment-integrity-budget",
+            ["PaymentEncryption:DataEncryptionKeyBase64"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+        };
+        const string budgetKey = "IntegrityVerification:ServerBudgetMilliseconds";
+        if (configuredBudget is not null) settings[budgetKey] = configuredBudget;
+
+        await using var host = IntegrityHostProgram.CreateWebApplication(
+            settings.Select(setting => $"--{setting.Key}={setting.Value}").ToArray());
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddPaymentApplication(configuration);
+        using var payment = services.BuildServiceProvider();
+
+        var hostOptions = host.Services.GetRequiredService<IOptions<IntegrityVerificationOptions>>();
+        var paymentOptions = payment.GetRequiredService<IOptions<IntegrityVerificationOptions>>();
+        if (configuredBudget == "0")
+        {
+            Assert.Throws<OptionsValidationException>(() => hostOptions.Value);
+            Assert.Throws<OptionsValidationException>(() => paymentOptions.Value);
+            return;
+        }
+
+        Assert.Equal(configuredBudget is null ? 3000 : 2500, hostOptions.Value.ServerBudgetMilliseconds);
+        Assert.Equal(configuredBudget is null ? 4000 : 2500, paymentOptions.Value.ServerBudgetMilliseconds);
     }
 
     [Fact]

@@ -40,16 +40,23 @@ public sealed class UserEquipmentTypeInterestRepository : IUserEquipmentTypeInte
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<UserEquipmentTypeInterestItem>> GetTopInterestsAsync(Guid userId, int limit, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<UserEquipmentTypeInterestItem>>> GetTopInterestsForUsersAsync(
+        Guid[] userIds, int limit, CancellationToken cancellationToken)
     {
-        return await _dbContext.UserEquipmentTypeInterests
-            .AsNoTracking()
-            .Where(x => x.UserId == userId)
-            .OrderByDescending(x => x.Score)
-            .ThenByDescending(x => x.EquipmentTypeId)
-            .Take(limit)
-            .Select(x => new UserEquipmentTypeInterestItem(x.EquipmentTypeId, x.Score))
+        var interests = _dbContext.UserEquipmentTypeInterests.AsNoTracking();
+        var users = _dbContext.Database.SqlQuery<Guid>($"""SELECT unnest({userIds}) AS "Value" """);
+        var rows = await users
+            .SelectMany(userId => interests.Where(item => item.UserId == userId)
+                .OrderByDescending(item => item.Score)
+                .ThenByDescending(item => item.EquipmentTypeId)
+                .Take(limit))
+            .Select(item => new { item.UserId, item.EquipmentTypeId, item.Score })
             .ToListAsync(cancellationToken);
+
+        return rows.GroupBy(item => item.UserId).ToDictionary(group => group.Key,
+            group => (IReadOnlyList<UserEquipmentTypeInterestItem>)group
+                .OrderByDescending(item => item.Score).ThenByDescending(item => item.EquipmentTypeId)
+                .Select(item => new UserEquipmentTypeInterestItem(item.EquipmentTypeId, item.Score)).ToArray());
     }
 
     public async Task<IReadOnlyList<Guid>> GetDistinctUserIdsAsync(Guid? afterUserId, int take, CancellationToken cancellationToken)

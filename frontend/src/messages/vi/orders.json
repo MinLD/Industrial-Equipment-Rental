@@ -303,7 +303,6 @@
     "errorException": "Đã xảy ra lỗi khi gửi báo cáo sự cố."
   },
   "deductionCard": {
-    "confirmAccept": "Bạn có chắc chắn đồng ý với số tiền khấu trừ cọc này không?",
     "acceptError": "Không thể xác nhận đồng ý trừ cọc.",
     "acceptSuccess": "Bạn đã chấp thuận đề xuất khấu trừ cọc.",
     "acceptException": "Đã xảy ra lỗi khi xác nhận.",
@@ -335,6 +334,8 @@
     "resolvedTitle": "Quản trị viên đã phân xử khấu trừ cọc",
     "acceptedTitle": "Đã đồng ý khấu trừ tiền cọc",
     "finalizedBodyBefore": "Số tiền khấu trừ đã chốt: ",
-    "finalizedBodyAfter": ". Phần tiền cọc còn lại (nếu có) sẽ được hoàn trả về tài khoản ngân hàng của bạn."
+    "finalizedBodyAfter": ". Phần tiền cọc còn lại (nếu có) sẽ được hoàn trả về tài khoản ngân hàng của bạn.",
+    "acceptDialogTitle": "Xác nhận khấu trừ tiền cọc",
+    "confirmAcceptAmount": "Bạn có đồng ý khấu trừ {amount} từ tiền cọc theo đề xuất của nhà cung cấp không?"
   }
 }

@@ -96,6 +96,7 @@ public sealed partial class InventoryAssetRepository : IInventoryAssetRepository
             .AsNoTrackingWithIdentityResolution()
             .AsSplitQuery()
             .Where(a => assetIds.Contains(a.Id))
+            .Include(a => a.Listing)
             .Include(a => a.CalendarBlocks.Where(cb => cb.StartDate <= endDate && cb.EndDate >= startDate))
             .Include(a => a.Allocations.Where(al =>
                 (al.Status == AllocationStatus.Held || al.Status == AllocationStatus.Allocated) &&

@@ -154,6 +154,7 @@ export const supplierOrderItemSchema = z.object({
 
 export const supplierOrderDetailSchema = z.object({
   ...supplierOrderFields,
+  renterName: z.string().nullish(),
   orderId: z.string().uuid().optional().nullable(),
   delivery: z.object({
     method: z.string().nullable(),

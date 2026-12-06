@@ -122,11 +122,11 @@ export function AdminDeductionDisputeDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="detail-view max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
             <ShieldAlert className="size-5 shrink-0" />
-            <DialogTitle>
+            <DialogTitle className="text-sm">
               {t("returnRequests.deductionDisputeDialog.title")}
             </DialogTitle>
           </div>
@@ -139,7 +139,7 @@ export function AdminDeductionDisputeDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {isLoading ? (
+        {isLoading && !dispute ? (
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
             <Loader2 className="size-8 animate-spin text-primary" />
             <span className="mt-2 text-sm">
@@ -153,7 +153,7 @@ export function AdminDeductionDisputeDialog({
         ) : (
           <form className="space-y-4 py-2" onSubmit={handleSubmit}>
             {/* Overview numbers */}
-            <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs">
+            <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-sm">
               <div className="space-y-1">
                 <span className="text-muted-foreground">
                   {t("returnRequests.deductionDisputeDialog.totalDeposit")}
@@ -181,7 +181,7 @@ export function AdminDeductionDisputeDialog({
             </div>
 
             {/* Side-by-side arguments */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               {/* Supplier side */}
               <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50/50 p-3 text-amber-950">
                 <h4 className="font-bold text-amber-900 flex items-center gap-1.5">
@@ -217,7 +217,7 @@ export function AdminDeductionDisputeDialog({
 
             {/* Evidence photos */}
             {dispute.disputeMediaIds && dispute.disputeMediaIds.length > 0 && (
-              <div className="space-y-2 rounded-md border border-border p-3 text-xs">
+              <div className="space-y-2 rounded-md border border-border p-3 text-sm">
                 <span className="font-semibold flex items-center gap-1.5">
                   <ImagePlus className="size-4 text-primary" />
                   {t("returnRequests.deductionDisputeDialog.evidencePhotos", {
@@ -250,7 +250,7 @@ export function AdminDeductionDisputeDialog({
 
             {/* Units condition comparison */}
             {dispute.units && dispute.units.length > 0 && (
-              <div className="space-y-2 rounded-md border border-border p-3 text-xs">
+              <div className="space-y-2 rounded-md border border-border p-3 text-sm">
                 <span className="font-semibold">
                   {t(
                     "returnRequests.deductionDisputeDialog.unitsConditionTitle",
@@ -258,7 +258,7 @@ export function AdminDeductionDisputeDialog({
                 </span>
                 <div className="space-y-2">
                   {dispute.units.map((unit, idx) => (
-                    <div className="rounded bg-muted/40 p-2 border border-border text-[11px] space-y-1" key={unit.assignmentId}>
+                    <div className="rounded bg-muted/40 p-2 border border-border text-sm space-y-1" key={unit.assignmentId}>
                       <div className="flex justify-between font-semibold">
                         <span>
                           {t("returnRequests.deductionDisputeDialog.unitLabel", {
@@ -323,7 +323,7 @@ export function AdminDeductionDisputeDialog({
                   />
                   <DollarSign className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {t("returnRequests.deductionDisputeDialog.maxDeductionHint", {
                     amount: formatEquipmentListingRate(
                       dispute.depositAmount,

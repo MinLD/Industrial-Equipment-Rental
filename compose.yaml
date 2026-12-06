@@ -675,6 +675,7 @@ services:
       Authentication__Jwt__ServiceAudience: inventory-api
       ConnectionStrings__RecommendationRedis: valkey:6379,password=${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env},abortConnect=false,defaultDatabase=1
       CatalogService__BaseUrl: http://catalog-service:8080
+      Services__Rental__BaseUrl: http://rental-service:8080
       MediaService__InternalBaseUrl: http://media-service:8080
       MediaService__PublicGatewayUrl: https://${API_DOMAIN:?Set API_DOMAIN in .env}
       MediaService__ApiKey: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}

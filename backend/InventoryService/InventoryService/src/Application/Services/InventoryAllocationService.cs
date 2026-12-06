@@ -143,8 +143,7 @@ public sealed partial class InventoryAllocationService : IInventoryAllocationSer
             ctx.Allocations.Add(hold);
 
             // g. Stage availability Outbox message
-            var outboxMessage = InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(assetId, nowUtc);
-            ctx.StageOutbox(outboxMessage);
+            OwnerCalendarEvents.StageAllocation(ctx, asset, hold, "HoldCreated", nowUtc);
             ctx.StageCacheInvalidation([$"asset:{assetId:D}", $"listing:{asset.EquipmentListingId:D}", "public-discovery"]);
 
             return Result.Success(new CreateHoldResult(InventoryAllocationMapper.ToResponse(hold), IsReplay: false));
@@ -414,6 +413,7 @@ public sealed partial class InventoryAllocationService : IInventoryAllocationSer
             var asset = await ctx.Assets.GetByIdAsync(assetId, ct);
             if (asset != null)
             {
+                OwnerCalendarEvents.StageAllocation(ctx, asset, allocation, "Allocated", nowUtc);
                 ctx.StageCacheInvalidation([$"asset:{assetId:D}", $"listing:{asset.EquipmentListingId:D}", "public-discovery"]);
             }
 

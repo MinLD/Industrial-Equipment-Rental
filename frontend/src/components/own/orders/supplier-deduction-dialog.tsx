@@ -175,7 +175,7 @@ export function SupplierDeductionDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="detail-view max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
             <ShieldAlert className="size-5 shrink-0" />

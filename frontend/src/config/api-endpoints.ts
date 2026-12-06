@@ -535,6 +535,23 @@ export const API_ENDPOINTS = {
       profile: "/api/v1/auth/users/profile",
     },
     inventory: {
+      ownerCalendar: (params: {
+        from: string;
+        to: string;
+        snapshotDate: string;
+        listingId?: string;
+        equipmentTypeId?: string;
+        categoryId?: string;
+        q?: string;
+        status?: string;
+        page: number;
+        pageSize: number;
+      }) => buildQueryEndpoint("/api/v1/inventory/owner-calendar", params),
+      ownerUpcoming: (page: number, pageSize: number) =>
+        buildQueryEndpoint("/api/v1/inventory/owner-calendar/upcoming", {
+          page,
+          pageSize,
+        }),
       statistics: "/api/v1/inventory/equipment-listings/statistics",
       warehouse: {
         me: "/api/v1/inventory/warehouse/me",
@@ -616,8 +633,8 @@ export const API_ENDPOINTS = {
           `/api/v1/inventory/assets/${encodeURIComponent(id)}/accepting-bookings`,
         calendarBlocks: (id: string) =>
           `/api/v1/inventory/assets/${encodeURIComponent(id)}/calendar-blocks`,
-        calendarBlock: (id: string, blockId: string) =>
-          `/api/v1/inventory/assets/${encodeURIComponent(id)}/calendar-blocks/${encodeURIComponent(blockId)}`,
+        calendarBlock: (id: string, blockId: string, expectedVersion?: number) =>
+          buildQueryEndpoint(`/api/v1/inventory/assets/${encodeURIComponent(id)}/calendar-blocks/${encodeURIComponent(blockId)}`, { expectedVersion }),
         calendar: (id: string) =>
           `/api/v1/inventory/assets/${encodeURIComponent(id)}/calendar`,
       },

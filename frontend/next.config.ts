@@ -51,6 +51,20 @@ const nextConfig: NextConfig = {
       });
     }
 
+    const rentalApiBaseUrl =
+      process.env.RENTAL_API_BASE_URL?.trim() ||
+      process.env.NEXT_PUBLIC_API_URL?.trim();
+    if (rentalApiBaseUrl) {
+      const target = new URL(rentalApiBaseUrl);
+      if (!["http:", "https:"].includes(target.protocol) || target.username || target.password || target.search || target.hash) {
+        throw new Error("RENTAL_API_BASE_URL must be an HTTP(S) base URL without credentials, query or fragment.");
+      }
+      rewrites.push({
+        source: "/api/v1/rental/hubs/orders/:path*",
+        destination: `${rentalApiBaseUrl.replace(/\/+$/, "")}/api/v1/rental/hubs/orders/:path*`,
+      });
+    }
+
     return rewrites;
   },
   async redirects() {

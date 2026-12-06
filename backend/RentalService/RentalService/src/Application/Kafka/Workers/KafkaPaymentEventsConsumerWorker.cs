@@ -21,6 +21,7 @@ public sealed class KafkaPaymentEventsConsumerWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<KafkaPaymentEventsConsumerWorker> _logger;
     private readonly KafkaOptions _options;
+    private readonly bool _calendarOnly;
     private readonly ConsumerConfig? _consumerConfig;
     private IConsumer<string, string>? _consumer;
     private bool _isSubscribed;
@@ -31,8 +32,10 @@ public sealed class KafkaPaymentEventsConsumerWorker : BackgroundService
     public KafkaPaymentEventsConsumerWorker(
         IServiceScopeFactory scopeFactory,
         IOptions<KafkaOptions> options,
-        ILogger<KafkaPaymentEventsConsumerWorker> logger)
+        ILogger<KafkaPaymentEventsConsumerWorker> logger,
+        bool calendarOnly = false)
     {
+        _calendarOnly = calendarOnly;
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _options = options?.Value ?? new KafkaOptions();
@@ -52,7 +55,7 @@ public sealed class KafkaPaymentEventsConsumerWorker : BackgroundService
         {
             BrokerAddressFamily = BrokerAddressFamily.V4,
             BootstrapServers = _options.BootstrapServers,
-            GroupId = _options.ConsumerGroupId,
+            GroupId = _calendarOnly ? $"{_options.ConsumerGroupId}-calendar" : _options.ConsumerGroupId,
             EnableAutoCommit = false, // Chỉ commit offset sau khi dispatcher tiếp nhận an toàn.
             EnableAutoOffsetStore = false,
             AutoOffsetReset = AutoOffsetReset.Earliest,
@@ -102,8 +105,10 @@ public sealed class KafkaPaymentEventsConsumerWorker : BackgroundService
         IServiceScopeFactory scopeFactory,
         IConsumer<string, string> consumer,
         IOptions<KafkaOptions> options,
-        ILogger<KafkaPaymentEventsConsumerWorker> logger)
+        ILogger<KafkaPaymentEventsConsumerWorker> logger,
+        bool calendarOnly = false)
     {
+        _calendarOnly = calendarOnly;
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
         _consumer = consumer ?? throw new ArgumentNullException(nameof(consumer));
         _options = options?.Value ?? new KafkaOptions();
@@ -149,8 +154,9 @@ public sealed class KafkaPaymentEventsConsumerWorker : BackgroundService
             .Build();
     }
 
-    private List<string> GetSubscribedTopics() =>
-        new[] { _options.PaymentEventsTopic, _options.InventoryAllocationEventsTopic }
+    internal List<string> GetSubscribedTopics() => _calendarOnly
+        ? [CalendarEventRelay.Topic]
+        : new[] { _options.PaymentEventsTopic, _options.InventoryAllocationEventsTopic }
             .Where(t => !string.IsNullOrWhiteSpace(t))
             .Distinct(StringComparer.Ordinal)
             .ToList();
@@ -335,18 +341,26 @@ public sealed class KafkaPaymentEventsConsumerWorker : BackgroundService
         try
         {
             using var scope = _scopeFactory.CreateScope();
-            var dispatcher = scope.ServiceProvider.GetRequiredService<IPaymentEventsDispatcher>();
-            var proofHeader = consumeResult.Message.Headers?.FirstOrDefault(header =>
-                string.Equals(header.Key, "x-dprental-proof", StringComparison.Ordinal));
-            receiveResult = await dispatcher.ReceiveMessageAsync(
-                consumeResult.Message.Value,
-                consumeResult.Topic,
-                consumeResult.Partition.Value,
-                consumeResult.Offset.Value,
-                publicationProof: proofHeader?.GetValueBytes() is byte[] proofBytes
-                    ? System.Text.Encoding.UTF8.GetString(proofBytes) : null,
-                messageKey: consumeResult.Message.Key,
-                cancellationToken: intakeCts.Token);
+            if (_calendarOnly)
+            {
+                var relay = scope.ServiceProvider.GetRequiredService<CalendarEventRelay>();
+                receiveResult = await relay.ForwardAsync(consumeResult.Message.Value, intakeCts.Token);
+            }
+            else
+            {
+                var dispatcher = scope.ServiceProvider.GetRequiredService<IPaymentEventsDispatcher>();
+                var proofHeader = consumeResult.Message.Headers?.FirstOrDefault(header =>
+                    string.Equals(header.Key, "x-dprental-proof", StringComparison.Ordinal));
+                receiveResult = await dispatcher.ReceiveMessageAsync(
+                    consumeResult.Message.Value,
+                    consumeResult.Topic,
+                    consumeResult.Partition.Value,
+                    consumeResult.Offset.Value,
+                    publicationProof: proofHeader?.GetValueBytes() is byte[] proofBytes
+                        ? System.Text.Encoding.UTF8.GetString(proofBytes) : null,
+                    messageKey: consumeResult.Message.Key,
+                    cancellationToken: intakeCts.Token);
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

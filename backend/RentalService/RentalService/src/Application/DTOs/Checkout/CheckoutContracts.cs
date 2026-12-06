@@ -150,6 +150,8 @@ public sealed record CheckoutPlan(
     Dprental.RentalService.Application.DTOs.Inventory.ListingWarehouseDto? WarehouseSnapshot = null,
     string? DeliveryPolicySnapshotJson = null)
 {
+    public string? RenterName { get; init; }
+
     public decimal TotalRentalAmount => Lines.Sum(l => l.RentalAmount);
 
     public decimal TotalDepositAmount => Lines.Sum(l => l.DepositAmount);

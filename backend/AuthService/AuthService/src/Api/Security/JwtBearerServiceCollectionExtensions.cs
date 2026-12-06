@@ -104,8 +104,8 @@ internal static class JwtBearerServiceCollectionExtensions
                 }
 
                 // 4. Kiểm tra user còn tồn tại và đang active (Kill Switch)
-                var userService = context.HttpContext.RequestServices.GetRequiredService<IUserService>();
-                var userResult = await userService.ValidateActiveUserAsync(userId, context.HttpContext.RequestAborted);
+                var userActivity = context.HttpContext.RequestServices.GetRequiredService<IUserActivityReader>();
+                var userResult = await userActivity.ValidateActiveUserAsync(userId, context.HttpContext.RequestAborted);
                 if (userResult.IsFailure)
                 {
                     context.Fail("Tài khoản không tồn tại hoặc đã bị khóa.");

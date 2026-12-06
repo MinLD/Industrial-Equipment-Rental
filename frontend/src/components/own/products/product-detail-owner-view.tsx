@@ -2,13 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  CalendarDays,
-  Cpu,
-  Edit,
-  FileText,
-} from "lucide-react";
+import { ArrowLeft, CalendarDays, Cpu, Edit, FileText } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -23,13 +17,17 @@ import {
 } from "@/types/inventory";
 import { getEquipmentListingStatusValue } from "@/utils/inventory";
 import { ProductAssetsView } from "./product-assets-view";
-import { ProductCalendarPanel } from "./product-calendar-panel";
+import { ProductCalendarTimeline } from "./calendar-timeline/product-calendar-timeline";
 import { ProductEditDrawer } from "./product-detail-drawer";
 import type { ProductPageActions } from "./product-management-types";
+
+import type { OwnerCalendarQuery } from "@/lib/validations/owner-calendar";
 
 type ProductDetailOwnerViewProps = {
   actions: ProductPageActions;
   product: EquipmentListing;
+  initialToday: string;
+  calendarInitialParams: OwnerCalendarQuery;
   brandName?: string;
   typeName?: string;
 };
@@ -37,6 +35,8 @@ type ProductDetailOwnerViewProps = {
 export function ProductDetailOwnerView({
   actions,
   product: initialProduct,
+  initialToday,
+  calendarInitialParams,
   brandName,
   typeName,
 }: ProductDetailOwnerViewProps) {
@@ -44,10 +44,11 @@ export function ProductDetailOwnerView({
   const locale = useLocale();
   const intlLocale = getIntlLocale(locale);
   const [product, setProduct] = useState<EquipmentListing>(initialProduct);
-  const [activeTab, setActiveTab] = useState<"assets" | "info" | "calendar">("assets");
+  const [activeTab, setActiveTab] = useState<"assets" | "info" | "calendar">(
+    "assets",
+  );
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [calendarRevision] = useState(0);
 
   const productName =
     product.name?.trim() || product.model?.trim() || t("common.unnamedProduct");
@@ -65,7 +66,10 @@ export function ProductDetailOwnerView({
     }
   };
 
-  const formatRate = (amount: number | null | undefined, currency: string | null | undefined) => {
+  const formatRate = (
+    amount: number | null | undefined,
+    currency: string | null | undefined,
+  ) => {
     if (amount == null || !Number.isFinite(amount)) return "—";
     if (currency) {
       try {
@@ -92,7 +96,9 @@ export function ProductDetailOwnerView({
     }).format(date);
   };
 
-  const handleUpdateInformation = async (request: UpdateEquipmentListingRequest) => {
+  const handleUpdateInformation = async (
+    request: UpdateEquipmentListingRequest,
+  ) => {
     setIsSaving(true);
     try {
       const result = await actions.updateInformation(product.id, request);
@@ -108,7 +114,9 @@ export function ProductDetailOwnerView({
     }
   };
 
-  const handleUpdateRentalRate = async (request: EquipmentListingRentalRate) => {
+  const handleUpdateRentalRate = async (
+    request: EquipmentListingRentalRate,
+  ) => {
     setIsSaving(true);
     try {
       const result = await actions.updateRentalRate(product.id, request);
@@ -134,9 +142,14 @@ export function ProductDetailOwnerView({
     setIsSaving(true);
     try {
       const ratePromise = actions.updateRentalRate(product.id, rateRequest);
-      const depositPromise = actions.updateInformation(product.id, { depositAmount });
+      const depositPromise = actions.updateInformation(product.id, {
+        depositAmount,
+      });
 
-      const [rateResult, depositResult] = await Promise.all([ratePromise, depositPromise]);
+      const [rateResult, depositResult] = await Promise.all([
+        ratePromise,
+        depositPromise,
+      ]);
 
       if (rateResult.success && depositResult.success) {
         setProduct(depositResult.data);
@@ -152,7 +165,7 @@ export function ProductDetailOwnerView({
   };
 
   return (
-    <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background">
+    <div className="detail-view flex h-full min-w-0 flex-col overflow-hidden bg-background">
       {/* Header Bar */}
       <div className="shrink-0 border-b border-border bg-card p-4 md:px-6 md:py-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -163,7 +176,10 @@ export function ProductDetailOwnerView({
               size="icon"
               variant="secondary"
             >
-              <Link href="/own/products" title={t("products.detailView.backTitle")}>
+              <Link
+                href="/own/products"
+                title={t("products.detailView.backTitle")}
+              >
                 <ArrowLeft className="size-4" />
               </Link>
             </Button>
@@ -179,12 +195,20 @@ export function ProductDetailOwnerView({
             </div>
 
             <div className="min-w-0 flex-1">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Link className="hover:text-primary transition-colors" href="/own/products">
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-1.5 text-xs text-muted-foreground"
+              >
+                <Link
+                  className="hover:text-primary transition-colors"
+                  href="/own/products"
+                >
                   {t("products.detailView.breadcrumbRoot")}
                 </Link>
                 <span>/</span>
-                <span className="truncate font-medium text-foreground">{productName}</span>
+                <span className="truncate font-medium text-foreground">
+                  {productName}
+                </span>
               </nav>
 
               <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -199,20 +223,28 @@ export function ProductDetailOwnerView({
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 {product.model ? (
                   <span>
-                    {t("common.model")}: <strong className="font-semibold text-foreground">{product.model}</strong>
+                    {t("common.model")}:{" "}
+                    <strong className="font-semibold text-foreground">
+                      {product.model}
+                    </strong>
                   </span>
                 ) : null}
                 <span>
                   {t("products.detailView.physicalMachinesLabel")}{" "}
                   <strong className="font-semibold text-foreground">
-                    {t("products.detailView.physicalMachinesCount", { count: product.totalQuantity ?? 0 })}
+                    {t("products.detailView.physicalMachinesCount", {
+                      count: product.totalQuantity ?? 0,
+                    })}
                   </strong>
                 </span>
                 <span>
                   {t("products.detailView.rentalRateLabel")}{" "}
                   <strong className="font-semibold text-primary">
                     {t("products.detailView.ratePerDay", {
-                      rate: formatRate(product.rentalRate?.dailyRate, product.rentalRate?.currency),
+                      rate: formatRate(
+                        product.rentalRate?.dailyRate,
+                        product.rentalRate?.currency,
+                      ),
                     })}
                   </strong>
                 </span>
@@ -247,7 +279,9 @@ export function ProductDetailOwnerView({
             }`}
           >
             <Cpu className="size-4" />
-            {t("products.detailView.tabs.assets", { count: product.totalQuantity ?? 0 })}
+            {t("products.detailView.tabs.assets", {
+              count: product.totalQuantity ?? 0,
+            })}
           </button>
 
           <button
@@ -287,13 +321,10 @@ export function ProductDetailOwnerView({
             initialProducts={[product]}
           />
         ) : activeTab === "calendar" ? (
-          <div className="h-full overflow-y-auto p-4 md:p-6">
-            <ProductCalendarPanel
-              fetchCalendar={actions.fetchCalendar}
-              productId={product.id}
-              revision={calendarRevision}
-            />
-          </div>
+          <ProductCalendarTimeline
+            initialToday={initialToday}
+            initialParams={calendarInitialParams}
+          />
         ) : (
           <div className="h-full overflow-y-auto p-4 md:p-6">
             <div className="max-w-4xl space-y-6">
@@ -314,32 +345,60 @@ export function ProductDetailOwnerView({
                 </div>
                 <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 text-xs">
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.generalInfo.productName")}</dt>
-                    <dd className="mt-1 font-semibold text-foreground">{productName}</dd>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.generalInfo.productName")}
+                    </dt>
+                    <dd className="mt-1 font-semibold text-foreground">
+                      {productName}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.generalInfo.model")}</dt>
-                    <dd className="mt-1 font-semibold text-foreground">{product.model || "—"}</dd>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.generalInfo.model")}
+                    </dt>
+                    <dd className="mt-1 font-semibold text-foreground">
+                      {product.model || "—"}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.generalInfo.equipmentType")}</dt>
-                    <dd className="mt-1 font-semibold text-foreground">{typeName || "—"}</dd>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.generalInfo.equipmentType")}
+                    </dt>
+                    <dd className="mt-1 font-semibold text-foreground">
+                      {typeName || "—"}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.generalInfo.brand")}</dt>
-                    <dd className="mt-1 font-semibold text-foreground">{brandName || "—"}</dd>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.generalInfo.brand")}
+                    </dt>
+                    <dd className="mt-1 font-semibold text-foreground">
+                      {brandName || "—"}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.generalInfo.manufactureYear")}</dt>
-                    <dd className="mt-1 font-semibold text-foreground">{product.manufactureYear || "—"}</dd>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.generalInfo.manufactureYear")}
+                    </dt>
+                    <dd className="mt-1 font-semibold text-foreground">
+                      {product.manufactureYear || "—"}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.generalInfo.createdAt")}</dt>
-                    <dd className="mt-1 font-medium tabular-nums">{formatDate(product.createdAt)}</dd>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.generalInfo.createdAt")}
+                    </dt>
+                    <dd className="mt-1 font-medium tabular-nums">
+                      {formatDate(product.createdAt)}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.generalInfo.lastUpdated")}</dt>
-                    <dd className="mt-1 font-medium tabular-nums">{formatDate(product.updatedAt)}</dd>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.generalInfo.lastUpdated")}
+                    </dt>
+                    <dd className="mt-1 font-medium tabular-nums">
+                      {formatDate(product.updatedAt)}
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -350,27 +409,47 @@ export function ProductDetailOwnerView({
                 </h3>
                 <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.pricing.daily")}</dt>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.pricing.daily")}
+                    </dt>
                     <dd className="mt-1 font-bold text-primary">
-                      {formatRate(product.rentalRate?.dailyRate, product.rentalRate?.currency)}
+                      {formatRate(
+                        product.rentalRate?.dailyRate,
+                        product.rentalRate?.currency,
+                      )}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.pricing.weekly")}</dt>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.pricing.weekly")}
+                    </dt>
                     <dd className="mt-1 font-bold text-foreground">
-                      {formatRate(product.rentalRate?.weeklyRate, product.rentalRate?.currency)}
+                      {formatRate(
+                        product.rentalRate?.weeklyRate,
+                        product.rentalRate?.currency,
+                      )}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.pricing.monthly")}</dt>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.pricing.monthly")}
+                    </dt>
                     <dd className="mt-1 font-bold text-foreground">
-                      {formatRate(product.rentalRate?.monthlyRate, product.rentalRate?.currency)}
+                      {formatRate(
+                        product.rentalRate?.monthlyRate,
+                        product.rentalRate?.currency,
+                      )}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{t("products.detailView.pricing.requiredDeposit")}</dt>
+                    <dt className="text-muted-foreground">
+                      {t("products.detailView.pricing.requiredDeposit")}
+                    </dt>
                     <dd className="mt-1 font-bold text-foreground">
-                      {formatRate(product.depositAmount, product.rentalRate?.currency ?? "VND")}
+                      {formatRate(
+                        product.depositAmount,
+                        product.rentalRate?.currency ?? "VND",
+                      )}
                     </dd>
                   </div>
                 </dl>

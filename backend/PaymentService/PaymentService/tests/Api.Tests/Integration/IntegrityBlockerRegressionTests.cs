@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using Dprental.PaymentService.Application.DTOs.Verification;
 using Dprental.PaymentService.Application.Options;
+using Dprental.PaymentService.Common;
 using Dprental.PaymentService.Common.Cryptography;
 using Dprental.PaymentService.Application.Clients;
 using Dprental.PaymentService.Application.Services;
@@ -21,10 +22,46 @@ public sealed class IntegrityBlockerRegressionTests
         public IDisposable? OnChange(Action<T, string?> listener) => null;
     }
 
-    private sealed class MockHttpHandler(HttpResponseMessage response) : HttpMessageHandler
+    private sealed class MockHttpHandler(HttpResponseMessage response, int delayMs = 0) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(response);
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (delayMs > 0) await Task.Delay(delayMs, cancellationToken);
+            return response;
+        }
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.GatewayTimeout)]
+    [InlineData(HttpStatusCode.BadRequest)]
+    public async Task IntegrityHostClient_PreservesServerTimeoutDuringRollingDeployment(HttpStatusCode status)
+    {
+        using var response = new HttpResponseMessage(status)
+        {
+            Content = JsonContent.Create(Error.Failure("Payment.Verification.Timeout", "Verification expired."))
+        };
+        using var http = new HttpClient(new MockHttpHandler(response)) { BaseAddress = new Uri("http://localhost:8081") };
+        var client = new IntegrityHostClient(http, new TestOptionsMonitor<IntegrityVerificationOptions>(new()),
+            NullLogger<IntegrityHostClient>.Instance);
+
+        var result = await client.VerifyAsync(new("PAY-1", VerificationPurposes.PaymentConfirmation, "nonce"));
+
+        Assert.Equal("Payment.Verification.Timeout", result.Error.Code);
+    }
+
+    [Theory]
+    [InlineData(4000, "IntegrityHost.Error")]
+    [InlineData(50, "Payment.Verification.Timeout")]
+    public async Task IntegrityHostClient_UsesConfiguredBudgetForSlowResponse(int budgetMs, string expectedCode)
+    {
+        using var response = new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent("Invalid request") };
+        using var http = new HttpClient(new MockHttpHandler(response, delayMs: 1100)) { BaseAddress = new Uri("http://localhost:8081") };
+        var options = new TestOptionsMonitor<IntegrityVerificationOptions>(new() { ServerBudgetMilliseconds = budgetMs });
+        var client = new IntegrityHostClient(http, options, NullLogger<IntegrityHostClient>.Instance);
+
+        var result = await client.VerifyAsync(new("PAY-1", VerificationPurposes.PaymentConfirmation, "nonce"));
+
+        Assert.Equal(expectedCode, result.Error.Code);
     }
 
     [Fact]

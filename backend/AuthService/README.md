@@ -143,3 +143,10 @@ Telemetry__Otlp__TracesEndpoint=https://otel-collector.internal/v1/traces
 ```
 
 Trace không được bổ sung JWT, authorization header, request/response body, claim hoặc private key làm attribute.
+
+
+## Email khôi phục mật khẩu
+
+Auth lưu OTP đã mã hóa trong PostgreSQL cùng bản ghi xác thực rồi gửi qua `POST /api/v1/notifications/internal/password-reset-email` của NotificationService. Đặt `PasswordResetEmail__BaseUrl` trỏ đến NotificationService và `PasswordResetEmail__KeyPath` trỏ đến thư mục key ring được lưu bền vững. Các replica Auth dùng cùng key ring và cùng tên ứng dụng. Dùng cùng khóa nội bộ trên hai service và cấu hình SMTP trên NotificationService. Bundle `deploy/dev` cấp volume riêng cho key ring và đặt địa chỉ nội bộ. Với Compose ở root, đặt `PASSWORD_RESET_EMAIL_BASE_URL` để kết nối NotificationService ngoài stack.
+
+Triển khai migration Auth và image Notification hỗ trợ endpoint trước khi bật worker Auth. Worker thử lại đến khi OTP hết hạn. Nếu kết nối đứt sau khi SMTP nhận thư, lần thử lại có thể gửi lại cùng mã.

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { DataTableColumn } from "@/components/data-table";
+import { DataTableImageCellSkeleton } from "@/components/data-table/data-table-skeleton";
 import { AvatarWithSkeleton } from "@/components/ui/avatar-with-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ClickToCopy } from "@/components/ui/click-to-copy";
@@ -36,6 +37,8 @@ export function getCategoryColumns(
       ),
       header: t("catalog.categories.columnCategory"),
       id: "category",
+      lines: 2,
+      skeleton: <DataTableImageCellSkeleton textLines={2} />,
       minWidth: 280,
       width: 320,
     },
@@ -47,6 +50,7 @@ export function getCategoryColumns(
         />
       ),
       header: t("common.slug"),
+      truncate: true,
       id: "slug",
       minWidth: 180,
       width: 220,
@@ -66,8 +70,8 @@ export function getCategoryColumns(
       cell: (category) => <CategoryStatusBadge isActive={category.isActive} />,
       header: t("common.status"),
       id: "status",
-      minWidth: 150,
-      width: 170,
+      minWidth: 240,
+      width: 240,
     },
   ];
 }

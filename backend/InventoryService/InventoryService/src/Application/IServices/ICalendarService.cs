@@ -27,9 +27,12 @@ public interface ICalendarService
         IInventoryCallerContext caller,
         CancellationToken cancellationToken = default);
 
+    Task<Result<CalendarBlockResponse>> UpdateCalendarBlockAsync(Guid assetId, Guid blockId,
+        UpdateCalendarBlockRequest request, IInventoryCallerContext caller, CancellationToken cancellationToken = default);
+
     Task<Result> DeleteCalendarBlockAsync(
         Guid assetId,
         Guid blockId,
         IInventoryCallerContext caller,
-        CancellationToken cancellationToken = default);
+        uint? expectedVersion = null, CancellationToken cancellationToken = default);
 }

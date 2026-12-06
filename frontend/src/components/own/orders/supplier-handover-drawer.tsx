@@ -329,7 +329,7 @@ export function SupplierHandoverDrawer({
 
   return (
     <FormDrawer
-      className="sm:max-w-2xl"
+      className="detail-view sm:max-w-3xl"
       description={
         subOrderCode
           ? t("orders.handoverDrawer.descriptionWithCode", { code: subOrderCode })

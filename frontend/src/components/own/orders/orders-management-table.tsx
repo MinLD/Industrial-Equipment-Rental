@@ -82,16 +82,27 @@ export function OrdersManagementTable({ userId }: { userId: string }) {
     }
   };
 
+  function refreshOrderList() {
+    listRefreshRef.current?.();
+  }
+
   const controller = useOwnOrdersController({
     userId,
     fetchOrder: getSupplierOrder,
     acceptOrder: acceptSupplierOrder,
     rejectOrder: rejectSupplierOrder,
-    onChanged: () => listRefreshRef.current?.(),
+    onChanged: refreshOrderList,
   });
+
+  function handleOrderChanged() {
+    refreshOrderList();
+    void controller.refreshOrder();
+  }
+
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden">
       <DataTable<SupplierOrderSummary, SupplierOrdersFilters>
+        actionsWidth={176}
         bodyClassName="min-h-[260px]"
         className="h-full"
         columns={columns}
@@ -113,11 +124,7 @@ export function OrdersManagementTable({ userId }: { userId: string }) {
         pageSizeOptions={[10, 20, 50, 100]}
         renderFilters={({ filters, setFilters, refresh }) => (
           <>
-            <OrdersAutoRefresh
-              onRefreshReady={onRefreshReady}
-              paused={Boolean(controller.action || controller.isSubmitting)}
-              refresh={refresh}
-            />
+            <RegisterOrdersRefresh onRefreshReady={onRefreshReady} refresh={refresh} />
             <select
               aria-label={t("orders.table.filterStatusAria")}
               className="h-10 w-full cursor-pointer rounded border border-input bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary sm:w-56"
@@ -211,6 +218,7 @@ export function OrdersManagementTable({ userId }: { userId: string }) {
         isRefreshing={controller.isRefreshing}
         isSubmitting={controller.isSubmitting}
         onAccept={() => controller.openDecision("accept")}
+        onChanged={handleOrderChanged}
         onClose={controller.closeOrder}
         onRefresh={controller.refreshOrder}
         onReject={() => controller.openDecision("reject")}
@@ -248,10 +256,7 @@ export function OrdersManagementTable({ userId }: { userId: string }) {
               setTableHandoverRecipient({ name: null, phone: null });
             }
           }}
-          onSuccess={() => {
-            listRefreshRef.current?.();
-            controller.refreshOrder();
-          }}
+          onSuccess={handleOrderChanged}
           open={isTableHandoverOpen}
           subOrderCode={tableHandoverSubOrderCode}
           subOrderId={tableHandoverSubOrderId}
@@ -261,22 +266,12 @@ export function OrdersManagementTable({ userId }: { userId: string }) {
   );
 }
 
-function OrdersAutoRefresh({ onRefreshReady, paused, refresh }: {
+function RegisterOrdersRefresh({ onRefreshReady, refresh }: {
   onRefreshReady: (refresh: () => void) => void;
-  paused: boolean;
   refresh: () => void;
 }) {
-  const refreshRef = useRef(refresh);
   useEffect(() => {
-    refreshRef.current = refresh;
     onRefreshReady(refresh);
   }, [onRefreshReady, refresh]);
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") refreshRef.current();
-    }, 30_000);
-    return () => window.clearInterval(timer);
-  }, [paused]);
   return null;
 }

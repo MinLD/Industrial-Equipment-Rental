@@ -7,7 +7,7 @@ namespace Dprental.InventoryService.Application.DTOs.Calendar;
 /// <summary>
 /// Yêu cầu tạo mới một khoảng chặn lịch cho tài sản.
 /// </summary>
-public sealed record CreateCalendarBlockRequest
+public record CreateCalendarBlockRequest
 {
     [JsonRequired]
     public DateOnly StartDate { get; init; }
@@ -20,4 +20,10 @@ public sealed record CreateCalendarBlockRequest
     public CalendarBlockReason Reason { get; init; }
 
     public string? Note { get; init; }
+}
+
+public sealed record UpdateCalendarBlockRequest : CreateCalendarBlockRequest
+{
+    [JsonRequired]
+    public uint ExpectedVersion { get; init; }
 }

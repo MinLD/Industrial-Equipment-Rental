@@ -51,6 +51,7 @@ export function UserDetailDrawer({
 
   return (
     <FormDrawer
+      className="detail-view"
       description={user?.email}
       footer={
         <div className="flex w-full justify-end gap-2">

@@ -1,7 +1,11 @@
 import type { DataTableColumn } from "@/components/data-table";
+import { DataTableImageCellSkeleton } from "@/components/data-table/data-table-skeleton";
 import { AvatarWithSkeleton } from "@/components/ui/avatar-with-skeleton";
 import { Badge } from "@/components/ui/badge";
-import { EQUIPMENT_LISTING_STATUS, type EquipmentListing } from "@/types/inventory";
+import {
+  EQUIPMENT_LISTING_STATUS,
+  type EquipmentListing,
+} from "@/types/inventory";
 import {
   getEquipmentListingStatusValue,
   getEquipmentListingStatusVariant,
@@ -71,7 +75,7 @@ export function createProductColumns(
       cell: (product) => {
         const name = getListingName(product);
         return (
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex w-full min-w-0 max-w-full items-center gap-3">
             <AvatarWithSkeleton
               alt={name}
               className="size-10 shrink-0 rounded border border-border"
@@ -89,7 +93,7 @@ export function createProductColumns(
               loading="lazy"
               src={product.thumbnailUrl}
             />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <span
                 className="block truncate font-semibold text-foreground"
                 title={name}
@@ -101,7 +105,9 @@ export function createProductColumns(
         );
       },
       header: t("products.columns.product"),
+      truncate: true,
       id: "product",
+      skeleton: <DataTableImageCellSkeleton />,
       minWidth: 260,
       width: 300,
     },
@@ -122,8 +128,9 @@ export function createProductColumns(
         </Badge>
       ),
       header: t("products.columns.status"),
+      minWidth: 240,
       id: "status",
-      width: 140,
+      width: 240,
     },
     {
       cell: (product) => (
@@ -132,7 +139,10 @@ export function createProductColumns(
         </span>
       ),
       header: t("products.columns.totalQuantity"),
+      headerClassName: "whitespace-nowrap",
+      className: "whitespace-nowrap",
       id: "totalQuantity",
+      minWidth: 110,
       width: 110,
     },
     ...(

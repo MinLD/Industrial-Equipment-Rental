@@ -7,7 +7,10 @@ import {
   formatAdminDateTime,
 } from "@/components/admin/admin-format";
 
-type TranslateFn = (key: string, values?: Record<string, string | number>) => string;
+type TranslateFn = (
+  key: string,
+  values?: Record<string, string | number>,
+) => string;
 
 export function getAdminOrderColumns(
   t: TranslateFn,
@@ -15,6 +18,7 @@ export function getAdminOrderColumns(
 ): DataTableColumn<AdminOrderSummary>[] {
   return [
     {
+      truncate: true,
       id: "orderCode",
       header: t("orders.columns.orderCode"),
       minWidth: 175,
@@ -30,8 +34,8 @@ export function getAdminOrderColumns(
     {
       id: "status",
       header: t("orders.columns.status"),
-      minWidth: 135,
-      width: 145,
+      minWidth: 240,
+      width: 240,
       cell: (order) => <OrderStatusBadge status={order.status} />,
     },
     {
@@ -48,8 +52,8 @@ export function getAdminOrderColumns(
     {
       id: "totalAmount",
       header: t("orders.columns.totalAmount"),
-      minWidth: 135,
-      width: 145,
+      minWidth: 190,
+      width: 190,
       cell: (order) => (
         <span className="font-bold text-primary tabular-nums">
           {formatAdminCurrency(order.totalAmount, order.currency, locale)}
@@ -57,6 +61,7 @@ export function getAdminOrderColumns(
       ),
     },
     {
+      truncate: true,
       id: "invoiceRef",
       header: t("orders.columns.invoiceRef"),
       minWidth: 155,

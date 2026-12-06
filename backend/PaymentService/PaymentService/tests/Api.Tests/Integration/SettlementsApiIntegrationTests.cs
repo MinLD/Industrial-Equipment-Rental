@@ -18,6 +18,7 @@ using Dprental.PaymentService.Application.Services;
 using Dprental.PaymentService.Common;
 using Dprental.PaymentService.Common.Utils;
 using Dprental.PaymentService.Domain.Entities;
+using Dprental.PaymentService.Domain.IRepositories;
 using Dprental.PaymentService.Domain.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
@@ -672,10 +673,54 @@ public sealed class SettlementsApiIntegrationTests : IAsyncLifetime
             DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
             "0383799632", null, null, $"CK {transferCode} tra tien thue may xuc", "out", null, amount, null, $"BANK-OUT-{id}");
 
-    private async Task<Result> ProcessWebhookAsync(SePayWebhookPayload payload)
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SePay_replay_leaves_two_distinct_matching_transfers_for_review(bool refund)
+    {
+        await using var harness = FinancialWorkflowHarness.Attach(_connectionString, _integrityConn, _ecdsa);
+        var invoice = await harness.SeedAsync();
+        await using var db = new PaymentServiceDbContext(PostgresTestDatabaseHelper.CreateOptions(_connectionString));
+        var settlement = await harness.Settlement(db).SettleAsync(FinancialWorkflowHarness.SettlementRequest(invoice), default);
+        Assert.True(settlement.IsSuccess, settlement.Error.Message);
+        await harness.ConfirmAsync();
+
+        var target = refund
+            ? await db.ManualRefundRequirements.Select(r => new { r.TransferCode, r.Amount }).SingleAsync()
+            : await db.SupplierPayouts.Select(p => new { p.TransferCode, p.Amount }).SingleAsync();
+        var transfer = OutgoingTransfer(900006, target.TransferCode, target.Amount);
+        var second = OutgoingTransfer(900007, target.TransferCode, target.Amount);
+        var recorded = await Task.WhenAll(ProcessWebhookAsync(transfer, recordOnly: true), ProcessWebhookAsync(second, recordOnly: true));
+        Assert.All(recorded, result => Assert.True(result.IsSuccess, result.Error.Message));
+
+        Assert.True((await ProcessWebhookAsync(transfer)).IsSuccess);
+        Assert.True((await ProcessWebhookAsync(second)).IsSuccess);
+
+        Assert.All(await db.PaymentTransactions.AsNoTracking().Where(t => t.PaymentCode == target.TransferCode).ToListAsync(),
+            transaction => Assert.Equal(PaymentTransactionStatus.Matched, transaction.Status));
+        Assert.Equal(2, await db.PaymentTransactions.CountAsync(t => t.PaymentCode == target.TransferCode));
+        Assert.Equal(ManualRefundStatus.PendingManualRefund, await db.ManualRefundRequirements.Select(r => r.Status).SingleAsync());
+        Assert.Equal(SupplierPayout.StatusPendingPayout, await db.SupplierPayouts.Select(p => p.Status).SingleAsync());
+        Assert.False(await db.OutboxMessages.AnyAsync(m =>
+            m.MessageType == OutboxTopics.SupplierPayoutCompletedMessageType || m.MessageType == "RentalSettled"));
+    }
+
+    private async Task<Result> ProcessWebhookAsync(SePayWebhookPayload payload, bool recordOnly = false)
     {
         using var scope = _factory.Services.CreateScope();
-        return await scope.ServiceProvider.GetRequiredService<IInvoicePaymentProcessor>().ProcessAsync(payload);
+        var services = scope.ServiceProvider;
+        if (!recordOnly) return await services.GetRequiredService<IInvoicePaymentProcessor>().ProcessAsync(payload);
+
+        // Simulate exit after the bank transaction commits and before completion starts.
+        var recorder = new InvoicePaymentProcessor(
+            services.GetRequiredService<IInvoiceRepository>(),
+            services.GetRequiredService<IOptionsMonitor<PaymentMerchantOptions>>(),
+            services.GetRequiredService<IOptionsMonitor<SePayOptions>>(),
+            services.GetRequiredService<ITransactionJournalRepository>(),
+            services.GetRequiredService<IPaymentDataEncryptor>(),
+            payouts: services.GetRequiredService<ISupplierPayoutRepository>(),
+            refunds: services.GetRequiredService<IManualRefundRepository>());
+        return await recorder.ProcessAsync(payload);
     }
 
     [Fact]

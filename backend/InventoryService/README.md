@@ -188,7 +188,7 @@ dotnet test InventoryService.sln
   - `blockedQuantity`: Số unit đang có khoảng chặn lịch vận hành (`CalendarBlock`).
   - `availableQuantity`: Số unit hoạt động và hoàn toàn rảnh rỗi (`totalQuantity - distinct unavailable`).
   - `suspendedOccupiedQuantity` & `suspendedBlockedQuantity`: Thống kê riêng cho các unit tạm dừng nhận lịch (`accepting_bookings = false`).
-- Các ngày không có lịch (ngày trống) tự động trả về `occupied = 0`, `blocked = 0`, `available = totalQuantity`.
+- Các ngày không có lịch trả về `occupied = 0` và `blocked = 0`. Với listing Active, `available = totalQuantity`.
 - Lượt giữ chỗ đã hết hạn (`hold_expires_at <= now`) hoặc đã hủy/giải phóng (`Released`/`Cancelled`) không làm tăng số lượng occupied.
 - Mỗi physical unit chỉ được tính tối đa một lần cho từng trạng thái trong ngày (`distinct-unit counting`).
 
@@ -330,3 +330,7 @@ nếu dùng endpoint riêng cho metrics. Các chỉ số dùng tên dịch vụ
 `dprental-inventory` mặc định và có thuộc tính `worker`.
 Theo dõi `listener.connected` bên cạnh `worker.empty_scans` và
 `worker.batch_failures` để phân biệt sự cố kết nối với lỗi xử lý.
+
+### Lịch toàn kho cho chủ sở hữu
+
+Xem [contract lịch thiết bị](docs/owner-calendar-api.md) để tích hợp lịch gộp, lịch sắp tới, thao tác sửa chặn và thông báo SignalR.

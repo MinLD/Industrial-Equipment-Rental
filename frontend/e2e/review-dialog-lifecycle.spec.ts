@@ -555,7 +555,12 @@ test.describe("Review Dialog Lifecycle, Media Queue & Supplier Refresh Browser S
         status = value;
         await drawer.getByRole("button", { name: "Tải lại", exact: true }).click();
       }
-      await expect(item.getByText(value === "COMPLETED" ? "Hoàn tất" : "Chờ xác nhận", { exact: true })).toBeVisible();
+      if (value !== "COMPLETED") {
+        await expect(drawer.getByRole("heading", { name: "Chưa có thông tin bàn giao", exact: true })).toBeVisible();
+        await expect(item).toHaveCount(0);
+      } else {
+        await expect(item).toHaveCount(1);
+      }
       await expect(item.getByRole("button", { name: "Đánh giá", exact: true })).toHaveCount(0);
       await expect(item.getByText("Chưa tải được trạng thái đánh giá", { exact: true })).toHaveCount(value === "COMPLETED" ? 1 : 0);
     }

@@ -1,3 +1,4 @@
+using Npgsql;
 using Dprental.ReviewService.Common.Enums;
 using Dprental.ReviewService.Domain.Entities;
 using Dprental.ReviewService.Domain.IRepositories;
@@ -17,7 +18,26 @@ public sealed class ReviewServiceDbContext : DbContext, IUnitOfWork
     {
     }
 
-    public Task<int> CommitAsync(CancellationToken cancellationToken = default) => SaveChangesAsync(cancellationToken);
+    public async Task<int> CommitAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation } postgres)
+        {
+            var conflict = postgres.ConstraintName switch
+            {
+                "uq_reviews_item_direction" => ReviewWriteConflict.ExistingReview,
+                "uq_idempotency_actor_key" => ReviewWriteConflict.IdempotencyKey,
+                _ => (ReviewWriteConflict?)null
+            };
+            if (conflict.HasValue)
+                throw new ReviewWriteConflictException(conflict.Value, ex);
+            throw;
+        }
+    }
 
     public void DiscardChanges() => ChangeTracker.Clear();
 

@@ -244,6 +244,7 @@ export function TestReviewsHarnessClient() {
         isRefreshing={supplierController.isRefreshing}
         isSubmitting={supplierController.isSubmitting}
         onAccept={() => supplierController.openDecision("accept")}
+        onChanged={supplierController.refreshOrder}
         onClose={supplierController.closeOrder}
         onRefresh={supplierController.refreshOrder}
         onReject={() => supplierController.openDecision("reject")}

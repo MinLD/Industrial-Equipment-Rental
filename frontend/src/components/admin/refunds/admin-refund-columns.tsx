@@ -30,6 +30,7 @@ export function getAdminManualRefundColumns(
 ): DataTableColumn<AdminManualRefundItem>[] {
   return [
     {
+      truncate: true,
       id: "requirementRef",
       header: t("refunds.columns.requirementRef"),
       minWidth: 170,
@@ -45,11 +46,12 @@ export function getAdminManualRefundColumns(
     {
       id: "status",
       header: t("common.status"),
-      minWidth: 205,
-      width: 210,
+      minWidth: 240,
+      width: 240,
       cell: (item) => getManualRefundStatusBadge(item.status, locale),
     },
     {
+      truncate: true,
       id: "settlementRef",
       header: t("refunds.columns.settlementRef"),
       minWidth: 145,
@@ -63,6 +65,7 @@ export function getAdminManualRefundColumns(
       ),
     },
     {
+      truncate: true,
       id: "renterId",
       header: t("refunds.columns.renterId"),
       minWidth: 125,
@@ -78,8 +81,8 @@ export function getAdminManualRefundColumns(
     {
       id: "amount",
       header: t("refunds.columns.amount"),
-      minWidth: 135,
-      width: 145,
+      minWidth: 190,
+      width: 190,
       cell: (item) => (
         <span className="font-bold text-primary tabular-nums">
           {formatEquipmentListingRate(

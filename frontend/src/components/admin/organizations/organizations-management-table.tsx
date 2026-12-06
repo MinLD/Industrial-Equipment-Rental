@@ -227,6 +227,7 @@ export function OrganizationsManagementTable({
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden">
       <DataTable<AdminOrganizationSummary, AdminOrganizationsFilters>
+        actionsWidth={176}
         bodyClassName="min-h-[260px]"
         className="h-full"
         columns={columns}

@@ -11,11 +11,15 @@ namespace Dprental.RentalService.Api.Hubs;
 /// </summary>
 public sealed partial class OrderHubNotifier(
     IHubContext<OrderHub> hubContext,
-    ILogger<OrderHubNotifier> logger) : IOrderHubNotifier
+    ILogger<OrderHubNotifier> logger) : IOrderHubNotifier, ICalendarHubNotifier
 {
     private readonly IHubContext<OrderHub> _hubContext = hubContext ?? throw new ArgumentNullException(nameof(hubContext));
     private readonly ILogger<OrderHubNotifier> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     private static readonly TimeSpan DefaultPushTimeout = TimeSpan.FromSeconds(5);
+
+    public Task NotifyAsync(Guid ownerUserId, CalendarHubChange change, CancellationToken cancellationToken) =>
+        _hubContext.Clients.Group(OrderHubGroupNames.Supplier(ownerUserId))
+            .SendAsync("InventoryCalendarChanged", change, cancellationToken);
 
     public async Task NotifyRenterOrderChangedAsync(
         Guid renterId,

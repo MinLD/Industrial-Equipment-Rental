@@ -420,31 +420,19 @@ export function PartnerRegistrationView({
           completedStepIds={completedStepIds}
           currentStep={currentStep}
           footer={
-            <div
-              className={
-                currentStep === "confirmation"
-                  ? "flex w-full flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between"
-                  : previousStep
-                    ? "flex w-full items-center justify-between gap-3"
-                    : "flex items-center justify-self-end-safe gap-3"
-              }
-            >
+            <div className="flex flex-wrap items-center gap-3">
               {previousStep && (
-                <>
-                  <Button
-                    disabled={isNavigationDisabled}
-                    onClick={() => {
-                      if (previousStep) {
-                        void handleStepChange(previousStep.id);
-                      }
-                    }}
-                    type="button"
-                    variant="secondary"
-                  >
-                    <ArrowLeft className="size-4" />{" "}
-                    {t("partner.registration.actions.back")}
-                  </Button>
-                </>
+                <Button
+                  disabled={isNavigationDisabled}
+                  onClick={() => {
+                    void handleStepChange(previousStep.id);
+                  }}
+                  type="button"
+                  variant="secondary"
+                >
+                  <ArrowLeft className="size-4" />{" "}
+                  {t("partner.registration.actions.back")}
+                </Button>
               )}
               {!previousStep && onCancel && (
                 <Button
@@ -456,46 +444,48 @@ export function PartnerRegistrationView({
                   {t("partner.registration.actions.cancelEdit")}
                 </Button>
               )}
-              <Button
-                disabled={isNavigationDisabled || isSubmitting}
-                onClick={() => {
-                  void handleSaveDraft();
-                }}
-                type="button"
-                variant="secondary"
-              >
-                {t("partner.registration.actions.saveDraft")}
-              </Button>
-              {canContinue && nextStep ? (
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3">
                 <Button
-                  disabled={isNavigationDisabled}
+                  disabled={isNavigationDisabled || isSubmitting}
                   onClick={() => {
-                    void handleStepChange(nextStep.id);
+                    void handleSaveDraft();
                   }}
                   type="button"
+                  variant="secondary"
                 >
-                  {t("partner.registration.actions.continue")}{" "}
-                  <ArrowRight className="size-4" />
+                  {t("partner.registration.actions.saveDraft")}
                 </Button>
-              ) : null}
-              {currentStep === "confirmation" ? (
-                <Button
-                  disabled={isNavigationDisabled || !hasConfirmedInformation}
-                  onClick={() => {
-                    void handleRegistrationSubmit();
-                  }}
-                  type="button"
-                >
-                  {isSubmitting ? (
-                    <LoaderCircle className="size-4 animate-spin" />
-                  ) : (
-                    <Send className="size-4" />
-                  )}
-                  {isSubmitting
-                    ? t("partner.registration.actions.submitting")
-                    : t("partner.registration.actions.submit")}
-                </Button>
-              ) : null}
+                {canContinue && nextStep ? (
+                  <Button
+                    disabled={isNavigationDisabled}
+                    onClick={() => {
+                      void handleStepChange(nextStep.id);
+                    }}
+                    type="button"
+                  >
+                    {t("partner.registration.actions.continue")}{" "}
+                    <ArrowRight className="size-4" />
+                  </Button>
+                ) : null}
+                {currentStep === "confirmation" ? (
+                  <Button
+                    disabled={isNavigationDisabled || !hasConfirmedInformation}
+                    onClick={() => {
+                      void handleRegistrationSubmit();
+                    }}
+                    type="button"
+                  >
+                    {isSubmitting ? (
+                      <LoaderCircle className="size-4 animate-spin" />
+                    ) : (
+                      <Send className="size-4" />
+                    )}
+                    {isSubmitting
+                      ? t("partner.registration.actions.submitting")
+                      : t("partner.registration.actions.submit")}
+                  </Button>
+                ) : null}
+              </div>
             </div>
           }
           isStepNavigationDisabled={isNavigationDisabled}

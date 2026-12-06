@@ -6,18 +6,17 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle,
   ArrowDownLeft,
-  CalendarDays,
   CheckCircle2,
   Clock,
   FileCheck,
   MapPin,
   RefreshCw,
   ShieldAlert,
-  Warehouse,
   XCircle,
 } from "lucide-react";
 
 import { FormDrawer } from "@/components/forms/form-drawer";
+import { EmptyState } from "@/components/empty-state";
 import { ClickToCopy } from "@/components/ui/click-to-copy";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +30,6 @@ import type {
   SupplierOrderSummary,
 } from "@/types/supplier-orders";
 import {
-  formatAssignmentStatus,
   formatReturnRequestStatus,
   normalizeEnumKey,
 } from "@/utils/rental-returns";
@@ -40,7 +38,6 @@ import {
   isOrderPendingSupplierConfirmation,
 } from "@/utils/supplier-orders";
 import { getDeductionTimeRemaining } from "@/utils/rental-deductions";
-import { OrderStatusBadge } from "./order-status-badge";
 import { SupplierDeductionDialog } from "./supplier-deduction-dialog";
 import { SupplierHandoverDrawer } from "./supplier-handover-drawer";
 import { SupplierUnitEvidence } from "./supplier-unit-evidence";
@@ -53,14 +50,6 @@ const RETURN_REQUEST_STATUS_KEYS = {
   CONFIRMED: "orders.detailDrawer.returnRequestStatus.CONFIRMED",
   REJECTED: "orders.detailDrawer.returnRequestStatus.REJECTED",
   RESOLVED: "orders.detailDrawer.returnRequestStatus.RESOLVED",
-} as const;
-
-const ASSIGNMENT_STATUS_KEYS = {
-  RETURNEDNORMAL: "orders.detailDrawer.assignmentStatus.RETURNEDNORMAL",
-  RETURNEDDAMAGED: "orders.detailDrawer.assignmentStatus.RETURNEDDAMAGED",
-  HANDEDOVER: "orders.detailDrawer.assignmentStatus.HANDEDOVER",
-  ASSIGNED: "orders.detailDrawer.assignmentStatus.ASSIGNED",
-  RELEASED: "orders.detailDrawer.assignmentStatus.RELEASED",
 } as const;
 
 const UNIT_CONDITION_KEYS = {
@@ -136,12 +125,30 @@ function formatDate(value: string | null | undefined, intlLocale: string, withTi
 
 function InfoRow({ label, value }: { label: string; value?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-1.5 text-xs">
-      <dt className="w-40 shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 flex-1 text-right font-medium text-foreground">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-start gap-4 py-1.5 text-sm leading-6 sm:grid-cols-[200px_minmax(0,1fr)]">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-medium text-foreground">
         {value || "—"}
       </dd>
     </div>
+  );
+}
+
+function MoneyRow({ label, value, description }: { label: string; value: ReactNode; description?: string }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-3 text-sm leading-6">
+      <dt className="min-w-0 text-muted-foreground">{label}</dt>
+      <dd className="whitespace-nowrap text-right font-semibold text-foreground">{value}</dd>
+      {description && <dd className="col-span-2 text-sm leading-6 text-muted-foreground">{description}</dd>}
+    </div>
+  );
+}
+
+function hasUnitHandover(unit: NonNullable<SupplierOrderItem["units"]>[number]) {
+  return Boolean(
+    unit.handoverMediaIds?.length ||
+    unit.handoverCondition ||
+    ["HANDEDOVER", "RETURNEDNORMAL", "RETURNEDDAMAGED"].includes(normalizeEnumKey(unit.status)),
   );
 }
 
@@ -155,6 +162,7 @@ export function OrderDetailDrawer({
   canDecide,
   disabledReason,
   isSubmitting,
+  onChanged,
   onClose,
   onRefresh,
   onAccept,
@@ -169,6 +177,7 @@ export function OrderDetailDrawer({
   canDecide: boolean;
   disabledReason?: string | null;
   isSubmitting: boolean;
+  onChanged: () => void;
   onClose: () => void;
   onRefresh: () => void | Promise<void>;
   onAccept: () => void;
@@ -181,11 +190,6 @@ export function OrderDetailDrawer({
 
   const getReturnRequestStatusLabel = (status?: string | null) => {
     const key = RETURN_REQUEST_STATUS_KEYS[normalizeEnumKey(status) as keyof typeof RETURN_REQUEST_STATUS_KEYS];
-    return key ? t(key) : (status || "—");
-  };
-
-  const getAssignmentStatusLabel = (status?: string | null) => {
-    const key = ASSIGNMENT_STATUS_KEYS[normalizeEnumKey(status) as keyof typeof ASSIGNMENT_STATUS_KEYS];
     return key ? t(key) : (status || "—");
   };
 
@@ -237,6 +241,19 @@ export function OrderDetailDrawer({
 
   const pending = isOrderPendingSupplierConfirmation(order?.status);
   const isAwaitingHandover = order?.status === "AWAITING_HANDOVER";
+  const totalQuantity = order?.items?.reduce((total, item) => total + item.quantity, 0) ?? 0;
+  const handoverItems = displayItems.filter((item) =>
+    item.handover?.actualHandoverAt || item.units?.some(hasUnitHandover) || item.status === "COMPLETED",
+  );
+  const returnItems = order?.items?.filter((item) => item.returnRequests?.length || item.returns?.length) ?? [];
+  const returnableItems = returnItems.filter((item) =>
+    item.returnRequests?.length &&
+    ["IN_RENTAL", "AWAITING_HANDOVER", "PENDING_SETTLEMENT"].includes(item.status) &&
+    item.units?.some((unit) => !["RETURNED_NORMAL", "RETURNED_DAMAGED", "RELEASED"].includes(unit.status)),
+  );
+  const settlementItems = order?.items?.filter((item) =>
+    item.settlement && Object.values(item.settlement).some((value) => value != null),
+  ) ?? [];
 
   const totalReturnRequests = order?.items?.reduce(
     (sum, it) => sum + (it.returnRequests?.length ?? 0),
@@ -247,7 +264,8 @@ export function OrderDetailDrawer({
     <>
       <FormDrawer
         activeTab={activeTab}
-        className="sm:max-w-2xl"
+        bodyClassName="text-sm leading-6 [&_p]:text-sm [&_p]:leading-6 [&_[data-slot=badge]]:text-sm [&_button]:text-sm"
+        className="detail-view sm:max-w-3xl [&_[data-slot=sheet-footer]_button]:text-sm"
         description={
           selectedOrder?.subOrderCode ||
           selectedOrder?.subOrderId ||
@@ -304,6 +322,29 @@ export function OrderDetailDrawer({
                 </>
               )}
 
+              {activeTab === "returns" && returnableItems.map((item) => {
+                const label = returnableItems.length > 1
+                  ? `${t("orders.detailDrawer.returns.recordReturn")} · ${item.name || t("common.rentalEquipment")}`
+                  : t("orders.detailDrawer.returns.recordReturn");
+                return (
+                  <Button
+                    aria-label={label}
+                    disabled={isLoading || isRefreshing || isSubmitting}
+                    key={item.rentalItemId}
+                    onClick={() => {
+                      setReturnItem(item);
+                      setIsReturnOpen(true);
+                    }}
+                    size="sm"
+                    title={label}
+                    type="button"
+                  >
+                    <ArrowDownLeft className="mr-1.5 size-4 shrink-0" />
+                    <span className="max-w-40 truncate sm:max-w-64">{label}</span>
+                  </Button>
+                );
+              })}
+
               <Button
                 disabled={isSubmitting}
                 onClick={onClose}
@@ -323,7 +364,7 @@ export function OrderDetailDrawer({
         open={Boolean(selectedOrder)}
         tabs={[
           { label: t("orders.detailDrawer.tabs.overview"), value: "overview" },
-          { label: t("orders.detailDrawer.tabs.items", { count: displayItems.length }), value: "items" },
+          { label: t("orders.detailDrawer.tabs.items", { count: totalQuantity }), value: "items" },
           { label: t("orders.detailDrawer.tabs.returns", { count: totalReturnRequests }), value: "returns" },
           { label: t("orders.detailDrawer.tabs.settlement"), value: "settlement" },
         ]}
@@ -336,16 +377,16 @@ export function OrderDetailDrawer({
             <Skeleton className="h-32 w-full" />
           </div>
         ) : error && !order ? (
-          <div className="space-y-3 rounded-lg border border-error/20 bg-error/5 p-4 text-xs text-error">
+          <div className="space-y-3 rounded-lg border border-error/20 bg-error/5 p-4 text-sm text-error">
             <p>{error}</p>
             <Button disabled={isSubmitting} onClick={onRefresh} size="sm" variant="secondary">
               {t("common.retry")}
             </Button>
           </div>
         ) : order ? (
-          <div className="space-y-5 pt-1 text-xs">
+          <div className="space-y-5 pt-1">
             {refreshError && (
-              <div className="flex items-center justify-between rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-xs text-foreground">
+              <div className="flex items-center justify-between rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-sm text-foreground">
                 <span>{refreshError}</span>
                 <Button
                   disabled={isRefreshing || isSubmitting}
@@ -360,7 +401,7 @@ export function OrderDetailDrawer({
               </div>
             )}
             {pending && !canDecide && disabledReason && (
-              <div className="rounded border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+              <div className="rounded border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
                 <p>{disabledReason}</p>
               </div>
             )}
@@ -370,7 +411,7 @@ export function OrderDetailDrawer({
               <div className="space-y-5">
                 {/* SLA 24h Approval Alert */}
                 {pending && (
-                  <div className="rounded-lg border border-warning/30 bg-warning/10 p-3.5 text-xs text-foreground">
+                  <div className="rounded-lg border border-warning/30 bg-warning/10 p-3.5 text-sm text-foreground">
                     <div className="flex items-center gap-2 font-semibold">
                       <Clock className="size-4 text-warning" />
                       <span>{t("orders.detailDrawer.sla.title")}</span>
@@ -387,42 +428,27 @@ export function OrderDetailDrawer({
                   </div>
                 )}
 
-                {/* Header Card */}
-                <div className="rounded-xl border border-border/60 bg-muted/30 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="text-base font-bold text-foreground">
-                          {order.subOrderCode || order.subOrderId}
-                        </h3>
-                        <ClickToCopy text={order.subOrderCode || order.subOrderId} display="" />
-                      </div>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <span>{t("orders.detailDrawer.header.parentOrder")}</span>
-                        <ClickToCopy text={order.orderCode} />
-                        <span>
-                          {t("orders.detailDrawer.header.orderedAt", {
-                            date: formatDate(order.createdAt, intlLocale, true),
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                    <OrderStatusBadge status={order.status} />
-                  </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3">
-                    <span className="text-xs text-muted-foreground">
-                      {t("orders.detailDrawer.header.totalSubOrderPayment")}
-                    </span>
-                    <span className="text-base font-bold text-primary">
-                      {formatCurrencyRate(order.totalAmount, order.currency, intlLocale)}
-                    </span>
-                  </div>
-                </div>
+                <dl className="rounded-xl border border-border px-4 py-2">
+                  <InfoRow
+                    label={t("orders.detailDrawer.header.parentOrder")}
+                    value={<ClickToCopy text={order.orderCode} />}
+                  />
+                  <InfoRow
+                    label={t("orders.detailDrawer.overview.createdAt")}
+                    value={formatDate(order.createdAt, intlLocale, true)}
+                  />
+                  <InfoRow
+                    label={t("orders.detailDrawer.delivery.paidAt")}
+                    value={order.paidAt
+                      ? formatDate(order.paidAt, intlLocale, true)
+                      : t("orders.detailDrawer.delivery.unpaid")}
+                  />
+                </dl>
 
                 {/* Thông tin đơn hàng & Giao nhận */}
-                <div className="space-y-2 px-1">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    <MapPin className="size-3.5 text-primary" />
+                <section className="space-y-3 rounded-xl border border-border p-4">
+                  <h4 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <MapPin className="size-4 text-primary" />
                     {t("orders.detailDrawer.delivery.sectionTitle")}
                   </h4>
                   <dl className="space-y-1">
@@ -438,14 +464,6 @@ export function OrderDetailDrawer({
                             {t("orders.detailDrawer.delivery.deliveryBadge")}
                           </Badge>
                         )
-                      }
-                    />
-                    <InfoRow
-                      label={t("orders.detailDrawer.delivery.paidAt")}
-                      value={
-                        order.paidAt
-                          ? formatDate(order.paidAt, intlLocale, true)
-                          : t("orders.detailDrawer.delivery.unpaid")
                       }
                     />
                     {pending && order.items?.some((i) => i.supplierConfirmationDeadline) && (
@@ -500,81 +518,141 @@ export function OrderDetailDrawer({
                       />
                     )}
                   </dl>
-                </div>
+                </section>
 
-                {/* Chi tiết tài chính - Phân rã 5 phần thu nhập NCC */}
+                {/* Toàn bộ giá thuê, thanh toán và thực nhận trình bày cùng một khối. */}
                 {(() => {
                   const breakdown = calculateSupplierEarnings(order);
 
                   return (
-                    <div className="space-y-2 px-1 border-t border-border/60 pt-3">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <section
+                      aria-label={t("orders.detailDrawer.overview.financialTitle")}
+                      className="overflow-hidden rounded-xl border border-border"
+                    >
+                      <h3 className="border-b border-border bg-muted/20 px-4 py-3 text-sm font-semibold">
+                        {t("orders.detailDrawer.overview.financialTitle")}
+                      </h3>
+                      <div className="divide-y divide-border px-4">
+                        {order.items?.map((item) => (
+                          <div className="py-3" key={item.rentalItemId}>
+                            <h4 className="break-words text-sm font-semibold">
+                              {item.name || t("common.rentalEquipment")}
+                            </h4>
+                            <p className="mt-1 text-sm leading-5 text-muted-foreground">
+                              {t("orders.detailDrawer.overview.rentalPeriod", {
+                                from: formatDate(item.startDate, intlLocale),
+                                to: formatDate(item.endDate, intlLocale),
+                                days: item.rentalDays,
+                              })}
+                            </p>
+                            <dl className="mt-1 divide-y divide-border/50">
+                              <MoneyRow
+                                label={t("orders.detailDrawer.overview.unitDailyRate")}
+                                value={formatCurrencyRate(item.dailyRate, order.currency, intlLocale)}
+                              />
+                              <MoneyRow
+                                label={t("orders.detailDrawer.overview.lineRentalTotal", {
+                                  count: item.quantity,
+                                  days: item.rentalDays,
+                                })}
+                                value={formatCurrencyRate(item.rentalAmount, order.currency, intlLocale)}
+                                description={t("orders.detailDrawer.overview.rentalCalculation", {
+                                  rate: formatCurrencyRate(item.dailyRate, order.currency, intlLocale),
+                                  count: item.quantity,
+                                  days: item.rentalDays,
+                                  amount: formatCurrencyRate(item.rentalAmount, order.currency, intlLocale),
+                                })}
+                              />
+                            </dl>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="border-t border-border px-4 py-1">
+                        <h4 className="pt-3 text-sm font-semibold">
+                          {t("orders.detailDrawer.overview.customerPaymentTitle")}
+                        </h4>
+                        <dl className="mt-1 divide-y divide-border/50">
+                          <MoneyRow
+                            label={t("orders.detailDrawer.overview.rentalAmount")}
+                            value={formatCurrencyRate(order.totalRentalAmount, order.currency, intlLocale)}
+                          />
+                          <MoneyRow
+                            label={t("orders.detailDrawer.overview.depositAmount")}
+                            value={formatCurrencyRate(order.totalDepositAmount, order.currency, intlLocale)}
+                          />
+                          {((order.deliveryFee ?? 0) + (order.returnFee ?? 0)) > 0 && (
+                            <MoneyRow
+                              label={t("orders.detailDrawer.overview.shippingAmount")}
+                              value={formatCurrencyRate((order.deliveryFee ?? 0) + (order.returnFee ?? 0), order.currency, intlLocale)}
+                            />
+                          )}
+                          <MoneyRow
+                            label={t("orders.detailDrawer.overview.totalAmount")}
+                            value={formatCurrencyRate(order.totalAmount, order.currency, intlLocale)}
+                          />
+                        </dl>
+                      </div>
+                      <div className="border-t border-border px-4 py-1">
+                        <h4 className="pt-3 text-sm font-semibold">
                           {t("orders.detailDrawer.earnings.sectionTitle")}
                         </h4>
-                        <span className="text-[11px] text-muted-foreground">
-                          {t("orders.detailDrawer.earnings.platformFeeRate")}
-                        </span>
-                      </div>
-                      <dl className="space-y-1.5 rounded-lg border border-border/50 bg-muted/20 p-3">
-                        <InfoRow
-                          label={t("orders.detailDrawer.earnings.rentalAmount")}
-                          value={formatCurrencyRate(breakdown.rentalAmount, order.currency, intlLocale)}
-                        />
-                        <InfoRow
-                          label={t("orders.detailDrawer.earnings.platformFee")}
-                          value={
-                            <span className="text-error font-medium">
-                              - {formatCurrencyRate(breakdown.platformFee, order.currency, intlLocale)}
-                            </span>
-                          }
-                        />
-                        <InfoRow
-                          label={t("orders.detailDrawer.earnings.deductions")}
-                          value={
-                            breakdown.deductions > 0 ? (
-                              <span className="text-success font-medium">
-                                + {formatCurrencyRate(breakdown.deductions, order.currency, intlLocale)}
-                              </span>
-                            ) : (
-                              <span className="text-muted-foreground">0 ₫</span>
-                            )
-                          }
-                        />
-                        <InfoRow
-                          label={t("orders.detailDrawer.earnings.shippingEarned")}
-                          value={
-                            breakdown.shippingEarned > 0 ? (
-                              <span className="text-success font-medium">
-                                + {formatCurrencyRate(breakdown.shippingEarned, order.currency, intlLocale)}
-                              </span>
-                            ) : (
-                              <span className="text-muted-foreground">
-                                {order.delivery?.method === "Pickup"
-                                  ? t("orders.detailDrawer.earnings.zeroPickup", { amount: "0 ₫" })
-                                  : "0 ₫"}
-                              </span>
-                            )
-                          }
-                        />
-                        <div className="border-t border-border/60 pt-2 font-bold text-foreground">
-                          <InfoRow
-                            label={t("orders.detailDrawer.earnings.netPayable")}
+                        <dl className="mt-1 divide-y divide-border/50">
+                          <MoneyRow
+                            label={t("orders.detailDrawer.earnings.rentalAmount")}
+                            value={formatCurrencyRate(breakdown.rentalAmount, order.currency, intlLocale)}
+                          />
+                          <MoneyRow
+                            label={t("orders.detailDrawer.earnings.platformFee")}
                             value={
-                              <span className="text-sm font-bold text-primary">
-                                {formatCurrencyRate(breakdown.netSupplierPayable, order.currency, intlLocale)}
+                              <span className="text-error font-medium">
+                                - {formatCurrencyRate(breakdown.platformFee, order.currency, intlLocale)}
                               </span>
                             }
                           />
-                        </div>
-                      </dl>
-                      <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1">
-                        <span>{t("orders.detailDrawer.earnings.depositHold")}</span>
-                        <span className="font-semibold text-foreground">
-                          {formatCurrencyRate(breakdown.depositHold, order.currency, intlLocale)}
-                        </span>
+                          <MoneyRow
+                            label={t("orders.detailDrawer.earnings.deductions")}
+                            value={
+                              breakdown.deductions > 0 ? (
+                                <span className="text-success font-medium">
+                                  + {formatCurrencyRate(breakdown.deductions, order.currency, intlLocale)}
+                                </span>
+                              ) : (
+                                <span className="text-muted-foreground">{formatCurrencyRate(0, order.currency, intlLocale)}</span>
+                              )
+                            }
+                          />
+                          <MoneyRow
+                            label={t("orders.detailDrawer.earnings.shippingEarned")}
+                            value={
+                              breakdown.shippingEarned > 0 ? (
+                                <span className="text-success font-medium">
+                                  + {formatCurrencyRate(breakdown.shippingEarned, order.currency, intlLocale)}
+                                </span>
+                              ) : (
+                                <span className="text-muted-foreground">
+                                  {order.delivery?.method === "Pickup"
+                                    ? t("orders.detailDrawer.earnings.zeroPickup", { amount: formatCurrencyRate(0, order.currency, intlLocale) })
+                                    : formatCurrencyRate(0, order.currency, intlLocale)}
+                                </span>
+                              )
+                            }
+                          />
+                        </dl>
                       </div>
-                    </div>
+                      <div className="border-t border-border px-4 py-2">
+                        <dl>
+                          <MoneyRow
+                            label={t("orders.detailDrawer.earnings.netPayable")}
+                            value={
+                              <span className="text-lg font-bold text-primary">
+                                {formatCurrencyRate(breakdown.netSupplierPayable, order.currency, intlLocale)}
+                              </span>
+                            }
+                            description={t("orders.detailDrawer.overview.depositNote")}
+                          />
+                        </dl>
+                      </div>
+                    </section>
                   );
                 })()}
               </div>
@@ -583,30 +661,28 @@ export function OrderDetailDrawer({
             {/* TAB 2: THIẾT BỊ & BÀN GIAO */}
             {activeTab === "items" && (
               <div className="space-y-4">
-                {displayItems.map((item) => {
-                  const units = item.units ?? [];
+                {handoverItems.length === 0 && (
+                  <EmptyState
+                    className="[&_[data-slot=empty-media]]:bg-transparent"
+                    title={t(isAwaitingHandover ? "orders.detailDrawer.empty.handoverWaiting" : "orders.detailDrawer.empty.handoverTitle")}
+                    description={t("orders.detailDrawer.empty.handoverDescription")}
+                    icon={<FileCheck />}
+                  />
+                )}
+                {handoverItems.map((item) => {
+                  const units = (item.units ?? [])
+                    .map((unit, index) => ({ ...unit, machineIndex: index + 1 }))
+                    .filter(hasUnitHandover);
                   return (
                     <article
-                      className="rounded-xl border border-border/70 bg-background p-4 space-y-3.5 shadow-2xs"
+                      className="space-y-4 rounded-xl border border-border bg-background p-4"
                       key={item.rentalItemId}
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border/50 pb-2.5">
-                        <div>
-                          <h4 className="font-bold text-sm text-foreground">
-                            {item.name || t("common.rentalEquipment")}
-                          </h4>
-                          <p className="mt-0.5 text-xs text-muted-foreground flex items-center gap-1">
-                            <CalendarDays className="size-3.5" />
-                            {t("orders.detailDrawer.items.rentalPeriodMeta", {
-                              startDate: formatDate(item.startDate, intlLocale, false),
-                              endDate: formatDate(item.endDate, intlLocale, false),
-                              days: item.rentalDays,
-                              quantity: item.quantity,
-                            })}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <OrderStatusBadge status={item.status} />
+                      {(handoverItems.length > 1 || item.status === "COMPLETED") && (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          {handoverItems.length > 1 && (
+                            <h4 className="text-sm font-semibold">{item.name || t("common.rentalEquipment")}</h4>
+                          )}
                           <ReviewAction
                             itemId={item.rentalItemId}
                             itemName={item.name || t("common.rentalEquipment")}
@@ -619,47 +695,19 @@ export function OrderDetailDrawer({
                             reviewStatus={item.reviewStatus}
                           />
                         </div>
-                      </div>
-
-                      {/* Đơn giá & Cọc */}
-                      <dl className="grid grid-cols-2 gap-2 text-muted-foreground border-b border-border/40 pb-2.5">
-                        <div>
-                          {t("orders.detailDrawer.items.dailyRatePerUnit")}{" "}
-                          <strong className="text-foreground">
-                            {formatCurrencyRate(item.dailyRate, order.currency, intlLocale)}
-                          </strong>
-                        </div>
-                        <div>
-                          {t("orders.detailDrawer.items.lineRentalAmount")}{" "}
-                          <strong className="text-foreground">
-                            {formatCurrencyRate(item.rentalAmount, order.currency, intlLocale)}
-                          </strong>
-                        </div>
-                        <div>
-                          {t("orders.detailDrawer.items.depositPerUnit")}{" "}
-                          <strong className="text-foreground">
-                            {formatCurrencyRate(item.depositPerUnit, order.currency, intlLocale)}
-                          </strong>
-                        </div>
-                        <div>
-                          {t("orders.detailDrawer.items.lineDepositAmount")}{" "}
-                          <strong className="text-foreground">
-                            {formatCurrencyRate(item.depositAmount, order.currency, intlLocale)}
-                          </strong>
-                        </div>
-                      </dl>
+                      )}
 
                       {/* Thông tin bàn giao */}
                       {item.handover?.actualHandoverAt ? (
-                        <div className="rounded-lg border border-success/30 bg-success/10 p-3 space-y-1 text-foreground">
-                          <p className="font-semibold flex items-center gap-1.5">
-                            <CheckCircle2 className="size-3.5 text-success" />
+                        <div className="space-y-2 rounded-lg border border-success/30 bg-success/10 p-4 text-foreground">
+                          <p className="flex items-start gap-2 font-semibold">
+                            <CheckCircle2 className="mt-1 size-4 shrink-0 text-success" />
                             {t("orders.detailDrawer.items.handedOverAt", {
                               date: formatDate(item.handover.actualHandoverAt, intlLocale, true),
                             })}
                           </p>
                           {item.handover.actualRecipientName && (
-                            <p className="text-[11px] text-emerald-900">
+                            <p className="text-foreground">
                               {t("orders.detailDrawer.items.actualRecipient")}{" "}
                               <strong className="font-semibold">{item.handover.actualRecipientName}</strong>
                               {item.handover.actualRecipientPhone && ` · ${item.handover.actualRecipientPhone}`}
@@ -669,15 +717,15 @@ export function OrderDetailDrawer({
                             <p className="text-muted-foreground italic">&quot;{item.handover.note}&quot;</p>
                           )}
                           {item.handover.renterAcknowledgedAt ? (
-                            <p className="text-[11px] text-foreground flex items-center gap-1.5">
-                              <CheckCircle2 className="size-3.5 text-success shrink-0" />
+                            <p className="flex items-start gap-2 text-foreground">
+                              <CheckCircle2 className="mt-1 size-4 shrink-0 text-success" />
                               {t("orders.detailDrawer.items.renterAcknowledgedAt", {
                                 date: formatDate(item.handover.renterAcknowledgedAt, intlLocale, true),
                               })}
                             </p>
                           ) : (
-                            <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                              <Clock className="size-3.5 text-muted-foreground shrink-0" />
+                            <p className="flex items-start gap-2 text-muted-foreground">
+                              <Clock className="mt-1 size-4 shrink-0 text-muted-foreground" />
                               {t("orders.detailDrawer.items.waitingRenterAck")}
                             </p>
                           )}
@@ -700,45 +748,27 @@ export function OrderDetailDrawer({
                           })()}
                         </div>
                       ) : null}
-                      {/* Danh sách máy con đã gán */}
                       {units.length > 0 && (
-                        <div className="space-y-1.5 pt-1">
-                          <span className="font-semibold text-muted-foreground uppercase text-[10px] tracking-wider flex items-center gap-1">
-                            <Warehouse className="size-3 text-primary" />
-                            {t("orders.detailDrawer.items.assignedUnitsTitle", { count: units.length })}
-                          </span>
-                          <div className="divide-y divide-border/60 rounded-md border border-border bg-muted/20">
-                            {units.map((unit, uIdx) => {
-                              const asg = formatAssignmentStatus(unit.status);
-                              const cond = getUnitConditionLabel(unit.returnCondition);
-                              return (
-                                <div
-                                  className="flex flex-wrap items-center justify-between gap-2 p-2.5 text-[11px]"
-                                  key={unit.assignmentId}
-                                >
-                                  <div>
-                                    <span className="font-semibold text-foreground">
-                                      {t("orders.detailDrawer.items.machineNumber", { index: uIdx + 1 })}
-                                    </span>{" "}
-                                    <span className="font-mono text-muted-foreground">
-                                      ({unit.assignmentId.slice(-8)})
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <Badge variant={asg.isDamaged ? "destructive" : "default"}>
-                                      {getAssignmentStatusLabel(unit.status)}
-                                    </Badge>
-                                    {unit.returnCondition && (
-                                      <span className={unit.returnCondition === "DAMAGED" ? "text-foreground font-semibold" : "text-foreground"}>
-                                        · {cond}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <SupplierUnitEvidence subOrderId={order.subOrderId} itemId={item.rentalItemId} assignmentId={unit.assignmentId} />
-                                </div>
-                              );
-                            })}
-                          </div>
+                        <div className="divide-y divide-border">
+                          {units.map((unit) => (
+                            <section className="space-y-3 py-3 first:pt-0 last:pb-0" key={unit.assignmentId}>
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                <h4 className="font-semibold">
+                                  {t("orders.detailDrawer.items.machineNumber", { index: unit.machineIndex })}
+                                  <span className="ml-2 font-mono font-normal text-muted-foreground">
+                                    ({unit.assignmentId.slice(-8)})
+                                  </span>
+                                </h4>
+                                {unit.handoverCondition && <Badge className="text-sm" variant="muted">{getUnitConditionLabel(unit.handoverCondition)}</Badge>}
+                              </div>
+                              {unit.handoverNote && <p className="whitespace-pre-wrap text-muted-foreground">{unit.handoverNote}</p>}
+                              <MediaThumbnailList
+                                itemId={item.rentalItemId}
+                                mediaIds={unit.handoverMediaIds}
+                                title={t("orders.detailDrawer.items.handoverPhotosTitle")}
+                              />
+                            </section>
+                          ))}
                         </div>
                       )}
                     </article>
@@ -750,34 +780,24 @@ export function OrderDetailDrawer({
             {/* TAB 3: YÊU CẦU TRẢ & THU HỒI */}
             {activeTab === "returns" && (
               <div className="space-y-4">
-                {order.items?.map((item) => {
+                {returnItems.length === 0 && (
+                  <EmptyState
+                    className="[&_[data-slot=empty-media]]:bg-transparent"
+                    title={t("orders.detailDrawer.empty.returnsTitle")}
+                    description={t("orders.detailDrawer.empty.returnsDescription")}
+                    icon={<ArrowDownLeft />}
+                  />
+                )}
+                {returnItems.map((item) => {
                   const reqs = (item.returnRequests as ReturnRequestResponse[] | undefined) ?? [];
-                  const units = item.units ?? [];
-                  const pendingUnits = units.filter(
-                    (u) =>
-                      u.status !== "RETURNED_NORMAL" &&
-                      u.status !== "RETURNED_DAMAGED" &&
-                      u.status !== "RELEASED",
-                  );
-                  const canRecordReturn =
-                    pendingUnits.length > 0 &&
-                    (item.status === "IN_RENTAL" ||
-                      item.status === "AWAITING_HANDOVER" ||
-                      item.status === "PENDING_SETTLEMENT");
 
                   return (
                     <div className="rounded-xl border border-border/70 bg-background p-4 space-y-3.5 shadow-2xs" key={item.rentalItemId}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-bold text-sm text-foreground">
-                          {item.name || t("common.rentalEquipment")}
-                        </h4>
-                      </div>
+                      {returnItems.length > 1 && (
+                        <h4 className="text-sm font-semibold">{item.name || t("common.rentalEquipment")}</h4>
+                      )}
 
-                      {reqs.length === 0 ? (
-                        <p className="text-muted-foreground text-xs py-1">
-                          {t("orders.detailDrawer.returns.empty")}
-                        </p>
-                      ) : (
+                      {reqs.length > 0 && (
                         <div className="space-y-3">
                           {reqs.map((req) => {
                             const statusInfo = formatReturnRequestStatus(req.status);
@@ -799,25 +819,9 @@ export function OrderDetailDrawer({
                                     )}
                                   </div>
 
-                                  <div className="flex items-center gap-2">
-                                    {canRecordReturn && (
-                                      <Button
-                                        className="h-8 text-xs"
-                                        onClick={() => {
-                                          setReturnItem(item);
-                                          setIsReturnOpen(true);
-                                        }}
-                                        size="sm"
-                                        type="button"
-                                      >
-                                        <ArrowDownLeft className="mr-1 size-3.5" />
-                                        {t("orders.detailDrawer.returns.recordReturn")}
-                                      </Button>
-                                    )}
-                                  </div>
                                 </div>
 
-                                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-y-1 gap-x-4 text-muted-foreground text-xs">
+                                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-y-1 gap-x-4 text-muted-foreground text-sm">
                                   <div>
                                     {t("orders.detailDrawer.returns.declaredReturnAt")}{" "}
                                     <strong className="text-foreground">{formatDate(req.actualReturnAt, intlLocale, true)}</strong>
@@ -836,7 +840,7 @@ export function OrderDetailDrawer({
                                 {/* Units list */}
                                 {req.units && req.units.length > 0 && (
                                   <div className="space-y-1.5 pt-1">
-                                    <span className="font-semibold text-muted-foreground text-[10px] uppercase tracking-wider">
+                                    <span className="font-semibold text-muted-foreground text-sm">
                                       {t("orders.detailDrawer.returns.returnedUnitsTitle", { count: req.units.length })}
                                     </span>
                                     <div className="space-y-1.5">
@@ -844,36 +848,34 @@ export function OrderDetailDrawer({
                                         const uStatus = formatReturnRequestStatus(unit.status);
                                         return (
                                           <div
-                                            className="rounded border border-border/50 bg-background/60 p-2 text-xs space-y-1.5"
+                                            className="rounded border border-border/50 bg-background/60 p-2 text-sm space-y-1.5"
                                             key={unit.rentalUnitAssignmentId}
                                           >
-                                            <div className="flex items-center justify-between">
+                                            <div className="flex flex-wrap items-start justify-between gap-2">
                                               <span>
                                                 {t("orders.detailDrawer.items.machineNumber", { index: uIdx + 1 })}{" "}
-                                                <span className="font-mono text-muted-foreground text-[11px]">
+                                                <span className="font-mono text-muted-foreground text-sm">
                                                   ({unit.rentalUnitAssignmentId.slice(-8)})
                                                 </span>
                                               </span>
-                                              <div className="flex items-center gap-1.5">
+                                              <div className="flex flex-wrap items-center gap-1.5">
                                                 <Badge variant={uStatus.variant}>
                                                   {getReturnRequestStatusLabel(unit.status)}
                                                 </Badge>
                                                 {unit.closedAt && (
-                                                  <span className="text-muted-foreground text-[11px]">
+                                                  <span className="text-muted-foreground text-sm">
                                                     ({formatDate(unit.closedAt, intlLocale, true)})
                                                   </span>
                                                 )}
                                               </div>
                                             </div>
-                                            <SupplierUnitEvidence subOrderId={order.subOrderId} itemId={item.rentalItemId} assignmentId={unit.rentalUnitAssignmentId} />
-                                            {unit.mediaIds && unit.mediaIds.length > 0 && (
-                                              <MediaThumbnailList
-                                                itemId={item.rentalItemId}
-                                                mediaIds={unit.mediaIds}
-                                                size="sm"
-                                                title={t("orders.detailDrawer.returns.renterReturnPhotosTitle")}
-                                              />
-                                            )}
+                                            <SupplierUnitEvidence
+                                              assignmentId={unit.rentalUnitAssignmentId}
+                                              defaultOpen
+                                              itemId={item.rentalItemId}
+                                              returnRequestId={req.returnRequestId}
+                                              subOrderId={order.subOrderId}
+                                            />
                                           </div>
                                         );
                                       })}
@@ -886,7 +888,7 @@ export function OrderDetailDrawer({
                                   <div className="space-y-1.5 border-t border-border/40 pt-1.5">
                                     {req.issues.map((iss) => (
                                       <div
-                                        className="rounded bg-rose-50/70 border border-rose-200/60 p-2 text-xs text-rose-950 space-y-1"
+                                        className="rounded bg-rose-50/70 border border-rose-200/60 p-2 text-sm text-rose-950 space-y-1"
                                         key={iss.issueId}
                                       >
                                         <p className="font-semibold">
@@ -911,8 +913,8 @@ export function OrderDetailDrawer({
 
                                 {/* Resolutions */}
                                 {req.resolutions && req.resolutions.length > 0 && (
-                                  <div className="rounded-md bg-secondary/10 p-2.5 text-xs text-foreground space-y-1.5">
-                                    <span className="font-semibold flex items-center gap-1 text-[11px]">
+                                  <div className="rounded-md bg-secondary/10 p-2.5 text-sm text-foreground space-y-1.5">
+                                    <span className="font-semibold flex items-center gap-1 text-sm">
                                       <CheckCircle2 className="size-3 text-secondary" />
                                       {t("orders.detailDrawer.returns.adminResolutionTitle")}
                                     </span>
@@ -944,17 +946,17 @@ export function OrderDetailDrawer({
                         if (!returnRecords.length) return null;
                         return (
                           <div className="space-y-2 pt-2 border-t border-border/60">
-                            <span className="font-semibold text-muted-foreground uppercase text-[10px] tracking-wider flex items-center gap-1">
+                            <span className="font-semibold text-muted-foreground text-sm flex items-center gap-1">
                               <CheckCircle2 className="size-3 text-emerald-600" />
                               {t("orders.detailDrawer.returns.returnRecordsTitle", { count: returnRecords.length })}
                             </span>
                             <div className="space-y-2">
                               {returnRecords.map((rec, rIdx) => (
                                 <div
-                                  className="rounded-lg border border-border/70 bg-muted/20 p-3 space-y-2 text-xs"
+                                  className="rounded-lg border border-border/70 bg-muted/20 p-3 space-y-2 text-sm"
                                   key={rec.returnRecordId || rIdx}
                                 >
-                                  <div className="flex items-center justify-between">
+                                  <div className="flex flex-wrap items-start justify-between gap-2">
                                     <span className="font-semibold text-foreground">
                                       {t("orders.detailDrawer.returns.returnRecordNumber", {
                                         index: rIdx + 1,
@@ -968,10 +970,10 @@ export function OrderDetailDrawer({
                                     <div className="space-y-1.5">
                                       {rec.units.map((u, uIdx) => (
                                         <div
-                                          className="rounded bg-background p-2 border border-border/60 text-[11px] space-y-1"
+                                          className="rounded bg-background p-2 border border-border/60 text-sm space-y-1"
                                           key={u.rentalUnitAssignmentId || u.assignmentId || uIdx}
                                         >
-                                          <div className="flex items-center justify-between">
+                                          <div className="flex flex-wrap items-start justify-between gap-2">
                                             <span className="font-medium">
                                               {t("orders.detailDrawer.items.machineNumber", { index: uIdx + 1 })}
                                             </span>
@@ -1009,7 +1011,15 @@ export function OrderDetailDrawer({
             {/* TAB 4: QUYẾT TOÁN & CỌC */}
             {activeTab === "settlement" && (
               <div className="space-y-4">
-                {order.items?.map((item) => {
+                {settlementItems.length === 0 && (
+                  <EmptyState
+                    className="[&_[data-slot=empty-media]]:bg-transparent"
+                    title={t("orders.detailDrawer.empty.settlementTitle")}
+                    description={t("orders.detailDrawer.empty.settlementDescription")}
+                    icon={<ShieldAlert />}
+                  />
+                )}
+                {settlementItems.map((item) => {
                   const settlement = item.settlement;
                   const units = item.units ?? [];
                   const damagedUnits = units.filter(
@@ -1038,10 +1048,10 @@ export function OrderDetailDrawer({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2.5">
                         <div>
-                          <h4 className="font-bold text-sm text-foreground">
-                            {item.name || t("common.rentalEquipment")}
-                          </h4>
-                          <p className="text-xs text-muted-foreground">
+                          {settlementItems.length > 1 && (
+                            <h4 className="text-sm font-semibold">{item.name || t("common.rentalEquipment")}</h4>
+                          )}
+                          <p className="text-sm text-muted-foreground">
                             {t("orders.detailDrawer.settlement.equipmentDeposit")}{" "}
                             <strong>{formatCurrencyRate(item.depositAmount, order.currency, intlLocale)}</strong>
                           </p>
@@ -1056,7 +1066,7 @@ export function OrderDetailDrawer({
                             size="sm"
                             type="button"
                           >
-                            <ShieldAlert className="mr-1.5 size-3.5" />
+                            <ShieldAlert className="mr-1.5 size-4" />
                             {t("orders.detailDrawer.settlement.proposeDeduction")}
                           </Button>
                         )}
@@ -1064,7 +1074,7 @@ export function OrderDetailDrawer({
 
                       {/* Active deduction proposal window (Notice with remaining time) */}
                       {canProposeDeduction && (
-                        <div className="rounded-lg border border-amber-300 bg-amber-50/80 p-3 text-xs text-amber-950 flex items-start gap-2.5">
+                        <div className="rounded-lg border border-amber-300 bg-amber-50/80 p-4 text-sm text-amber-950 flex items-start gap-2.5">
                           <Clock className="mt-0.5 size-4 shrink-0 text-amber-600" />
                           <div className="space-y-1">
                             <p className="font-semibold text-amber-900">
@@ -1073,13 +1083,13 @@ export function OrderDetailDrawer({
                             <p className="text-amber-800">
                               {t("orders.detailDrawer.settlement.damagedAlertDesc")}
                             </p>
-                            <p className="font-medium text-amber-950 flex items-center gap-1">
+                            <p className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5 font-medium text-amber-950">
                               {t("orders.detailDrawer.settlement.timeRemainingLabel")}{" "}
                               <strong className="text-primary font-bold">
                                 {formatRemainingTime(deadlineInfo)}
                               </strong>
                               {settlement?.deductionDeadline && (
-                                <span className="text-[11px] font-normal text-amber-800">
+                                <span className="text-sm font-normal text-amber-800">
                                   {" "}
                                   {t("orders.detailDrawer.settlement.deadlineLabel", {
                                     date: formatDate(settlement.deductionDeadline, intlLocale, true),
@@ -1093,9 +1103,9 @@ export function OrderDetailDrawer({
 
                       {/* Overdue notice (Case 3: overdue 48h -> button hidden) */}
                       {damagedUnits.length > 0 && !isSubmitted && isOverdue && (
-                        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-950 flex items-start gap-2">
+                        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-950 flex items-start gap-2">
                           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-600" />
-                          <div className="space-y-0.5">
+                          <div className="space-y-2">
                             <p className="font-semibold">{t("orders.detailDrawer.settlement.overdueTitle")}</p>
                             <p className="text-red-900">
                               {t("orders.detailDrawer.settlement.overdueDesc", {
@@ -1108,9 +1118,9 @@ export function OrderDetailDrawer({
 
                       {/* Settlement state alerts */}
                       {settlement?.deductionStatus === "SUBMITTED" && (
-                        <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-foreground flex items-start gap-2">
+                        <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-foreground flex items-start gap-2">
                           <Clock className="mt-0.5 size-4 shrink-0 text-warning" />
-                          <div className="space-y-0.5">
+                          <div className="space-y-2">
                             <p className="font-semibold">{t("orders.detailDrawer.settlement.submittedTitle")}</p>
                             <p className="text-foreground">
                               {t("orders.detailDrawer.settlement.submittedDescPrefix")}{" "}
@@ -1118,7 +1128,7 @@ export function OrderDetailDrawer({
                               {t("orders.detailDrawer.settlement.submittedDescSuffix")}
                             </p>
                             {settlement.renterResponseDeadline && (
-                              <p className="text-[11px] text-foreground">
+                              <p className="text-sm text-foreground">
                                 {t("orders.detailDrawer.settlement.renterResponseDeadline", {
                                   date: formatDate(settlement.renterResponseDeadline, intlLocale, true),
                                 })}
@@ -1129,9 +1139,9 @@ export function OrderDetailDrawer({
                       )}
 
                       {settlement?.deductionStatus === "DISPUTED" && (
-                        <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950 flex items-start gap-2">
+                        <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-950 flex items-start gap-2">
                           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-red-600" />
-                          <div className="space-y-0.5">
+                          <div className="space-y-2">
                             <p className="font-semibold">{t("orders.detailDrawer.settlement.disputedTitle")}</p>
                             <p className="text-red-900">
                               {t("orders.detailDrawer.settlement.disputedDesc")}
@@ -1141,9 +1151,9 @@ export function OrderDetailDrawer({
                       )}
 
                       {(settlement?.deductionStatus === "ACCEPTED" || settlement?.deductionStatus === "RESOLVED") && (
-                        <div className="rounded-lg border border-success/30 bg-success/10 p-3 text-xs text-foreground flex items-start gap-2">
+                        <div className="rounded-lg border border-success/30 bg-success/10 p-4 text-sm text-foreground flex items-start gap-2">
                           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
-                          <div className="space-y-0.5">
+                          <div className="space-y-2">
                             <p className="font-semibold">
                               {settlement.deductionStatus === "RESOLVED"
                                 ? t("orders.detailDrawer.settlement.resolvedTitle")
@@ -1172,10 +1182,10 @@ export function OrderDetailDrawer({
                       )}
 
                       {/* Case 1: All units normal */}
-                      {damagedUnits.length === 0 && (
-                        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 flex items-start gap-2">
+                      {damagedUnits.length === 0 && !isSubmitted && !settlement?.finalDeductionAmount && Boolean(settlement?.returnsCompletedAt || settlement?.settledAt) && (
+                        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950 flex items-start gap-2">
                           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-                          <div className="space-y-0.5">
+                          <div className="space-y-2">
                             <p className="font-semibold">{t("orders.detailDrawer.settlement.allNormalTitle")}</p>
                             <p className="text-emerald-900">
                               {t("orders.detailDrawer.settlement.allNormalPrefix")} <strong>0 ₫</strong>.
@@ -1208,7 +1218,7 @@ export function OrderDetailDrawer({
           items={order.items ?? []}
           key={order.subOrderId}
           onOpenChange={setIsHandoverOpen}
-          onSuccess={onRefresh}
+          onSuccess={onChanged}
           open={isHandoverOpen}
           subOrderCode={order.subOrderCode || order.subOrderId}
           subOrderId={order.subOrderId}
@@ -1225,7 +1235,7 @@ export function OrderDetailDrawer({
             setIsReturnOpen(op);
             if (!op) setReturnItem(null);
           }}
-          onSuccess={onRefresh}
+          onSuccess={onChanged}
           open={isReturnOpen}
           units={(returnItem.units ?? []).map((u) => ({
             assignmentId: u.assignmentId,
@@ -1258,7 +1268,7 @@ export function OrderDetailDrawer({
             setIsDeductionOpen(op);
             if (!op) setDeductionItem(null);
           }}
-          onSuccess={onRefresh}
+          onSuccess={onChanged}
           open={isDeductionOpen}
         />
       )}

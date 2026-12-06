@@ -141,7 +141,7 @@ public sealed class SupplierSubOrderQueryService(
             order.Version,
             deadline,
             deliveryFee,
-            returnFee);
+            returnFee) { RenterName = order.RenterName };
     }
 
     public async Task<Result<SupplierUnitDetailResponse>> GetMyUnitAsync(

@@ -66,6 +66,10 @@ Hiện AuthService nhận PostgreSQL connection string qua environment variable,
 
 4. Xác nhận Gateway readiness qua `https://<DEV_DOMAIN>/health/ready` và trang Frontend qua `https://<DEV_APP_DOMAIN>/`, sau đó kiểm thử JWKS, login và upload file qua Gateway. Với `ASPNETCORE_ENVIRONMENT=Staging`, Swagger của Gateway và MediaService không được bật.
 
+## Email khôi phục mật khẩu
+
+Chạy migration Auth và cập nhật NotificationService trước khi triển khai image Auth có worker gửi OTP. Đặt `PASSWORD_RESET_EMAIL_BASE_URL` trỏ tới NotificationService trên mạng nội bộ. Các service dùng cùng khóa API nội bộ và NotificationService cần cấu hình SMTP. Giữ volume `auth-data-protection` qua các lần triển khai để Auth giải mã được các OTP đang chờ gửi.
+
 ## Frontend
 
 Frontend image được build với `NEXT_PUBLIC_API_URL=https://dev-api.lazyops.cloud`, vì giá trị `NEXT_PUBLIC_*` được nhúng vào JavaScript khi build. Tại runtime, `BACKEND_API_URL=http://gateway:8080` chỉ dùng bởi các Next.js route handler (login/refresh/logout và BFF proxy), nên không quay vòng qua Cloudflare và không công khai Gateway nội bộ. Riêng Google OAuth phải chuyển trình duyệt qua `NEXT_PUBLIC_API_URL`; `FRONTEND_ORIGIN=https://<DEV_APP_DOMAIN>` bảo đảm callback không dùng hostname nội bộ của Docker.

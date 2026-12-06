@@ -47,8 +47,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       ? ALL_CLIENT_NAMESPACES
       : BASE_CLIENT_NAMESPACES;
 
+  // Browser extensions can add attributes to the root element before hydration.
   return (
-    <html lang={locale} className={beVietnamPro.variable}>
+    <html lang={locale} className={beVietnamPro.variable} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider
           locale={locale}

@@ -164,7 +164,7 @@ export function OwnerOrganizationForm({
 
   return (
     <section className="flex flex-col rounded-lg border border-border bg-background p-5 shadow-sm sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-foreground">
             {t("account.orgForm.title")}
@@ -186,10 +186,10 @@ export function OwnerOrganizationForm({
       </div>
 
       <FormProvider {...form}>
-        <form className="mt-6 space-y-10" onSubmit={handleSubmit(onSubmit)}>
+        <form className="mt-6 space-y-8" onSubmit={handleSubmit(onSubmit)}>
           {/* Section 1: Địa chỉ & Thông tin liên hệ (Ưu tiên theo yêu cầu của Owner) */}
-          <div className="space-y-4 rounded-lg border border-border bg-card p-5">
-            <div className="border-b border-border/60 pb-3">
+          <div className="space-y-4">
+            <div>
               <h2 className="text-base font-semibold text-foreground">
                 {t("account.orgForm.sections.contactTitle")}
               </h2>
@@ -197,12 +197,12 @@ export function OwnerOrganizationForm({
                 {t("account.orgForm.sections.contactDescription")}
               </p>
             </div>
-            <ContactInformationStep />
+            <ContactInformationStep compact />
           </div>
 
           {/* Section 2: Thông tin doanh nghiệp */}
-          <div className="space-y-4 rounded-lg border border-border bg-card p-5">
-            <div className="border-b border-border/60 pb-3">
+          <div className="space-y-4">
+            <div>
               <h2 className="text-base font-semibold text-foreground">
                 {t("account.orgForm.sections.businessTitle")}
               </h2>
@@ -211,6 +211,7 @@ export function OwnerOrganizationForm({
               </p>
             </div>
             <BusinessInformationStep
+              compact
               isUploadingLogo={isUploadingLogo}
               logoPreviewUrl={logoPreviewUrl}
               onLogoPreviewChange={setLogoPreviewUrl}
@@ -219,8 +220,8 @@ export function OwnerOrganizationForm({
           </div>
 
           {/* Section 3: Thông tin pháp lý & Giấy tờ */}
-          <div className="space-y-4 rounded-lg border border-border bg-card p-5">
-            <div className="border-b border-border/60 pb-3">
+          <div className="space-y-4">
+            <div>
               <h2 className="text-base font-semibold text-foreground">
                 {t("account.orgForm.sections.legalTitle")}
               </h2>
@@ -229,6 +230,7 @@ export function OwnerOrganizationForm({
               </p>
             </div>
             <LegalInformationStep
+              compact
               licenseDocument={licenseDocument}
               onLicenseDocumentChange={setLicenseDocument}
               onLicenseUploadingChange={setIsUploadingLicense}
@@ -236,7 +238,7 @@ export function OwnerOrganizationForm({
           </div>
 
           {/* Action buttons */}
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             {isDirty ? (
               <Button
                 disabled={isSubmitting}

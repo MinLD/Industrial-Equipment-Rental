@@ -132,7 +132,7 @@ export function createSignalRConnection(
         }
 
         // SignalR reports transport failures at Error level even when recovery
-        // is handled by reconnect/REST polling. Keep diagnostics without making
+        // is handled by reconnect. Keep diagnostics without making
         // Next.js treat a network interruption as an application crash.
         const isConnectionFailure =
           level === LogLevel.Error &&
@@ -146,7 +146,7 @@ export function createSignalRConnection(
         const displayMessage =
           message.includes("</html>") || message.includes("<!DOCTYPE html>")
             ? options.notFoundFallbackMessage ??
-              `Status code '404': SignalR ${hubTag} endpoint not found. System operates normally via REST polling.`
+              `Status code '404': SignalR ${hubTag} endpoint not found.`
             : message;
         const formatted = `[${new Date().toISOString()}] [${hubTag}] ${LogLevel[outputLevel]}: ${displayMessage}`;
         if (level === LogLevel.Warning || isConnectionFailure) {

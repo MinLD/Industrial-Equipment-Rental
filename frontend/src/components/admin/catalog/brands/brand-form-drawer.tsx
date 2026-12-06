@@ -103,6 +103,7 @@ export function BrandDetailDrawer({
 
   return (
     <FormDrawer
+      className="detail-view"
       description={brand?.code ?? selectedName ?? t("catalog.brands.detailDrawerFallbackDesc")}
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-2">

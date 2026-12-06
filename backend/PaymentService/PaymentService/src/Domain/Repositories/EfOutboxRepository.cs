@@ -37,7 +37,14 @@ public sealed class EfOutboxRepository : IOutboxRepository
                 WHERE m."PublishedAt" IS NULL
                   AND m."QuarantinedAt" IS NULL
                   AND (m."LockedUntilUtc" IS NULL OR m."LockedUntilUtc" < {utcNow})
-                  AND (m."NextRetryAt" IS NULL OR m."NextRetryAt" <= {utcNow})
+                  AND (
+                      m."NextRetryAt" IS NULL OR m."NextRetryAt" <= {utcNow}
+                      OR (m."LastErrorMessage" = {OutboxMessage.AwaitingConfirmation} AND EXISTS (
+                          SELECT 1 FROM transaction_journal j
+                          WHERE j."EventId" = m."EventId" AND j."IsConfirmed"
+                            AND btrim(j."ProofSignature") <> ''
+                      ))
+                  )
                   AND NOT EXISTS (
                       SELECT 1 FROM outbox_messages earlier
                       WHERE earlier."AggregateId" = m."AggregateId"

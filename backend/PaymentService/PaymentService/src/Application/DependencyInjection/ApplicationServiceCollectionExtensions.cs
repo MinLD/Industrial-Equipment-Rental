@@ -1,3 +1,5 @@
+using AdaptiveBackgroundProcessing;
+using AdaptiveBackgroundProcessing.PostgreSql;
 using Dprental.PaymentService.Application.Background;
 using Dprental.PaymentService.Application.IServices;
 using Dprental.PaymentService.Application.Kafka;
@@ -43,7 +45,10 @@ public static class ApplicationServiceCollectionExtensions
                 "Enabled Kafka requires broker, topic and positive worker settings.")
             .ValidateOnStart();
         services.AddOptions<IntegrityVerificationOptions>()
-            .BindConfiguration(IntegrityVerificationOptions.SectionName);
+            .Configure(options => options.ServerBudgetMilliseconds = 4000)
+            .BindConfiguration(IntegrityVerificationOptions.SectionName)
+            .Validate(options => options.ServerBudgetMilliseconds > 0, "Integrity request budget must be positive.")
+            .ValidateOnStart();
         services.AddOptions<PaymentEncryptionOptions>()
             .BindConfiguration(PaymentEncryptionOptions.SectionName);
         services.AddSingleton<IPaymentDataEncryptor>(sp =>
@@ -64,7 +69,24 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<IInvoicePaidKafkaProducer, InvoicePaidKafkaProducer>();
 
         services.AddHostedService<InvoiceExpiryWorker>();
-        services.AddHostedService<InvoicePaidOutboxPublisherWorker>();
+        var kafka = configuration.GetSection(PaymentKafkaOptions.SectionName);
+        var outbox = kafka.Get<PaymentKafkaOptions>() ?? new PaymentKafkaOptions();
+        string? listenerConnection = configuration.GetConnectionString("Postgres");
+        bool acceptSignals = outbox.Enabled && outbox.OutboxSignalsEnabled &&
+            !string.IsNullOrWhiteSpace(listenerConnection);
+        services.AddSingleton<InvoicePaidOutboxPublisherWorker>();
+        services.AddAdaptiveBackgroundProcessing()
+            .AddWorker<InvoicePaidOutboxPublisherWorker>(InvoicePaidOutboxPublisherWorker.WorkerName, options =>
+            {
+                options.BatchSize = Math.Max(1, outbox.BatchSize);
+                options.FallbackInterval = TimeSpan.FromSeconds(Math.Max(1, outbox.PollingIntervalSeconds));
+                options.AcceptSignals = acceptSignals;
+            });
+        if (acceptSignals)
+        {
+            services.AddPostgresWakeups(listenerConnection!,
+                new PostgresWakeupRoute("payment_work_available", "outbox", InvoicePaidOutboxPublisherWorker.WorkerName));
+        }
 
         return services;
     }

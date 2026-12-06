@@ -15,6 +15,7 @@ public sealed class KafkaProducerTransport : IKafkaProducerTransport
 {
     private readonly IProducer<string, string>? _producer;
     private readonly ILogger<KafkaProducerTransport> _logger;
+    private readonly TimeSpan _shutdownTimeout;
     private bool _disposed;
 
     public KafkaProducerTransport(
@@ -25,6 +26,7 @@ public sealed class KafkaProducerTransport : IKafkaProducerTransport
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
         var kafkaOptions = options.Value;
+        _shutdownTimeout = TimeSpan.FromSeconds(Math.Max(1, kafkaOptions.ShutdownTimeoutSeconds));
         if (!kafkaOptions.Enabled)
         {
             _logger.LogInformation("Kafka is disabled in configuration; KafkaProducerTransport is inactive");
@@ -117,12 +119,6 @@ public sealed class KafkaProducerTransport : IKafkaProducerTransport
         }, cancellationToken);
     }
 
-    public void Flush(TimeSpan timeout)
-    {
-        if (_disposed) return;
-        _producer?.Flush(timeout);
-    }
-
     public void Dispose()
     {
         if (_disposed) return;
@@ -130,12 +126,15 @@ public sealed class KafkaProducerTransport : IKafkaProducerTransport
 
         try
         {
-            _producer?.Flush(TimeSpan.FromSeconds(5));
-            _producer?.Dispose();
+            _producer?.Flush(_shutdownTimeout);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Error while disposing Kafka producer");
+            _logger.LogWarning(ex, "Error while flushing Kafka producer");
+        }
+        finally
+        {
+            _producer?.Dispose();
         }
     }
 }

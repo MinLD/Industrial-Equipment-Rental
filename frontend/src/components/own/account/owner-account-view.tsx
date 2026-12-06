@@ -35,6 +35,8 @@ import type {
   ExternalLoginResponse,
 } from "@/types/auth";
 import type { OrganizationResponse } from "@/types/organization";
+import type { ApiResult } from "@/services/api-error";
+import type { Warehouse as WarehouseData, WarehouseDeliveryPolicy } from "@/lib/validations/warehouse";
 import { getProfileCompletion } from "@/utils/profile-completion";
 import { cn } from "@/utils/cn";
 import { useActiveNavigation } from "@/hooks/use-active-navigation";
@@ -53,6 +55,8 @@ type OwnerAccountViewProps = {
   initialOrganization: OrganizationResponse | null;
   initialProfile: AccountProfileInitialData;
   initialSection: OwnerAccountSection;
+  initialWarehouse?: ApiResult<WarehouseData | null>;
+  initialPolicyResult?: ApiResult<WarehouseDeliveryPolicy | null>;
   user: AuthUser;
 };
 
@@ -68,6 +72,8 @@ export function OwnerAccountView({
   initialOrganization,
   initialProfile,
   initialSection,
+  initialWarehouse,
+  initialPolicyResult,
   user,
 }: OwnerAccountViewProps) {
   const t = useTranslations("own");
@@ -213,6 +219,8 @@ export function OwnerAccountView({
             section={initialSection}
             fetchWarehouse={getOwnWarehouseAction}
             saveWarehouse={saveOwnWarehouseAction}
+            initialWarehouse={initialWarehouse}
+            initialPolicyResult={initialPolicyResult}
           />
         )}
 

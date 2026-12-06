@@ -9,7 +9,7 @@ namespace Dprental.RentalService.Domain.Repositories;
 /// <summary>
 /// EF Core implementation of IRentalOrderRepository.
 /// </summary>
-public sealed partial class RentalOrderRepository : IRentalOrderRepository
+public sealed partial class RentalOrderRepository : IRentalOrderRepository, IOwnerCalendarOrders
 {
     private const string RequestRefundAction = "RequestRefund";
 

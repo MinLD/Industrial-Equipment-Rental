@@ -99,6 +99,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IRenterOrderQueryService, RenterOrderQueryService>();
         services.AddScoped<IRenterOrderCancellationService, RenterOrderCancellationService>();
         services.AddScoped<ISupplierSubOrderQueryService, SupplierSubOrderQueryService>();
+        services.AddScoped<OwnerCalendarOrderLookup>();
         services.AddScoped<IAdminOrderQueryService, AdminOrderQueryService>();
         services.AddScoped<IRenterDeliveryNoteService, RenterDeliveryNoteService>();
 

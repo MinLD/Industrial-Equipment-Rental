@@ -4,6 +4,7 @@ inventory.allocation.events.v1.dlq
 inventory.asset.events.v1
 inventory.behavior.events.v1
 inventory.behavior.events.v1.recommendation.dlq
+inventory.calendar.events.v1
 inventory.projection.events.v1
 payment.analytics.v1
 payment.events.v1

@@ -349,12 +349,12 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
 
             return Result.Success(responseDto);
         }
-        catch (DbUpdateException ex)
+        catch (ReviewWriteConflictException ex)
         {
             await tx.RollbackAsync(cancellationToken);
             _unitOfWork.DiscardChanges();
 
-            if (IsReviewUniqueConstraintViolation(ex))
+            if (ex.Conflict == ReviewWriteConflict.ExistingReview)
             {
                 _logger?.LogWarning(ex, "Xung đột ghi cơ sở dữ liệu khi tạo review cho mục thuê {ItemId}", request.ItemId);
                 return Result.Failure<ReviewDetailResponse>(
@@ -362,15 +362,9 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
             }
 
             string fingerprint = _idempotencyService.ComputeFingerprint(actor.ActorId, "POST", requestPath, requestBody, null);
-            if (IsIdempotencyUniqueConstraintViolation(ex))
+            if (ex.Conflict == ReviewWriteConflict.IdempotencyKey)
             {
-                var recheck = await _idempotencyService.CheckAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
-                if (recheck.IsSuccess && recheck.Value != null)
-                {
-                    var cached = JsonSerializer.Deserialize<ReviewDetailResponse>(recheck.Value.ResponseBody, JsonOptions);
-                    if (cached != null) return Result.Success(cached);
-                }
-                return Result.Failure<ReviewDetailResponse>(recheck.Error ?? Error.Conflict("IDEMPOTENCY_KEY_REUSE_MISMATCH", "Khóa Idempotency-Key đã được sử dụng trước đó cho một yêu cầu có nội dung khác."));
+                return await ReplayOnIdempotencyConflictAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
             }
 
             _logger?.LogError(ex, "Lỗi cơ sở dữ liệu khi tạo review cho mục thuê {ItemId}", request.ItemId);
@@ -423,25 +417,11 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
         string requestPath = $"/api/v1/reviews/{reviewId}";
         string requestBody = JsonSerializer.Serialize(request, JsonOptions);
         string fingerprint = _idempotencyService.ComputeFingerprint(actor.ActorId, "PUT", requestPath, requestBody, ifMatch);
-        var checkResult = await _idempotencyService.CheckAsync(
-            actor.ActorId,
-            idempotencyKey,
-            fingerprint,
-            cancellationToken);
-        if (checkResult.IsFailure)
-        {
-            return Result.Failure<ReviewDetailResponse>(checkResult.Error);
-        }
-
-        if (checkResult.Value != null)
-        {
-            var cachedDto = JsonSerializer.Deserialize<ReviewDetailResponse>(checkResult.Value.ResponseBody, JsonOptions);
-            if (cachedDto != null)
-            {
-                _logger?.LogInformation("Trả về kết quả chỉnh sửa review đã lưu (Replay) cho key {Key}", idempotencyKey);
-                return Result.Success(cachedDto);
-            }
-        }
+        var existing = await ReadStoredReviewAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
+        if (existing.IsFailure)
+            return existing.Error;
+        if (existing.Value is { } cached)
+            return Result.Success(cached);
 
         // 2. Mở transaction và lấy PostgreSQL transaction advisory lock theo cặp (actorId, idempotencyKey)
         await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
@@ -449,30 +429,12 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
         {
             await _idempotencyRepository.AcquireLockAsync(actor.ActorId, idempotencyKey, cancellationToken);
 
-            // 3. Đọc lại receipt sau khi lấy khóa (Replay check TRƯỚC ETag check)
-            var lockCheck = await _idempotencyService.CheckAsync(
-                actor.ActorId,
-                idempotencyKey,
-                fingerprint,
-                cancellationToken);
-
-            if (lockCheck.IsFailure)
+            var replay = await ReadStoredReviewAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
+            if (replay.IsFailure || replay.Value is not null)
             {
                 await tx.RollbackAsync(cancellationToken);
                 _unitOfWork.DiscardChanges();
-                return Result.Failure<ReviewDetailResponse>(lockCheck.Error);
-            }
-
-            if (lockCheck.Value != null)
-            {
-                var cachedDto = JsonSerializer.Deserialize<ReviewDetailResponse>(lockCheck.Value.ResponseBody, JsonOptions);
-                if (cachedDto != null)
-                {
-                    await tx.RollbackAsync(cancellationToken);
-                    _unitOfWork.DiscardChanges();
-                    _logger?.LogInformation("Trả về kết quả chỉnh sửa review đã lưu (Replay under lock) cho key {Key}", idempotencyKey);
-                    return Result.Success(cachedDto);
-                }
+                return replay.IsFailure ? replay.Error : Result.Success(replay.Value!);
             }
 
             // 4. Tìm review hiện tại
@@ -595,20 +557,14 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
             return Result.Failure<ReviewDetailResponse>(
                 Error.PreconditionFailed("ETAG_PRECONDITION_FAILED", "Phiên bản của đánh giá đã bị thay đổi bởi thao tác khác."));
         }
-        catch (DbUpdateException ex)
+        catch (ReviewWriteConflictException ex)
         {
             await tx.RollbackAsync(cancellationToken);
             _unitOfWork.DiscardChanges();
 
-            if (IsIdempotencyUniqueConstraintViolation(ex))
+            if (ex.Conflict == ReviewWriteConflict.IdempotencyKey)
             {
-                var recheck = await _idempotencyService.CheckAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
-                if (recheck.IsSuccess && recheck.Value != null)
-                {
-                    var cached = JsonSerializer.Deserialize<ReviewDetailResponse>(recheck.Value.ResponseBody, JsonOptions);
-                    if (cached != null) return Result.Success(cached);
-                }
-                return Result.Failure<ReviewDetailResponse>(recheck.Error ?? Error.Conflict("IDEMPOTENCY_KEY_REUSE_MISMATCH", "Khóa Idempotency-Key đã được sử dụng trước đó cho một yêu cầu có nội dung khác."));
+                return await ReplayOnIdempotencyConflictAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
             }
 
             throw;
@@ -642,26 +598,11 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
         string requestPath = $"/api/v1/reviews/{reviewId}/withdraw";
         string requestBody = request != null ? JsonSerializer.Serialize(request, JsonOptions) : string.Empty;
         string fingerprint = _idempotencyService.ComputeFingerprint(actor.ActorId, "POST", requestPath, requestBody, ifMatch);
-        var checkResult = await _idempotencyService.CheckAsync(
-            actor.ActorId,
-            idempotencyKey,
-            fingerprint,
-            cancellationToken);
-
-        if (checkResult.IsFailure)
-        {
-            return Result.Failure<ReviewDetailResponse>(checkResult.Error);
-        }
-
-        if (checkResult.Value != null)
-        {
-            var cachedDto = JsonSerializer.Deserialize<ReviewDetailResponse>(checkResult.Value.ResponseBody, JsonOptions);
-            if (cachedDto != null)
-            {
-                _logger?.LogInformation("Trả về kết quả rút review đã lưu (Replay) cho key {Key}", idempotencyKey);
-                return Result.Success(cachedDto);
-            }
-        }
+        var existing = await ReadStoredReviewAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
+        if (existing.IsFailure)
+            return existing.Error;
+        if (existing.Value is { } cached)
+            return Result.Success(cached);
 
         // 2. Mở transaction và lấy PostgreSQL transaction advisory lock theo cặp (actorId, idempotencyKey)
         await using var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken);
@@ -669,30 +610,12 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
         {
             await _idempotencyRepository.AcquireLockAsync(actor.ActorId, idempotencyKey, cancellationToken);
 
-            // 3. Đọc lại receipt sau khi lấy khóa (Replay check TRƯỚC ETag check)
-            var lockCheck = await _idempotencyService.CheckAsync(
-                actor.ActorId,
-                idempotencyKey,
-                fingerprint,
-                cancellationToken);
-
-            if (lockCheck.IsFailure)
+            var replay = await ReadStoredReviewAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
+            if (replay.IsFailure || replay.Value is not null)
             {
                 await tx.RollbackAsync(cancellationToken);
                 _unitOfWork.DiscardChanges();
-                return Result.Failure<ReviewDetailResponse>(lockCheck.Error);
-            }
-
-            if (lockCheck.Value != null)
-            {
-                var cachedDto = JsonSerializer.Deserialize<ReviewDetailResponse>(lockCheck.Value.ResponseBody, JsonOptions);
-                if (cachedDto != null)
-                {
-                    await tx.RollbackAsync(cancellationToken);
-                    _unitOfWork.DiscardChanges();
-                    _logger?.LogInformation("Trả về kết quả rút review đã lưu (Replay under lock) cho key {Key}", idempotencyKey);
-                    return Result.Success(cachedDto);
-                }
+                return replay.IsFailure ? replay.Error : Result.Success(replay.Value!);
             }
 
             // 4. Tìm review hiện tại
@@ -804,20 +727,14 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
             return Result.Failure<ReviewDetailResponse>(
                 Error.PreconditionFailed("ETAG_PRECONDITION_FAILED", "Phiên bản của đánh giá đã bị thay đổi bởi thao tác khác."));
         }
-        catch (DbUpdateException ex)
+        catch (ReviewWriteConflictException ex)
         {
             await tx.RollbackAsync(cancellationToken);
             _unitOfWork.DiscardChanges();
 
-            if (IsIdempotencyUniqueConstraintViolation(ex))
+            if (ex.Conflict == ReviewWriteConflict.IdempotencyKey)
             {
-                var recheck = await _idempotencyService.CheckAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
-                if (recheck.IsSuccess && recheck.Value != null)
-                {
-                    var cached = JsonSerializer.Deserialize<ReviewDetailResponse>(recheck.Value.ResponseBody, JsonOptions);
-                    if (cached != null) return Result.Success(cached);
-                }
-                return Result.Failure<ReviewDetailResponse>(recheck.Error ?? Error.Conflict("IDEMPOTENCY_KEY_REUSE_MISMATCH", "Khóa Idempotency-Key đã được sử dụng trước đó cho một yêu cầu có nội dung khác."));
+                return await ReplayOnIdempotencyConflictAsync(actor.ActorId, idempotencyKey, fingerprint, cancellationToken);
             }
 
             throw;
@@ -881,27 +798,26 @@ public sealed class ReviewAuthoringService : IReviewAuthoringService
         return true;
     }
 
-    private static bool IsReviewUniqueConstraintViolation(DbUpdateException ex)
+    private async Task<Result<ReviewDetailResponse?>> ReadStoredReviewAsync(
+        Guid actorId, string idempotencyKey, string fingerprint, CancellationToken cancellationToken)
     {
-        if (ex.InnerException is Npgsql.PostgresException pgEx)
-        {
-            return pgEx.SqlState == "23505" &&
-                   (pgEx.ConstraintName?.Contains("uq_reviews", StringComparison.OrdinalIgnoreCase) == true ||
-                    pgEx.ConstraintName?.Contains("direction", StringComparison.OrdinalIgnoreCase) == true);
-        }
-        var msg = ex.Message + (ex.InnerException?.Message ?? string.Empty);
-        return msg.Contains("uq_reviews", StringComparison.OrdinalIgnoreCase) ||
-               msg.Contains("order_id", StringComparison.OrdinalIgnoreCase) && msg.Contains("item_id", StringComparison.OrdinalIgnoreCase);
+        var existing = await _idempotencyService.CheckAsync(actorId, idempotencyKey, fingerprint, cancellationToken);
+        if (existing.IsFailure)
+            return existing.Error;
+
+        return Result.Success(existing.Value is not null
+            ? JsonSerializer.Deserialize<ReviewDetailResponse>(existing.Value.ResponseBody, JsonOptions)
+            : null);
     }
 
-    private static bool IsIdempotencyUniqueConstraintViolation(DbUpdateException ex)
+    private async Task<Result<ReviewDetailResponse>> ReplayOnIdempotencyConflictAsync(
+        Guid actorId, string idempotencyKey, string fingerprint, CancellationToken cancellationToken)
     {
-        if (ex.InnerException is Npgsql.PostgresException pgEx)
-        {
-            return pgEx.SqlState == "23505" &&
-                   (pgEx.ConstraintName?.Contains("idempotency", StringComparison.OrdinalIgnoreCase) == true);
-        }
-        var msg = ex.Message + (ex.InnerException?.Message ?? string.Empty);
-        return msg.Contains("uq_idempotency", StringComparison.OrdinalIgnoreCase);
+        var replay = await ReadStoredReviewAsync(actorId, idempotencyKey, fingerprint, cancellationToken);
+        if (replay.IsFailure)
+            return replay.Error;
+        return replay.Value is { } response
+            ? Result.Success(response)
+            : Error.Conflict("IDEMPOTENCY_KEY_REUSE_MISMATCH", "Khóa Idempotency-Key đã được sử dụng trước đó cho một yêu cầu có nội dung khác.");
     }
 }

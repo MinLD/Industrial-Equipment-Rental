@@ -50,6 +50,7 @@ export function getUserColumns(
         />
       ),
       header: t("common.id"),
+      truncate: true,
       id: "id",
       minWidth: 150,
       width: 160,
@@ -80,8 +81,8 @@ export function getUserColumns(
       cell: (user) => <UserStatusBadge status={user.status} t={t} />,
       header: t("users.columns.status"),
       id: "status",
-      minWidth: 140,
-      width: 160,
+      minWidth: 240,
+      width: 240,
     },
   ];
 }

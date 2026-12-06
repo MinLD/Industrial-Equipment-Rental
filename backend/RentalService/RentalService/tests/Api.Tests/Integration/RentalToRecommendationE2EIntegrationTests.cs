@@ -184,7 +184,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             var sp = services.BuildServiceProvider();
             var publisherWorker = new OutboxPublisherWorker(sp.GetRequiredService<IServiceScopeFactory>(), Options.Create(kafkaOptions), NullLogger<OutboxPublisherWorker>.Instance, transport);
 
-            int published1 = await publisherWorker.ProcessBatchAsync(CancellationToken.None);
+            int published1 = (await publisherWorker.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.True(published1 >= 1);
 
             // Consume message from Kafka
@@ -224,7 +224,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             Assert.Equal(EventProcessOutcome.Processed, ingestRes1.Outcome);
 
             // Verify +5 points
-            var interest1 = await recUserInterestRepo.GetTopInterestsAsync(renterId, 10, CancellationToken.None);
+            var interest1 = (await recUserInterestRepo.GetTopInterestsForUsersAsync([renterId], 10, CancellationToken.None))[renterId];
             var userInterest1 = Assert.Single(interest1);
             Assert.Equal(typeId, userInterest1.EquipmentTypeId);
             Assert.Equal(5, userInterest1.Score);
@@ -333,7 +333,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             }
 
             // Publish Outbox
-            int published2 = await publisherWorker.ProcessBatchAsync(CancellationToken.None);
+            int published2 = (await publisherWorker.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.True(published2 >= 1);
 
             var orderPaidEvent = consumer.Consume(TimeSpan.FromSeconds(8));
@@ -357,7 +357,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             var ingestRes2 = await ingestionService.ProcessEventAsync(cr2.Message.Value, InteractionEventSource.Rental, CancellationToken.None);
             Assert.Equal(EventProcessOutcome.Processed, ingestRes2.Outcome);
             // Verify 5 + 8 = 13 points
-            var interest2 = await recUserInterestRepo.GetTopInterestsAsync(renterId, 10, CancellationToken.None);
+            var interest2 = (await recUserInterestRepo.GetTopInterestsForUsersAsync([renterId], 10, CancellationToken.None))[renterId];
             Assert.Equal(13, interest2.First(x => x.EquipmentTypeId == typeId).Score);
 
             var pop2 = await recPopularityRepo.GetTopPopularListingsAsync(10, CancellationToken.None);
@@ -409,7 +409,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             }
 
             // Publish Outbox
-            int published3 = await publisherWorker.ProcessBatchAsync(CancellationToken.None);
+            int published3 = (await publisherWorker.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.True(published3 >= 1);
 
             var cr3 = consumer.Consume(TimeSpan.FromSeconds(8));
@@ -429,7 +429,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             // ==========================================
             // FINAL ASSERTION: Exactly 5 + 8 + 10 = 23!
             // ==========================================
-            var interestFinal = await recUserInterestRepo.GetTopInterestsAsync(renterId, 10, CancellationToken.None);
+            var interestFinal = (await recUserInterestRepo.GetTopInterestsForUsersAsync([renterId], 10, CancellationToken.None))[renterId];
             Assert.Equal(23, interestFinal.First(x => x.EquipmentTypeId == typeId).Score);
 
             var popFinal = await recPopularityRepo.GetTopPopularListingsAsync(10, CancellationToken.None);
@@ -447,7 +447,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             Assert.Equal(EventProcessOutcome.DuplicateIgnored, replay2.Outcome);
             Assert.Equal(EventProcessOutcome.DuplicateIgnored, replay3.Outcome);
 
-            var interestAfterReplay = await recUserInterestRepo.GetTopInterestsAsync(renterId, 10, CancellationToken.None);
+            var interestAfterReplay = (await recUserInterestRepo.GetTopInterestsForUsersAsync([renterId], 10, CancellationToken.None))[renterId];
             Assert.Equal(23, interestAfterReplay.First(x => x.EquipmentTypeId == typeId).Score);
 
             var popAfterReplay = await recPopularityRepo.GetTopPopularListingsAsync(10, CancellationToken.None);
@@ -461,7 +461,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             var conflictRes = await ingestionService.ProcessEventAsync(conflictJson, InteractionEventSource.Rental, CancellationToken.None);
             Assert.Equal(EventProcessOutcome.ConflictMismatch, conflictRes.Outcome);
 
-            var interestAfterConflict = await recUserInterestRepo.GetTopInterestsAsync(renterId, 10, CancellationToken.None);
+            var interestAfterConflict = (await recUserInterestRepo.GetTopInterestsForUsersAsync([renterId], 10, CancellationToken.None))[renterId];
             Assert.Equal(23, interestAfterConflict.First(x => x.EquipmentTypeId == typeId).Score);
         }
         finally
@@ -546,7 +546,7 @@ public sealed class RentalToRecommendationE2EIntegrationTests(ITestOutputHelper 
             var sp = services.BuildServiceProvider();
             var publisherWorker = new OutboxPublisherWorker(sp.GetRequiredService<IServiceScopeFactory>(), Options.Create(kafkaOptions), NullLogger<OutboxPublisherWorker>.Instance, transport);
 
-            int published = await publisherWorker.ProcessBatchAsync(CancellationToken.None);
+            int published = (await publisherWorker.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
             Assert.Equal(1, published);
 
             await using (var rDb = new RentalServiceDbContext(rentalDbOptions))

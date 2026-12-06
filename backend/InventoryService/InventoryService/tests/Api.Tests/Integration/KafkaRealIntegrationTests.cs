@@ -66,6 +66,80 @@ public sealed class KafkaRealIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CalendarHoldDeadline_Waits_And_Publishes_Only_The_Current_Deadline()
+    {
+        using var provider = BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<InventoryServiceDbContext>();
+        var publisher = scope.ServiceProvider.GetRequiredService<OutboxPublisherWorker>();
+        var transaction = scope.ServiceProvider.GetRequiredService<IInventoryWriteTransaction>();
+        var now = Dprental.InventoryService.Common.Utils.BusinessDateTime.NormalizeUtc(DateTimeOffset.UtcNow);
+        var today = Dprental.InventoryService.Common.Utils.BusinessDateTime.ToVietnamDate(now);
+        var asset = await IntegrationTestHelper.InsertTestAssetAsync(db, now: now);
+        var period = new Dprental.InventoryService.Domain.ValueObjects.RentalPeriod(today.AddDays(1), today.AddDays(2));
+        var originalExpiry = now.AddMinutes(-2);
+        var extendedExpiry = now.AddMinutes(-1);
+        var futureExpiry = now.AddMinutes(10);
+        var allocation = AssetAllocation.CreateHold(Guid.NewGuid(), asset.Id, period, originalExpiry,
+            now.AddMinutes(-4), "calendar-test", Guid.NewGuid().ToString("N")).Value;
+        var futureHold = AssetAllocation.CreateHold(Guid.NewGuid(), asset.Id, period, futureExpiry,
+            now.AddMinutes(-4), "calendar-test", Guid.NewGuid().ToString("N")).Value;
+
+        var write = await transaction.ExecuteAsync<bool>(asset.Id, (context, _) =>
+        {
+            context.Allocations.Add(allocation);
+            context.Allocations.Add(futureHold);
+            OwnerCalendarEvents.StageAllocation(context, asset, allocation, "HoldCreated", now.AddMinutes(-4));
+            var extended = allocation.ExtendHold(extendedExpiry, now.AddMinutes(-3));
+            Assert.True(extended.IsSuccess);
+            OwnerCalendarEvents.StageAllocation(context, asset, allocation, "HoldExtended", now.AddMinutes(-3));
+            OwnerCalendarEvents.StageAllocation(context, asset, futureHold, "HoldCreated", now.AddMinutes(-4));
+            return Task.FromResult(Dprental.InventoryService.Common.Result.Success(true));
+        });
+        Assert.True(write.IsSuccess);
+
+        var scheduled = await db.OutboxMessages.AsNoTracking()
+            .Where(m => m.Topic == KafkaTopics.InventoryCalendarEventsV1 && m.KafkaKey.StartsWith("calendar-deadline:"))
+            .ToListAsync();
+        Assert.Equal(3, scheduled.Count);
+        var stale = Assert.Single(scheduled, m => m.NextAttemptAt == originalExpiry);
+        var due = Assert.Single(scheduled, m => m.NextAttemptAt == extendedExpiry);
+        var future = Assert.Single(scheduled, m => m.NextAttemptAt == futureExpiry);
+        while (await publisher.ProcessBatchAsync() > 0) { }
+
+        var pending = await db.OutboxMessages.AsNoTracking().SingleAsync(m => m.Id == future.Id);
+        Assert.Null(pending.PublishedAt);
+
+        using var consumer = new ConsumerBuilder<string, string>(new ConsumerConfig
+        {
+            BootstrapServers = BootstrapServers,
+            GroupId = $"owner-calendar-deadline-{Guid.NewGuid():N}",
+            AutoOffsetReset = AutoOffsetReset.Earliest
+        }).Build();
+        consumer.Subscribe(KafkaTopics.InventoryCalendarEventsV1);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        try
+        {
+            while (true)
+            {
+                var message = consumer.Consume(timeout.Token).Message;
+                Assert.NotEqual(stale.KafkaKey, message.Key);
+                Assert.NotEqual(future.KafkaKey, message.Key);
+                if (message.Key == due.KafkaKey)
+                {
+                    Assert.Contains("HoldExpired", message.Value, StringComparison.Ordinal);
+                    Assert.Contains(due.Id.ToString("D"), message.Value, StringComparison.Ordinal);
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            consumer.Close();
+        }
+    }
+
+    [Fact]
     public async Task PublishViaOutbox_DeliversToBroker_And_MarksPublished()
     {
         using var sp = BuildServiceProvider();

@@ -68,6 +68,45 @@ public sealed class PostgresCalendarAtomicityTests : IClassFixture<PostgresFixtu
     }
 
     [Fact]
+    public async Task Concurrent_Patches_Use_Committed_Version_And_Keep_Original_Identity()
+    {
+        using var provider = BuildServiceProvider();
+        var ownerId = Guid.NewGuid();
+        var organizationId = Guid.NewGuid();
+        var asset = await SeedAssetAsync(ownerId, organizationId);
+        var caller = new TestCallerContext(ownerId, organizationId);
+        var service = provider.GetRequiredService<CalendarService>();
+        var start = FixedToday.AddDays(2);
+        var block = (await service.CreateCalendarBlockAsync(asset.Id, new CreateCalendarBlockRequest
+        {
+            StartDate = start,
+            EndDate = start.AddDays(1),
+            Reason = CalendarBlockReason.Maintenance
+        }, caller)).Value;
+        var request = new UpdateCalendarBlockRequest
+        {
+            StartDate = start,
+            EndDate = start.AddDays(2),
+            Reason = CalendarBlockReason.Inspection,
+            ExpectedVersion = block.Version
+        };
+
+        var results = await Task.WhenAll(
+            service.UpdateCalendarBlockAsync(asset.Id, block.Id, request, caller),
+            service.UpdateCalendarBlockAsync(asset.Id, block.Id, request, caller));
+        var saved = Assert.Single(results, x => x.IsSuccess).Value;
+        Assert.Equal(block.Id, saved.Id);
+        Assert.Equal(request.EndDate, saved.EndDate);
+        Assert.NotEqual(block.Version, saved.Version);
+        Assert.Equal("STALE_INVENTORY_WRITE", Assert.Single(results, x => x.IsFailure).Error.Code);
+        var staleDelete = await service.DeleteCalendarBlockAsync(asset.Id, block.Id, caller, block.Version);
+        Assert.Equal("STALE_INVENTORY_WRITE", staleDelete.Error.Code);
+        var stranger = new TestCallerContext(Guid.NewGuid(), organizationId);
+        var forbidden = await service.UpdateCalendarBlockAsync(asset.Id, block.Id, request, stranger);
+        Assert.Equal(ErrorType.Forbidden, forbidden.Error.Type);
+    }
+
+    [Fact]
     public async Task OverlapWithBlock_ActiveHold_OrAllocated_ReturnsConflict_AndCreatesNoEvent()
     {
         using var sp = BuildServiceProvider();

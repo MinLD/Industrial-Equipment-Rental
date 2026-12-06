@@ -303,7 +303,6 @@
     "errorException": "An error occurred while submitting the issue report."
   },
   "deductionCard": {
-    "confirmAccept": "Are you sure you agree to this deposit deduction amount?",
     "acceptError": "Unable to accept the deposit deduction.",
     "acceptSuccess": "You have accepted the deposit deduction proposal.",
     "acceptException": "An error occurred while confirming.",
@@ -335,6 +334,8 @@
     "resolvedTitle": "Administrator Resolved Deposit Deduction",
     "acceptedTitle": "Deposit Deduction Accepted",
     "finalizedBodyBefore": "Final deduction amount: ",
-    "finalizedBodyAfter": ". Any remaining security deposit will be refunded to your bank account."
+    "finalizedBodyAfter": ". Any remaining security deposit will be refunded to your bank account.",
+    "acceptDialogTitle": "Confirm deposit deduction",
+    "confirmAcceptAmount": "Do you agree to deduct {amount} from your deposit as proposed by the supplier?"
   }
 }

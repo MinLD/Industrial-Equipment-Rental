@@ -80,7 +80,7 @@ export function CheckoutPayment({
     (query.error.status === 403 || query.error.status === 404);
 
   return (
-    <div className="flex-1 bg-[#f5f7fa] py-8">
+    <div className="detail-view flex-1 bg-[#f5f7fa] py-8">
       <Container className="max-w-3xl">
         <div className="rounded-lg border border-border bg-background p-5 shadow-sm sm:p-8">
           {isAuthOrNotFoundError ? (
@@ -100,7 +100,7 @@ export function CheckoutPayment({
                 title={t("authErrorTitle")}
               />
               {operationId ? (
-                <p className="text-center text-xs text-muted-foreground font-mono">
+                <p className="text-center text-sm text-muted-foreground">
                   {t("referenceCode", { id: operationId })}
                 </p>
               ) : null}
@@ -122,7 +122,7 @@ export function CheckoutPayment({
                 title={t("unknownResultTitle")}
               />
               {operationId ? (
-                <p className="text-center text-xs text-muted-foreground font-mono">
+                <p className="text-center text-sm text-muted-foreground">
                   {t("referenceCode", { id: operationId })}
                 </p>
               ) : null}
@@ -146,7 +146,7 @@ export function CheckoutPayment({
                 title={t("failedTitle")}
               />
               {operationId ? (
-                <p className="text-center text-xs text-muted-foreground font-mono">
+                <p className="text-center text-sm text-muted-foreground">
                   {t("operationCode", { id: operationId })}
                 </p>
               ) : null}
@@ -160,7 +160,7 @@ export function CheckoutPayment({
                 aria-hidden="true"
                 className="size-8 animate-spin text-primary"
               />
-              <h1 className="mt-4 text-lg font-semibold text-foreground">
+              <h1 className="mt-4 text-base font-semibold text-foreground">
                 {t("receivedTitle")}
               </h1>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
@@ -193,14 +193,14 @@ export function CheckoutPayment({
                 aria-hidden="true"
                 className="size-8 animate-spin text-primary"
               />
-              <h1 className="mt-4 text-lg font-semibold">
+              <h1 className="mt-4 text-base font-semibold">
                 {t("preparingTitle")}
               </h1>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 {t("preparingDescription")}
               </p>
               {operationId ? (
-                <span className="mt-4 text-xs text-muted-foreground font-mono">
+                <span className="mt-4 text-sm text-muted-foreground">
                   {t("checkCode", { id: operationId })}
                 </span>
               ) : null}

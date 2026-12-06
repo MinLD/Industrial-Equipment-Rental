@@ -9,6 +9,8 @@ public sealed record OutboxEnqueueResult(
 
 public interface IOutboxRepository
 {
+    Task<DateTimeOffset?> GetNextDueAtAsync(DateTimeOffset utcNow, CancellationToken cancellationToken = default);
+
     Task<RentalOutboxMessage?> ClaimNextPendingAsync(
         string claimToken,
         TimeSpan leaseDuration,

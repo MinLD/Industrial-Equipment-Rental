@@ -51,7 +51,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<IAccessTokenIssuer, RsaAccessTokenIssuer>();
         services.AddScoped<IAuthSessionService, AuthSessionService>();
         services.AddTransient<IPasswordHasher<User>, PasswordHasher<User>>();
-        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<UserService>();
+        services.AddScoped<IUserService>(provider => provider.GetRequiredService<UserService>());
+        services.AddScoped<IUserActivityReader>(provider => provider.GetRequiredService<UserService>());
         services.AddScoped<IRoleAssignmentService, RoleAssignmentService>();
         services.AddScoped<IExternalLoginService, ExternalLoginService>();
         services.AddScoped<IFirebaseLoginService, FirebaseLoginService>();

@@ -21,7 +21,17 @@ public static class OrderHubServiceCollectionExtensions
             .Bind(configuration.GetSection(OrderHubOptions.SectionName));
 
         services.AddScoped<IOrderHubNotifier, OrderHubNotifier>();
-        services.AddSignalR();
+        services.AddScoped<ICalendarHubNotifier, OrderHubNotifier>();
+        services.AddScoped<Dprental.RentalService.Application.Kafka.Consumers.CalendarEventRelay>();
+        var signalR = services.AddSignalR();
+        if (configuration["OrderHub:BackplaneConnectionString"] is { Length: > 0 } backplane)
+        {
+            signalR.AddStackExchangeRedis(backplane, options =>
+            {
+                options.Configuration.ChannelPrefix = StackExchange.Redis.RedisChannel.Literal("dprental:rental:orders");
+                options.Configuration.AbortOnConnectFail = false;
+            });
+        }
 
         services.AddOptions<HubOptions<OrderHub>>()
             .Configure<IOptions<OrderHubOptions>>((signalrOptions, hubOptionsAccessor) =>

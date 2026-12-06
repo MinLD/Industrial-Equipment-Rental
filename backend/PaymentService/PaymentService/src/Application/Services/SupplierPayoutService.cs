@@ -56,7 +56,7 @@ public sealed class SupplierPayoutService : ISupplierPayoutService
 
         var result = await _repository.CompleteAsync(new CompleteSupplierPayoutCommand(
             payoutId, actorId, operationKey.Trim(),
-            externalTransferReference.Trim(), auditReason.Trim()),
+            externalTransferReference.Trim(), auditReason.Trim(), confirmationSource == JournalConfirmationSources.Webhook),
             async (payout, now, token) =>
             {
                 var message = PaymentOutboxFactory.CreateSupplierPayoutCompleted(payout);

@@ -1,3 +1,5 @@
+using AdaptiveBackgroundProcessing;
+using AdaptiveBackgroundProcessing.PostgreSql;
 using Dprental.RentalService.Application.Kafka.Configuration;
 using Dprental.RentalService.Application.Kafka.Consumers;
 using Dprental.RentalService.Application.Kafka.Producers;
@@ -5,6 +7,7 @@ using Dprental.RentalService.Application.Kafka.Workers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace Dprental.RentalService.Application.Kafka.DependencyInjection;
@@ -50,9 +53,37 @@ public static class KafkaServiceCollectionExtensions
         services.AddScoped<InventoryReturnResultHandler>();
 
         // Ba vòng chạy độc lập: gửi Outbox, nhận broker, xử lý Inbox đã lưu.
-        services.AddHostedService<OutboxPublisherWorker>();
+        var kafka = configuration.GetSection(KafkaOptions.SectionName).Get<KafkaOptions>() ?? new KafkaOptions();
+        var connection = configuration.GetConnectionString("Postgres");
+        bool listen = kafka.Enabled && !string.IsNullOrWhiteSpace(connection);
+        services.AddSingleton<OutboxPublisherWorker>();
+        services.AddSingleton<InboxProcessingWorker>();
+        services.AddAdaptiveBackgroundProcessing()
+            .AddWorker<OutboxPublisherWorker>(OutboxPublisherWorker.WorkerName, worker =>
+            {
+                worker.BatchSize = Math.Max(1, kafka.MaxBatchPerRound);
+                worker.FallbackInterval = TimeSpan.FromSeconds(Math.Max(1, kafka.OutboxPollingIntervalSeconds));
+                worker.AcceptSignals = listen;
+            })
+            .AddWorker<InboxProcessingWorker>(InboxProcessingWorker.WorkerName, worker =>
+            {
+                worker.BatchSize = 50;
+                worker.FallbackInterval = TimeSpan.FromSeconds(Math.Max(1, kafka.InboxPollingIntervalSeconds));
+                worker.AcceptSignals = listen;
+            });
+        if (listen)
+        {
+            const string channel = "rental_work_available";
+            services.AddPostgresWakeups(connection!, TimeSpan.FromSeconds(1),
+                new PostgresWakeupRoute(channel, InboxProcessingWorker.WorkerName, InboxProcessingWorker.WorkerName),
+                new PostgresWakeupRoute(channel, OutboxPublisherWorker.WorkerName, OutboxPublisherWorker.WorkerName));
+        }
+
         services.AddHostedService<KafkaPaymentEventsConsumerWorker>();
-        services.AddHostedService<InboxProcessingWorker>();
+        // Calendar push depends on SignalR and Valkey. Its retries must stay outside payment intake.
+        services.AddSingleton<IHostedService>(sp => new KafkaPaymentEventsConsumerWorker(
+            sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<IOptions<KafkaOptions>>(),
+            sp.GetRequiredService<ILogger<KafkaPaymentEventsConsumerWorker>>(), calendarOnly: true));
 
         return services;
     }

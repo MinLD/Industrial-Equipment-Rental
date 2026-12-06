@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readdirSync } from "node:fs";
-import { expect, test, type Page, type BrowserContext, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Page, type Locator, type BrowserContext, type WebSocketRoute } from "@playwright/test";
 import { LOCALE_COOKIE_NAME } from "../src/i18n/locales";
 
 const fixtureBase = "http://127.0.0.1:3017";
@@ -58,6 +58,745 @@ async function inspectLayout(page: Page) {
   });
 }
 
+for (const entry of [
+  { path: "/admin/refunds", role: "adm", hasImage: false, blocks: 1 },
+  { path: "/admin/payouts", role: "adm", hasImage: false, blocks: 1 },
+  { path: "/admin/return-requests", role: "adm", hasImage: false, blocks: 1 },
+  { path: "/admin/organizations", role: "adm", hasImage: true, blocks: 1 },
+  { path: "/admin/catalog/brands", role: "adm", hasImage: true, blocks: 3 },
+  { path: "/own/products", role: "own", hasImage: true, blocks: 2 },
+  { path: `/own/products/assets?productId=${uuid(6)}`, role: "own", hasImage: true, blocks: 3 },
+]) {
+  test(`table typography and loading placeholders follow the displayed columns ${entry.path}`, async ({ page, context }) => {
+    await prepare(page, context, entry.role);
+    await page.goto(entry.path);
+    await page.waitForLoadState("networkidle");
+    const table = page.locator('main [data-slot="data-table"] table').first();
+    await expect(table.locator('tbody tr').first()).toBeVisible();
+    const typography = await table.evaluate((element) => {
+      const textElements = [...element.querySelectorAll<HTMLElement>("th, td, span, p, button, a")].filter((node) =>
+        [...node.childNodes].some((child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim()),
+      );
+      return {
+        sizes: [...new Set(textElements.map((node) => getComputedStyle(node).fontSize))],
+        families: [...new Set(textElements.map((node) => getComputedStyle(node).fontFamily))],
+      };
+    });
+    expect(typography.sizes).toEqual(["14px"]);
+    expect(typography.families).toHaveLength(1);
+    const geometry = () => table.locator("tbody tr").first().locator("td").evaluateAll((cells) => cells.map((cell) => {
+      const bounds = cell.getBoundingClientRect();
+      return { width: Math.round(bounds.width * 10) / 10, height: Math.round(bounds.height * 10) / 10 };
+    }));
+    const clippedHeaders = () => table.locator("thead th").evaluateAll((cells) => cells.flatMap((cell) => {
+      const label = cell.querySelector<HTMLElement>('[data-slot="data-table-header-label"]');
+      if (!label) return [];
+      const style = getComputedStyle(cell);
+      const requiredWidth = label.getBoundingClientRect().width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      return requiredWidth > cell.getBoundingClientRect().width + 1 || getComputedStyle(label).whiteSpace !== "nowrap" || getComputedStyle(label).textOverflow === "ellipsis" ? [label.textContent] : [];
+    }));
+    await expect.poll(clippedHeaders).toEqual([]);
+    const loadedGeometry = await geometry();
+    if (entry.path === "/admin/refunds") {
+      const copy = table.locator("tbody tr").first().locator("td").first().getByRole("button");
+      const fullReference = await copy.textContent();
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await copy.click();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(fullReference?.trim());
+    }
+
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let hold = true;
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+      if (hold && (request.url().includes("/api/") || (request.method() === "POST" && request.headers()["next-action"]))) await gate;
+      await route.fallback();
+    });
+    try {
+      await page.locator('main [data-slot="data-table"]').getByRole("button", { name: "Làm mới", exact: true }).click();
+      const firstCell = table.locator("tbody tr").first().locator("td").first();
+      await expect(firstCell.locator('[data-slot="skeleton"]').first()).toBeVisible();
+      const blocks = await firstCell.locator('[data-slot="skeleton"]').evaluateAll((elements) => elements.map((element) => {
+        const bounds = element.getBoundingClientRect();
+        return { width: bounds.width, height: bounds.height };
+      }));
+      expect(blocks.some((block) => block.width >= 32 && block.height >= 32)).toBe(entry.hasImage);
+      await expect(firstCell.locator('[data-slot="skeleton"]')).toHaveCount(entry.blocks);
+      expect(await geometry()).toEqual(loadedGeometry);
+    } finally {
+      hold = false;
+      release();
+    }
+    await page.waitForLoadState("networkidle");
+    expect(await geometry()).toEqual(loadedGeometry);
+  });
+}
+
+
+for (const route of ["/admin/payouts", "/admin/refunds", "/admin/orders", "/own/orders"]) {
+  test(`table important values remain complete and skeleton uses the same columns ${route}`, async ({ page, context }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const role = route.startsWith("/admin") ? "adm" : "own";
+    const profile = await prepareCalendar(page, context, { financialOverrides: { amount: Number.MAX_SAFE_INTEGER, rentalAmount: Number.MAX_SAFE_INTEGER, platformFeeAmount: Number.MAX_SAFE_INTEGER, finalDeductionAmount: Number.MAX_SAFE_INTEGER } });
+    await prepare(page, context, role);
+    await page.goto(route);
+    const table = page.locator('main [data-slot="data-table"] table').first();
+    await expect(table.locator("tbody tr").first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const clippedImportant = () => table.locator('[data-slot="data-table-cell-content"][data-truncate="false"]').evaluateAll((contents) => contents.flatMap((content) => {
+      const cell = content.closest("td")!;
+      const style = getComputedStyle(cell);
+      const innerWidth = cell.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const bounds = content.getBoundingClientRect();
+      return bounds.width > innerWidth + 1 || getComputedStyle(content).textOverflow === "ellipsis" ? [{ id: (content as HTMLElement).dataset.columnId, text: content.textContent, width: bounds.width, innerWidth }] : [];
+    }));
+    await expect.poll(clippedImportant).toEqual([]);
+    const statuses = table.locator('[data-column-id="status"][data-slot="data-table-cell-content"] [data-slot="badge"]');
+    expect(await statuses.count()).toBeGreaterThan(0);
+    for (const badge of await statuses.all()) {
+      const geometry = await badge.evaluate((node) => ({ textOverflow: getComputedStyle(node).textOverflow, visible: node.scrollWidth <= node.clientWidth + 1 }));
+      expect(geometry.textOverflow).not.toBe("ellipsis");
+      expect(geometry.visible).toBe(true);
+    }
+    const columns = () => table.locator("thead th").evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().width)));
+    const before = await columns();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/*", async (handler) => {
+      const request = handler.request();
+      if (request.method() === "POST" && request.headers()["next-action"]) await gate;
+      await handler.fallback();
+    });
+    try {
+      await page.locator('main [data-slot="data-table"]').getByRole("button", { name: "Làm mới", exact: true }).click();
+      await expect(table.locator('tbody [data-slot="skeleton"]').first()).toBeVisible();
+      expect(await columns()).toEqual(before);
+      await expect(table.locator('[data-slot="data-table-image-skeleton"]')).toHaveCount(0);
+    } finally { release(); }
+    await expect(table.locator('[data-slot="data-table-cell-content"]').first()).toBeVisible();
+    await expect.poll(clippedImportant).toEqual([]);
+    expect(await columns()).toEqual(before);
+    // Keep the request profile alive for this table's full lifecycle.
+    expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(0);
+  });
+}
+
+for (const emptyWarehouse of [false, true]) {
+test(`SSR calendar and notifications do not fetch again on hub connection or focus (empty: ${emptyWarehouse})`, async ({ page, context }) => {
+  const profile = await prepareCalendar(page, context, { emptyWarehouse });
+  const sockets: WebSocketRoute[] = [];
+  const calendarSockets: WebSocketRoute[] = [];
+  const reads: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith("/api/v1/notifications") || path.endsWith("/api/v1/notifications/unread-count")) reads.push(path);
+  });
+  await page.route("**/api/v1/notifications/hubs/inbox/negotiate?*", (route) => route.fulfill({ json: { negotiateVersion: 1, connectionId: "notifications-test", connectionToken: "notifications-test", availableTransports: [{ transport: "WebSockets", transferFormats: ["Text"] }] } }));
+  await page.routeWebSocket("**/api/v1/notifications/hubs/inbox?*", (socket) => {
+    socket.onMessage((message) => { if (String(message).includes('"protocol"')) { socket.send("{}\x1e"); sockets.push(socket); } });
+  });
+  await page.route("**/api/v1/rental/hubs/orders/negotiate?*", (route) => route.fulfill({ json: { negotiateVersion: 1, connectionId: "calendar-empty-test", connectionToken: "calendar-empty-test", availableTransports: [{ transport: "WebSockets", transferFormats: ["Text"] }] } }));
+  await page.routeWebSocket("**/api/v1/rental/hubs/orders?*", (socket) => {
+    socket.onMessage((message) => { if (String(message).includes('"protocol"')) { socket.send("{}\x1e"); calendarSockets.push(socket); } });
+  });
+  await page.goto("/own/products/calendar");
+  if (emptyWarehouse) await expect(page.getByText("Bạn chưa có thiết bị nào", { exact: true })).toBeVisible();
+  else await expect(page.getByTestId("equipment-timeline").locator("[data-asset-id]")).toHaveCount(8);
+  await expect.poll(() => calendarSockets.length).toBe(1);
+  await expect.poll(() => sockets.length).toBe(1);
+  await page.waitForLoadState("networkidle");
+  expect(reads).toEqual([]);
+  await page.evaluate(() => { window.dispatchEvent(new Event("focus")); document.dispatchEvent(new Event("visibilitychange")); });
+  await page.waitForTimeout(500);
+  expect(reads).toEqual([]);
+  expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(1);
+  sockets[0].send(JSON.stringify({ type: 1, target: "NotificationInboxChanged", arguments: [{}] }) + "\x1e");
+  await expect.poll(() => reads.length).toBe(1);
+  expect(reads[0]).toMatch(/unread-count$/);
+  await page.getByRole("button", { name: /^Thông báo \(/ }).click();
+  await expect.poll(() => reads.filter((path) => path.endsWith("/notifications")).length).toBe(1);
+});
+
+}
+
+test("empty SSR catalog options are not fetched a second time on the client", async ({ page, context }) => {
+  await prepare(page, context, "own", "empty");
+  const profileId = randomUUID();
+  const profileUrl = `${fixtureBase}/__dashboard-profile?id=${profileId}`;
+  await page.request.post(profileUrl, { data: { loadingRequests: [] } });
+  await context.addCookies([{ name: "dashboard_profile", value: profileId, domain: "127.0.0.1", path: "/" }]);
+  await page.goto("/own/products");
+  await page.waitForLoadState("networkidle");
+  const calls = (await (await page.request.get(profileUrl)).json()).loadingRequests as Array<{ path: string }>;
+  expect(calls.filter((call) => call.path === "/api/v1/catalog/brands")).toHaveLength(1);
+  expect(calls.filter((call) => call.path === "/api/v1/catalog/equipment-types")).toHaveLength(1);
+});
+
+test("warehouse bootstrap and policy share SSR data and conflict reload fetches each resource once", async ({ page, context }) => {
+  await prepare(page, context, "own");
+  const claims = Buffer.from(JSON.stringify({ sub: uuid(1), roles: ["own"], p: ["inventory.asset.manage"], exp: Math.floor(Date.now() / 1000) + 86400 })).toString("base64url");
+  const token = `eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.${claims}.fixture`;
+  const profileId = randomUUID();
+  const profileUrl = `${fixtureBase}/__dashboard-profile?id=${profileId}`;
+  await page.request.post(profileUrl, { data: { delays: { loading: 200 }, failures: {}, loadingRequests: [], forcePolicyConflict: true } });
+  await context.addCookies([
+    ...["accessToken", "refreshToken"].map((name) => ({ name, value: token, domain: "127.0.0.1", path: "/" })),
+    { name: "dashboard_profile", value: profileId, domain: "127.0.0.1", path: "/" },
+  ]);
+  const readCalls = async () => (await (await page.request.get(profileUrl)).json()).loadingRequests as Array<{ path: string; method: string }>;
+  await page.goto("/own/account?section=delivery-policy");
+  await page.waitForLoadState("networkidle");
+  const form = page.getByTestId("warehouse-delivery-policy-form");
+  await expect(form).toBeVisible();
+  const initialCalls = await readCalls();
+  expect(initialCalls.filter((call) => call.path === "/api/v1/inventory/warehouse/me")).toHaveLength(1);
+  expect(initialCalls.filter((call) => call.path.endsWith("delivery-policy"))).toHaveLength(1);
+  const marker = await form.evaluate((element) => { element.setAttribute("data-session-marker", "keep"); return "keep"; });
+  await form.getByRole("button", { name: "Lưu chính sách giao nhận", exact: true }).click();
+  const reload = form.getByRole("button", { name: "Tải lại dữ liệu mới nhất", exact: true });
+  await expect(reload).toBeVisible();
+  await reload.click();
+  await expect(reload).toHaveCount(0);
+  await expect(form).toHaveAttribute("data-session-marker", marker);
+  const calls = await readCalls();
+  expect(calls.filter((call) => call.path === "/api/v1/inventory/warehouse/me" && call.method === "GET")).toHaveLength(2);
+  expect(calls.filter((call) => call.path.endsWith("delivery-policy") && call.method === "GET")).toHaveLength(2);
+  await form.getByRole("button", { name: "Lưu chính sách giao nhận", exact: true }).click();
+  await expect(page.getByText("Đã cập nhật chính sách giao nhận thành công.", { exact: true })).toBeVisible();
+  await expect(form).toHaveAttribute("data-session-marker", marker);
+  expect((await (await page.request.get(profileUrl)).json()).policySavedVersion).toBe(2);
+});
+
+async function prepareCalendar(page: Page, context: BrowserContext, settings: Record<string, unknown> = {}) {
+  await prepare(page, context, "own");
+  const id = randomUUID();
+  const url = `${fixtureBase}/__dashboard-profile?id=${id}`;
+  await context.addCookies([{ name: "dashboard_profile", value: id, domain: "127.0.0.1", path: "/" }]);
+  const configure = async (data: Record<string, unknown>) => { expect((await page.request.post(url, { data })).ok()).toBe(true); };
+  await configure({ ownerCalendarRequests: [], ownerCalendarWrites: [], ...settings });
+  return { configure, inspect: async () => (await page.request.get(url)).json() };
+}
+
+test("owner calendar uses SSR once and filters real assets without replacing warehouse statistics", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const profile = await prepareCalendar(page, context);
+  await page.goto("/own/products/calendar");
+  const timeline = page.getByTestId("equipment-timeline");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  await page.waitForLoadState("networkidle");
+  expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(1);
+  await expect(timeline).not.toContainText("Dữ liệu mẫu");
+  const stats = timeline.locator("dl").first();
+  await expect(stats).toContainText("Tổng thiết bị vật lý");
+  expect(await stats.locator("dd").evaluateAll((cells) => cells.map((cell) => cell.firstChild?.textContent?.trim()))).toEqual(["8", "4", "1", "1", "2"]);
+  await timeline.getByRole("button", { name: "Ngày", exact: true }).click();
+  await expect(timeline.getByText("Cả ngày", { exact: true })).toBeVisible();
+  await timeline.getByRole("combobox", { name: "Lọc theo trạng thái" }).selectOption("blocked");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(1);
+  expect(await stats.locator("dd").evaluateAll((cells) => cells.map((cell) => cell.firstChild?.textContent?.trim()))).toEqual(["8", "4", "1", "1", "2"]);
+  const search = timeline.getByRole("textbox", { name: "Tìm thiết bị hoặc số serial" });
+  await search.fill("no-matching-device");
+  await expect(timeline.getByText("Không tìm thấy thiết bị", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("Bạn chưa có thiết bị nào", { exact: true })).toHaveCount(0);
+  await timeline.getByRole("button", { name: "Xóa bộ lọc", exact: true }).last().click();
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  await expect(timeline.getByText("Cả ngày", { exact: true })).toHaveCount(1);
+  await expect(timeline.getByText("Cả ngày", { exact: true })).toBeVisible();
+  await expect(timeline).not.toContainText("08:00");
+  const layout = await inspectLayout(page);
+  expect(layout.document).toBeLessThanOrEqual(layout.viewport + 1);
+  expect(layout.clipped).toEqual([]);
+});
+
+for (const width of [320, 1440]) {
+  test(`owner calendar product scope and warehouse empty wording at ${width}px`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const profile = await prepareCalendar(page, context, { productQuantity: 1 });
+    await page.goto(`/own/products/${uuid(6)}`);
+    expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(0);
+    await page.getByRole("button", { name: "Lịch sử dụng", exact: true }).click();
+    const timeline = page.getByTestId("equipment-timeline");
+    await expect(timeline.locator("[data-asset-id]")).toHaveCount(1);
+    expect((await profile.inspect()).ownerCalendarRequests[0].listingId).toBe(uuid(6));
+    expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(1);
+    const layout = await inspectLayout(page);
+    expect(layout.document).toBeLessThanOrEqual(width + 1);
+    expect(layout.clipped).toEqual([]);
+    await profile.configure({ emptyWarehouse: true });
+    await page.goto("/own/products/calendar");
+    await expect(timeline.getByText("Bạn chưa có thiết bị nào", { exact: true })).toBeVisible();
+    await expect(timeline.getByRole("button", { name: "Thêm khoảng chặn", exact: true })).toBeDisabled();
+    await expect(timeline.getByRole("button", { name: "Xóa bộ lọc", exact: true })).toHaveCount(0);
+    await expect(timeline).not.toContainText("NaN");
+  });
+}
+
+for (const settings of [{ calendarApiFailure: 503 }, { invalidCalendarResponse: true }]) {
+  test(`owner calendar distinguishes API failure from empty warehouse ${JSON.stringify(settings)}`, async ({ page, context }) => {
+    const profile = await prepareCalendar(page, context, settings);
+    await page.goto("/own/products/calendar");
+    const timeline = page.getByTestId("equipment-timeline");
+    await expect(timeline.getByText("Chưa tải được lịch thiết bị", { exact: true })).toBeVisible();
+    await expect(timeline.getByText("Bạn chưa có thiết bị nào", { exact: true })).toHaveCount(0);
+    await expect(timeline.getByText("Không tìm thấy thiết bị", { exact: true })).toHaveCount(0);
+    await profile.configure({ calendarApiFailure: null, invalidCalendarResponse: false });
+    await timeline.getByRole("alert").getByRole("button", { name: "Tải lại", exact: true }).click();
+    await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+    await profile.configure({ calendarApiFailure: 503 });
+    await timeline.getByRole("button", { name: "Tải lại", exact: true }).click();
+    await expect(timeline.getByRole("alert")).toBeVisible();
+    await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  });
+}
+
+test("owner calendar keeps page independent counts and does not invent per-model aggregates", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const profile = await prepareCalendar(page, context, { productQuantity: 25 });
+  await page.goto("/own/products/calendar");
+  const timeline = page.getByTestId("equipment-timeline");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(20);
+  await expect(timeline.getByText("Đang hiển thị 20/25 máy", { exact: true })).toBeVisible();
+  await timeline.getByRole("tab", { name: "Theo model", exact: true }).click();
+  await expect(timeline.getByTitle("Chưa có tổng hợp đầy đủ cho nhóm này.").first()).toContainText("—");
+  await timeline.getByRole("tab", { name: "Theo thiết bị", exact: true }).click();
+  await timeline.getByRole("button", { name: "Trang sau", exact: true }).click();
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(5);
+  await expect(timeline.locator('[data-asset-id="' + uuid(100) + '"]')).toBeVisible();
+  expect((await profile.inspect()).ownerCalendarRequests.at(-1).page).toBe("2");
+  expect(await timeline.locator("dl").first().locator("dd").evaluateAll((cells) => cells.map((cell) => cell.firstChild?.textContent?.trim()))).toEqual(["25", "21", "1", "1", "2"]);
+});
+
+test("owner calendar displays open rentals and technical holds even when Rental metadata is unavailable", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const profile = await prepareCalendar(page, context, { openEndedRental: true });
+  await page.goto("/own/products/calendar");
+  const timeline = page.getByTestId("equipment-timeline");
+  await timeline.locator(`[data-event-id="${uuid(500)}"]`).click();
+  await page.getByRole("dialog", { name: /SERIAL-0-1$/ }).getByRole("button", { name: "Xem chi tiết", exact: true }).click();
+  const details = page.getByRole("dialog", { name: "Chi tiết lịch thiết bị", exact: true });
+  await expect(details).toContainText("Chưa thu hồi");
+  await expect(details).toContainText("Khách thuê riêng");
+  await expect(details).toContainText("Người nhận máy riêng");
+  await expect(details.getByRole("button", { name: "Sửa khoảng chặn", exact: true })).toHaveCount(0);
+  await details.getByRole("button", { name: "Đóng", exact: true }).first().click();
+  await profile.configure({ metadataIncomplete: true });
+  await timeline.getByRole("button", { name: "Tải lại", exact: true }).click();
+  await expect(timeline).not.toContainText("Chưa tải đủ thông tin đơn thuê");
+  await expect(timeline).not.toContainText("Chưa kết nối cập nhật trực tiếp");
+  await expect(timeline.locator(`[data-event-id="${uuid(500)}"]`)).toBeVisible();
+  await expect(timeline.locator(`[data-event-id="${uuid(501)}"]`)).toBeVisible();
+  await timeline.locator(`[data-event-id="${uuid(501)}"]`).click();
+  await page.getByRole("dialog", { name: /SERIAL-0-2$/ }).getByRole("button", { name: "Xem chi tiết", exact: true }).click();
+  await expect(details).toContainText("Hạn tạm giữ máy");
+});
+
+test("owner calendar persists blocks with real IDs, versions and stale write protection", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const profile = await prepareCalendar(page, context);
+  await page.goto("/own/products/calendar");
+  const timeline = page.getByTestId("equipment-timeline");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  await timeline.getByRole("button", { name: "Thêm khoảng chặn", exact: true }).click();
+  const create = page.getByRole("dialog", { name: "Thêm khoảng chặn", exact: true });
+  await create.getByRole("combobox", { name: /Chọn máy/ }).selectOption(uuid(80));
+  await create.getByRole("combobox", { name: /Lý do chặn lịch/ }).selectOption("Maintenance");
+  await create.getByRole("button", { name: "Tạo khoảng chặn", exact: true }).click();
+  await expect(create.getByRole("alert")).toContainText("Máy đã có lịch");
+  await create.getByRole("combobox", { name: /Chọn máy/ }).selectOption(uuid(84));
+  await create.getByLabel("Ghi chú", { exact: true }).fill("Bảo trì từ giao diện");
+  await create.getByRole("button", { name: "Tạo khoảng chặn", exact: true }).click();
+  await expect(create).toHaveCount(0);
+  const blockId = (await profile.inspect()).ownerBlocks.find((block: { note: string }) => block.note === "Bảo trì từ giao diện").id;
+  const bar = timeline.locator(`[data-event-id="${blockId}"]`);
+  await expect(bar).toBeVisible();
+  await bar.click();
+  await page.getByRole("dialog", { name: /SERIAL-0-5$/ }).getByRole("button", { name: "Xem chi tiết", exact: true }).click();
+  const details = page.getByRole("dialog", { name: "Chi tiết lịch thiết bị", exact: true });
+  await details.getByRole("button", { name: "Sửa khoảng chặn", exact: true }).click();
+  const edit = page.getByRole("dialog", { name: "Sửa khoảng chặn", exact: true });
+  await expect(edit.getByRole("combobox", { name: /Chọn máy/ })).toBeDisabled();
+  await expect(edit.getByRole("combobox", { name: /Chọn máy/ })).toHaveValue(uuid(84));
+  await expect(edit.getByLabel("Ghi chú", { exact: true })).toHaveAttribute("maxlength", "500");
+  await profile.configure({ forceStaleWrite: true });
+  await edit.getByRole("button", { name: "Lưu khoảng chặn", exact: true }).click();
+  await expect(edit.getByRole("button", { name: "Lưu khoảng chặn", exact: true })).toBeDisabled();
+  await edit.getByRole("button", { name: "Đọc lại dữ liệu mới nhất", exact: true }).click();
+  await expect(edit.getByRole("button", { name: "Lưu khoảng chặn", exact: true })).toBeEnabled();
+  await edit.getByRole("combobox", { name: /Lý do chặn lịch/ }).selectOption("Inspection");
+  await edit.getByRole("button", { name: "Lưu khoảng chặn", exact: true }).click();
+  await expect(edit).toHaveCount(0);
+  await expect(bar).toContainText("Kiểm định");
+  await bar.click();
+  await page.getByRole("dialog", { name: /SERIAL-0-5$/ }).getByRole("button", { name: "Xem chi tiết", exact: true }).click();
+  await details.getByRole("button", { name: "Xóa khoảng chặn", exact: true }).click();
+  await page.getByRole("dialog", { name: "Xóa khoảng chặn lịch?", exact: true }).getByRole("button", { name: "Xóa khoảng chặn", exact: true }).click();
+  await expect(bar).toHaveCount(0);
+  const writes = (await profile.inspect()).ownerCalendarWrites;
+  expect(writes.map((write: { method: string }) => write.method)).toEqual(["POST", "POST", "PATCH", "PATCH", "DELETE"]);
+  expect(writes[2].body.expectedVersion).toBe(1);
+  expect(writes[3].body.expectedVersion).toBe(2);
+  expect(writes[4].query.expectedVersion).toBe("3");
+  await page.reload();
+  await expect(bar).toHaveCount(0);
+});
+
+test("owner calendar uses SSR until SignalR data changes, deduplicates events and follows up during a read", async ({ page, context }) => {
+  test.setTimeout(100_000);
+  const profile = await prepareCalendar(page, context);
+  const connections: WebSocketRoute[] = [];
+  await page.route("**/api/v1/rental/hubs/orders/negotiate?*", (route) => route.fulfill({ json: { negotiateVersion: 1, connectionId: "calendar-test", connectionToken: "calendar-test", availableTransports: [{ transport: "WebSockets", transferFormats: ["Text"] }] } }));
+  await page.routeWebSocket("**/api/v1/rental/hubs/orders?*", (socket) => {
+    socket.onMessage((message) => { if (String(message).includes('"protocol"')) { socket.send("{}\x1e"); connections.push(socket); } });
+  });
+  await page.goto("/own/products/calendar");
+  const timeline = page.getByTestId("equipment-timeline");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  await expect.poll(() => connections.length).toBe(1);
+  await page.waitForTimeout(600);
+  expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(1);
+  const send = (eventId: string) => connections.at(-1)!.send(JSON.stringify({ type: 1, target: "InventoryCalendarChanged", arguments: [{ eventId, listingId: uuid(6), assetIds: [], from: null, to: null, changeType: "BlockUpdated", occurredAt: new Date().toISOString() }] }) + "\x1e");
+  const first = randomUUID();
+  send(first); send(first); send(randomUUID());
+  await expect.poll(async () => (await profile.inspect()).ownerCalendarRequests.length).toBe(2);
+  await profile.configure({ ownerCalendarDelay: 1200 });
+  send(randomUUID());
+  await expect.poll(async () => (await profile.inspect()).ownerCalendarRequests.length).toBe(3);
+  send(randomUUID());
+  await expect.poll(async () => (await profile.inspect()).ownerCalendarRequests.length).toBe(4);
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  await profile.configure({ ownerCalendarDelay: 0 });
+  // No periodic refetch, including across both former 30-second polling ticks.
+  await page.waitForTimeout(1500);
+  const before = (await profile.inspect()).ownerCalendarRequests.length;
+  await page.clock.install();
+  await page.clock.fastForward(65_000);
+  expect((await profile.inspect()).ownerCalendarRequests.length).toBe(before);
+  connections.at(-1)!.close({ code: 1006, reason: "fixture reconnect" });
+  await page.clock.fastForward(3000);
+  await expect.poll(() => connections.length).toBe(2);
+  await page.clock.fastForward(300);
+  await expect.poll(async () => (await profile.inspect()).ownerCalendarRequests.length).toBe(before + 1);
+});
+
+
+test("owner calendar opens only the selected machine when an allocation spans multiple machines", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await prepareCalendar(page, context, { sharedAllocation: true });
+  await page.goto("/own/products/calendar");
+  const timeline = page.getByTestId("equipment-timeline");
+  const second = timeline.locator(`[data-asset-id="${uuid(84)}"]`);
+  await second.locator(`[data-event-id="${uuid(500)}"]`).click();
+  await expect(page.getByRole("dialog", { name: /SERIAL-0-5$/ })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /SERIAL-0-1$/ })).toHaveCount(0);
+  await page.getByRole("dialog", { name: /SERIAL-0-5$/ }).getByRole("button", { name: "Xem chi tiết", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Chi tiết lịch thiết bị", exact: true })).toContainText("SERIAL-0-5");
+});
+
+
+test("owner calendar upcoming blocks load canonical versions outside the filtered asset page", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await prepareCalendar(page, context);
+  await page.goto("/own/products/calendar");
+  const timeline = page.getByTestId("equipment-timeline");
+  await timeline.getByRole("textbox", { name: "Tìm thiết bị hoặc số serial" }).fill("PHU-");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(3);
+  await timeline.getByRole("button", { name: "Xem tất cả (2)", exact: true }).click();
+  const upcoming = page.getByRole("dialog", { name: "Sự kiện sắp tới", exact: true });
+  await upcoming.locator(`[data-upcoming-id="${uuid(600)}"]`).click();
+  const details = page.getByRole("dialog", { name: "Chi tiết lịch thiết bị", exact: true });
+  await expect(details).toContainText("Kiểm định máy");
+  await details.getByRole("button", { name: "Sửa khoảng chặn", exact: true }).click();
+  const edit = page.getByRole("dialog", { name: "Sửa khoảng chặn", exact: true });
+  await expect(edit.getByRole("combobox", { name: /Chọn máy/ })).toHaveValue(uuid(80));
+  await expect(edit.getByRole("combobox", { name: /Chọn máy/ })).toBeDisabled();
+  await expect(edit.getByRole("combobox", { name: /Lý do chặn lịch/ })).toHaveValue("Inspection");
+});
+
+
+test("owner calendar hover does not render the entire timeline or request data", async ({ page, context }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.addInitScript(() => {
+    const state = { renders: 0, gridRenders: 0 };
+    Object.assign(window, { calendarRenderProbe: state });
+    Object.assign(window, { __REACT_DEVTOOLS_GLOBAL_HOOK__: {
+      supportsFiber: true,
+      inject: () => 1,
+      onCommitFiberRoot: (_id: number, root: { current: unknown }) => {
+        type Fiber = { memoizedProps?: { initialResult?: unknown; initialParams?: unknown; onToggleAll?: unknown; equipmentGroups?: unknown; events?: unknown }; flags: number; child?: Fiber; sibling?: Fiber };
+        const visit = (fiber?: Fiber) => {
+          if (!fiber) return;
+          if (fiber.memoizedProps?.initialResult && fiber.memoizedProps?.initialParams && (fiber.flags & 1)) state.renders++;
+          if (fiber.memoizedProps?.onToggleAll && fiber.memoizedProps?.equipmentGroups && fiber.memoizedProps?.events && (fiber.flags & 1)) state.gridRenders++;
+          visit(fiber.child); visit(fiber.sibling);
+        };
+        visit(root.current as Fiber);
+      },
+      onCommitFiberUnmount: () => {},
+      checkDCE: () => {},
+    } });
+  });
+  const profile = await prepareCalendar(page, context);
+  await page.goto("/own/products/calendar");
+  await page.waitForLoadState("networkidle");
+  const renders = () => page.evaluate(() => (window as unknown as { calendarRenderProbe: { renders: number } }).calendarRenderProbe.renders);
+  const before = await renders();
+  expect(before).toBeGreaterThan(0);
+  const initialCalls = (await profile.inspect()).ownerCalendarRequests.length;
+  const timeline = page.getByTestId("equipment-timeline");
+  const rental = timeline.locator(`[data-event-id="${uuid(500)}"]`);
+  const block = timeline.locator(`[data-event-id="${uuid(601)}"]`);
+  await rental.hover();
+  await expect(page.getByRole("dialog", { name: /SERIAL-0-1$/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await block.hover();
+  await expect(page.getByRole("dialog", { name: /SERIAL-0-3$/ })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /SERIAL-0-1$/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  const after = await renders();
+  await testInfo.attach("calendar-render-probe", { body: JSON.stringify({ before, after, apiCalls: (await profile.inspect()).ownerCalendarRequests.length }), contentType: "application/json" });
+  expect((await profile.inspect()).ownerCalendarRequests.length).toBe(initialCalls);
+  expect(after).toBe(before);
+  const gridRenders = () => page.evaluate(() => (window as unknown as { calendarRenderProbe: { gridRenders: number } }).calendarRenderProbe.gridRenders);
+  const beforeGrid = await gridRenders();
+  expect(beforeGrid).toBeGreaterThan(0);
+  const search = timeline.getByRole("textbox", { name: "Tìm thiết bị hoặc số serial" });
+  await search.fill("M");
+  expect(await gridRenders()).toBe(beforeGrid);
+  await search.fill("");
+  await rental.click();
+  await page.getByRole("dialog", { name: /SERIAL-0-1$/ }).getByRole("button", { name: "Xem chi tiết", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Chi tiết lịch thiết bị", exact: true })).toBeVisible();
+  expect(await gridRenders()).toBe(beforeGrid);
+});
+
+
+test("owner calendar renders SSR machines before a slow category filter completes", async ({ page, context }) => {
+  const profile = await prepareCalendar(page, context, { calendarCategoryDelay: 4000 });
+  await page.goto("/own/products/calendar", { waitUntil: "commit" });
+  const timeline = page.getByTestId("equipment-timeline");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  expect((await profile.inspect()).calendarCategoriesPending).toBe(true);
+  const filter = timeline.getByRole("combobox", { name: "Lọc theo danh mục" });
+  await expect(filter).toBeDisabled();
+  await expect(filter).toBeEnabled({ timeout: 10_000 });
+  expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(1);
+});
+
+
+for (const width of [320, 1440]) {
+  test(`owner calendar streams one initial skeleton and keeps the grid during refetch at ${width}px`, async ({ page, context }, testInfo) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const profile = await prepareCalendar(page, context, { ownerCalendarDelay: 2000 });
+    await page.goto("/own/products/calendar", { waitUntil: "commit" });
+    const skeleton = page.getByTestId("equipment-timeline-skeleton");
+    await expect(skeleton).toBeVisible();
+    await expect(skeleton).toHaveCount(1);
+    const layout = await inspectLayout(page);
+    expect(layout.document).toBeLessThanOrEqual(width + 1);
+    await page.screenshot({ path: testInfo.outputPath("initial-calendar-skeleton.png") });
+    const timeline = page.getByTestId("equipment-timeline");
+    await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+    await expect(skeleton).toHaveCount(0);
+    expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(1);
+    const first = timeline.locator("[data-asset-id]").first();
+    await first.evaluate((node) => node.setAttribute("data-session-marker", "retained"));
+    await timeline.getByRole("button", { name: "Tải lại", exact: true }).click();
+    await expect(timeline.getByTestId("timeline-scroll")).toHaveAttribute("aria-busy", "true");
+    await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+    await expect(first).toHaveAttribute("data-session-marker", "retained");
+    await expect(skeleton).toHaveCount(0);
+    await expect(timeline.getByTestId("timeline-scroll")).not.toHaveAttribute("aria-busy", "true");
+    await expect(first).toHaveAttribute("data-session-marker", "retained");
+    expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(2);
+  });
+}
+
+test("owner calendar keeps previous rows and dates while changing filters and the visible period", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const profile = await prepareCalendar(page, context);
+  await page.goto("/own/products/calendar");
+  const timeline = page.getByTestId("equipment-timeline");
+  const scroll = timeline.getByTestId("timeline-scroll");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  const [{ snapshotDate, to }] = (await profile.inspect()).ownerCalendarRequests;
+  const inspectionDate = new Date(Date.parse(snapshotDate) + 3 * 86_400_000).toISOString().slice(0, 10);
+  await profile.configure({ ownerCalendarDelay: 1500 });
+  await timeline.getByRole("combobox", { name: "Lọc theo trạng thái" }).selectOption("blocked");
+  await expect(scroll).toHaveAttribute("aria-busy", "true");
+  await expect(scroll).toHaveAttribute("inert", "");
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
+  await expect(timeline.locator('[data-slot="skeleton"]')).toHaveCount(0);
+  await expect(timeline.locator("[data-asset-id]")).toHaveCount(inspectionDate <= to ? 2 : 1);
+  await expect(scroll).not.toHaveAttribute("inert", "");
+  await timeline.getByRole("button", { name: "Ngày", exact: true }).click();
+  await expect(scroll).toHaveAttribute("aria-busy", "true");
+  await expect(scroll.getByText("Cả ngày", { exact: true })).toHaveCount(0);
+  await expect(scroll.getByText("Cả ngày", { exact: true })).toHaveCount(1);
+  await expect(scroll).not.toHaveAttribute("aria-busy", "true");
+});
+
+
+for (const width of [320, 1440]) {
+  test(`owner calendar shows serial numbers with ellipsis and never substitutes generated asset codes at ${width}px`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const serial = "SN-" + "1234567890".repeat(12);
+    const profile = await prepareCalendar(page, context, { serialNumbers: { [uuid(80)]: `  ${serial}  `, [uuid(81)]: null } });
+    await page.goto("/own/products/calendar");
+    const timeline = page.getByTestId("equipment-timeline");
+    const row = timeline.locator(`[data-asset-id="${uuid(80)}"]`);
+    const label = row.getByTitle(serial, { exact: true });
+    await expect(label).toHaveText(serial);
+    await label.scrollIntoViewIfNeeded();
+    await expect(label).toBeVisible();
+    const style = await label.evaluate((node) => ({ whiteSpace: getComputedStyle(node).whiteSpace, textOverflow: getComputedStyle(node).textOverflow, clipped: node.scrollWidth > node.clientWidth, height: node.getBoundingClientRect().height }));
+    expect(style.whiteSpace).toBe("nowrap");
+    expect(style.textOverflow).toBe("ellipsis");
+    expect(style.clipped).toBe(true);
+    expect(style.height).toBeLessThanOrEqual(24);
+    await expect(timeline.locator(`[data-asset-id="${uuid(81)}"]`)).toContainText("Chưa có thông tin serial");
+    await expect(timeline).not.toContainText("MAY-001");
+    await expect(timeline).not.toContainText("MAY-002");
+    await row.getByRole("button", { name: `Thêm khoảng chặn cho ${serial}`, exact: true }).click();
+    const drawer = page.getByRole("dialog", { name: "Thêm khoảng chặn", exact: true });
+    const select = drawer.getByRole("combobox", { name: /Chọn máy/ });
+    await expect(select).toHaveValue(uuid(80));
+    await expect(select.locator(`option[value="${uuid(80)}"]`)).toHaveText(serial);
+    await expect(select).not.toContainText("MAY-001");
+    await drawer.getByRole("button", { name: "Hủy", exact: true }).click();
+    await page.waitForLoadState("networkidle");
+    expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(1);
+  });
+}
+
+
+for (const width of [320, 1440]) {
+  test(`physical asset creation requires a serial and does not load the hidden calendar at ${width}px`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const profile = await prepareCalendar(page, context, { calendarApiFailure: 503, assetCreateRequests: [] });
+    await page.goto(`/own/products/${uuid(6)}`);
+    await page.getByRole("button", { name: "Thêm máy vật lý", exact: true }).click();
+    const drawer = page.getByRole("dialog", { name: "Thêm máy vật lý", exact: true });
+    const serial = drawer.locator("#own-asset-serial");
+    await expect(serial).toHaveAttribute("required", "");
+    await expect(drawer.locator('label[for="own-asset-serial"] .text-error')).toHaveText("*");
+    await expect(drawer).not.toContainText("không bắt buộc");
+    expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(0);
+    const submit = drawer.getByRole("button", { name: "Thêm máy", exact: true });
+    await submit.click();
+    await expect(drawer.getByText("Vui lòng nhập số serial.", { exact: true })).toBeVisible();
+    await serial.fill("   ");
+    await submit.click();
+    await expect(drawer.getByText("Vui lòng nhập số serial.", { exact: true })).toBeVisible();
+    expect((await profile.inspect()).assetCreateRequests).toHaveLength(0);
+    await serial.fill("  SN-PHYSICAL-001  ");
+    await submit.click();
+    await expect(drawer).toHaveCount(0);
+    expect((await profile.inspect()).assetCreateRequests).toEqual([{ serialNumber: "SN-PHYSICAL-001" }]);
+    expect((await profile.inspect()).ownerCalendarRequests).toHaveLength(0);
+  });
+}
+
+for (const width of [320, 1440]) {
+  test(`deduction acceptance uses app confirmation and preserves errors at ${width}px`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await prepare(page, context, "cus");
+    const profileId = randomUUID();
+    const profileUrl = `${fixtureBase}/__dashboard-profile?id=${profileId}`;
+    await page.request.post(profileUrl, { data: { deductionStatus: "SUBMITTED" } });
+    await context.addCookies([{ name: "dashboard_profile", value: profileId, domain: "127.0.0.1", path: "/" }]);
+    const nativeDialogs: string[] = [];
+    page.on("dialog", async (dialog) => { nativeDialogs.push(dialog.message()); await dialog.dismiss(); });
+    const decisions: unknown[] = [];
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/api/v1/rental/items/*/deductions/response", async (route) => {
+      decisions.push(route.request().postDataJSON());
+      if (decisions.length === 1) {
+        await route.fulfill({ status: 409, json: { title: "DEDUCTION_CONFLICT", detail: "Đề xuất đã thay đổi. Vui lòng kiểm tra lại." } });
+        return;
+      }
+      await gate;
+      await page.request.post(profileUrl, { data: { deductionStatus: "ACCEPTED" } });
+      await route.fulfill({ status: 200, json: { deductionProposalId: uuid(90), rentalItemId: uuid(10), proposalStatus: "ACCEPTED", finalDeductionAmount: 1000, respondedAt: new Date().toISOString(), itemStatus: "PENDING_SETTLEMENT" } });
+    });
+    await page.goto(`/orders/${uuid(12)}`);
+    const card = page.getByTestId("deduction-card");
+    await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(card).toHaveCSS("font-size", "14px");
+    const open = card.getByRole("button", { name: "Đồng ý trừ cọc", exact: true });
+    await open.click();
+    const confirm = page.getByRole("dialog", { name: "Xác nhận khấu trừ tiền cọc", exact: true });
+    await expect(confirm).toBeVisible();
+    await expect(confirm).toContainText(/1[.,]000\s*VND/);
+    expect(decisions).toHaveLength(0);
+    await confirm.getByRole("button", { name: "Hủy", exact: true }).click();
+    expect(decisions).toHaveLength(0);
+    await card.getByRole("button", { name: "Khiếu nại đề xuất", exact: true }).click();
+    const dispute = page.getByRole("dialog", { name: "Khiếu nại đề xuất khấu trừ cọc", exact: true });
+    await expect(dispute.getByRole("textbox", { name: /Lý do khiếu nại/ })).toBeVisible();
+    await dispute.getByRole("button", { name: "Hủy", exact: true }).click();
+    await open.click();
+    await confirm.getByRole("button", { name: "Đồng ý trừ cọc", exact: true }).click();
+    await expect(page.getByText("Đề xuất đã thay đổi. Vui lòng kiểm tra lại.", { exact: true })).toBeVisible();
+    await expect(confirm).toBeVisible();
+    await expect(confirm.getByRole("button", { name: "Đồng ý trừ cọc", exact: true })).toBeEnabled();
+    await confirm.getByRole("button", { name: "Đồng ý trừ cọc", exact: true }).click();
+    await expect(confirm.getByRole("button", { name: "Đang xử lý...", exact: true })).toBeDisabled();
+    await expect(confirm.getByRole("button", { name: "Hủy", exact: true })).toBeDisabled();
+    await expect.poll(() => decisions.length).toBe(2);
+    release();
+    await expect(confirm).toHaveCount(0);
+    await expect(card).toContainText("Đã đồng ý khấu trừ tiền cọc");
+    await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    expect(decisions).toEqual([{ decision: "ACCEPT" }, { decision: "ACCEPT" }]);
+    expect(nativeDialogs).toEqual([]);
+    const layout = await inspectLayout(page);
+    expect(layout.document).toBeLessThanOrEqual(width + 1);
+    expect(layout.clipped).toEqual([]);
+  });
+}
+
+for (const deductionStatus of ["DISPUTED", "RESOLVED"]) {
+  test(`deduction ${deductionStatus} has a neutral background`, async ({ page, context }) => {
+    await prepare(page, context, "cus");
+    const profileId = randomUUID();
+    await page.request.post(`${fixtureBase}/__dashboard-profile?id=${profileId}`, { data: { deductionStatus } });
+    await context.addCookies([{ name: "dashboard_profile", value: profileId, domain: "127.0.0.1", path: "/" }]);
+    await page.goto(`/orders/${uuid(12)}`);
+    await expect(page.getByTestId("deduction-card")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+}
+
+async function scrollAndSelect(page: Page, context: BrowserContext, list: Locator, input: "wheel" | "touch") {
+  const { x, y, width, height } = (await list.boundingBox())!;
+  if (input === "wheel") {
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.wheel(0, 360);
+  } else {
+    const client = await context.newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", fraction: number) =>
+      client.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: x + width / 2, y: y + height * fraction }],
+      });
+    await touch("touchStart", 0.85);
+    for (const fraction of [0.7, 0.55, 0.4, 0.25, 0.1]) await touch("touchMove", fraction);
+    await touch("touchEnd", 0);
+    await client.detach();
+  }
+
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(36);
+  const selected = await list.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+      ?.closest('[role="option"]')?.textContent;
+  });
+  expect(selected).toBeTruthy();
+  await list.getByRole("option", { name: selected!, exact: true }).click();
+  return selected!;
+}
+
 for (const input of ["wheel", "touch"] as const) {
   test(`public ward list scrolls and accepts a selection with ${input}`, async ({ page, context }) => {
     await page.setViewportSize(input === "wheel" ? { width: 1440, height: 900 } : { width: 390, height: 640 });
@@ -81,36 +820,203 @@ for (const input of ["wheel", "touch"] as const) {
     const firstOption = list.getByRole("option").first();
     await expect(firstOption).toBeInViewport();
 
-    const { x, y, width, height } = (await list.boundingBox())!;
-    if (input === "wheel") {
-      await page.mouse.move(x + width / 2, y + height / 2);
-      await page.mouse.wheel(0, 360);
-    } else {
-      const client = await context.newCDPSession(page);
-      const touch = (type: "touchStart" | "touchMove" | "touchEnd", fraction: number) =>
-        client.send("Input.dispatchTouchEvent", {
-          type,
-          touchPoints: type === "touchEnd" ? [] : [{ x: x + width / 2, y: y + height * fraction }],
-        });
-      await touch("touchStart", 0.85);
-      for (const fraction of [0.7, 0.55, 0.4, 0.25, 0.1]) await touch("touchMove", fraction);
-      await touch("touchEnd", 0);
-      await client.detach();
-    }
-
-    await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(36);
-    const selected = await list.evaluate((element) => {
-      const box = element.getBoundingClientRect();
-      return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
-        ?.closest('[role="option"]')?.textContent;
-    });
-    expect(selected).toBeTruthy();
-    await list.getByRole("option", { name: selected!, exact: true }).click();
+    const selected = await scrollAndSelect(page, context, list, input);
     await expect(wardField).toHaveText(selected!);
     await areaDialog.getByRole("button", { name: "Xác nhận", exact: true }).click();
     await expect(areaButton).toHaveAccessibleName(new RegExp(selected!));
   });
 }
+
+for (const input of ["wheel", "touch"] as const) {
+  test(`product catalog dropdowns scroll and select with ${input}`, async ({ page, context }) => {
+    await page.setViewportSize(input === "wheel" ? { width: 1440, height: 900 } : { width: 390, height: 640 });
+    await prepare(page, context, "own", "catalog-options");
+    await page.goto("/own/products");
+    await page.getByRole("button", { name: "Thêm sản phẩm", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Thêm sản phẩm" });
+
+    for (const name of ["Loại thiết bị", "Thương hiệu"]) {
+      const field = dialog.getByRole("combobox", { name: new RegExp(`^${name}`) });
+      if (input === "touch") await field.tap();
+      else await field.click();
+      const list = dialog.getByRole("listbox", { name, exact: true });
+      await expect(list.getByRole("option")).toHaveCount(20);
+      if (input === "touch") await expect(list).toBeFocused();
+      const selected = await scrollAndSelect(page, context, list, input);
+      await expect(field).toHaveText(selected);
+    }
+  });
+}
+
+test("product dropdowns switch directly and support keyboard search and selection", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page, context, "own", "catalog-options");
+  await page.goto("/own/products");
+  await page.getByRole("button", { name: "Thêm sản phẩm", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Thêm sản phẩm" });
+  const type = dialog.getByRole("combobox", { name: /^Loại thiết bị/ });
+  const brand = dialog.getByRole("combobox", { name: /^Thương hiệu/ });
+  await type.click();
+  await expect(dialog.getByRole("listbox", { name: "Loại thiết bị" })).toBeVisible();
+  await brand.click();
+  await expect(type).toHaveAttribute("aria-expanded", "false");
+  const brands = dialog.getByRole("listbox", { name: "Thương hiệu" });
+  const search = dialog.getByRole("combobox", { name: /tìm.*thương hiệu/i });
+  await expect(search).toBeFocused();
+  await search.fill("khong co thuong hieu nay");
+  await expect(brands.getByRole("status")).toBeVisible();
+  await search.fill("thuong hieu");
+  await search.press("Home");
+  expect(await search.evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(0);
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  await expect(brand).toHaveText("Thương hiệu thiết bị chuyên dụng 2");
+  await expect(brand).toBeFocused();
+  await brand.press("ArrowDown");
+  await expect(brands.getByRole("option", { selected: true })).toHaveText("Thương hiệu thiết bị chuyên dụng 2");
+  await search.press("Escape");
+  await expect(brands).toHaveCount(0);
+  await expect(brand).toBeFocused();
+  await type.press("ArrowDown");
+  const searchType = dialog.getByRole("combobox", { name: /tìm.*loại thiết bị/i });
+  await expect(searchType).toBeFocused();
+  await searchType.press("Tab");
+  await expect(brand).toBeFocused();
+  await expect(type).toHaveAttribute("aria-expanded", "false");
+  await brand.press("ArrowDown");
+  await search.press("Shift+Tab");
+  await expect(type).toBeFocused();
+});
+
+test("equipment type drawer confirms publishing and allows retry without losing edits", async ({ page, context }) => {
+  await prepare(page, context, "adm", "catalog-status");
+  const profileUrl = `${fixtureBase}/__dashboard-profile?id=${randomUUID()}`;
+  await page.request.post(profileUrl, { data: { rejectPublish: true } });
+  await context.addCookies([{
+    name: "dashboard_profile", value: new URL(profileUrl).searchParams.get("id")!,
+    domain: "127.0.0.1", path: "/",
+  }]);
+  await page.goto("/admin/catalog/equipment-types");
+  await page.getByRole("button", { name: "Xem và sửa loại thiết bị", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Chi tiết loại thiết bị" });
+  const changeStatus = drawer.getByRole("button", { name: "Đổi trạng thái" });
+  await expect(drawer.getByText("Nháp", { exact: true })).toBeVisible();
+  const name = drawer.getByRole("textbox", { name: /^Tên loại thiết bị/ });
+  await name.fill("Thay đổi chưa lưu");
+
+  await changeStatus.press("Enter");
+  const publishItem = drawer.getByRole("menuitem", { name: "Công khai" });
+  await expect(publishItem).toBeFocused();
+  await publishItem.press("Enter");
+  const confirmation = page.getByRole("dialog", { name: "Công khai loại thiết bị?" });
+  await confirmation.getByRole("button", { name: "Hủy" }).click();
+  expect((await (await page.request.get(profileUrl)).json()).publishRequests).toBeUndefined();
+
+  await changeStatus.click();
+  await publishItem.click();
+  const publish = confirmation.getByRole("button", { name: "Công khai" });
+  await publish.click();
+  await expect(page.getByText("Chưa thể công khai loại thiết bị.", { exact: true })).toBeVisible();
+  await publish.click();
+
+  await expect(drawer.getByText("Đang hoạt động", { exact: true })).toBeVisible();
+  await changeStatus.click();
+  await expect(drawer.getByRole("menuitem", { name: "Khóa", exact: true })).toBeVisible();
+  await expect(name).toHaveValue("Thay đổi chưa lưu");
+  expect((await (await page.request.get(profileUrl)).json()).publishRequests).toBe(2);
+});
+
+test("search suggestions keep hover and wheel scrolling inside the popup", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 390 });
+  await prepare(page, context, "guest");
+  await page.goto("/");
+  const input = page.locator("[data-equipment-search-input]");
+  await page.evaluate(() => window.scrollTo(0, 240));
+  await input.click();
+
+  const list = page.getByRole("listbox", { name: "Gợi ý cho bạn" });
+  const third = list.getByRole("option", { name: "Thiết bị gợi ý 3" });
+  const last = list.getByRole("option", { name: "Thiết bị gợi ý 6" });
+  await expect(last).toBeAttached();
+  const pageScroll = await page.evaluate(() => window.scrollY);
+  expect(pageScroll).toBeGreaterThan(0);
+
+  // Move over the visible part of the third option without letting Playwright scroll it.
+  const { x, y, width, height } = (await list.boundingBox())!;
+  const thirdBounds = (await third.boundingBox())!;
+  expect(thirdBounds.y).toBeLessThan(y + height);
+  expect(thirdBounds.y + thirdBounds.height).toBeGreaterThan(y + height);
+  await page.mouse.move(x + width / 2, y + height - 5);
+  await expect(third).toHaveAttribute("aria-selected", "true");
+  expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll);
+
+  await input.press("ArrowUp");
+  await input.press("ArrowUp");
+  await input.press("ArrowUp");
+  await expect(last).toHaveAttribute("aria-selected", "true");
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll);
+
+  for (const delta of [600, -600, -600]) {
+    await page.mouse.wheel(0, delta);
+    await page.evaluate(() => new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    ));
+    await expect.poll(() => list.evaluate((element, wheelDelta) =>
+      wheelDelta > 0 ? element.scrollHeight - element.clientHeight - element.scrollTop : element.scrollTop,
+    delta)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll);
+  }
+  await expect(input).toBeFocused();
+  await input.press("Escape");
+  await expect(list).toHaveCount(0);
+
+  await page.setViewportSize({ width: 1440, height: 480 });
+  await page.goto("/rental-guide");
+  await input.click();
+  await expect(last).toBeInViewport();
+  expect(await list.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0);
+  await page.evaluate(() => window.scrollTo(0, 240));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const desktopScroll = await page.evaluate(() => window.scrollY);
+  const desktopList = (await list.boundingBox())!;
+  await page.mouse.move(desktopList.x + desktopList.width / 2, desktopList.y + desktopList.height / 2);
+  await page.mouse.wheel(0, -100);
+  await page.evaluate(() => new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  ));
+  expect(await page.evaluate(() => window.scrollY)).toBe(desktopScroll);
+  await page.mouse.move(10, 440);
+  await page.mouse.wheel(0, -100);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(desktopScroll);
+});
+
+test("partner form places save draft next to continue on desktop and mobile", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page, context, "cus", "partner");
+  await page.goto("/partner");
+  await page.getByLabel("Tên doanh nghiệp").fill("Nhà cung cấp kiểm thử");
+  await page.getByLabel("Mã số thuế").fill("0123456789");
+
+  const draft = page.getByRole("button", { name: "Lưu nháp", exact: true });
+  const next = page.getByRole("button", { name: "Tiếp tục", exact: true });
+  const back = page.getByRole("button", { name: "Quay lại", exact: true });
+  await next.click();
+  await expect(page.getByRole("heading", { name: "Thông tin pháp lý" })).toBeVisible();
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const draftBounds = (await draft.boundingBox())!;
+    const nextBounds = (await next.boundingBox())!;
+    const gap = nextBounds.x - draftBounds.x - draftBounds.width;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(12);
+    expect(Math.abs(draftBounds.y - nextBounds.y)).toBeLessThanOrEqual(1);
+    expect(nextBounds.x + nextBounds.width).toBeLessThanOrEqual(width);
+  }
+  await back.click();
+  await expect(page.getByLabel("Tên doanh nghiệp")).toHaveValue("Nhà cung cấp kiểm thử");
+});
 
 test("admin row icons show their labels on hover and keyboard focus", async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -253,17 +1159,42 @@ for (const dashboard of dashboardCases) {
     await expect.poll(countPending).toBe(0);
     expect((await analytics()).slice(-2).map(({ state }) => state)).toEqual(["aborted", "aborted"]);
   });
+
+  test(`dashboard ${dashboard.home} does not poll data while its hubs are unavailable`, async ({ page, context }) => {
+    const profile = await prepareDashboardProfile(page, context, dashboard.role);
+    await profile.configure();
+    await page.clock.install();
+    let notificationReads = 0;
+    page.on("request", (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.endsWith("/api/v1/notifications") || path.endsWith("/api/v1/notifications/unread-count")) {
+        notificationReads += 1;
+      }
+    });
+
+    await page.goto(dashboard.home);
+    await expect(page.locator(".recharts-area-curve").first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const refresh = page.getByRole("button", { name: "Làm mới", exact: true });
+    await expect(refresh).toBeEnabled();
+    const initialReads = dashboard.role === "own" ? 3 : 2;
+    expect((await profile.inspect()).requests).toHaveLength(initialReads);
+    const initialNotificationReads = notificationReads;
+
+    await page.clock.runFor(125_000);
+    expect((await profile.inspect()).requests).toHaveLength(initialReads);
+    expect(notificationReads).toBe(initialNotificationReads);
+    await expect(page.getByText(dashboard.kpi).first()).toBeVisible();
+
+    await refresh.click();
+    await expect.poll(async () => (await profile.inspect()).requests.length).toBe(initialReads * 2);
+    await expect(refresh).toBeEnabled();
+  });
 }
 
-test("dashboard polls after a hub outage and bounds a stalled upstream response", async ({ page, context }) => {
+test("dashboard bounds a stalled upstream response", async ({ page, context }) => {
   const profile = await prepareDashboardProfile(page, context, "adm");
-  await page.clock.install();
   await profile.configure();
-  await page.goto("/admin");
-  await expect(page.getByRole("button", { name: "Làm mới", exact: true })).toBeEnabled();
-  await expect.poll(async () => (await profile.inspect()).requests.length).toBe(2);
-  await page.clock.fastForward(61_000);
-  await expect.poll(async () => (await profile.inspect()).requests.length).toBe(4);
   const successful = await page.request.get("/api/backend/api/v1/analytics/revenue");
   expect(successful.headers()["cache-control"]).toBe("private, no-store");
 
@@ -334,6 +1265,12 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(page.locator("main").last()).toBeVisible();
       await page.waitForLoadState("networkidle");
       await expect(page.locator("body")).not.toContainText("Application error");
+      if (route.path === "/own/products/calendar") {
+        const scroll = page.getByTestId("timeline-scroll");
+        expect((await scroll.boundingBox())!.height).toBeGreaterThan(150);
+        await scroll.scrollIntoViewIfNeeded();
+        await expect(scroll.locator("[data-asset-id]").first()).toBeVisible();
+      }
       if (route.path === "/own/warehouse") {
         await expect(page.getByRole("heading", { name: "Thông tin địa chỉ kho", exact: true })).toBeVisible();
       }

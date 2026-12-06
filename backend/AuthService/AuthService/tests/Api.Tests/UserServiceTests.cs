@@ -1,3 +1,5 @@
+using Dprental.AuthService.Api.Security;
+using Microsoft.AspNetCore.DataProtection;
 using Dprental.AuthService.Application.Services;
 using Dprental.AuthService.Application.IServices;
 using Dprental.AuthService.Common;
@@ -626,7 +628,7 @@ public sealed class UserServiceTests
             new FakeAuditLogRepo(),
             authSessionRepository ?? new FakeAuthSessionRepo(),
             new FakeRecoveryTokenRepo(),
-            FakeMediaUrlResolver.Instance
+            FakeMediaUrlResolver.Instance, new PasswordResetCodeProtection(new EphemeralDataProtectionProvider())
         );
     }
 
@@ -780,9 +782,11 @@ public sealed class UserServiceTests
     }
     private sealed class FakeRecoveryTokenRepo : IRecoveryTokenRepository
     {
-        public Task AddAsync(RecoveryToken token, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task IssueOtpAsync(RecoveryToken token, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<IReadOnlyList<RecoveryEmailDelivery>> ClaimPendingEmailsAsync(DateTime now, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task CompleteEmailAsync(Guid otpId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<RecoveryToken?> FindByHashAsync(string tokenHash, CancellationToken cancellationToken = default) => Task.FromResult<RecoveryToken?>(null);
-        public Task UpdateAsync(RecoveryToken token, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<bool> ExchangeOtpAsync(Guid otpId, RecoveryToken resetToken, CancellationToken cancellationToken = default) => Task.FromResult(false);
         public Task<int> InvalidateActiveByUserAndPurposeAsync(Guid userId, string purpose, DateTime utcNow, CancellationToken cancellationToken = default) => Task.FromResult(0);
     }
 }

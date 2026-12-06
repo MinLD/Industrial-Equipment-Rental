@@ -76,7 +76,7 @@ export function WarehouseDeliveryPolicyForm(props: WarehouseDeliveryPolicyFormPr
 
   return (
     <div className="space-y-6 rounded-lg border border-border bg-background p-5 shadow-sm md:p-6">
-      <header className="border-b border-border pb-4">
+      <header className="pb-4">
         <div className="flex items-center gap-2">
           <Truck className="size-5 text-primary" />
           <h2 className="text-lg font-semibold text-foreground">
@@ -217,7 +217,7 @@ export function WarehouseDeliveryPolicyForm(props: WarehouseDeliveryPolicyFormPr
           </div>
         )}
 
-        <div className="flex justify-end gap-3 border-t border-border pt-4">
+        <div className="flex justify-end gap-3 pt-4">
           <Button disabled={isSubmitting} type="submit">
             {isSubmitting ? (
               <LoaderCircle className="size-4 animate-spin" />

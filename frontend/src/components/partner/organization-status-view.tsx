@@ -358,9 +358,7 @@ export function OrganizationStatusView({
           >
             {isEnteringOw
               ? t("partner.status.actions.updatingPermissions")
-              : isOwner
-                ? t("partner.status.actions.enterPortal")
-                : t("partner.status.actions.refreshAndEnterPortal")}
+              : t("partner.status.actions.enterPortal")}
           </Button>
         )}
         {isSuspended && SUPPORT_EMAIL && (

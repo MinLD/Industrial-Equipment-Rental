@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { getTodayDate } from "@/utils/calendar";
+import { initialOwnerCalendarQuery } from "@/utils/owner-calendar";
 import { QueryProvider } from "@/providers/query-provider";
 import { ProductDetailOwnerView } from "@/components/own/products/product-detail-owner-view";
 import {
@@ -60,6 +62,8 @@ export default async function OwnProductDetailPage({
   const product = productResult.data;
 
   // SSR fetch brand and equipment type name in parallel
+  const today = getTodayDate();
+  const calendarParams = initialOwnerCalendarQuery(today, product.id);
   const [brandResult, typeResult] = await Promise.all([
     product.brandId ? getCatalogBrandAction(product.brandId) : null,
     product.equipmentTypeId
@@ -73,6 +77,8 @@ export default async function OwnProductDetailPage({
   return (
     <QueryProvider>
       <ProductDetailOwnerView
+        initialToday={today}
+        calendarInitialParams={calendarParams}
         actions={{
           fetch: getOwnEquipmentListingAction,
           updateInformation: updateOwnEquipmentListingAction,

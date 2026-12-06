@@ -1,3 +1,9 @@
+using System.Net;
+using System.Text.Json;
+using Dprental.AuthService.Api.Background;
+using Microsoft.Extensions.DependencyInjection;
+using Dprental.AuthService.Api.Security;
+using Microsoft.AspNetCore.DataProtection;
 using Dprental.AuthService.Application.DTOs.Auth;
 using Dprental.AuthService.Application.DTOs.Organization;
 using Dprental.AuthService.Application.DTOs.User;
@@ -50,6 +56,124 @@ public sealed class PostgreSqlIntegrationTests : IAsyncLifetime
             .UseNpgsql(ConnectionString)
             .Options;
         return new AuthDbContext(options);
+    }
+
+    [Fact]
+    public async Task PostgreSql_RecoveryEmailCanBeReclaimedAndOtpCanOnlyBeExchangedOnce()
+    {
+        Guid userId = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+        Guid otpId = Guid.NewGuid();
+        await using var first = CreateDbContext();
+        string email = $"recovery-{userId:N}@example.com";
+        first.Users.Add(new User { Id = userId, Email = email, FullName = "Recovery User", PasswordHash = "hash", IsActive = true });
+        await first.SaveChangesAsync();
+
+        var repository = new EfRecoveryTokenRepository(first);
+        await repository.IssueOtpAsync(new RecoveryToken
+        {
+            Id = otpId, UserId = userId, TokenHash = $"otp-{otpId:N}", Purpose = "ResetPasswordOtp",
+            CreatedAtUtc = now, ExpiresAtUtc = now.AddMinutes(15), ProtectedOtp = "ciphertext"
+        });
+
+        var delivery = Assert.Single(await repository.ClaimPendingEmailsAsync(now, CancellationToken.None),
+            message => message.OtpId == otpId);
+        Assert.Equal(email, delivery.Email);
+        Assert.Equal("ciphertext", delivery.ProtectedOtp);
+
+        await using var second = CreateDbContext();
+        var secondRepository = new EfRecoveryTokenRepository(second);
+        Assert.DoesNotContain(await secondRepository.ClaimPendingEmailsAsync(now, CancellationToken.None),
+            message => message.OtpId == otpId);
+        Assert.Contains(await secondRepository.ClaimPendingEmailsAsync(now.AddMinutes(2), CancellationToken.None),
+            message => message.OtpId == otpId);
+        await secondRepository.CompleteEmailAsync(otpId, CancellationToken.None);
+        Assert.DoesNotContain(await repository.ClaimPendingEmailsAsync(now.AddMinutes(4), CancellationToken.None),
+            message => message.OtpId == otpId);
+
+        RecoveryToken NewResetToken() => new()
+        {
+            Id = Guid.NewGuid(), UserId = userId, TokenHash = Guid.NewGuid().ToString("N"), Purpose = "ResetPassword",
+            CreatedAtUtc = now.AddMinutes(4), ExpiresAtUtc = now.AddMinutes(19)
+        };
+
+        await using (var broken = CreateDbContext())
+        {
+            var duplicate = NewResetToken();
+            duplicate.TokenHash = $"otp-{otpId:N}";
+            await Assert.ThrowsAsync<DbUpdateException>(() =>
+                new EfRecoveryTokenRepository(broken).ExchangeOtpAsync(otpId, duplicate));
+        }
+        Assert.True(await first.RecoveryTokens.AsNoTracking().AnyAsync(token => token.Id == otpId && token.UsedAtUtc == null));
+
+        bool[] exchanges = await Task.WhenAll(
+            repository.ExchangeOtpAsync(otpId, NewResetToken()),
+            secondRepository.ExchangeOtpAsync(otpId, NewResetToken()));
+
+        Assert.Single(exchanges, succeeded => succeeded);
+        Assert.Equal(1, await first.RecoveryTokens.CountAsync(token => token.UserId == userId && token.Purpose == "ResetPassword"));
+    }
+
+    [Fact]
+    public async Task PostgreSql_RecoveryWorkerSendsProtectedCodeToNotification()
+    {
+        Guid userId = Guid.NewGuid();
+        string email = $"dispatch-{userId:N}@example.com";
+        Guid otpId = Guid.NewGuid();
+        const string otp = "738491";
+        var protection = new PasswordResetCodeProtection(new EphemeralDataProtectionProvider());
+        await using var db = CreateDbContext();
+        db.Users.Add(new User { Id = userId, Email = email, FullName = "Recovery User", PasswordHash = "hash", IsActive = true });
+        await db.SaveChangesAsync();
+        var now = DateTime.UtcNow;
+        await new EfRecoveryTokenRepository(db).IssueOtpAsync(new RecoveryToken
+        {
+            Id = otpId, UserId = userId, TokenHash = $"otp-{otpId:N}", Purpose = "ResetPasswordOtp",
+            CreatedAtUtc = now, ExpiresAtUtc = now.AddMinutes(15), ProtectedOtp = protection.Protect(otp)
+        });
+
+        var services = new ServiceCollection();
+        services.AddDbContext<AuthDbContext>(options => options.UseNpgsql(ConnectionString));
+        services.AddScoped<IRecoveryTokenRepository, EfRecoveryTokenRepository>();
+        using var provider = services.BuildServiceProvider();
+        using var notification = new CapturingNotificationHandler();
+        using var worker = new PasswordResetEmailWorker(provider.GetRequiredService<IServiceScopeFactory>(),
+            notification, protection, TimeProvider.System, NullLogger<PasswordResetEmailWorker>.Instance);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        await worker.StartAsync(deadline.Token);
+        try
+        {
+            var message = await notification.Received.Task.WaitAsync(deadline.Token);
+            Assert.Equal("/api/v1/notifications/internal/password-reset-email", message.Path);
+            Assert.Equal(otpId, message.Body.GetProperty("otpId").GetGuid());
+            Assert.Equal(email, message.Body.GetProperty("email").GetString());
+            Assert.Equal(otp, message.Body.GetProperty("otp").GetString());
+
+            while (await db.RecoveryTokens.AsNoTracking().AnyAsync(row => row.Id == otpId && row.ProtectedOtp != null, deadline.Token))
+                await Task.Delay(30, deadline.Token);
+        }
+        finally
+        {
+            await worker.StopAsync(CancellationToken.None);
+        }
+    }
+
+    private sealed class CapturingNotificationHandler : HttpMessageHandler, IHttpClientFactory
+    {
+        public TaskCompletionSource<(string Path, JsonElement Body)> Received { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public HttpClient CreateClient(string name) => new(this, disposeHandler: false)
+        {
+            BaseAddress = new Uri("https://notification.example.test/")
+        };
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
+            Received.TrySetResult((request.RequestUri!.AbsolutePath, body.RootElement.Clone()));
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        }
     }
 
     [Fact]
@@ -176,7 +300,7 @@ public sealed class PostgreSqlIntegrationTests : IAsyncLifetime
             Options.Create(new Application.Options.AdminBootstrapOptions { CreationKey = "bootstrap" }),
             TimeProvider.System, FixedCorrelationIdProvider.Instance,
             new EfAuditLogRepository(db), new EfAuthSessionRepository(db, TimeProvider.System),
-            new EfRecoveryTokenRepository(db), FakeMediaUrlResolver.Instance);
+            new EfRecoveryTokenRepository(db), FakeMediaUrlResolver.Instance, new PasswordResetCodeProtection(new EphemeralDataProtectionProvider()));
 
         string uniqueSuffix = Guid.NewGuid().ToString("N")[..8];
         string email = $"pg_unique_{uniqueSuffix}@example.com";
@@ -361,7 +485,7 @@ public sealed class PostgreSqlIntegrationTests : IAsyncLifetime
             Options.Create(new Application.Options.AdminBootstrapOptions { CreationKey = "bootstrap" }),
             TimeProvider.System, FixedCorrelationIdProvider.Instance,
             new EfAuditLogRepository(db), sessionRepo, new EfRecoveryTokenRepository(db),
-            FakeMediaUrlResolver.Instance);
+            FakeMediaUrlResolver.Instance, new PasswordResetCodeProtection(new EphemeralDataProtectionProvider()));
 
         // Đổi mật khẩu
         var changeResult = await userService.ChangePasswordAsync(userId, new ChangePasswordRequest("OldPassword123!", "NewPassword123!"));

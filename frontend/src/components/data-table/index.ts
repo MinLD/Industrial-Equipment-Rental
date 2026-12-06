@@ -6,6 +6,7 @@ export { DataTableState } from "@/components/data-table/data-table-state";
 export { TableAction } from "@/components/data-table/table-action";
 export {
   DataTableBodySkeletonRows,
+  DataTableImageCellSkeleton,
   DataTableRowsSkeleton,
   DataTableSkeleton,
 } from "@/components/data-table/data-table-skeleton";

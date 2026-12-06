@@ -41,7 +41,9 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
   const [activeIndex, setActiveIndex] = useState(-1);
   const ref = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const optionRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const isKeyboardNavigation = useRef(false);
   const id = useId();
   const listId = `${id}-suggestions`;
   const search = useEquipmentSearch(keyword, isOpen);
@@ -89,11 +91,17 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
   }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen && activeIndex >= 0) {
-      optionRefs.current[activeIndex]?.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-      });
+    if (!isOpen || !isKeyboardNavigation.current) return;
+    const list = listRef.current;
+    const option = optionRefs.current[activeIndex];
+    if (!list || !option) return;
+
+    const listBounds = list.getBoundingClientRect();
+    const optionBounds = option.getBoundingClientRect();
+    if (optionBounds.top < listBounds.top) {
+      list.scrollTop += optionBounds.top - listBounds.top;
+    } else if (optionBounds.bottom > listBounds.bottom) {
+      list.scrollTop += optionBounds.bottom - listBounds.bottom;
     }
   }, [activeIndex, isOpen]);
 
@@ -115,6 +123,7 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
       setIsOpen(true);
       const count = suggestions.length;
       if (!count) return;
+      isKeyboardNavigation.current = true;
       setActiveIndex((current) =>
         event.key === "ArrowDown"
           ? (current + 1) % count
@@ -204,7 +213,7 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
         <PublicAreaSelector />
       </form>
       {showPanel ? (
-        <div className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-lg border border-border bg-background shadow-lg">
+        <div className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden overscroll-y-contain rounded-lg border border-border bg-background shadow-lg">
           <div className="px-3.5 py-2.5 text-xs font-semibold">
             {panelTitle}
           </div>
@@ -254,8 +263,9 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
           ) : null}
           <ul
             aria-label={panelTitle}
-            className={`max-h-[min(22rem,calc(100dvh-14rem))] overflow-y-auto ${isRecommended ? "grid sm:grid-cols-2" : ""}`}
+            className={`max-h-[min(22rem,calc(100dvh-14rem))] overflow-y-auto overscroll-y-contain ${isRecommended ? "grid sm:grid-cols-2" : ""}`}
             id={listId}
+            ref={listRef}
             role="listbox"
           >
             {suggestions.map((product, index) => {
@@ -270,7 +280,10 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
                     href={`/products/${encodeURIComponent(product.id)}`}
                     id={`${id}-option-${index}`}
                     onClick={close}
-                    onPointerEnter={() => setActiveIndex(index)}
+                    onPointerEnter={() => {
+                      isKeyboardNavigation.current = false;
+                      setActiveIndex(index);
+                    }}
                     prefetch={false}
                     ref={(element) => {
                       optionRefs.current[index] = element;

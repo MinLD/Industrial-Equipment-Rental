@@ -248,98 +248,18 @@ public sealed class EmailDeliveryService : IEmailDeliveryService
             bool dispatchApproved = false;
             await using (var tx = await _unitOfWork.BeginTransactionAsync(cancellationToken))
             {
-                bool isStale = false;
-                string? staleReason = null;
-
-                var isFinancialNotification = notification.NotificationType is "REFUND_REQUESTED" or "REFUND_COMPLETED" or "PAYOUT_COMPLETED";
-
-                if (!isFinancialNotification)
-                {
-                    AggregateStateProjection? orderAggregateState = null;
-                    if (notification.OrderId.HasValue && notification.OrderId.Value != Guid.Empty)
-                    {
-                        await _watermarkRepo.AcquireAdvisoryLockAsync(notification.OrderId.Value, cancellationToken);
-
-                        orderAggregateState = await _watermarkRepo.GetAggregateStateAsync(
-                            NotificationWatermarkScope.RentalOrder,
-                            notification.OrderId.Value,
-                            cancellationToken);
-                    }
-
-                    AggregateStateProjection? currentAggregateState = null;
-                    AggregateStateProjection? parentItemAggregateState = null;
-
-                    if (string.Equals(notification.ResourceType, "RentalItem", StringComparison.OrdinalIgnoreCase) &&
-                        Guid.TryParse(notification.ResourceId, out var itemId))
-                    {
-                        currentAggregateState = await _watermarkRepo.GetAggregateStateAsync(
-                            NotificationWatermarkScope.RentalItem,
-                            itemId,
-                            cancellationToken);
-                    }
-                    else if (string.Equals(notification.ResourceType, "ReturnRequest", StringComparison.OrdinalIgnoreCase) &&
-                             Guid.TryParse(notification.ResourceId, out var returnReqId))
-                    {
-                        currentAggregateState = await _watermarkRepo.GetAggregateStateAsync(
-                            NotificationWatermarkScope.ReturnRequest,
-                            returnReqId,
-                            cancellationToken);
-
-                        var parentItemId = notification.RentalItemId;
-                        if (!parentItemId.HasValue)
-                        {
-                            var wmList = await _watermarkRepo.GetWatermarksForAggregateAsync(NotificationWatermarkScope.ReturnRequest, returnReqId, cancellationToken);
-                            parentItemId = wmList.FirstOrDefault(w => w.ParentItemId.HasValue)?.ParentItemId;
-                        }
-
-                        if (parentItemId.HasValue && parentItemId.Value != Guid.Empty)
-                        {
-                            parentItemAggregateState = await _watermarkRepo.GetAggregateStateAsync(
-                                NotificationWatermarkScope.RentalItem,
-                                parentItemId.Value,
-                                cancellationToken);
-                        }
-                    }
-                    else if (notification.NotificationType == "RETURN_CONFIRMATION_OVERDUE_SUPPLIER")
-                    {
-                        var parentItemId = notification.RentalItemId;
-                        if (parentItemId.HasValue && parentItemId.Value != Guid.Empty)
-                        {
-                            parentItemAggregateState = await _watermarkRepo.GetAggregateStateAsync(
-                                NotificationWatermarkScope.RentalItem,
-                                parentItemId.Value,
-                                cancellationToken);
-                        }
-                    }
-                    else
-                    {
-                        currentAggregateState = orderAggregateState;
-                    }
-
-                    var staleEval = StaleActionSuppressionPolicy.EvaluateWithParentState(
-                        notification.NotificationType,
-                        notification.EventVersion,
-                        currentAggregateState,
-                        parentItemAggregateState,
-                        orderAggregateState);
-
-                    if (staleEval.SuppressEmail)
-                    {
-                        isStale = true;
-                        staleReason = staleEval.Reason;
-                    }
-                }
-                if (isStale)
+                var staleEvaluation = await EvaluateStalenessAsync(notification, cancellationToken);
+                if (staleEvaluation.SuppressEmail)
                 {
                     _logger.LogWarning("Chặn gửi email do hành động hoặc đơn/thiết bị đã lỗi thời: JobId={JobId}, Reason={Reason}",
-                        job.Id, staleReason);
+                        job.Id, staleEvaluation.Reason);
 
                     await _deliveryRepo.UpdateJobStatusAsync(
                         job.Id,
                         job.LeaseToken,
                         "Suppressed",
                         errorCode: "STALE_ACTION_SUPPRESSED",
-                        errorDetail: staleReason,
+                        errorDetail: staleEvaluation.Reason,
                         resetDispatchStartedAt: false,
                         cancellationToken: cancellationToken);
 
@@ -368,37 +288,8 @@ public sealed class EmailDeliveryService : IEmailDeliveryService
             }
 
             // 3. Chỉ gọi SMTP sau khi bước trên thành công và transaction đã commit
-            EmailSendResult sendResult;
-            try
-            {
-                using var dispatchCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                dispatchCts.CancelAfter(_dispatchTimeout);
-
-                sendResult = await _emailSender.SendEmailAsync(
-                    job.Id,
-                    contact.Email,
-                    renderedResult.Value.EmailSubject!,
-                    renderedResult.Value.EmailBody!,
-                    dispatchCts.Token);
-            }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-            {
-                _logger.LogWarning("Gửi email cho JobId={JobId} bị timeout sau {Timeout}s. Phân loại là PostDataError / Uncertain.", job.Id, _dispatchTimeout.TotalSeconds);
-                sendResult = new EmailSendResult(
-                    Outcome: EmailSendOutcome.PostDataError,
-                    ProviderMessageId: null,
-                    ErrorCode: "SMTP_TIMEOUT_OR_DROPPED",
-                    ErrorDetail: "Job dispatch timed out while sending via SMTP");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Lỗi ngoại lệ khi gửi email cho JobId={JobId}. Phân loại là PostDataError / Uncertain.", job.Id);
-                sendResult = new EmailSendResult(
-                    Outcome: EmailSendOutcome.PostDataError,
-                    ProviderMessageId: null,
-                    ErrorCode: "AMBIGUOUS_SEND_ERROR",
-                    ErrorDetail: ex.Message);
-            }
+            EmailSendResult sendResult = await SendEmailAsync(
+                job.Id, contact.Email, renderedResult.Value.EmailSubject!, renderedResult.Value.EmailBody!, cancellationToken);
 
             // 4. Xử lý kết quả theo chính sách phân loại lỗi và lease fencing
             switch (sendResult.Outcome)
@@ -470,5 +361,110 @@ public sealed class EmailDeliveryService : IEmailDeliveryService
         }
 
         return claimedJobs.Count;
+    }
+
+    private async Task<StaleEvaluationResult> EvaluateStalenessAsync(Notification notification, CancellationToken cancellationToken)
+    {
+        if (notification.NotificationType is "REFUND_REQUESTED" or "REFUND_COMPLETED" or "PAYOUT_COMPLETED")
+            return new StaleEvaluationResult(false, false, false, null);
+
+        AggregateStateProjection? orderAggregateState = null;
+        if (notification.OrderId.HasValue && notification.OrderId.Value != Guid.Empty)
+        {
+            await _watermarkRepo.AcquireAdvisoryLockAsync(notification.OrderId.Value, cancellationToken);
+
+            orderAggregateState = await _watermarkRepo.GetAggregateStateAsync(
+                NotificationWatermarkScope.RentalOrder,
+                notification.OrderId.Value,
+                cancellationToken);
+        }
+
+        AggregateStateProjection? currentAggregateState = null;
+        AggregateStateProjection? parentItemAggregateState = null;
+
+        if (string.Equals(notification.ResourceType, "RentalItem", StringComparison.OrdinalIgnoreCase) &&
+            Guid.TryParse(notification.ResourceId, out var itemId))
+        {
+            currentAggregateState = await _watermarkRepo.GetAggregateStateAsync(
+                NotificationWatermarkScope.RentalItem,
+                itemId,
+                cancellationToken);
+        }
+        else if (string.Equals(notification.ResourceType, "ReturnRequest", StringComparison.OrdinalIgnoreCase) &&
+                 Guid.TryParse(notification.ResourceId, out var returnReqId))
+        {
+            currentAggregateState = await _watermarkRepo.GetAggregateStateAsync(
+                NotificationWatermarkScope.ReturnRequest,
+                returnReqId,
+                cancellationToken);
+
+            var parentItemId = notification.RentalItemId;
+            if (!parentItemId.HasValue)
+            {
+                var wmList = await _watermarkRepo.GetWatermarksForAggregateAsync(NotificationWatermarkScope.ReturnRequest, returnReqId, cancellationToken);
+                parentItemId = wmList.FirstOrDefault(w => w.ParentItemId.HasValue)?.ParentItemId;
+            }
+
+            if (parentItemId.HasValue && parentItemId.Value != Guid.Empty)
+            {
+                parentItemAggregateState = await _watermarkRepo.GetAggregateStateAsync(
+                    NotificationWatermarkScope.RentalItem,
+                    parentItemId.Value,
+                    cancellationToken);
+            }
+        }
+        else if (notification.NotificationType == "RETURN_CONFIRMATION_OVERDUE_SUPPLIER")
+        {
+            var parentItemId = notification.RentalItemId;
+            if (parentItemId.HasValue && parentItemId.Value != Guid.Empty)
+            {
+                parentItemAggregateState = await _watermarkRepo.GetAggregateStateAsync(
+                    NotificationWatermarkScope.RentalItem,
+                    parentItemId.Value,
+                    cancellationToken);
+            }
+        }
+        else
+        {
+            currentAggregateState = orderAggregateState;
+        }
+
+
+        return StaleActionSuppressionPolicy.EvaluateWithParentState(notification.NotificationType,
+            notification.EventVersion, currentAggregateState, parentItemAggregateState, orderAggregateState);
+    }
+
+    private async Task<EmailSendResult> SendEmailAsync(Guid jobId, string email, string subject, string body, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var dispatchCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            dispatchCts.CancelAfter(_dispatchTimeout);
+
+            return await _emailSender.SendEmailAsync(
+                jobId,
+                email,
+                subject,
+                body,
+                dispatchCts.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning("Gửi email cho JobId={JobId} bị timeout sau {Timeout}s. Phân loại là PostDataError / Uncertain.", jobId, _dispatchTimeout.TotalSeconds);
+            return new EmailSendResult(
+                Outcome: EmailSendOutcome.PostDataError,
+                ProviderMessageId: null,
+                ErrorCode: "SMTP_TIMEOUT_OR_DROPPED",
+                ErrorDetail: "Job dispatch timed out while sending via SMTP");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Lỗi ngoại lệ khi gửi email cho JobId={JobId}. Phân loại là PostDataError / Uncertain.", jobId);
+            return new EmailSendResult(
+                Outcome: EmailSendOutcome.PostDataError,
+                ProviderMessageId: null,
+                ErrorCode: "AMBIGUOUS_SEND_ERROR",
+                ErrorDetail: ex.Message);
+        }
     }
 }

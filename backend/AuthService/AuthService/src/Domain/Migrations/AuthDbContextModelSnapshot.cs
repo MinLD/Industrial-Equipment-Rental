@@ -332,8 +332,14 @@ namespace Dprental.AuthService.Domain.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("EmailRetryAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("ExpiresAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProtectedOtp")
+                        .HasColumnType("text");
 
                     b.Property<string>("Purpose")
                         .IsRequired()
@@ -352,6 +358,10 @@ namespace Dprental.AuthService.Domain.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedAtUtc")
+                        .HasDatabaseName("IX_RecoveryTokens_PendingEmail")
+                        .HasFilter("\"ProtectedOtp\" IS NOT NULL");
 
                     b.HasIndex("TokenHash")
                         .IsUnique();

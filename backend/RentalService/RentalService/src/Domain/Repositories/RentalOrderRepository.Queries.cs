@@ -294,6 +294,32 @@ public sealed partial class RentalOrderRepository
     }
 
     // Nhà cung cấp chỉ thấy đơn sau khi người thuê đã thanh toán đúng hạn; thanh toán trễ sẽ được hoàn tiền.
+    public async Task<IReadOnlyList<OwnerCalendarOrder>> FindAsync(Guid supplierId, Guid[] allocations, CancellationToken ct)
+    {
+        var query = from subOrder in PaidSubOrdersOf(supplierId)
+                    from item in subOrder.Items
+                    from unit in item.UnitAssignments
+                    where allocations.Contains(unit.AllocationId)
+                    select new
+                    {
+                        unit.AllocationId,
+                        unit.AssetId,
+                        SubOrderId = subOrder.Id,
+                        subOrder.SubOrderCode,
+                        ItemId = item.Id,
+                        AssignmentId = unit.Id,
+                        item.Status
+                    };
+
+        var rows = await query.ToListAsync(ct);
+        var subOrderIds = rows.Select(r => r.SubOrderId).Distinct().ToArray();
+        var statuses = await PaidSubOrdersOf(supplierId).Where(s => subOrderIds.Contains(s.Id))
+            .Select(s => new { s.Id, Statuses = s.Items.Select(i => i.Status).ToList() }).ToListAsync(ct);
+        var summaries = statuses.ToDictionary(s => s.Id, s => s.Statuses);
+        return rows.Select(r => new OwnerCalendarOrder(r.AllocationId, r.AssetId, r.SubOrderId, r.SubOrderCode,
+            r.ItemId, r.AssignmentId, r.Status, summaries.GetValueOrDefault(r.SubOrderId, [r.Status]))).ToArray();
+    }
+
     private IQueryable<RentalSubOrder> PaidSubOrdersOf(Guid supplierId) =>
         _dbContext.RentalSubOrders
             .AsNoTracking()

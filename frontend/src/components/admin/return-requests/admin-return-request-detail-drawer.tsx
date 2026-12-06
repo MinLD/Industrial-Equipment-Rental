@@ -78,7 +78,7 @@ export function AdminReturnRequestDetailDrawer({
           }),
     [requestId],
   );
-  const { data, isLoading, refresh } = useApiResource(
+  const { data, error, isLoading, refresh } = useApiResource(
     fetchDetailRequest,
     open && Boolean(requestId),
   );
@@ -131,7 +131,7 @@ export function AdminReturnRequestDetailDrawer({
     <>
       <FormDrawer
         activeTab={activeTab}
-        className="sm:max-w-2xl"
+        className="detail-view sm:max-w-2xl"
         description={
           data
             ? t("returnRequests.drawer.descWithOrder", {
@@ -185,7 +185,8 @@ export function AdminReturnRequestDetailDrawer({
         ]}
         title={t("returnRequests.drawer.title")}
       >
-        {isLoading ? (
+        {error && data && <p className="mb-4 text-sm text-error" role="alert">{error}</p>}
+        {isLoading && !data ? (
           <div className="space-y-4 p-4">
             <Skeleton className="h-8 w-48" />
             <Skeleton className="h-24 w-full" />
@@ -196,7 +197,7 @@ export function AdminReturnRequestDetailDrawer({
             {t("returnRequests.drawer.empty")}
           </div>
         ) : (
-          <div className="space-y-6 pt-1 text-xs">
+          <div className="space-y-6 pt-1 text-sm">
             {/* TAB 1: OVERVIEW & EQUIPMENT */}
             {activeTab === "overview" && (
               <div className="space-y-5">
@@ -204,12 +205,12 @@ export function AdminReturnRequestDetailDrawer({
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-base font-bold text-foreground">
+                      <h3 className="text-sm font-bold text-foreground">
                         {t("returnRequests.drawer.requestHeading", {
                           id: req.returnRequestId.slice(0, 8),
                         })}
                       </h3>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
+                      <p className="mt-0.5 text-sm text-muted-foreground">
                         {t("returnRequests.drawer.requestMeta", {
                           orderCode: data.orderCode || data.orderId,
                           date: formatDate(req.submittedAt, locale, true),
@@ -226,10 +227,10 @@ export function AdminReturnRequestDetailDrawer({
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3">
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-sm text-muted-foreground">
                       {t("returnRequests.drawer.itemStatusLabel")}
                     </span>
-                    <span className="text-xs font-bold text-foreground">{itemStatusLabel}</span>
+                    <span className="text-sm font-bold text-foreground">{itemStatusLabel}</span>
                   </div>
                 </div>
 
@@ -249,14 +250,14 @@ export function AdminReturnRequestDetailDrawer({
                       </div>
                     )}
                     <div className="min-w-0 flex-1 space-y-1">
-                      <span className="text-xs font-semibold text-primary uppercase tracking-wider">
+                      <span className="text-sm font-semibold text-primary uppercase tracking-wider">
                         {t("returnRequests.drawer.deviceBadge")}
                       </span>
                       <h4 className="font-bold text-sm text-foreground">
                         {entities.order.device.name}
                       </h4>
                       {entities.order.device.startDate && entities.order.device.endDate ? (
-                        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <p className="flex items-center gap-1 text-sm text-muted-foreground">
                           <CalendarDays className="size-3.5 text-muted-foreground shrink-0" />
                           <span>
                             {t("returnRequests.drawer.rentalPeriod", {
@@ -293,20 +294,20 @@ export function AdminReturnRequestDetailDrawer({
                         {entities?.renter?.avatarUrl ? (
                           <AvatarImage alt={entities.renter.name} src={entities.renter.avatarUrl} />
                         ) : null}
-                        <AvatarFallback className="rounded-full bg-primary/10 text-xs font-bold text-primary">
+                        <AvatarFallback className="rounded-full bg-primary/10 text-sm font-bold text-primary">
                           {entities?.renter?.name?.slice(0, 2).toUpperCase() || <User className="size-4" />}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="min-w-0 flex-1 space-y-1 text-xs sm:text-sm">
+                      <div className="min-w-0 flex-1 space-y-1 text-sm">
                         <h4 className="font-bold text-foreground text-sm">
                           {entities?.renter?.name || t("common.renterFallback")}
                         </h4>
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
                           <span>{t("common.id")}:</span>
                           <ClickToCopy display={data.renterId.slice(0, 8) + "..."} text={data.renterId} />
                         </div>
                         {entities?.renter?.phoneNumber ? (
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                             <Phone className="size-3.5 text-primary shrink-0" />
                             <a className="font-medium text-foreground hover:text-primary hover:underline" href={`tel:${entities.renter.phoneNumber}`}>
                               {entities.renter.phoneNumber}
@@ -314,7 +315,7 @@ export function AdminReturnRequestDetailDrawer({
                           </div>
                         ) : null}
                         {entities?.renter?.email ? (
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                             <Mail className="size-3.5 text-primary shrink-0" />
                             <a className="hover:text-primary hover:underline break-all" href={`mailto:${entities.renter.email}`}>
                               {entities.renter.email}
@@ -336,20 +337,20 @@ export function AdminReturnRequestDetailDrawer({
                         {entities?.supplier?.logoUrl ? (
                           <AvatarImage alt={entities.supplier.name} src={entities.supplier.logoUrl} />
                         ) : null}
-                        <AvatarFallback className="rounded-lg bg-primary/10 text-xs font-bold text-primary">
+                        <AvatarFallback className="rounded-lg bg-primary/10 text-sm font-bold text-primary">
                           {entities?.supplier?.name?.slice(0, 2).toUpperCase() || <Building2 className="size-4" />}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="min-w-0 flex-1 space-y-1 text-xs sm:text-sm">
+                      <div className="min-w-0 flex-1 space-y-1 text-sm">
                         <h4 className="font-bold text-foreground text-sm">
                           {entities?.supplier?.name || t("common.supplierFallback")}
                         </h4>
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
                           <span>{t("common.id")}:</span>
                           <ClickToCopy display={data.supplierId.slice(0, 8) + "..."} text={data.supplierId} />
                         </div>
                         {entities?.supplier?.contactPhone ? (
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                             <Phone className="size-3.5 text-primary shrink-0" />
                             <a className="font-medium text-foreground hover:text-primary hover:underline" href={`tel:${entities.supplier.contactPhone}`}>
                               {entities.supplier.contactPhone}
@@ -357,7 +358,7 @@ export function AdminReturnRequestDetailDrawer({
                           </div>
                         ) : null}
                         {entities?.supplier?.contactEmail ? (
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                             <Mail className="size-3.5 text-primary shrink-0" />
                             <a className="hover:text-primary hover:underline break-all" href={`mailto:${entities.supplier.contactEmail}`}>
                               {entities.supplier.contactEmail}
@@ -374,7 +375,7 @@ export function AdminReturnRequestDetailDrawer({
                   <h4 className="text-sm font-semibold text-foreground">
                     {t("returnRequests.drawer.timeAndAddressSection")}
                   </h4>
-                  <div className="space-y-2 text-xs sm:text-sm">
+                  <div className="space-y-2 text-sm">
                     <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-muted-foreground">
                         {t("returnRequests.drawer.actualReturnAt")}
@@ -411,20 +412,20 @@ export function AdminReturnRequestDetailDrawer({
                     ) : null}
                     {entities?.order?.address ? (
                       <div className="flex flex-col gap-1 pt-1 border-t border-border/40">
-                        <span className="text-muted-foreground text-xs">
+                        <span className="text-muted-foreground text-sm">
                           {t("returnRequests.drawer.deliveryAddress")}
                         </span>
-                        <p className="font-medium text-foreground leading-relaxed break-words bg-muted/40 p-2.5 rounded-lg border border-border/50 text-xs sm:text-sm">
+                        <p className="font-medium text-foreground leading-relaxed break-words bg-muted/40 p-2.5 rounded-lg border border-border/50 text-sm">
                           {entities.order.address}
                         </p>
                       </div>
                     ) : null}
                     {req.note && (
                       <div className="flex flex-col gap-1 pt-1 border-t border-border/40">
-                        <span className="text-muted-foreground text-xs">
+                        <span className="text-muted-foreground text-sm">
                           {t("returnRequests.drawer.renterNote")}
                         </span>
-                        <p className="italic text-foreground bg-muted/30 p-2 rounded text-xs">
+                        <p className="italic text-foreground bg-muted/30 p-2 rounded text-sm">
                           &quot;{req.note}&quot;
                         </p>
                       </div>
@@ -434,7 +435,7 @@ export function AdminReturnRequestDetailDrawer({
 
                 {/* Units in request */}
                 <div className="space-y-2.5 px-1">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                     {t("returnRequests.drawer.unitsHeading", {
                       count: req.units.length,
                     })}
@@ -449,26 +450,26 @@ export function AdminReturnRequestDetailDrawer({
                         >
                           <div className="flex items-center justify-between">
                             <div className="space-y-0.5">
-                              <span className="font-semibold text-foreground text-xs">
+                              <span className="font-semibold text-foreground text-sm">
                                 {t("returnRequests.drawer.unitNumber", {
                                   index: idx + 1,
                                 })}
                               </span>
-                              <p className="font-mono text-[11px] text-muted-foreground">
+                              <p className="text-sm text-muted-foreground">
                                 {unit.rentalUnitAssignmentId}
                               </p>
                             </div>
                             <div className="text-right space-y-0.5">
                               <Badge variant={uStatus.variant}>{uStatus.label}</Badge>
                               {unit.closedAt && (
-                                <p className="text-[11px] text-muted-foreground">
+                                <p className="text-sm text-muted-foreground">
                                   {t("returnRequests.drawer.confirmedAt", {
                                     date: formatDate(unit.closedAt, locale, true),
                                   })}
                                 </p>
                               )}
                               {unit.rejectedAt && (
-                                <p className="text-[11px] text-rose-600">
+                                <p className="text-sm text-rose-600">
                                   {t("returnRequests.drawer.rejectedAt", {
                                     date: formatDate(unit.rejectedAt, locale, true),
                                   })}
@@ -485,7 +486,7 @@ export function AdminReturnRequestDetailDrawer({
                 {/* Admin resolution history */}
                 {req.resolutions && req.resolutions.length > 0 && (
                   <div className="space-y-2 px-1">
-                    <h4 className="text-xs font-semibold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
+                    <h4 className="text-sm font-semibold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5 text-blue-600" />
                       {t("returnRequests.drawer.resolutionsHeading")}
                     </h4>
@@ -497,12 +498,12 @@ export function AdminReturnRequestDetailDrawer({
                         >
                           <div className="flex items-center justify-between font-semibold">
                             <span>{formatReturnDecision(res.decision, locale)}</span>
-                            <span className="text-[11px] font-normal text-blue-800">
+                            <span className="text-sm font-normal text-blue-800">
                               {formatDate(res.resolvedAt, locale, true)}
                             </span>
                           </div>
                           {res.decisionNote && (
-                            <p className="text-foreground text-xs">
+                            <p className="text-foreground text-sm">
                               <strong>
                                 {t("returnRequests.drawer.resolutionBasis")}
                               </strong>{" "}
@@ -546,15 +547,15 @@ export function AdminReturnRequestDetailDrawer({
                           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-muted-foreground pt-1">
                             <div>
                               {t("returnRequests.drawer.assignmentId")}{" "}
-                              <span className="font-mono text-foreground">{inv.rentalUnitAssignmentId.slice(0, 8)}</span>
+                              <span className="text-foreground">{inv.rentalUnitAssignmentId.slice(0, 8)}</span>
                             </div>
                             <div>
                               {t("returnRequests.drawer.assetId")}{" "}
-                              <span className="font-mono text-foreground">{inv.assetId.slice(0, 8)}</span>
+                              <span className="text-foreground">{inv.assetId.slice(0, 8)}</span>
                             </div>
                             <div>
                               {t("returnRequests.drawer.allocationId")}{" "}
-                              <span className="font-mono text-foreground">{inv.allocationId.slice(0, 8)}</span>
+                              <span className="text-foreground">{inv.allocationId.slice(0, 8)}</span>
                             </div>
                             <div>
                               {t("returnRequests.drawer.unitConditionLabel")}{" "}

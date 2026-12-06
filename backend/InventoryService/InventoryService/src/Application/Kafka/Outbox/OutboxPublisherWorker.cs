@@ -1,4 +1,6 @@
 using AdaptiveBackgroundProcessing;
+
+using Dprental.InventoryService.Application.Kafka.Transport;
 using System.Text.Json;
 using Dprental.InventoryService.Application.Caching;
 using Dprental.InventoryService.Application.Kafka.Contracts;
@@ -135,6 +137,26 @@ public sealed class OutboxPublisherWorker : IBackgroundBatchProcessor
         return claimedMessages.Count;
     }
 
+    private static async Task<bool> IsCalendarDeadlineCurrentAsync(IServiceProvider services,
+        OutboxMessage message, CancellationToken cancellationToken)
+    {
+        using var document = JsonDocument.Parse(message.Payload);
+        var scheduled = document.RootElement.GetProperty("payload")
+            .Deserialize<ScheduledCalendarChange>(KafkaEnvelopeSerializer.DefaultOptions)!;
+        var repository = services.GetRequiredService<IAssetAllocationRepository>();
+        var allocation = await repository.GetByIdAsync(scheduled.AllocationId, cancellationToken);
+        if (allocation is null) return false;
+
+        return scheduled.Calendar.ChangeType == "HoldExpired"
+            ? allocation.Status == Dprental.InventoryService.Common.Enums.AllocationStatus.Held &&
+                allocation.HoldExpiresAt == scheduled.Deadline
+            : allocation.Status == Dprental.InventoryService.Common.Enums.AllocationStatus.Allocated &&
+                allocation.HandedOverAt.HasValue && !allocation.ReturnedAt.HasValue &&
+                allocation.RentalPeriod.EndDate < DateOnly.MaxValue &&
+                Dprental.InventoryService.Common.Utils.BusinessDateTime.StartOfDayUtc(
+                    allocation.RentalPeriod.EndDate.AddDays(1)) == scheduled.Deadline;
+    }
+
     private async Task PublishSingleMessageAsync(
         OutboxMessage message,
         Guid leaseToken,
@@ -151,6 +173,13 @@ public sealed class OutboxPublisherWorker : IBackgroundBatchProcessor
                 _logger?.LogWarning(
                     "Lease của Outbox message {MessageId} đã hoặc sắp hết hạn trước khi xuất bản ({Expiry}). Dừng phát đợt này.",
                     message.Id, message.LockLeaseExpiresAt);
+                return;
+            }
+
+            if (message.KafkaKey.StartsWith("calendar-deadline:", StringComparison.Ordinal) &&
+                !await IsCalendarDeadlineCurrentAsync(updateScope.ServiceProvider, message, cancellationToken))
+            {
+                await store.MarkAsPublishedAsync(message.Id, leaseToken, _timeProvider.GetUtcNow(), cancellationToken);
                 return;
             }
 
@@ -176,7 +205,8 @@ public sealed class OutboxPublisherWorker : IBackgroundBatchProcessor
                 headers,
                 cancellationToken);
 
-            // Broker acknowledgement thành công -> ghi nhận PublishedAt
+            // Nếu tiến trình dừng sau ACK và trước khi lưu PublishedAt, broker có thể nhận lại
+            // cùng MessageId. Consumer dùng ID đó để chống xử lý trùng.
             var now = DateTimeOffset.UtcNow;
             var success = await store.MarkAsPublishedAsync(message.Id, leaseToken, now, cancellationToken);
 

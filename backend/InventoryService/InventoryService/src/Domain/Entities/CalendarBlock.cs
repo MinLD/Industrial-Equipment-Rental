@@ -67,6 +67,9 @@ public sealed class CalendarBlock
     /// <summary>
     /// Concurrency token ánh xạ tới xmin của PostgreSQL phục vụ phát hiện stale updates.
     /// </summary>
+    [Column("updated_at")]
+    public DateTimeOffset? UpdatedAt { get; private set; }
+
     [Timestamp]
     [Column("xmin")]
     public uint Version { get; set; }
@@ -132,6 +135,48 @@ public sealed class CalendarBlock
             return Error.Validation("CREATED_BY_REQUIRED", "Cần cung cấp thông tin người tạo chặn lịch.");
         }
 
+        var validation = ValidateDatesAndReason(startDate, endDate, reason, notes, today, maxMonthsAhead);
+        if (validation.IsFailure)
+        {
+            return validation.Error;
+        }
+
+        return new CalendarBlock(
+            id: id,
+            assetId: assetId,
+            startDate: startDate,
+            endDate: endDate,
+            reason: reason,
+            createdBy: createdBy.Trim(),
+            now: now,
+            notes: notes?.Trim());
+    }
+
+    public Result Update(DateOnly startDate, DateOnly endDate, CalendarBlockReason reason, string? notes,
+        DateTimeOffset now, DateOnly today)
+    {
+        if (EndDate < today)
+        {
+            return Error.Validation("CALENDAR_BLOCK_ENDED", "Khoảng chặn đã kết thúc.");
+        }
+
+        var validation = ValidateDatesAndReason(startDate, endDate, reason, notes, today, 6, StartDate);
+        if (validation.IsFailure)
+        {
+            return validation;
+        }
+
+        StartDate = startDate;
+        EndDate = endDate;
+        Reason = reason;
+        Notes = notes?.Trim();
+        UpdatedAt = now;
+        return Result.Success();
+    }
+
+    private static Result ValidateDatesAndReason(DateOnly startDate, DateOnly endDate, CalendarBlockReason reason,
+        string? notes, DateOnly today, int maxMonthsAhead, DateOnly? existingStart = null)
+    {
         if (!Enum.IsDefined(reason))
         {
             return Error.Validation("INVALID_BLOCK_REASON", "Lý do chặn lịch không hợp lệ.");
@@ -147,9 +192,14 @@ public sealed class CalendarBlock
             return Error.Validation("INVALID_DATE_ORDER", "Ngày bắt đầu chặn lịch không thể sau ngày kết thúc.");
         }
 
-        if (startDate < today)
+        if (startDate < today && startDate != existingStart)
         {
             return Error.Validation("START_DATE_IN_PAST", "Ngày bắt đầu chặn lịch không thể trước ngày hôm nay.");
+        }
+
+        if (endDate < today)
+        {
+            return Error.Validation("END_DATE_IN_PAST", "Ngày kết thúc không thể trước ngày hôm nay.");
         }
 
         DateOnly maxHorizon = today.AddMonths(maxMonthsAhead);
@@ -158,15 +208,7 @@ public sealed class CalendarBlock
             return Error.Validation("EXCEEDS_BLOCK_HORIZON", $"Ngày kết thúc chặn lịch không thể vượt quá chân trời {maxMonthsAhead} tháng ({maxHorizon:yyyy-MM-dd}).");
         }
 
-        return new CalendarBlock(
-            id: id,
-            assetId: assetId,
-            startDate: startDate,
-            endDate: endDate,
-            reason: reason,
-            createdBy: createdBy.Trim(),
-            now: now,
-            notes: notes?.Trim());
+        return Result.Success();
     }
 
     /// <summary>

@@ -10,6 +10,8 @@ import { API_ENDPOINTS } from "@/config/api-endpoints";
 import { getMyOrganizationOnServer } from "@/services/organization-server-service";
 import { getRenterBankAccountsForServer } from "@/services/renter-bank-account-server-service";
 import { serverApi } from "@/services/server-api";
+import { getOwnWarehouseForServer } from "@/services/queries/warehouse-queries";
+import { getOwnWarehouseDeliveryPolicyAction } from "@/services/actions/warehouse-actions";
 import {
   getCurrentUser,
   getCurrentUserCitizenIdOnServer,
@@ -61,6 +63,7 @@ export default async function OwnAccountPage({
     initialOrganization,
     initialBankAccounts,
     externalLogins,
+    initialWarehouse,
   ] = await Promise.all([
     getCurrentUser(),
     getCurrentUserCitizenIdOnServer(),
@@ -71,7 +74,13 @@ export default async function OwnAccountPage({
     initialSection === "security"
       ? getInitialExternalLogins()
       : Promise.resolve([]),
+    initialSection === "warehouse" || initialSection === "delivery-policy"
+      ? getOwnWarehouseForServer()
+      : Promise.resolve(undefined),
   ]);
+  const initialPolicyResult = initialSection === "delivery-policy" && initialWarehouse?.success && initialWarehouse.data?.hasValidAddress
+    ? await getOwnWarehouseDeliveryPolicyAction(initialWarehouse.data.ownerUserId)
+    : undefined;
 
   const user =
     currentUser ??
@@ -122,6 +131,8 @@ export default async function OwnAccountPage({
           initialOrganization={initialOrganization}
           initialProfile={initialProfile}
           initialSection={initialSection}
+          initialWarehouse={initialWarehouse}
+          initialPolicyResult={initialPolicyResult}
           user={user}
         />
       </div>

@@ -178,6 +178,28 @@ public sealed class ApiBoundaryResponseTests
     }
 
     [Fact]
+    public async Task ForgotPassword_ProductionQueuesProtectedCodeWithoutReturningIt()
+    {
+        using var factory = CreateFactory(environmentName: "Production");
+        const string email = "queued@example.com";
+        Guid userId = await SeedUserAsync(factory, email, "OldPassword123!", isActive: true);
+        using HttpClient client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new RequestPasswordResetRequest(email));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.False(payload.RootElement.TryGetProperty("otp", out _));
+        Assert.False(payload.RootElement.TryGetProperty("token", out _));
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+        var otp = await db.RecoveryTokens.SingleAsync(token => token.UserId == userId);
+        Assert.NotNull(otp.ProtectedOtp);
+        Assert.True(otp.ProtectedOtp.Length > 6);
+        Assert.Null(otp.UsedAtUtc);
+    }
+
+    [Fact]
     public async Task ForgotPassword_InvalidEmail_ReturnsBadRequestWithoutToken()
     {
         using WebApplicationFactory<Program> factory = CreateFactory(environmentName: "Development");
@@ -546,8 +568,8 @@ public sealed class ApiBoundaryResponseTests
         // Lỗi hạ tầng từ kiểm tra tài khoản phải đi qua global exception handler và trả 500.
         using WebApplicationFactory<Program> factory = CreateFactory(services =>
         {
-            services.RemoveAll<IUserService>();
-            services.AddScoped<IUserService, InfrastructureFailingUserService>();
+            services.RemoveAll<IUserActivityReader>();
+            services.AddScoped<IUserActivityReader, InfrastructureFailingUserService>();
         });
 
         Guid userId = Guid.NewGuid();
@@ -732,7 +754,7 @@ public sealed class ApiBoundaryResponseTests
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    private sealed class InfrastructureFailingUserService(Exception? registerFailure = null) : IUserService
+    private sealed class InfrastructureFailingUserService(Exception? registerFailure = null) : IUserService, IUserActivityReader
     {
         public Task<Result> ValidateActiveUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("PostgreSQL connection pool exhausted");

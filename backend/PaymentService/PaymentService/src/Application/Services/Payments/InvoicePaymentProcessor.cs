@@ -150,43 +150,9 @@ public sealed class InvoicePaymentProcessor : IInvoicePaymentProcessor
                 return EvaluateDuplicateTransaction(existingTx, transaction);
             }
 
-            // 3. Tiền ra có mã DPO/DRF đi nhánh payout/hoàn tiền, không bao giờ đụng invoice;
-            // còn lại extract mã DPR và lấy khóa hàng Invoice khi có đúng một mã.
-            var outgoingExtraction = string.Equals(transaction.TransferType, "out", StringComparison.OrdinalIgnoreCase)
-                ? PaymentCodeExtractor.ExtractOutgoingCode(transaction.Content, transaction.Description)
-                : null;
-            bool isOutgoingTransfer = outgoingExtraction is not null && outgoingExtraction.Status != CodeExtractionStatus.Missing;
-
-            CodeExtractionResult extraction;
-            Invoice? invoice;
-            OutgoingTransferTarget? target = null;
-            if (isOutgoingTransfer)
-            {
-                extraction = outgoingExtraction!;
-                invoice = null;
-                if (extraction.Status == CodeExtractionStatus.SingleMatch)
-                {
-                    target = await FindTransferTargetAsync(extraction.Code!, cancellationToken);
-                }
-            }
-            else
-            {
-                (extraction, invoice) = await ResolveInvoiceAsync(transaction, cancellationToken);
-            }
-
-            // 4. Obtain processing time after lock and evaluate matching classification
-            DateTimeOffset processingTimeUtc = _timeProvider.GetUtcNow().ToUniversalTime();
+            var (extraction, invoice, classification, processingTimeUtc) =
+                await MatchTransactionAsync(transaction, paymentRef, cancellationToken);
             DateTimeOffset bankTimeUtc = transaction.TransactionDate;
-
-            var classification = isOutgoingTransfer
-                ? ClassifyOutgoingTransfer(extraction, target, transaction)
-                : ClassifyTransaction(
-                    extraction,
-                    invoice,
-                    transaction,
-                    paymentRef,
-                    bankTimeUtc,
-                    processingTimeUtc);
 
             // 5. Apply domain transition for MATCHED or MANUAL_REFUND_REQUIRED
             var domainResult = ApplyDomainTransition(
@@ -456,6 +422,30 @@ public sealed class InvoicePaymentProcessor : IInvoicePaymentProcessor
         return new(PaymentTransactionStatus.Matched, IsPayoutCode(extraction.Code!)
             ? PaymentTransactionReason.PayoutTransfer
             : PaymentTransactionReason.RefundTransfer);
+    }
+
+    private async Task<(CodeExtractionResult Extraction, Invoice? Invoice, MatchingClassification Classification, DateTimeOffset ProcessedAt)>
+        MatchTransactionAsync(NormalizedBankTransaction transaction, string paymentRef, CancellationToken cancellationToken)
+    {
+        var outgoingCode = string.Equals(transaction.TransferType, "out", StringComparison.OrdinalIgnoreCase)
+            ? PaymentCodeExtractor.ExtractOutgoingCode(transaction.Content, transaction.Description)
+            : null;
+        if (outgoingCode is { Status: not CodeExtractionStatus.Missing })
+        {
+            if (outgoingCode.Status == CodeExtractionStatus.SingleMatch)
+                await _repository.ExecuteStreamLockAsync(OutgoingTransferTarget.LockKey(outgoingCode.Code!), cancellationToken);
+            var target = outgoingCode.Status == CodeExtractionStatus.SingleMatch
+                ? await FindTransferTargetAsync(outgoingCode.Code!, cancellationToken)
+                : null;
+            return (outgoingCode, null, ClassifyOutgoingTransfer(outgoingCode, target, transaction),
+                _timeProvider.GetUtcNow().ToUniversalTime());
+        }
+
+        var (extraction, invoice) = await ResolveInvoiceAsync(transaction, cancellationToken);
+        DateTimeOffset processedAt = _timeProvider.GetUtcNow().ToUniversalTime();
+        return (extraction, invoice,
+            ClassifyTransaction(extraction, invoice, transaction, paymentRef, transaction.TransactionDate, processedAt),
+            processedAt);
     }
 
     private async Task<(CodeExtractionResult Extraction, Invoice? Invoice)> ResolveInvoiceAsync(

@@ -16,6 +16,13 @@ public sealed class OutboxRepository : IOutboxRepository
         _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
     }
 
+    public Task<DateTimeOffset?> GetNextDueAtAsync(DateTimeOffset utcNow, CancellationToken cancellationToken = default) =>
+        _dbContext.RentalOutboxMessages
+            .Where(m => m.Status == "Pending" && (m.ScheduledAt > utcNow || m.LockedUntilUtc > utcNow))
+            .Select(m => m.LockedUntilUtc > utcNow && (m.ScheduledAt == null || m.LockedUntilUtc > m.ScheduledAt)
+                ? m.LockedUntilUtc : m.ScheduledAt)
+            .MinAsync(cancellationToken);
+
     public async Task<RentalOutboxMessage?> ClaimNextPendingAsync(
         string claimToken,
         TimeSpan leaseDuration,

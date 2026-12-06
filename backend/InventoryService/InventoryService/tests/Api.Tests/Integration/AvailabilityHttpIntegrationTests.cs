@@ -48,6 +48,27 @@ public sealed class AvailabilityHttpIntegrationTests : IClassFixture<PostgresFix
     }
 
     [Fact]
+    public async Task CheckAvailability_InactiveListing_IsUnavailableEvenWhenAssetAcceptsBookings()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", factory.CreateHumanToken(Guid.NewGuid()));
+        var asset = await SeedAssetAsync(Guid.NewGuid());
+        await using (var db = CreateDbContext())
+        {
+            var listing = await db.EquipmentListings.SingleAsync(row => row.Id == asset.EquipmentListingId);
+            Assert.True(listing.UpdateStatus(EquipmentListingStatus.Inactive, true, FixedNow).IsSuccess);
+            await db.SaveChangesAsync();
+        }
+
+        var request = new CheckAvailabilityBatchRequest([asset.Id], new DateOnly(2026, 10, 10), new DateOnly(2026, 10, 15));
+        using var response = await client.PostAsJsonAsync("/api/v1/inventory/availability/check", request);
+        response.EnsureSuccessStatusCode();
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(asset.Id, Assert.Single(document.RootElement.GetProperty("unavailableAssetIds").EnumerateArray()).GetGuid());
+    }
+
+    [Fact]
     public async Task CheckAvailability_Endpoint_CorrectRouteAndContract_NoPrivateFields()
     {
         await using var factory = CreateFactory();

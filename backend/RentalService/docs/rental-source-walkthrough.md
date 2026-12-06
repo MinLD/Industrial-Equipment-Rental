@@ -99,7 +99,7 @@ Source gốc: [Kafka subsystem](../RentalService/src/Application/Kafka), [hướ
 | ConsumerGroupId | rental-payment-events-consumer | Group nhận message; đổi group ảnh hưởng offsets |
 | DeliveryTimeoutSeconds / LeaseDurationSeconds | 10 / 30 | Hạn publish và thời gian giữ claim |
 | MaxBatchPerRound | 50 | Giới hạn mỗi vòng publish |
-| OutboxPollingIntervalSeconds / InboxPollingIntervalSeconds | 15 / 15 | Chu kỳ polling |
+| OutboxPollingIntervalSeconds / InboxPollingIntervalSeconds | 10 / 10 | Chu kỳ quét dự phòng khi listener khỏe |
 | ShutdownTimeoutSeconds / ConsumeTimeoutMilliseconds | 15 / 500 | Flush/shutdown và poll broker |
 | PaymentProofIssuer / PaymentProofEnvironment | dprental-integrity-host / production | Ngữ cảnh kiểm tra proof |
 | PaymentProofPublicKeys | dictionary rỗng | KeyId → base64 P-256 SubjectPublicKeyInfo |

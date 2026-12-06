@@ -193,6 +193,288 @@ test.describe("Supplier Handover Lifecycle via Real Caller Components (Section 4
     );
   });
 
+  test("Overview keeps order information above a vertical payment and supplier payout breakdown", async ({ page }, testInfo) => {
+    await page.route(`**/api/v1/rental/supplier/sub-orders/${ORDER_A.subOrderId}`, (route) =>
+      route.fulfill({ json: {
+        ...ORDER_A,
+        totalRentalAmount: 20_000,
+        totalDepositAmount: 20_000,
+        totalAmount: 40_000,
+        items: [{
+          ...ORDER_A.items[0],
+          name: "Máy Xúc ABC",
+          quantity: 2,
+          startDate: "2026-11-20",
+          endDate: "2026-11-21",
+          rentalDays: 2,
+          dailyRate: 5_000,
+          rentalAmount: 20_000,
+          depositPerUnit: 10_000,
+          depositAmount: 20_000,
+          units: [...ORDER_A.items[0].units, ORDER_B.items[0].units[0]],
+        }],
+      } }),
+    );
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openHandoverHarness(page);
+    await page.getByRole("button", { name: `Xem chi tiết đơn ${ORDER_A.subOrderCode}` }).click();
+    const drawer = page.getByRole("dialog", { name: "Chi tiết đơn thuê của tổ chức" });
+    await expect(drawer.getByRole("heading", { name: "Thiết bị thuê", exact: true })).toHaveCount(0);
+    const financial = drawer.getByRole("region", { name: "Chi tiết thanh toán & thực nhận" });
+    await expect(drawer.getByRole("heading", { name: "Máy Xúc ABC", exact: true })).toHaveCount(1);
+    await expect(financial).toContainText("20/11/26 – 21/11/26 · 2 ngày");
+    await expect(financial.getByText("Giá thuê 1 máy / ngày", { exact: true }).locator("..")).toContainText(/5\.000\s*VND/);
+    await expect(financial.getByText("Tiền thuê 2 máy trong 2 ngày", { exact: true }).locator("..")).toContainText(/20\.000\s*VND/);
+    await expect(financial.getByText(/5\.000\s*VND × 2 máy × 2 ngày = 20\.000\s*VND/)).toBeVisible();
+    const customerPayment = financial.locator("dl").filter({ has: page.getByText("Tổng tiền khách thanh toán", { exact: true }) });
+    for (const label of ["Tổng tiền thuê", "Tổng tiền cọc"]) {
+      await expect(customerPayment.getByText(label, { exact: true }).locator("..")).toContainText(/20\.000\s*VND/);
+    }
+    await expect(customerPayment.getByText("Tổng tiền khách thanh toán").locator("..")).toContainText(/40\.000\s*VND/);
+    const payout = financial.getByText("Nhà cung cấp thực nhận dự kiến", { exact: true }).locator("..");
+    await expect(payout).toContainText(/18\.000\s*VND/);
+    await expect(financial.getByText("Phí nền tảng (10%)", { exact: true }).locator("..")).toContainText(/2\.000\s*VND/);
+    await expect(financial.getByText("Tiền cọc được hệ thống tạm giữ, không cộng vào thực nhận.")).toBeVisible();
+    const delivery = drawer.getByRole("heading", { name: "Thông tin giao nhận & công trình" });
+    expect((await delivery.boundingBox())!.y).toBeLessThan((await financial.boundingBox())!.y);
+    await page.screenshot({ path: testInfo.outputPath("order-overview-desktop.png") });
+    await financial.screenshot({ path: testInfo.outputPath("order-financial-desktop.png") });
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await financial.getByRole("heading", { name: "Máy Xúc ABC" }).scrollIntoViewIfNeeded();
+    await expect(financial.getByRole("heading", { name: "Máy Xúc ABC" })).toBeInViewport();
+    expect(await drawer.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
+    const unitRate = financial.getByText("Giá thuê 1 máy / ngày", { exact: true });
+    const lineTotal = financial.getByText("Tiền thuê 2 máy trong 2 ngày", { exact: true });
+    expect((await unitRate.boundingBox())!.y).toBeLessThan((await lineTotal.boundingBox())!.y);
+    await payout.scrollIntoViewIfNeeded();
+    await expect(payout).toBeInViewport();
+    expect(await drawer.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.screenshot({ path: testInfo.outputPath("order-financial-mobile.png") });
+  });
+
+  test("Unstarted handover, returns and settlement share an empty state without equipment cards", async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await openHandoverHarness(page);
+    await page.getByRole("button", { name: `Xem chi tiết đơn ${ORDER_A.subOrderCode}` }).click();
+    const drawer = page.getByRole("dialog", { name: "Chi tiết đơn thuê của tổ chức" });
+    for (const [tab, title] of [
+      [/Thiết bị & Bàn giao/, "Đang chờ bạn bàn giao"],
+      [/Yêu cầu trả & Thu hồi/, "Chưa có yêu cầu trả máy"],
+      [/Quyết toán & Cọc/, "Chưa có quyết toán"],
+    ] as const) {
+      await drawer.getByRole("tab", { name: tab }).click();
+      await expect(drawer.getByRole("heading", { name: title, exact: true })).toBeVisible();
+      await expect(drawer.locator('[data-slot="empty"]')).toHaveCount(1);
+      await expect(drawer.getByRole("article")).toHaveCount(0);
+      await expect(drawer.getByText(ORDER_A.items[0].name, { exact: true })).toHaveCount(0);
+      await expect(drawer.getByText(/Toàn bộ thiết bị hoàn trả bình thường|So sánh ảnh trước–sau|Giá thuê\/ngày\/máy/)).toHaveCount(0);
+      await expect(drawer.getByRole("button", { name: "Bàn giao", exact: true })).toBeVisible();
+      expect(await drawer.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(390);
+    }
+    await page.screenshot({ path: testInfo.outputPath("settlement-empty-mobile.png") });
+  });
+
+  test("Workflow tabs show actual handover photos, return requests and settlement without repeating untouched items", async ({ page }, testInfo) => {
+    const mediaId = "66666666-6666-4666-8666-666666666661";
+    const returnedMediaId = "66666666-6666-4666-8666-666666666662";
+    const returnedItem = {
+      ...ORDER_B.items[0],
+      status: "IN_RENTAL",
+      handover: {
+        actualHandoverAt: "2026-11-21T07:00:00Z",
+        actualRecipientName: "Người nhận thực tế",
+        note: "Đã kiểm tra máy khi bàn giao",
+      },
+      units: [{
+        ...ORDER_B.items[0].units[0],
+        status: "HANDED_OVER",
+        handoverCondition: "NORMAL",
+        handoverNote: "Ảnh của đúng máy đã bàn giao",
+        handoverMediaIds: [mediaId],
+      }],
+    };
+    let detail: Record<string, unknown> = { ...ORDER_A, items: [ORDER_A.items[0], {
+      ...returnedItem,
+      quantity: 2,
+      units: [
+        { ...ORDER_B.items[0].units[0], assignmentId: "44444444-4444-4444-8444-444444444449" },
+        ...returnedItem.units,
+      ],
+    }] };
+    await page.route(`**/api/v1/rental/supplier/sub-orders/${ORDER_A.subOrderId}`, (route) => route.fulfill({ json: detail }));
+    await page.route("**/api/v1/rental/items/*/evidence/access", (route) => route.fulfill({
+      json: route.request().postDataJSON().mediaIds.map((id: string) => ({
+        mediaId: id,
+        url: id === mediaId ? "https://evidence.test/handover.png" : "https://evidence.test/returned.png",
+        expiresAtUtc: new Date(Date.now() + 60_000).toISOString(),
+      })),
+    }));
+    await page.route("https://evidence.test/**", (route) => route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1sAAAAASUVORK5CYII=", "base64"),
+    }));
+    await openHandoverHarness(page);
+    await page.getByRole("button", { name: `Xem chi tiết đơn ${ORDER_A.subOrderCode}` }).click();
+    const drawer = page.getByRole("dialog", { name: "Chi tiết đơn thuê của tổ chức" });
+    await drawer.getByRole("tab", { name: /Thiết bị & Bàn giao/ }).click();
+    await expect(drawer.getByRole("article")).toHaveCount(1);
+    await expect(drawer.getByRole("heading", { name: /Máy #2/ })).toBeVisible();
+    await expect(drawer.getByRole("heading", { name: /Máy #1/ })).toHaveCount(0);
+    await expect(drawer.getByText("Người nhận thực tế", { exact: true })).toBeVisible();
+    await expect(drawer.getByText("Ảnh của đúng máy đã bàn giao", { exact: true })).toBeVisible();
+    await expect(drawer.getByAltText("Ảnh chụp hiện trạng lúc bàn giao máy 1", { exact: true })).toHaveAttribute("src", "https://evidence.test/handover.png");
+    await expect(drawer.getByText(/Giá thuê\/ngày\/máy|Tiền thuê dòng|So sánh ảnh trước–sau/)).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("handover-record-desktop.png") });
+
+    const returnRequest = {
+      returnRequestId: "77777777-7777-4777-8777-777777777771",
+      status: "PENDING_SUPPLIER_CONFIRMATION",
+      actualReturnAt: "2026-11-24T07:00:00Z",
+      submittedAt: "2026-11-24T07:05:00Z",
+      confirmationDeadlineAt: "2026-11-25T07:05:00Z",
+      note: "Khách yêu cầu nhận lại máy",
+      units: [{
+        rentalUnitAssignmentId: returnedItem.units[0].assignmentId,
+        status: "PENDING_SUPPLIER_CONFIRMATION",
+        mediaIds: [returnedMediaId],
+      }],
+    };
+    await page.route(`**/supplier/sub-orders/${ORDER_A.subOrderId}/items/${returnedItem.rentalItemId}/units/${returnedItem.units[0].assignmentId}`, (route) => route.fulfill({ json: {
+      rentalItemId: returnedItem.rentalItemId,
+      equipmentListingId: returnedItem.equipmentListingId,
+      name: returnedItem.name,
+      unit: returnedItem.units[0],
+      renterReturnEvidence: [
+        { ...returnRequest, mediaIds: [returnedMediaId] },
+        { ...returnRequest, returnRequestId: "77777777-7777-4777-8777-777777777772", note: "Yêu cầu trả lần trước", mediaIds: [mediaId] },
+      ],
+    } }));
+    detail = { ...ORDER_A, items: [ORDER_A.items[0], { ...returnedItem, returnRequests: [returnRequest] }] };
+    await drawer.getByRole("button", { name: "Tải lại", exact: true }).click();
+    await drawer.getByRole("tab", { name: /Yêu cầu trả & Thu hồi/ }).click();
+    await expect(drawer.locator("dl").getByText(/Khách yêu cầu nhận lại máy/)).toBeVisible();
+    await expect(drawer.getByText(/Khách yêu cầu nhận lại máy/)).toHaveCount(1);
+    await expect(drawer.locator("details").getByText(/Khách yêu cầu nhận lại máy|Yêu cầu trả lần trước|14:00:00/)).toHaveCount(0);
+    const collect = drawer.locator('[data-slot="sheet-footer"]').getByRole("button", { name: "Thu hồi máy", exact: true });
+    await expect(collect).toBeInViewport();
+    await expect(drawer.getByRole("button", { name: "Thu hồi máy", exact: true })).toHaveCount(1);
+    await expect(drawer.locator("details")).toHaveAttribute("open", "");
+    await expect(drawer.getByAltText("Ảnh lúc bàn giao 1", { exact: true })).toHaveCount(1);
+    await expect(drawer.getByAltText("Ảnh người thuê gửi trả 1", { exact: true })).toHaveCount(1);
+    await expect(drawer.getByAltText("Ảnh người thuê gửi trả 1", { exact: true })).toHaveAttribute("src", "https://evidence.test/returned.png");
+    await expect(drawer.getByText(/Ảnh máy khách chụp khi khai báo trả/)).toHaveCount(0);
+    await expect(drawer.getByText(ORDER_A.items[0].name, { exact: true })).toHaveCount(0);
+    await expect(drawer.getByRole("heading", { name: "Chưa có yêu cầu trả máy", exact: true })).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("returns-comparison-desktop.png") });
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(collect).toBeInViewport();
+    expect(await drawer.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
+    await collect.click();
+    const returnDialog = page.getByRole("dialog", { name: "Ghi nhận thu hồi thiết bị" });
+    await expect(returnDialog.getByText(returnedItem.name, { exact: true })).toBeVisible();
+    const returnHeading = returnDialog.getByRole("heading", { name: "Ghi nhận thu hồi thiết bị", exact: true });
+    const confirmReturn = returnDialog.locator('[data-slot="sheet-footer"]').getByRole("button", { name: "Xác nhận thu hồi máy", exact: true });
+    const returnBody = returnDialog.locator("form").locator("..");
+    for (const viewport of [{ width: 1280, height: 720 }, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      await expect.poll(async () => {
+        const bounds = await returnDialog.boundingBox();
+        return { width: bounds?.width, x: bounds?.x };
+      }).toEqual({ width: Math.min(viewport.width, 768), x: viewport.width - Math.min(viewport.width, 768) });
+      await expect(returnHeading).toBeInViewport({ ratio: 1 });
+      await expect(confirmReturn).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => returnDialog.evaluate((element) => getComputedStyle(element).overflowY)).toBe("clip");
+      await returnBody.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+      expect(await returnDialog.evaluate((element) => element.scrollTop)).toBe(0);
+      await expect(returnHeading).toBeInViewport({ ratio: 1 });
+      await expect(confirmReturn).toBeInViewport({ ratio: 1 });
+      expect(await returnDialog.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+      await page.screenshot({ path: testInfo.outputPath(`return-drawer-${viewport.width}.png`) });
+    }
+    await returnDialog.getByRole("button", { name: "Hủy", exact: true }).click();
+    let recordedReturn: unknown;
+    await page.route(`**/api/v1/rental/items/${returnedItem.rentalItemId}/returns`, (route) => {
+      recordedReturn = route.request().postDataJSON();
+      return route.fulfill({ json: { returnRecordId: returnRequest.returnRequestId, submittedAt: new Date().toISOString(), remainingUnits: 0, status: "PENDING_SETTLEMENT", deductionDeadline: null } });
+    });
+    await collect.click();
+    await confirmReturn.click();
+    await expect(returnDialog).toHaveCount(0);
+    expect(recordedReturn).toEqual(expect.objectContaining({
+      units: [{ rentalUnitAssignmentId: returnedItem.units[0].assignmentId, condition: "NORMAL", description: null, mediaIds: [] }],
+    }));
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    const settlement = { returnsCompletedAt: "2026-11-24T08:00:00Z", finalDeductionAmount: 0, depositRefundAmount: 3_000_000 };
+    detail = { ...ORDER_A, items: [ORDER_A.items[0], {
+      ...returnedItem,
+      status: "PENDING_SETTLEMENT",
+      units: [{ ...returnedItem.units[0], status: "RETURNED_NORMAL", returnCondition: "NORMAL" }],
+      settlement,
+    }] };
+    await drawer.getByRole("button", { name: "Tải lại", exact: true }).click();
+    await drawer.getByRole("tab", { name: /Quyết toán & Cọc/ }).click();
+    await expect(collect).toHaveCount(0);
+    await expect(drawer.getByRole("article")).toHaveCount(1);
+    await expect(drawer.getByText("Toàn bộ thiết bị hoàn trả bình thường", { exact: true })).toBeVisible();
+    await expect(drawer.getByRole("heading", { name: "Chưa có quyết toán", exact: true })).toHaveCount(0);
+    await expect(drawer.getByText(ORDER_A.items[0].name, { exact: true })).toHaveCount(0);
+
+    detail = { ...ORDER_A, items: [{
+      ...returnedItem,
+      status: "PENDING_SETTLEMENT",
+      units: [{ ...returnedItem.units[0], status: "RETURNED_DAMAGED", returnCondition: "DAMAGED" }],
+      settlement: { ...settlement, deductionDeadline: new Date(Date.now() + 86_400_000).toISOString() },
+    }] };
+    await drawer.getByRole("button", { name: "Tải lại", exact: true }).click();
+    await expect(drawer.getByRole("button", { name: "Đề nghị khấu trừ", exact: true })).toBeVisible();
+    await expect(drawer.getByText("Toàn bộ thiết bị hoàn trả bình thường", { exact: true })).toHaveCount(0);
+  });
+
+  test("Handover scrolls only the form and keeps its header and actions visible", async ({ page }) => {
+    const firstItem = ORDER_A.items[0];
+    await page.route(`**/api/v1/rental/supplier/sub-orders/${ORDER_A.subOrderId}`, (route) =>
+      route.fulfill({
+        json: {
+          ...ORDER_A,
+          items: [{
+            ...firstItem,
+            quantity: 2,
+            units: [...firstItem.units, ORDER_B.items[0].units[0]],
+          }],
+        },
+      }),
+    );
+    await page.setViewportSize({ width: 700, height: 710 });
+    await openHandoverHarness(page);
+    await page.getByRole("button", { name: `Bàn giao đơn ${ORDER_A.subOrderCode}` }).click();
+
+    const drawer = page.getByRole("dialog", { name: "Bàn giao thiết bị" });
+    const heading = drawer.getByRole("heading", { name: "Bàn giao thiết bị" });
+    const confirm = drawer.getByRole("button", { name: /^Xác nhận bàn giao/ });
+    const body = drawer.locator("#handover-form").locator("..");
+
+    for (const viewport of [{ width: 700, height: 710 }, { width: 390, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      await expect.poll(() => drawer.evaluate((element) => getComputedStyle(element).overflowY)).toBe("clip");
+      await body.evaluate((element) => { element.scrollTop = 0; });
+      await expect.poll(() => body.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      await expect(confirm).toBeInViewport({ ratio: 1 });
+
+      await body.hover();
+      await page.mouse.wheel(0, 1200);
+      await expect.poll(() => body.evaluate((element) =>
+        element.scrollHeight - element.clientHeight - element.scrollTop,
+      )).toBeLessThanOrEqual(1);
+      expect(await drawer.evaluate((element) => element.scrollTop)).toBe(0);
+      await expect(drawer.getByText("Máy #2", { exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      await expect(confirm).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test("Đường từ bảng đơn: Mở A, nhập người nhận thay & ảnh; đóng rồi mở B cách ly dữ liệu; đóng mở lại A bắt đầu phiên mới", async ({ page }) => {
     await openHandoverHarness(page);
 
@@ -253,6 +535,12 @@ test.describe("Supplier Handover Lifecycle via Real Caller Components (Section 4
 
   test("Đường từ chi tiết đơn: Mở chi tiết A -> mở bàn giao -> bỏ chọn người nhận thay gửi người nhận mặc định", async ({ page }) => {
     let capturedPayload: { actualRecipientName?: string | null; actualRecipientPhone?: string | null } | null = null;
+    let listRequests = 0;
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.endsWith("/rental/supplier/sub-orders")) {
+        listRequests += 1;
+      }
+    });
     await page.route(`**/api/v1/rental/items/${ORDER_A.items[0].rentalItemId}/handover`, async (route) => {
       capturedPayload = route.request().postDataJSON();
       return route.fulfill({
@@ -272,6 +560,7 @@ test.describe("Supplier Handover Lifecycle via Real Caller Components (Section 4
     // Click "Chi tiết" on row A
     const detailBtnA = page.locator(`button[aria-label="Xem chi tiết đơn ${ORDER_A.subOrderCode}"]`);
     await detailBtnA.click();
+    expect(listRequests).toBe(1);
 
     // Detail drawer opens, click "Bàn giao"
     const handoverInDetail = page.getByRole("button", { name: "Bàn giao", exact: true });
@@ -305,6 +594,7 @@ test.describe("Supplier Handover Lifecycle via Real Caller Components (Section 4
     // Verify payload reverted to default recipient!
     expect(((capturedPayload as unknown) as { actualRecipientName?: string | null })?.actualRecipientName).toBe("Chủ Thuê Đơn A");
     expect(((capturedPayload as unknown) as { actualRecipientPhone?: string | null })?.actualRecipientPhone).toBe("0901111111");
+    await expect.poll(() => listRequests).toBe(2);
   });
 
   test("Refresh cùng đơn khi đang chỉnh sửa không mất dữ liệu", async ({ page }) => {

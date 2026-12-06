@@ -30,6 +30,15 @@ public class RentalOrder
 
     public Guid RenterId { get; private set; }
 
+    [MaxLength(200)]
+    public string? RenterName { get; private set; }
+
+    public void SetRenterName(string? name)
+    {
+        var trimmed = name?.Trim();
+        RenterName = trimmed is { Length: > 0 and <= 200 } ? trimmed : null;
+    }
+
     public RentalOrderStatus Status { get; private set; }
 
     [Required]

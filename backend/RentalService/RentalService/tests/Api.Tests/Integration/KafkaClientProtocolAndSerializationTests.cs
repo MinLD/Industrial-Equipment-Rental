@@ -21,6 +21,23 @@ public sealed class KafkaClientProtocolAndSerializationTests
     };
 
     [Fact]
+    public void CalendarAndPaymentWorkersSubscribeToSeparateTopics()
+    {
+        using var services = new ServiceCollection().BuildServiceProvider();
+        var scopes = services.GetRequiredService<IServiceScopeFactory>();
+        var options = Options.Create(new KafkaOptions { Enabled = false });
+        var logger = NullLogger<KafkaPaymentEventsConsumerWorker>.Instance;
+        using var payments = new KafkaPaymentEventsConsumerWorker(scopes, options, logger);
+        using var calendar = new KafkaPaymentEventsConsumerWorker(scopes, options, logger, calendarOnly: true);
+
+        const string calendarTopic = "inventory.calendar.events.v1";
+        Assert.Equal(calendarTopic, Assert.Single(calendar.GetSubscribedTopics()));
+        Assert.DoesNotContain(calendarTopic, payments.GetSubscribedTopics());
+        Assert.Contains(options.Value.PaymentEventsTopic, payments.GetSubscribedTopics());
+        Assert.Contains(options.Value.InventoryAllocationEventsTopic, payments.GetSubscribedTopics());
+    }
+
+    [Fact]
     public void RentalEventEnvelope_SerializesWithCanonicalFields()
     {
         Guid orderId = Guid.NewGuid();

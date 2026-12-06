@@ -87,6 +87,7 @@ public sealed partial class InventoryAssetService
                 }
             }
 
+            bool serialChanged = !string.Equals(asset.SerialNumber, targetSerial, StringComparison.Ordinal);
             var updateResult = asset.UpdatePhysicalDetails(targetSerial, targetYear, now);
             if (updateResult.IsFailure)
             {
@@ -94,6 +95,8 @@ public sealed partial class InventoryAssetService
             }
             var revAsset = await ctx.GetNextSearchRevisionAsync(ct);
             ctx.StageOutbox(SearchProjectionEvents.CreateAssetProjectionOutboxMessage(asset.Id, "Upsert", revAsset, now, ctx.SearchBackfillRunId));
+            if (serialChanged)
+                OwnerCalendarEvents.Stage(ctx, OwnerCalendarEvents.ForAsset(asset, "AssetUpdated"), now);
             ctx.StageCacheInvalidation([$"asset:{asset.Id:D}", $"listing:{asset.EquipmentListingId:D}", $"owner:{asset.Listing.OwnerUserId:D}", "public-discovery"]);
             return Result.Success(asset);
         }, cancellationToken);
@@ -172,6 +175,7 @@ public sealed partial class InventoryAssetService
             {
                 var outboxMessage = InventoryAssetAvailabilityEvents.CreateAvailabilityChangedOutboxMessage(asset.Id, now);
                 ctx.StageOutbox(outboxMessage);
+                OwnerCalendarEvents.Stage(ctx, OwnerCalendarEvents.ForAsset(asset, "BookingsChanged"), now);
             }
 
             var revAsset = await ctx.GetNextSearchRevisionAsync(ct);

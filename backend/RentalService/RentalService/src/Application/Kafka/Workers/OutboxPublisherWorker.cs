@@ -1,10 +1,10 @@
+using AdaptiveBackgroundProcessing;
 #pragma warning disable CA1848, CA1873
 using Confluent.Kafka;
 using Dprental.RentalService.Application.Kafka.Configuration;
 using Dprental.RentalService.Application.Kafka.Producers;
 using Dprental.RentalService.Domain.IRepositories;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -15,8 +15,10 @@ namespace Dprental.RentalService.Application.Kafka.Workers;
 /// → đánh dấu Published bằng claim token. Lỗi được ghi lại với lịch retry hoặc trạng thái DeadLettered trong Outbox.
 /// Broker nhận rồi process dừng trước khi đánh dấu có thể làm gửi lại; phía nhận vẫn cần chống xử lý trùng.
 /// </remarks>
-public sealed class OutboxPublisherWorker : BackgroundService
+public sealed class OutboxPublisherWorker : IBackgroundBatchProcessor
 {
+    public const string WorkerName = "outbox";
+
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<OutboxPublisherWorker> _logger;
     private readonly KafkaOptions _options;
@@ -35,72 +37,23 @@ public sealed class OutboxPublisherWorker : BackgroundService
         _transport = transport;
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        if (!_options.Enabled)
-        {
-            _logger.LogInformation("Kafka is disabled; OutboxPublisherWorker will remain inactive");
-            return;
-        }
-
-        var pollingInterval = TimeSpan.FromSeconds(Math.Max(1, _options.OutboxPollingIntervalSeconds));
-        _logger.LogInformation("OutboxPublisherWorker started with idle delay {Interval}s", pollingInterval.TotalSeconds);
-
-        try
-        {
-            await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try
-            {
-                // Vừa xử lý được bản tin thì có thể vẫn còn việc: chạy vòng tiếp ngay, chỉ nghỉ khi rảnh.
-                if (await ProcessBatchAsync(stoppingToken) > 0)
-                {
-                    continue;
-                }
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Error in OutboxPublisherWorker loop");
-            }
-
-            try
-            {
-                await Task.Delay(pollingInterval, stoppingToken);
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
-        }
-
-        _logger.LogInformation("OutboxPublisherWorker stopping");
-    }
-
     /// <summary>
     /// Xử lý tối đa MaxBatchPerRound bản tin mỗi vòng, claim từng bản tin ngay trước khi gửi
     /// để tránh giữ lease của cả batch trong lúc chờ broker.
     /// Khi Kafka tắt, không claim, không tăng retry và không thay đổi backlog Outbox.
     /// </summary>
-    public async Task<int> ProcessBatchAsync(CancellationToken cancellationToken)
+    public async Task<BatchResult> ProcessAsync(int batchSize, CancellationToken cancellationToken)
     {
         if (!_options.Enabled)
         {
-            return 0;
+            return new BatchResult(0, false);
         }
 
-        int maxMessages = Math.Max(1, _options.MaxBatchPerRound);
+        var scanStartedAt = DateTimeOffset.UtcNow;
+        int maxMessages = batchSize;
+        int claimedCount = 0;
         int publishedCount = 0;
+        int failuresRecorded = 0;
         var leaseDuration = TimeSpan.FromSeconds(Math.Max(5, _options.LeaseDurationSeconds));
 
         for (int i = 0; i < maxMessages; i++)
@@ -122,6 +75,7 @@ public sealed class OutboxPublisherWorker : BackgroundService
                 break;
             }
 
+            claimedCount++;
             try
             {
                 // Kiểm tra lease trước khi gửi; hết hạn thì worker khác có thể đã nhận quyền xử lý.
@@ -193,35 +147,30 @@ public sealed class OutboxPublisherWorker : BackgroundService
                     ? null
                     : DateTimeOffset.UtcNow.AddSeconds(baseDelay).AddMilliseconds(jitterMs);
 
-                await outboxRepository.RecordFailureAsync(
+                if (await outboxRepository.RecordFailureAsync(
                     msg.Id,
                     claimToken,
                     ex.Message,
                     DateTimeOffset.UtcNow,
                     nextRetry,
                     targetStatus,
-                    CancellationToken.None);
+                    cancellationToken))
+                {
+                    failuresRecorded++;
+                }
             }
         }
 
-        return publishedCount;
-    }
-
-    public override async Task StopAsync(CancellationToken cancellationToken)
-    {
-        _logger.LogInformation("OutboxPublisherWorker StopAsync initiated");
-
-        try
+        bool hasMore = claimedCount == maxMessages && publishedCount + failuresRecorded > 0;
+        using var nextDueScope = _scopeFactory.CreateScope();
+        var nextDue = hasMore || cancellationToken.IsCancellationRequested ? null
+            : await nextDueScope.ServiceProvider.GetRequiredService<IOutboxRepository>()
+                .GetNextDueAtAsync(scanStartedAt, cancellationToken);
+        return new BatchResult(claimedCount, hasMore, nextDue)
         {
-            var shutdownTimeout = TimeSpan.FromSeconds(Math.Max(1, _options.ShutdownTimeoutSeconds));
-            _transport?.Flush(shutdownTimeout);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Error flushing producer transport during shutdown");
-        }
-
-        await base.StopAsync(cancellationToken);
+            CompletedCount = publishedCount,
+            FailedCount = failuresRecorded
+        };
     }
 
     private static bool IsTransientError(Exception ex)

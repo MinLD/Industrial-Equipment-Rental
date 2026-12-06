@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Dprental.InventoryService.Common;
 using Dprental.InventoryService.Common.Enums;
 using Dprental.InventoryService.Common.Utils;
@@ -108,7 +109,7 @@ public static class AssetAvailabilityPolicy
                     ? $"từ ngày {occupiedStart:yyyy-MM-dd} (đã bàn giao, quá hạn chưa trả)"
                     : $"từ {occupiedStart:yyyy-MM-dd} đến {occupiedEnd:yyyy-MM-dd}";
 
-                return Error.Conflict("ASSET_UNAVAILABLE", $"Tài sản đã có lượt phân bổ ({alloc.ExternalReference}, trạng thái: {alloc.Status}) trùng với khoảng thời gian {desc}.");
+                return Error.Conflict("ASSET_UNAVAILABLE", $"Tài sản đã có lượt phân bổ ({alloc.Status}) trùng với khoảng thời gian {desc}.");
             }
         }
 
@@ -124,30 +125,53 @@ public static class AssetAvailabilityPolicy
     {
         ArgumentNullException.ThrowIfNull(allocation);
 
-        switch (allocation.Status)
+        var interval = EvaluateOccupancy(allocation, now, BusinessDateTime.ToVietnamDate(now));
+        return interval.End == null ? null : (interval.Start, interval.End.Value);
+    }
+
+    public sealed record Occupancy
+    {
+        public Guid Id { get; init; }
+        public Guid AssetId { get; init; }
+        public bool Held { get; init; }
+        public DateOnly Start { get; init; }
+        public DateOnly? End { get; init; }
+    }
+
+    private static readonly Expression<Func<AssetAllocation, DateTimeOffset, DateOnly, Occupancy>> OccupancyProjection =
+        (allocation, now, today) => new Occupancy
         {
-            case AllocationStatus.Released:
-            case AllocationStatus.Cancelled:
-                return null;
+            Id = allocation.Id,
+            AssetId = allocation.AssetId,
+            Held = allocation.Status == AllocationStatus.Held,
+            Start = allocation.RentalPeriod.StartDate,
+            End = allocation.Status == AllocationStatus.Allocated
+                ? allocation.HandedOverAt.HasValue && !allocation.ReturnedAt.HasValue && today > allocation.RentalPeriod.EndDate
+                    ? DateOnly.MaxValue
+                    : allocation.RentalPeriod.EndDate
+                : allocation.Status == AllocationStatus.Held && allocation.HoldExpiresAt > now
+                    ? allocation.RentalPeriod.EndDate
+                    : null
+        };
 
-            case AllocationStatus.Held:
-                if (!allocation.HoldExpiresAt.HasValue || allocation.HoldExpiresAt.Value <= now)
-                {
-                    return null;
-                }
-                return (allocation.RentalPeriod.StartDate, allocation.RentalPeriod.EndDate);
+    private static readonly Func<AssetAllocation, DateTimeOffset, DateOnly, Occupancy> EvaluateOccupancy =
+        OccupancyProjection.Compile();
 
-            case AllocationStatus.Allocated:
-                var todayVN = BusinessDateTime.ToVietnamDate(now);
-                if (allocation.HandedOverAt.HasValue && !allocation.ReturnedAt.HasValue && todayVN > allocation.RentalPeriod.EndDate)
-                {
-                    return (allocation.RentalPeriod.StartDate, DateOnly.MaxValue);
-                }
-                return (allocation.RentalPeriod.StartDate, allocation.RentalPeriod.EndDate);
+    public static Expression<Func<AssetAllocation, Occupancy>> ProjectOccupancy(DateTimeOffset now)
+    {
+        var today = BusinessDateTime.ToVietnamDate(now);
+        Expression<Func<DateTimeOffset>> clock = () => now;
+        Expression<Func<DateOnly>> date = () => today;
+        var body = new BindClock(OccupancyProjection.Parameters[1], clock.Body,
+            OccupancyProjection.Parameters[2], date.Body).Visit(OccupancyProjection.Body);
+        return Expression.Lambda<Func<AssetAllocation, Occupancy>>(body!, OccupancyProjection.Parameters[0]);
+    }
 
-            default:
-                return null;
-        }
+    private sealed class BindClock(ParameterExpression clock, Expression now, ParameterExpression date, Expression today)
+        : ExpressionVisitor
+    {
+        protected override Expression VisitParameter(ParameterExpression node) =>
+            node == clock ? now : node == date ? today : base.VisitParameter(node);
     }
 
     /// <summary>

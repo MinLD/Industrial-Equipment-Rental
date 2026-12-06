@@ -28,6 +28,9 @@ public class RecoveryToken
 
     public DateTime? UsedAtUtc { get; set; }
 
+    public string? ProtectedOtp { get; set; }
+    public DateTime? EmailRetryAtUtc { get; set; }
+
     [ForeignKey(nameof(UserId))]
     public User User { get; set; } = null!;
 }

@@ -15,4 +15,8 @@ public sealed record CalendarBlockResponse(
     CalendarBlockReason Reason,
     string? Note,
     DateTimeOffset CreatedAt
-);
+)
+{
+    public uint Version { get; init; }
+    public DateTimeOffset UpdatedAt { get; init; }
+}

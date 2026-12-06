@@ -13,10 +13,12 @@ import {
   type PartnerRegistrationFormValues,
 } from "@/lib/validations/partner-registration";
 import { uploadMediaFile } from "@/services/media-service";
+import { cn } from "@/utils/cn";
 
 const LOGO_CONTENT_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type BusinessInformationStepProps = {
+  compact?: boolean;
   isUploadingLogo: boolean;
   logoPreviewUrl: string;
   onLogoPreviewChange: (url: string) => void;
@@ -24,6 +26,7 @@ type BusinessInformationStepProps = {
 };
 
 export function BusinessInformationStep({
+  compact = false,
   isUploadingLogo,
   logoPreviewUrl,
   onLogoPreviewChange,
@@ -59,7 +62,7 @@ export function BusinessInformationStep({
   );
 
   return (
-    <div className="mt-6 grid gap-5">
+    <div className={cn("mt-6 grid gap-5", compact && "mt-0 gap-4")}>
       <Controller
         control={control}
         name="logoMediaId"
@@ -123,7 +126,7 @@ export function BusinessInformationStep({
         {...register("name")}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className={cn("grid gap-5 sm:grid-cols-2", compact && "gap-4")}>
         <TextField
           error={errors.taxCode?.message}
           id="partner-tax-code"

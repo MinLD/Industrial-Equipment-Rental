@@ -38,6 +38,58 @@ for (const [view, path] of [
   });
 }
 
+test("supplier list and pending detail stay idle until explicitly refreshed", async ({ page }) => {
+  await page.clock.install();
+  let listRequests = 0;
+  let detailRequests = 0;
+  let pendingOrder: Record<string, unknown> = {};
+  const endpoint = "**/api/backend/api/v1/rental/supplier/sub-orders";
+  await page.route(`${endpoint}?*`, async (route) => {
+    listRequests += 1;
+    if (listRequests > 1) {
+      await route.continue();
+      return;
+    }
+    const response = await route.fetch();
+    const body = await response.json();
+    pendingOrder = { ...body.items[0], status: "PAID", delivery: null };
+    body.items[0] = pendingOrder;
+    await route.fulfill({ response, json: body });
+  });
+  await page.route(`${endpoint}/*`, async (route) => {
+    detailRequests += 1;
+    await route.fulfill({ json: pendingOrder });
+  });
+
+  await page.goto("/test-order-lists?view=supplier");
+  const firstRow = page.getByRole("table").getByRole("row").nth(1);
+  await expect(firstRow).toContainText("DH-SUPPLIER-24");
+
+  await page.clock.fastForward(95_000);
+  await page.clock.runFor(500);
+  expect(listRequests).toBe(1);
+  await expect(firstRow).toContainText("DH-SUPPLIER-24");
+
+  await firstRow.getByRole("button", { name: /Xem chi tiết đơn/ }).click();
+  const drawer = page.getByRole("dialog", { name: "Chi tiết đơn thuê của tổ chức" });
+  await expect(drawer.getByRole("button", { name: "Nhận đơn", exact: true })).toBeVisible();
+  expect(detailRequests).toBe(1);
+
+  await page.clock.fastForward(95_000);
+  await page.clock.runFor(500);
+  expect(detailRequests).toBe(1);
+  expect(listRequests).toBe(1);
+
+  await drawer.getByRole("button", { name: "Tải lại", exact: true }).click();
+  await expect.poll(() => detailRequests).toBe(2);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Làm mới", exact: true }).click();
+  await expect.poll(() => listRequests).toBe(2);
+  await expect(firstRow).toContainText("Hoàn thành");
+});
+
 test("renter: real server page sends sort, preserves status/refund filters and URL through pagination", async ({ page, request }) => {
   const latest = async () => ((await (await request.get(`${backend}/__requests`)).json()) as RecordedRequest[]).filter((entry) => entry.path === "/api/v1/rental/orders").at(-1)?.query;
   await page.goto("/orders?status=COMPLETED&refundState=PENDING&page=2");

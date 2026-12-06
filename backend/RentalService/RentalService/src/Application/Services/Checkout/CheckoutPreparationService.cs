@@ -494,7 +494,7 @@ public sealed class CheckoutPreparationService : ICheckoutPreparationService
             deliveryFee,
             returnFee,
             warehouseSnapshot,
-            deliverySnapshotJson);
+            deliverySnapshotJson) { RenterName = authUser.FullName };
 
         if (isPreview)
         {

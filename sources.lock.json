@@ -2,44 +2,44 @@
   "frontend": {
     "repository": "huutawn/DPRENTAL.FRONTEND",
     "branch": "develop",
-    "commit": "98172529fbc688db97c90c8b785b9f14481cbe6f"
+    "commit": "2f1f5445ac0207709119694f94b5aed9f30e78e7"
   },
   "backend": [
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "review/develop",
-      "commit": "9bac63b8ec5c21905afb7161a7445d009c519bd4",
+      "commit": "b25f3045657052f200fe3617722be7361db69b14",
       "files": 260
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "rental/develop",
-      "commit": "c479e73e4d4f6e444d16e1a1c89157d79ea225da",
-      "files": 715
+      "commit": "36c6163da4d1edf4e2a030faae430afe07fa2f2a",
+      "files": 725
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "recommendation/develop",
-      "commit": "c316907d615450d818574a1454213f63e8d8a0d8",
+      "commit": "a3a01683398746e6f0ff4502239e37d9136df998",
       "files": 172
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "platform/develop",
-      "commit": "5f071f75accfb820bae0d7e8568045ac3c5344cf",
+      "commit": "a7ecdf21c78eb8bcb9e6981f55cf9f8e114572ac",
       "files": 156
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "payment/develop",
-      "commit": "6146ad79299f0953fb1a8f57956eb8cfeb422c70",
-      "files": 376
+      "commit": "f6b7b1634c89c631151b40708df14e958d9c6e13",
+      "files": 379
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "notification/develop",
-      "commit": "ad333a563b35f8cefdb45ddb6fd54f1427068ed7",
-      "files": 234
+      "commit": "eb8c0e76e1ec973c61728eb49f6223acf80cf9bb",
+      "files": 235
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
@@ -50,31 +50,31 @@
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "inventory/develop",
-      "commit": "41104ab67ec9bce0edf6c5f1eb6b8e2820820a03",
-      "files": 534
+      "commit": "4c963750920c89b8908620b7a26d9c3abfe0a850",
+      "files": 543
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "gateway/develop",
-      "commit": "049d7bfce4875523ce8447185accf5d1803a4ec0",
+      "commit": "d0247f45de62be35d17439a825680218513bdbb0",
       "files": 102
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "catalog/develop",
-      "commit": "b6c976a4163701222a64459d45d23587d74ea6b1",
+      "commit": "297ef3ff24f308719a8c8d347cba1fbf6e407a9a",
       "files": 276
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "auth/develop",
-      "commit": "9f74bcb71c93047655495a5381e10d15a60855e2",
-      "files": 318
+      "commit": "302187a164bd04b4c6462fc7a354a79b595e03a2",
+      "files": 323
     },
     {
       "repository": "huutawn/DPRENTAL.BACKEND",
       "branch": "analytic/develop",
-      "commit": "818e6335f151fd79ebc2cc63a54dbe7e33b2fed3",
+      "commit": "f2b4c86780c963d77f2c4a3c2c4172017305c872",
       "files": 185
     }
   ]

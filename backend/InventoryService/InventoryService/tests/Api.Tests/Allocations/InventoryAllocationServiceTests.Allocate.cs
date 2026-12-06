@@ -87,7 +87,7 @@ public sealed class InventoryAllocationServiceAllocateTests
     }
 
     [Fact]
-    public async Task Allocate_ValidHeld_TransitionsToAllocated_WithoutOutboxOrBookingCheck()
+    public async Task Allocate_ValidHeld_TransitionsToAllocated_AndEmitsCalendarChange()
     {
         var (service, assets, allocs, _, tx, _) = CreateService();
         var caller = new TestCaller();
@@ -107,7 +107,7 @@ public sealed class InventoryAllocationServiceAllocateTests
         Assert.Equal(AllocationStatus.Allocated, hold.Status);
         Assert.Equal(2, hold.Transitions.Count);
         Assert.Equal("op-100", hold.Transitions.Last().OperationKey);
-        Assert.Empty(tx.StagedOutbox); // Allocate does NOT emit outbox
+        Assert.Equal("inventory.calendar.events.v1", Assert.Single(tx.StagedOutbox).Topic);
     }
 
     [Fact]

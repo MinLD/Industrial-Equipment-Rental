@@ -1,11 +1,24 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FileDown, RefreshCw, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { DataTableBodySkeletonRows } from "@/components/data-table/data-table-skeleton";
+import {
+  DATA_TABLE_DEFAULT_ACTIONS_WIDTH,
+  DATA_TABLE_DEFAULT_COLUMN_WIDTH,
+  getDataTableRowHeight,
+  type DataTableContentLines,
+} from "@/components/data-table/data-table-layout";
 import { DataTableState } from "@/components/data-table/data-table-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,8 +58,11 @@ export type DataTableColumn<TData> = {
   header: ReactNode;
   headerClassName?: string;
   id: string;
+  lines?: DataTableContentLines;
   minWidth?: number;
   skeleton?: ReactNode;
+  /** Reserve ellipsis for long identifiers or explicitly bounded labels. */
+  truncate?: boolean;
   width?: number | string;
 };
 
@@ -89,6 +105,7 @@ export type DataTableToolbarContext = {
 
 export type DataTableProps<TData, TFilters = Record<string, unknown>> = {
   actionsHeader?: ReactNode;
+  actionsWidth?: number;
   bodyClassName?: string;
   className?: string;
   columns: DataTableColumn<TData>[];
@@ -140,6 +157,7 @@ export type DataTableProps<TData, TFilters = Record<string, unknown>> = {
 
 export function DataTable<TData, TFilters = Record<string, unknown>>({
   actionsHeader,
+  actionsWidth = DATA_TABLE_DEFAULT_ACTIONS_WIDTH,
   bodyClassName,
   className,
   columns,
@@ -183,6 +201,14 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
 }: DataTableProps<TData, TFilters>) {
   const t = useTranslations("common.dataTable");
   const resolvedActionsHeader = actionsHeader ?? t("actionsHeader");
+  const headerRef = useRef<HTMLTableSectionElement>(null);
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const [bodyMinWidths, setBodyMinWidths] = useState<Record<string, number>>(
+    {},
+  );
+  const [headerMinWidths, setHeaderMinWidths] = useState<
+    Record<string, number>
+  >({});
   const resolvedSearchPlaceholder = searchPlaceholder ?? t("searchPlaceholder");
   const [selectedRow, setSelectedRow] = useState<TData | null>(null);
   const [internalKeyword, setInternalKeyword] = useState(initialKeyword);
@@ -199,14 +225,22 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
   const [refreshIndex, setRefreshIndex] = useState(0);
   const fetchRequestIdRef = useRef(0);
   const hasActions = Boolean(renderRowActions);
+  const resolvedActionsWidth = Math.max(
+    actionsWidth,
+    headerMinWidths.__actions ?? 0,
+  );
   const canOpenDetail = Boolean(renderDetail);
   const canInteractWithRow = canOpenDetail || Boolean(onRowDoubleClick);
   const isRemoteDataTable = Boolean(fetchData);
   const activeKeyword = searchValue ?? internalKeyword;
+  const scheduledKeywordRef = useRef(activeKeyword);
   const activeFilterParams = filterParams ?? internalFilterParams;
   const activePage = pagination?.page ?? internalPage;
   const activePageSize = pagination?.pageSize ?? internalPageSize;
-  const activeData = isRemoteDataTable ? remoteData : (data ?? []);
+  const activeData = useMemo(
+    () => (isRemoteDataTable ? remoteData : (data ?? [])),
+    [isRemoteDataTable, remoteData, data],
+  );
   const activeTotalItems =
     pagination?.totalItems ??
     (isRemoteDataTable ? remoteTotalItems : activeData.length);
@@ -227,8 +261,102 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
     const total = Number(activeTotalItems) > 0 ? Number(activeTotalItems) : 0;
     return Math.max(1, Math.ceil(total / size));
   }, [activePageSize, activeTotalItems]);
+  const sizedColumns = useMemo(
+    () =>
+      columns.map((column) => {
+        const minWidth = Math.max(
+          column.minWidth ??
+            (typeof column.width === "number"
+              ? column.width
+              : DATA_TABLE_DEFAULT_COLUMN_WIDTH),
+          headerMinWidths[column.id] ?? 0,
+          column.truncate ? 0 : (bodyMinWidths[column.id] ?? 0),
+        );
+        return {
+          ...column,
+          minWidth,
+          width:
+            typeof column.width === "number"
+              ? Math.max(column.width, minWidth)
+              : (column.width ?? minWidth),
+        };
+      }),
+    [columns, headerMinWidths, bodyMinWidths],
+  );
+  useLayoutEffect(() => {
+    const labels = headerRef.current?.querySelectorAll<HTMLElement>(
+      '[data-slot="data-table-header-label"]',
+    );
+    if (!labels?.length) return;
+    const measure = () => {
+      const widths: Record<string, number> = {};
+      labels.forEach((label) => {
+        const cell = label.closest("th");
+        const key = label.dataset.columnId;
+        if (!cell || !key) return;
+        const style = getComputedStyle(cell);
+        widths[key] = Math.ceil(
+          label.getBoundingClientRect().width +
+            parseFloat(style.paddingLeft) +
+            parseFloat(style.paddingRight) +
+            2,
+        );
+      });
+      setHeaderMinWidths((previous) => {
+        const keys = Object.keys(widths);
+        return keys.length === Object.keys(previous).length &&
+          keys.every((key) => previous[key] === widths[key])
+          ? previous
+          : widths;
+      });
+    };
+    measure();
+    // Intrinsic label widths also change when fonts or translated labels change.
+    const observer = new ResizeObserver(measure);
+    labels.forEach((label) => observer.observe(label));
+    return () => observer.disconnect();
+  }, [columns, hasActions, resolvedActionsHeader]);
+  useLayoutEffect(() => {
+    if (isTableLoading) return;
+    const contents = bodyRef.current?.querySelectorAll<HTMLElement>(
+      '[data-slot="data-table-cell-content"][data-truncate="false"]',
+    );
+    if (!contents?.length) return;
+    const measure = () => {
+      const widths: Record<string, number> = {};
+      contents.forEach((content) => {
+        const cell = content.closest("td");
+        const id = content.dataset.columnId;
+        if (!cell || !id) return;
+        const style = getComputedStyle(cell);
+        const width = Math.ceil(
+          content.getBoundingClientRect().width +
+            parseFloat(style.paddingLeft) +
+            parseFloat(style.paddingRight) +
+            2,
+        );
+        widths[id] = Math.max(widths[id] ?? 0, width);
+      });
+      setBodyMinWidths((previous) => {
+        const changed = Object.keys(widths).some(
+          (id) => widths[id] > (previous[id] ?? 0),
+        );
+        if (!changed) return previous;
+        const next = { ...previous };
+        for (const [id, width] of Object.entries(widths))
+          next[id] = Math.max(previous[id] ?? 0, width);
+        return next;
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    contents.forEach((content) => observer.observe(content));
+    return () => observer.disconnect();
+  }, [activeData, isTableLoading, columns]);
+
+  const rowHeight = getDataTableRowHeight(sizedColumns);
   const tableMinWidth = useMemo(() => {
-    const columnsWidth = columns.reduce((totalWidth, column) => {
+    const columnsWidth = sizedColumns.reduce((totalWidth, column) => {
       if (typeof column.width === "number") {
         return totalWidth + column.width;
       }
@@ -236,8 +364,8 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
       return totalWidth + (column.minWidth ?? 160);
     }, 0);
 
-    return columnsWidth + (hasActions ? 110 : 0);
-  }, [columns, hasActions]);
+    return columnsWidth + (hasActions ? resolvedActionsWidth : 0);
+  }, [sizedColumns, hasActions, resolvedActionsWidth]);
   const dependencyKey = JSON.stringify(fetchDependencies);
   const filterKey = JSON.stringify(activeFilterParams);
   const searchTypesKey = searchTypes?.join("\u001F") ?? "";
@@ -310,9 +438,14 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
       return;
     }
 
-    const timeoutId = window.setTimeout(() => {
-      void loadRemoteData();
-    }, searchDebounceMs);
+    const keywordChanged = scheduledKeywordRef.current !== activeKeyword;
+    scheduledKeywordRef.current = activeKeyword;
+    const timeoutId = window.setTimeout(
+      () => {
+        void loadRemoteData();
+      },
+      keywordChanged ? searchDebounceMs : 0,
+    );
 
     return () => window.clearTimeout(timeoutId);
   }, [
@@ -380,6 +513,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
   return (
     <TooltipProvider delayDuration={300}>
       <section
+        data-slot="data-table"
         className={cn(
           "flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain md:grid md:grid-rows-[auto_minmax(0,1fr)_auto] md:overflow-hidden [@media(max-height:600px)]:flex [@media(max-height:600px)]:overflow-y-auto",
           className,
@@ -478,11 +612,11 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
             className={showTableState ? "min-w-0 overflow-x-auto" : undefined}
           >
             <Table
-              className="min-w-full table-auto"
+              className="min-w-full table-fixed"
               style={{ minWidth: tableMinWidth }}
             >
               <colgroup>
-                {columns.map((column) => (
+                {sizedColumns.map((column) => (
                   <col
                     key={column.id}
                     style={{
@@ -490,14 +624,16 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
                     }}
                   />
                 ))}
-                {hasActions ? <col style={{ width: 110 }} /> : null}
+                {hasActions ? (
+                  <col style={{ width: resolvedActionsWidth }} />
+                ) : null}
               </colgroup>
-              <TableHeader>
+              <TableHeader ref={headerRef}>
                 <TableRow>
-                  {columns.map((column) => (
+                  {sizedColumns.map((column) => (
                     <TableHead
                       className={cn(
-                        "sticky top-0 z-20 bg-[#f8fafc]",
+                        "sticky top-0 z-20 whitespace-nowrap bg-[#f8fafc]",
                         column.headerClassName,
                       )}
                       key={column.id}
@@ -506,24 +642,41 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
                         minWidth: column.minWidth,
                       }}
                     >
-                      {column.header}
+                      <span
+                        className="block w-max whitespace-nowrap"
+                        data-column-id={column.id}
+                        data-slot="data-table-header-label"
+                      >
+                        {column.header}
+                      </span>
                     </TableHead>
                   ))}
                   {hasActions ? (
                     <TableHead
                       className="sticky top-0 right-0 z-30 whitespace-nowrap bg-[#f8fafc] text-right"
-                      style={{ width: 110, minWidth: 110 }}
+                      style={{
+                        width: resolvedActionsWidth,
+                        minWidth: resolvedActionsWidth,
+                      }}
                     >
-                      {resolvedActionsHeader}
+                      <span
+                        className="ml-auto block w-max whitespace-nowrap"
+                        data-column-id="__actions"
+                        data-slot="data-table-header-label"
+                      >
+                        {resolvedActionsHeader}
+                      </span>
                     </TableHead>
                   ) : null}
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody ref={bodyRef}>
                 {showTableState ? null : isTableLoading ? (
                   loadingState === undefined ? (
                     <DataTableBodySkeletonRows
-                      columns={columns}
+                      columns={sizedColumns}
+                      actionsWidth={resolvedActionsWidth}
+                      rowHeight={rowHeight}
                       rowCount={
                         skeletonRowCount ?? Math.min(activePageSize, 10)
                       }
@@ -547,6 +700,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
                         canInteractWithRow && "cursor-pointer",
                       )}
                       key={getRowId(row)}
+                      style={{ height: rowHeight }}
                       onDoubleClick={() => {
                         if (onRowDoubleClick) {
                           onRowDoubleClick(row);
@@ -555,7 +709,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
                         }
                       }}
                     >
-                      {columns.map((column) => (
+                      {sizedColumns.map((column) => (
                         <TableCell
                           className={cn("min-w-0", column.className)}
                           key={column.id}
@@ -564,13 +718,37 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
                             minWidth: column.minWidth,
                           }}
                         >
-                          {column.cell?.(row)}
+                          <div
+                            className={
+                              column.truncate
+                                ? "min-w-0 max-w-full overflow-hidden text-ellipsis whitespace-nowrap"
+                                : "w-max whitespace-nowrap"
+                            }
+                            data-slot="data-table-cell-content"
+                            data-column-id={column.id}
+                            data-truncate={Boolean(column.truncate)}
+                            ref={(element) => {
+                              if (element)
+                                element.title =
+                                  element.textContent?.trim() ?? "";
+                            }}
+                            style={
+                              column.truncate
+                                ? { maxHeight: rowHeight - 24 }
+                                : undefined
+                            }
+                          >
+                            {column.cell?.(row)}
+                          </div>
                         </TableCell>
                       ))}
                       {hasActions ? (
                         <TableCell
                           className="sticky right-0 z-10 whitespace-nowrap bg-background text-right group-hover:bg-[#f1f5f9] group-data-[state=selected]:bg-[#e2e8f0]"
-                          style={{ width: 110, minWidth: 110 }}
+                          style={{
+                            width: resolvedActionsWidth,
+                            minWidth: resolvedActionsWidth,
+                          }}
                         >
                           <div className="inline-flex w-max items-center justify-end gap-1">
                             {renderRowActions?.(row, {

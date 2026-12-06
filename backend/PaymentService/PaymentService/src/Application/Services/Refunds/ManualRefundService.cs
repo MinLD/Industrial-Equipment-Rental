@@ -70,6 +70,12 @@ public sealed partial class ManualRefundService(
         if (refund.Status != ManualRefundStatus.PendingManualRefund)
             return Error.Conflict("Payment.RefundAlreadyCompleted", "Refund was already completed by another operation.");
         string transferRef = request.ExternalTransferReference.Trim();
+        if (actorLabel == SePayWebhookActor)
+        {
+            var matches = await unitOfWork.LockAndFindOutgoingTransfersAsync(
+                refund.TransferCode, refund.Amount, PaymentTransactionReason.RefundTransfer, ct);
+            if (OutgoingTransferEvidence.RequireUnique(matches, transferRef) is { } bankError) return bankError;
+        }
         await unitOfWork.ExecuteStreamLockAsync("transfer:" + transferRef, ct);
         if (await refunds.TransferReferenceExistsAsync(transferRef, requirementId, ct))
             return Error.Conflict("Payment.TransferReferenceAlreadyUsed", "Transfer reference was already used.");

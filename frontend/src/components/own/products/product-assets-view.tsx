@@ -3,7 +3,12 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { DataTable, TableAction, type DataTableColumn } from "@/components/data-table";
+import {
+  DataTable,
+  TableAction,
+  type DataTableColumn,
+} from "@/components/data-table";
+import { DataTableImageCellSkeleton } from "@/components/data-table/data-table-skeleton";
 import { AvatarWithSkeleton } from "@/components/ui/avatar-with-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,7 +56,9 @@ export function ProductAssetsView({
 
   const getProductName = useCallback(
     (product: EquipmentListing) =>
-      product.name?.trim() || product.model?.trim() || t("common.unnamedProduct"),
+      product.name?.trim() ||
+      product.model?.trim() ||
+      t("common.unnamedProduct"),
     [t],
   );
 
@@ -71,7 +78,9 @@ export function ProductAssetsView({
 
   const [revision, setRevision] = useState(0);
   const [activeAsset, setActiveAsset] = useState<InventoryAsset | null>(null);
-  const [drawerMode, setDrawerMode] = useState<"create" | "view" | "edit">("view");
+  const [drawerMode, setDrawerMode] = useState<"create" | "view" | "edit">(
+    "view",
+  );
   const [isAssetDrawerOpen, setIsAssetDrawerOpen] = useState(false);
   const [createForProductId, setCreateForProductId] = useState<string>(
     fixedProduct?.id ?? "",
@@ -84,9 +93,8 @@ export function ProductAssetsView({
         : "",
   );
   const [isPickProductOpen, setIsPickProductOpen] = useState(false);
-  const [selectedProductForCreate, setSelectedProductForCreate] = useState<string>(
-    initialProducts[0]?.id ?? "",
-  );
+  const [selectedProductForCreate, setSelectedProductForCreate] =
+    useState<string>(initialProducts[0]?.id ?? "");
 
   const tableRefreshRef = useRef<(() => void) | null>(null);
 
@@ -129,7 +137,10 @@ export function ProductAssetsView({
           );
         },
         header: t("products.assetsView.columns.product"),
+        truncate: true,
         id: "product",
+        lines: 2,
+        skeleton: <DataTableImageCellSkeleton textLines={2} />,
         minWidth: 220,
         width: 280,
       },
@@ -141,11 +152,12 @@ export function ProductAssetsView({
           />
         ),
         header: t("products.assetsView.columns.assetCode"),
+        truncate: true,
         id: "assetCode",
         width: 170,
       },
       {
-        cell: (asset) => (
+        cell: (asset) =>
           asset.serialNumber ? (
             <ClickToCopy
               className="font-mono text-muted-foreground"
@@ -155,9 +167,9 @@ export function ProductAssetsView({
             <span className="italic text-xs text-muted-foreground">
               {t("products.assetsView.columns.noSerial")}
             </span>
-          )
-        ),
+          ),
         header: t("products.assetsView.columns.serialNumber"),
+        truncate: true,
         id: "serialNumber",
         width: 170,
       },
@@ -180,8 +192,9 @@ export function ProductAssetsView({
           </Badge>
         ),
         header: t("products.assetsView.columns.acceptingBookings"),
+        minWidth: 240,
         id: "acceptingBookings",
-        width: 180,
+        width: 240,
       },
       {
         cell: (asset) => (
@@ -330,7 +343,9 @@ export function ProductAssetsView({
 
   const activeProductName = useMemo(() => {
     const prod = productMap.get(createForProductId);
-    return prod ? getProductName(prod) : t("products.assetsView.defaultProductName");
+    return prod
+      ? getProductName(prod)
+      : t("products.assetsView.defaultProductName");
   }, [createForProductId, productMap, getProductName, t]);
 
   return (
@@ -338,7 +353,9 @@ export function ProductAssetsView({
       <DataTable<InventoryAsset, ProductAssetsFilterParams>
         bodyClassName="min-h-[260px]"
         className="h-full"
-        columns={fixedProduct ? columns.filter((col) => col.id !== "product") : columns}
+        columns={
+          fixedProduct ? columns.filter((col) => col.id !== "product") : columns
+        }
         csvColumns={[
           {
             header: t("products.assetsView.columns.product"),
@@ -347,9 +364,18 @@ export function ProductAssetsView({
               return p ? getProductName(p) : "";
             },
           },
-          { header: t("products.assetsView.columns.assetCodeCsv"), value: (asset) => asset.assetCode || "" },
-          { header: t("products.assetsView.columns.serialNumber"), value: (asset) => asset.serialNumber || "" },
-          { header: t("products.assetsView.columns.manufactureYear"), value: "manufactureYear" },
+          {
+            header: t("products.assetsView.columns.assetCodeCsv"),
+            value: (asset) => asset.assetCode || "",
+          },
+          {
+            header: t("products.assetsView.columns.serialNumber"),
+            value: (asset) => asset.serialNumber || "",
+          },
+          {
+            header: t("products.assetsView.columns.manufactureYear"),
+            value: "manufactureYear",
+          },
           {
             header: t("products.assetsView.columns.acceptingBookingsCsv"),
             value: (asset) =>
@@ -369,7 +395,9 @@ export function ProductAssetsView({
         csvFilename={t("products.assetsView.csvFilename")}
         description={
           fixedProduct
-            ? t("products.assetsView.descriptionFixed", { name: getProductName(fixedProduct) })
+            ? t("products.assetsView.descriptionFixed", {
+                name: getProductName(fixedProduct),
+              })
             : t("products.assetsView.descriptionAll")
         }
         emptyState={t("products.assetsView.emptyState")}
@@ -430,9 +458,15 @@ export function ProductAssetsView({
                   : String(filters.acceptingBookings)
               }
             >
-              <option value="">{t("products.assetsView.allBookingStatuses")}</option>
-              <option value="true">{t("products.assetsView.bookingStatus.accepting")}</option>
-              <option value="false">{t("products.assetsView.bookingStatus.pausedFilter")}</option>
+              <option value="">
+                {t("products.assetsView.allBookingStatuses")}
+              </option>
+              <option value="true">
+                {t("products.assetsView.bookingStatus.accepting")}
+              </option>
+              <option value="false">
+                {t("products.assetsView.bookingStatus.pausedFilter")}
+              </option>
             </select>
           </>
         )}
@@ -449,7 +483,9 @@ export function ProductAssetsView({
           tableRefreshRef.current = refresh;
           return (
             <Button
-              onClick={() => handleOpenCreate(currentFilterProductId || undefined)}
+              onClick={() =>
+                handleOpenCreate(currentFilterProductId || undefined)
+              }
               type="button"
             >
               <Plus className="size-4" />
@@ -482,7 +518,9 @@ export function ProductAssetsView({
       <Dialog onOpenChange={setIsPickProductOpen} open={isPickProductOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{t("products.assetsView.pickDialog.title")}</DialogTitle>
+            <DialogTitle>
+              {t("products.assetsView.pickDialog.title")}
+            </DialogTitle>
             <DialogDescription>
               {t("products.assetsView.pickDialog.description")}
             </DialogDescription>

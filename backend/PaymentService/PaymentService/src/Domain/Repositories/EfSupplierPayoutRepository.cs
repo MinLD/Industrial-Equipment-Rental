@@ -16,11 +16,13 @@ public sealed class EfSupplierPayoutRepository : ISupplierPayoutRepository
 
     private readonly PaymentServiceDbContext _db;
     private readonly TimeProvider _clock;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public EfSupplierPayoutRepository(PaymentServiceDbContext db, TimeProvider clock)
+    public EfSupplierPayoutRepository(PaymentServiceDbContext db, TimeProvider clock, IUnitOfWork unitOfWork)
     {
         _db = db;
         _clock = clock;
+        _unitOfWork = unitOfWork;
     }
 
     public Task<OutgoingTransferTarget?> FindByTransferCodeAsync(string transferCode, CancellationToken ct) =>
@@ -44,6 +46,13 @@ public sealed class EfSupplierPayoutRepository : ISupplierPayoutRepository
             validate: async (p, token) =>
             {
                 if (p.ValidateCanComplete() is { } blocked) return blocked;
+
+                if (command.ConfirmedFromBank)
+                {
+                    var matches = await _unitOfWork.LockAndFindOutgoingTransfersAsync(
+                        p.TransferCode, p.Amount, PaymentTransactionReason.PayoutTransfer, token);
+                    if (OutgoingTransferEvidence.RequireUnique(matches, command.ExternalTransferReference) is { } bankError) return bankError;
+                }
 
                 var usedElsewhere = await _db.SupplierPayouts.AsNoTracking()
                     .AnyAsync(x => x.ExternalTransferReference == command.ExternalTransferReference && x.Id != p.Id, token);

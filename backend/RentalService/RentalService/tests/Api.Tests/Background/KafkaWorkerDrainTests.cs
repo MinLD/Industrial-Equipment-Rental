@@ -1,3 +1,4 @@
+using AdaptiveBackgroundProcessing;
 using System.Collections.Concurrent;
 using Confluent.Kafka;
 using Dprental.RentalService.Application.Kafka.Configuration;
@@ -42,20 +43,22 @@ public sealed class KafkaWorkerDrainTests
             await db.SaveChangesAsync();
         }
 
-        var services = new ServiceCollection();
+        var builder = Host.CreateApplicationBuilder();
+        var services = builder.Services;
         services.AddRentalServiceDomainRepositories("Host=localhost;Database=test;Username=test");
         services.RemoveAll<DbContextOptions<RentalServiceDbContext>>();
         services.RemoveAll<IDbContextOptionsConfiguration<RentalServiceDbContext>>();
         services.AddDbContext<RentalServiceDbContext>(options => options.UseInMemoryDatabase(dbName));
         services.AddScoped<IPaymentEventsDispatcher, MarkProcessedDispatcher>();
-        var sp = services.BuildServiceProvider();
-
-        var worker = new InboxProcessingWorker(
-            sp.GetRequiredService<IServiceScopeFactory>(),
-            Options.Create(new KafkaOptions { Enabled = true, InboxPollingIntervalSeconds = IdleDelaySeconds }),
-            NullLogger<InboxProcessingWorker>.Instance);
-
-        bool drained = await RunUntilAsync(worker, async () =>
+        services.AddSingleton<IOptions<KafkaOptions>>(Options.Create(new KafkaOptions { Enabled = true }));
+        services.AddAdaptiveBackgroundProcessing().AddWorker<InboxProcessingWorker>("rental-inbox", options =>
+        {
+            options.BatchSize = 50;
+            options.AcceptSignals = false;
+            options.FallbackInterval = TimeSpan.FromSeconds(IdleDelaySeconds);
+        });
+        using var host = builder.Build();
+        bool drained = await RunUntilAsync(host, async () =>
         {
             await using var verifyDb = CreateDbContext(dbName);
             int processed = await verifyDb.RentalInboxMessages
@@ -71,23 +74,38 @@ public sealed class KafkaWorkerDrainTests
     {
         var repository = new QueueOutboxRepository(MessageCount);
         var transport = new CountingProducerTransport();
-        var services = new ServiceCollection();
-        services.AddScoped<IOutboxRepository>(_ => repository);
-        var sp = services.BuildServiceProvider();
+        var builder = Host.CreateApplicationBuilder();
+        builder.Services.AddScoped<IOutboxRepository>(_ => repository);
+        builder.Services.AddSingleton<IKafkaProducerTransport>(transport);
+        builder.Services.AddSingleton<IOptions<KafkaOptions>>(
+            Options.Create(new KafkaOptions { Enabled = true, OutboxPollingIntervalSeconds = IdleDelaySeconds }));
+        builder.Services.AddAdaptiveBackgroundProcessing().AddWorker<OutboxPublisherWorker>("rental-outbox", options =>
+        {
+            options.BatchSize = 50;
+            options.AcceptSignals = false;
+            options.FallbackInterval = TimeSpan.FromSeconds(IdleDelaySeconds);
+        });
+        using var host = builder.Build();
+        using var deadline = new CancellationTokenSource(DrainTimeout);
+        await host.StartAsync(deadline.Token);
+        try
+        {
+            while (transport.ProduceCallCount != MessageCount && !deadline.IsCancellationRequested)
+            {
+                await Task.Delay(100);
+            }
+        }
+        finally
+        {
+            await host.StopAsync();
+        }
 
-        var worker = new OutboxPublisherWorker(
-            sp.GetRequiredService<IServiceScopeFactory>(),
-            Options.Create(new KafkaOptions { Enabled = true, OutboxPollingIntervalSeconds = IdleDelaySeconds }),
-            NullLogger<OutboxPublisherWorker>.Instance,
-            transport);
-
-        bool drained = await RunUntilAsync(worker, () => Task.FromResult(transport.ProduceCallCount == MessageCount));
-
+        bool drained = transport.ProduceCallCount == MessageCount;
         Assert.True(drained, $"Outbox chưa gửi hết {MessageCount} bản tin trong {DrainTimeout.TotalSeconds}s.");
     }
 
     // Chạy worker như host thật và chờ điều kiện; luôn dừng worker kể cả khi điều kiện không đạt.
-    private static async Task<bool> RunUntilAsync(BackgroundService worker, Func<Task<bool>> isDone)
+    private static async Task<bool> RunUntilAsync(IHost worker, Func<Task<bool>> isDone)
     {
         await worker.StartAsync(CancellationToken.None);
         try
@@ -119,17 +137,19 @@ public sealed class KafkaWorkerDrainTests
             string? publicationProof = null, string? messageKey = null, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public async Task<Result> ProcessInboxMessageAsync(Guid inboxMessageId, CancellationToken cancellationToken = default)
+        public async Task<Result<bool>> ProcessInboxMessageAsync(Guid inboxMessageId, CancellationToken cancellationToken = default)
         {
             var message = await db.RentalInboxMessages.SingleAsync(m => m.Id == inboxMessageId, cancellationToken);
             message.MarkProcessed(DateTimeOffset.UtcNow);
             await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
+            return Result.Success(true);
         }
     }
 
     private sealed class QueueOutboxRepository(int count) : IOutboxRepository
     {
+        public Task<DateTimeOffset?> GetNextDueAtAsync(DateTimeOffset utcNow, CancellationToken cancellationToken = default) => Task.FromResult<DateTimeOffset?>(null);
+
         private readonly ConcurrentQueue<RentalOutboxMessage> _pending = new(
             Enumerable.Range(0, count).Select(i => new RentalOutboxMessage(
                 Guid.NewGuid(), "rental.events.v1", $"key-{i}", "TestEvent", "{}", DateTimeOffset.UtcNow)));
@@ -182,7 +202,6 @@ public sealed class KafkaWorkerDrainTests
             });
         }
 
-        public void Flush(TimeSpan timeout) { }
         public void Dispose() { }
     }
 }

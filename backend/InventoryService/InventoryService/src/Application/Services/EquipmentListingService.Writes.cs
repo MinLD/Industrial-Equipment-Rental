@@ -501,6 +501,7 @@ public sealed partial class EquipmentListingService
                 return detailsRes.Error;
             }
 
+            var previousStatus = listing.Status;
             // Xử lý status transition nếu có
             if (request.IsStatusSpecified)
             {
@@ -559,7 +560,13 @@ public sealed partial class EquipmentListingService
             bool needsFanout = request.IsBrandIdSpecified || request.IsModelSpecified || request.IsManufactureYearSpecified;
             ctx.StageOutbox(SearchProjectionEvents.CreateListingProjectionOutboxMessage(listing.Id, "Upsert", revision, needsFanout, now, ctx.SearchBackfillRunId));
 
-            ctx.StageCacheInvalidation([$"listing:{listing.Id:D}", $"owner:{listing.OwnerUserId:D}", "public-discovery"]);
+            OwnerCalendarEvents.Stage(ctx,
+                new CalendarChange(listing.OwnerUserId, listing.Id, [], null, null, "ListingChanged"), now);
+            string[] scopes = [$"listing:{listing.Id:D}", $"owner:{listing.OwnerUserId:D}", "public-discovery"];
+            if (listing.Status != previousStatus)
+                ctx.StageWarehouseFanoutInvalidation(listing.OwnerUserId, scopes);
+            else
+                ctx.StageCacheInvalidation(scopes);
             return Result.Success(listing);
         }, cancellationToken);
 
@@ -768,6 +775,8 @@ public sealed partial class EquipmentListingService
             var revListing = await ctx.GetNextSearchRevisionAsync(ct);
             ctx.StageOutbox(SearchProjectionEvents.CreateAssetProjectionOutboxMessage(newAsset.Id, "Upsert", revAsset, now, ctx.SearchBackfillRunId));
             ctx.StageOutbox(SearchProjectionEvents.CreateListingProjectionOutboxMessage(listing.Id, "Upsert", revListing, false, now, ctx.SearchBackfillRunId));
+            OwnerCalendarEvents.Stage(ctx,
+                new CalendarChange(listing.OwnerUserId, listing.Id, [newAsset.Id], null, null, "AssetAdded"), now);
             ctx.StageCacheInvalidation([$"listing:{listing.Id:D}", $"asset:{newAsset.Id:D}", $"owner:{listing.OwnerUserId:D}", "public-discovery"]);
             return Result.Success(newAsset);
         }, cancellationToken);

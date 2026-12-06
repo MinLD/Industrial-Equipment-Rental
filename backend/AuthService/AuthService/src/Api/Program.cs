@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Dprental.AuthService.Api.Background;
 using Dprental.AuthService.Api.Exceptions;
 using Dprental.AuthService.Api.Clients;
@@ -44,6 +45,30 @@ builder.Services.AddHttpClient<IMediaServiceClient, MediaServiceClient>((sp, cli
     }
 });
 builder.Services.AddHostedService<MediaOutboxWorker>();
+var recoveryProtection = builder.Services.AddDataProtection().SetApplicationName("DPRENTAL.Auth");
+builder.Services.AddSingleton<PasswordResetCodeProtection>();
+builder.Services.AddSingleton<IPasswordResetCodeProtection>(services => services.GetRequiredService<PasswordResetCodeProtection>());
+if (builder.Configuration["PasswordResetEmail:BaseUrl"] is { Length: > 0 } recoveryEmailUrl)
+{
+    var endpoint = new Uri(recoveryEmailUrl.TrimEnd('/') + "/", UriKind.Absolute);
+    if (endpoint.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(endpoint.UserInfo))
+        throw new InvalidOperationException("PasswordResetEmail:BaseUrl must be an HTTP(S) endpoint without credentials.");
+    var keyPath = builder.Configuration["PasswordResetEmail:KeyPath"];
+    if (string.IsNullOrWhiteSpace(keyPath))
+        throw new InvalidOperationException("PasswordResetEmail:KeyPath must point to a persistent key ring.");
+    recoveryProtection.PersistKeysToFileSystem(new DirectoryInfo(keyPath));
+    string internalKey = builder.Configuration["InternalAuthentication:ApiKey"]
+        ?? builder.Configuration["INTERNAL_API_KEY"]
+        ?? throw new InvalidOperationException("InternalAuthentication:ApiKey must be configured.");
+    builder.Services.AddHttpClient(PasswordResetEmailWorker.ClientName, client =>
+    {
+        client.BaseAddress = endpoint;
+        client.Timeout = TimeSpan.FromSeconds(10);
+        client.DefaultRequestHeaders.Add("X-Api-Key", internalKey);
+    }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+    builder.Services.AddHostedService<PasswordResetEmailWorker>();
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { AdminDateFilter } from "@/components/admin/dashboard/admin-date-filter";
 import { DashboardDataError } from "@/components/dashboard/dashboard-data-error";
-import { DASHBOARD_POLL_INTERVAL_MS, useDashboardAnalytics } from "@/hooks/use-dashboard-analytics";
+import { DASHBOARD_CACHE_TIME_MS, useDashboardAnalytics } from "@/hooks/use-dashboard-analytics";
 import { getSupplierListingStatistics } from "@/services/analytics-service";
 import { SupplierKpiCards } from "./supplier-kpi-cards";
 import { SupplierRevenueChart } from "./supplier-revenue-chart";
@@ -25,10 +25,11 @@ export function SupplierDashboardView({
   const listingStatsQuery = useQuery({
     queryKey: ["supplier-inventory-statistics"],
     queryFn: ({ signal }) => getSupplierListingStatistics(signal),
-    gcTime: DASHBOARD_POLL_INTERVAL_MS,
-    refetchInterval: DASHBOARD_POLL_INTERVAL_MS,
+    gcTime: DASHBOARD_CACHE_TIME_MS,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
     retry: false,
-    staleTime: DASHBOARD_POLL_INTERVAL_MS,
+    staleTime: DASHBOARD_CACHE_TIME_MS,
   });
 
   const refreshOverview = () => void overviewQuery.refetch({ cancelRefetch: false });

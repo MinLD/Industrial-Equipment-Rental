@@ -318,6 +318,8 @@ public sealed class KafkaDeduplicationAndProtocolEdgeTests
         var results = await Task.WhenAll(task1, task2);
 
         Assert.All(results, r => Assert.True(r.IsSuccess));
+        Assert.Single(results, r => r.Value);
+        Assert.Single(results, r => !r.Value);
         Assert.Equal(1, executionCount);
 
         await using var verifyDb = CreateDbContext(dbName);
@@ -423,7 +425,7 @@ public sealed class KafkaDeduplicationAndProtocolEdgeTests
             NullLogger<OutboxPublisherWorker>.Instance,
             fakeTransport);
 
-        int published = await publisher.ProcessBatchAsync(CancellationToken.None);
+        int published = (await publisher.ProcessAsync(50, CancellationToken.None)).CompletedCount.GetValueOrDefault();
 
         Assert.Equal(0, published);
         Assert.Equal(0, fakeTransport.ProduceCallCount);
@@ -431,6 +433,7 @@ public sealed class KafkaDeduplicationAndProtocolEdgeTests
 
     private sealed class StubClaimOutboxRepository : IOutboxRepository
     {
+        public Task<DateTimeOffset?> GetNextDueAtAsync(DateTimeOffset utcNow, CancellationToken cancellationToken = default) => Task.FromResult<DateTimeOffset?>(null);
         private readonly RentalOutboxMessage _message;
         private bool _claimed;
 
@@ -498,7 +501,6 @@ public sealed class KafkaDeduplicationAndProtocolEdgeTests
             });
         }
 
-        public void Flush(TimeSpan timeout) { }
         public void Dispose() { }
     }
 }

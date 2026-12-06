@@ -9,7 +9,7 @@ import { getIntlLocale } from "@/i18n/locales";
 import { getSupplierUnitEvidence } from "@/services/rental-evidence-service";
 import { normalizeEnumKey } from "@/utils/rental-returns";
 
-type Props = { subOrderId: string; itemId: string; assignmentId: string; defaultOpen?: boolean };
+type Props = { subOrderId: string; itemId: string; assignmentId: string; defaultOpen?: boolean; returnRequestId?: string };
 
 const UNIT_CONDITION_KEYS = {
   NORMAL: "orders.detailDrawer.unitCondition.NORMAL",
@@ -32,16 +32,16 @@ export function SupplierUnitEvidence(props: Props) {
     <details open={open} onToggle={(event) => {
       setOpen(event.currentTarget.open);
       if (event.currentTarget.open) setOpenedOnce(true);
-    }} className="w-full rounded-md bg-muted/20 p-3 text-xs">
+    }} className="w-full rounded-md bg-muted/20 p-3 text-sm leading-6">
       <summary className="cursor-pointer font-semibold">
         {t("orders.unitEvidence.summary", { id: props.assignmentId.slice(-8) })}
       </summary>
-      {openedOnce && <UnitComparison key={`${props.subOrderId}:${props.itemId}:${props.assignmentId}`} {...props} active={open} />}
+      {openedOnce && <UnitComparison key={`${props.subOrderId}:${props.itemId}:${props.assignmentId}:${props.returnRequestId ?? "all"}`} {...props} active={open} />}
     </details>
   );
 }
 
-function UnitComparison({ subOrderId, itemId, assignmentId, active }: Props & { active: boolean }) {
+function UnitComparison({ subOrderId, itemId, assignmentId, returnRequestId, active }: Props & { active: boolean }) {
   const t = useTranslations("own");
   const locale = useLocale();
   const intlLocale = getIntlLocale(locale);
@@ -93,6 +93,10 @@ function UnitComparison({ subOrderId, itemId, assignmentId, active }: Props & { 
     </div>
   );
 
+  const returnEvidence = detail.renterReturnEvidence?.filter((evidence) =>
+    !returnRequestId || evidence.returnRequestId === returnRequestId,
+  ) ?? [];
+
   return (
     <div className="mt-3 grid gap-4 sm:grid-cols-2">
       <section className="space-y-2 rounded-lg bg-muted/20 p-2">
@@ -103,11 +107,16 @@ function UnitComparison({ subOrderId, itemId, assignmentId, active }: Props & { 
       </section>
       <section className="space-y-3 rounded-lg bg-muted/20 p-2">
         <h5 className="font-semibold">{t("orders.unitEvidence.onReturn")}</h5>
-        {!detail.renterReturnEvidence?.length && <p className="text-muted-foreground">{t("orders.unitEvidence.noRenterPhotos")}</p>}
-        {detail.renterReturnEvidence?.map((evidence) => (
+        {!returnEvidence.length && <p className="text-muted-foreground">{t("orders.unitEvidence.noRenterPhotos")}</p>}
+        {returnEvidence.map((evidence) => (
           <div className="space-y-2 border-b border-border pb-2" key={evidence.returnRequestId}>
-            <p>{new Date(evidence.actualReturnAt).toLocaleString(intlLocale, { timeZone: "Asia/Ho_Chi_Minh" })} · {formatStatusLabel(evidence.status)}</p>
-            {evidence.note && <p className="whitespace-pre-wrap">{evidence.note}</p>}
+            {/* The surrounding request card already displays its time, status and note. */}
+            {!returnRequestId && (
+              <>
+                <p>{new Date(evidence.actualReturnAt).toLocaleString(intlLocale, { timeZone: "Asia/Ho_Chi_Minh" })} · {formatStatusLabel(evidence.status)}</p>
+                {evidence.note && <p className="whitespace-pre-wrap">{evidence.note}</p>}
+              </>
+            )}
             <RentalEvidenceGallery itemId={itemId} mediaIds={evidence.mediaIds} title={t("orders.unitEvidence.renterReturnPhotosTitle")} />
           </div>
         ))}

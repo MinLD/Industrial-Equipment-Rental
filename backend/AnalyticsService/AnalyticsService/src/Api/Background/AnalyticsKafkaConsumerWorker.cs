@@ -31,14 +31,11 @@ public sealed partial class AnalyticsKafkaConsumerWorker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // Consume() chặn luồng: nhường lại để ứng dụng khởi động xong trước
-        await Task.Yield();
-
         // Tách riêng consumer cho từng topic để sự cố một topic (vd. thiếu khóa payment) không làm treo topic kia.
         LogStarted(_logger, _options.RentalTopic, _options.PaymentTopic, _options.GroupId);
         await Task.WhenAll(
-            RunTopicLoopAsync(_options.RentalTopic, $"{_options.GroupId}-rental", stoppingToken),
-            RunTopicLoopAsync(_options.PaymentTopic, $"{_options.GroupId}-payment", stoppingToken));
+            Task.Run(() => RunTopicLoopAsync(_options.RentalTopic, $"{_options.GroupId}-rental", stoppingToken), stoppingToken),
+            Task.Run(() => RunTopicLoopAsync(_options.PaymentTopic, $"{_options.GroupId}-payment", stoppingToken), stoppingToken));
     }
 
     private async Task RunTopicLoopAsync(string topic, string groupId, CancellationToken stoppingToken)

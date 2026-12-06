@@ -218,13 +218,14 @@ export async function createOwnInventoryCalendarBlockAction(
 export async function deleteOwnInventoryCalendarBlockAction(
   assetId: string,
   blockId: string,
+  expectedVersion?: number,
 ): Promise<ApiResult<null>> {
   return serverApiResult(async () => {
     const locale = await getServerLocale();
     assertListingId(assetId, locale);
     assertListingId(blockId, locale);
     await serverApiOk(
-      API_ENDPOINTS.backend.inventory.assets.calendarBlock(assetId, blockId),
+      API_ENDPOINTS.backend.inventory.assets.calendarBlock(assetId, blockId, expectedVersion),
       pickLocaleText(
         "Không thể xóa khoảng chặn lịch.",
         "Unable to delete calendar block.",

@@ -8,16 +8,13 @@ import { validateSpecificationValue } from "./catalog-spec-values.ts";
 const uuidSchema = z
   .string()
   .trim()
-  .regex(
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    {
-      error: () =>
-        pickLocaleText(
-          "Vui lòng chọn một giá trị hợp lệ.",
-          "Please select a valid value.",
-        ),
-    },
-  );
+  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, {
+    error: () =>
+      pickLocaleText(
+        "Vui lòng chọn một giá trị hợp lệ.",
+        "Please select a valid value.",
+      ),
+  });
 const rateInputSchema = z
   .string()
   .trim()
@@ -59,7 +56,10 @@ const manufactureYearInputSchema = z
     },
     {
       error: () =>
-        pickLocaleText("Năm sản xuất không hợp lệ.", "Invalid manufacture year."),
+        pickLocaleText(
+          "Năm sản xuất không hợp lệ.",
+          "Invalid manufacture year.",
+        ),
     },
   );
 const manufactureYearRequestSchema = z
@@ -72,18 +72,27 @@ const manufactureYearRequestSchema = z
 export const productCreateFormSchema = z.object({
   equipmentTypeId: uuidSchema,
   brandId: uuidSchema,
-  name: z.string().trim().min(1, {
-    error: () =>
-      pickLocaleText("Vui lòng nhập tên sản phẩm.", "Please enter a product name."),
-  }),
+  name: z
+    .string()
+    .trim()
+    .min(1, {
+      error: () =>
+        pickLocaleText(
+          "Vui lòng nhập tên sản phẩm.",
+          "Please enter a product name.",
+        ),
+    }),
   description: z.string().trim(),
-  model: z.string().trim().min(1, {
-    error: () =>
-      pickLocaleText(
-        "Vui lòng nhập model sản phẩm.",
-        "Please enter a product model.",
-      ),
-  }),
+  model: z
+    .string()
+    .trim()
+    .min(1, {
+      error: () =>
+        pickLocaleText(
+          "Vui lòng nhập model sản phẩm.",
+          "Please enter a product model.",
+        ),
+    }),
   serialNumber: z
     .string()
     .trim()
@@ -95,12 +104,10 @@ export const productCreateFormSchema = z.object({
         ),
     }),
   manufactureYear: manufactureYearInputSchema,
-  mediaIds: z
-    .array(uuidSchema)
-    .max(10, {
-      error: () =>
-        pickLocaleText("Tối đa 10 ảnh sản phẩm.", "Maximum 10 product images."),
-    }),
+  mediaIds: z.array(uuidSchema).max(10, {
+    error: () =>
+      pickLocaleText("Tối đa 10 ảnh sản phẩm.", "Maximum 10 product images."),
+  }),
   dailyRate: rateInputSchema,
   weeklyRate: rateInputSchema,
   monthlyRate: rateInputSchema,
@@ -134,23 +141,29 @@ export const createEquipmentListingRequestSchema = z.object({
   brandId: uuidSchema,
   name: productCreateFormSchema.shape.name,
   description: productCreateFormSchema.shape.description.nullable(),
-  model: z.string().trim().min(1, {
-    error: () =>
-      pickLocaleText(
-        "Vui lòng nhập model sản phẩm.",
-        "Please enter a product model.",
-      ),
-  }),
+  model: z
+    .string()
+    .trim()
+    .min(1, {
+      error: () =>
+        pickLocaleText(
+          "Vui lòng nhập model sản phẩm.",
+          "Please enter a product model.",
+        ),
+    }),
   serialNumber: z.string().trim().max(100).nullable().optional(),
   manufactureYear: manufactureYearRequestSchema,
   mediaIds: z.array(uuidSchema).max(10),
-  schemaVersion: z.number().int().positive({
-    error: () =>
-      pickLocaleText(
-        "Phiên bản thông số không hợp lệ.",
-        "Invalid specification schema version.",
-      ),
-  }),
+  schemaVersion: z
+    .number()
+    .int()
+    .positive({
+      error: () =>
+        pickLocaleText(
+          "Phiên bản thông số không hợp lệ.",
+          "Invalid specification schema version.",
+        ),
+    }),
   specValues: z.record(
     z.string(),
     z.union([z.string(), z.number(), z.boolean()]),
@@ -266,15 +279,23 @@ export const updateEquipmentListingRequestSchema =
       },
     );
 
+const requiredAssetSerialSchema =
+  productCreateFormSchema.shape.serialNumber.min(1, {
+    error: () =>
+      pickLocaleText(
+        "Vui lòng nhập số serial.",
+        "Please enter a serial number.",
+      ),
+  });
 export const createInventoryAssetRequestSchema = z.object({
-  serialNumber: z.string().trim().max(100).nullable().optional(),
+  serialNumber: requiredAssetSerialSchema,
 });
 export const updateInventoryAssetRequestSchema = z.object({
   serialNumber: z.string().trim().max(100).nullable().optional(),
   manufactureYear: manufactureYearRequestSchema.optional(),
 });
 export const inventoryAssetCreateFormSchema = z.object({
-  serialNumber: productCreateFormSchema.shape.serialNumber,
+  serialNumber: requiredAssetSerialSchema,
 });
 export type InventoryAssetCreateFormValues = z.infer<
   typeof inventoryAssetCreateFormSchema
@@ -337,7 +358,7 @@ export const inventoryCalendarBlockFormSchema = z
             ),
         },
       ),
-    note: z.string().trim(),
+    note: z.string().trim().max(500),
   })
   .refine((values) => values.endDate >= values.startDate, {
     error: () =>
@@ -354,7 +375,7 @@ export const createInventoryCalendarBlockRequestSchema = z
   .object({
     ...calendarBlockDates,
     reason: z.enum(CALENDAR_BLOCK_REASONS),
-    note: z.string().trim().nullable(),
+    note: z.string().trim().max(500).nullable(),
   })
   .refine((values) => values.endDate >= values.startDate, {
     error: () =>

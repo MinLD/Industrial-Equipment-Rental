@@ -79,11 +79,22 @@ public sealed class InventoryCalendarController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result.Value);
     }
 
+    [HttpPatch("calendar-blocks/{blockId:guid}")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(CalendarBlockResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> UpdateCalendarBlock(
+        Guid assetId, Guid blockId, [FromBody] UpdateCalendarBlockRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _calendarService.UpdateCalendarBlockAsync(assetId, blockId, request, _callerContext, cancellationToken);
+        return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result.Error);
+    }
+
     /// <summary>
     /// Xóa khoảng chặn lịch trên tài sản.
     /// </summary>
     /// <param name="assetId">Định danh tài sản.</param>
     /// <param name="blockId">Định danh khoảng chặn lịch cần xóa.</param>
+    /// <param name="expectedVersion">Phiên bản gần nhất mà phía gọi đã đọc.</param>
     /// <param name="cancellationToken">Token hủy yêu cầu.</param>
     /// <returns>204 No Content nếu xóa thành công.</returns>
     [HttpDelete("calendar-blocks/{blockId:guid}")]
@@ -94,9 +105,10 @@ public sealed class InventoryCalendarController : ControllerBase
     public async Task<IActionResult> DeleteCalendarBlock(
         Guid assetId,
         Guid blockId,
+        [FromQuery] uint? expectedVersion,
         CancellationToken cancellationToken)
     {
-        var result = await _calendarService.DeleteCalendarBlockAsync(assetId, blockId, _callerContext, cancellationToken);
+        var result = await _calendarService.DeleteCalendarBlockAsync(assetId, blockId, _callerContext, expectedVersion, cancellationToken);
         if (result.IsFailure)
         {
             return this.ToProblem(result.Error);

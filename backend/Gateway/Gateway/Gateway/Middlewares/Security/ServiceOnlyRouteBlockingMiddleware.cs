@@ -304,6 +304,17 @@ public sealed class ServiceOnlyRouteBlockingMiddleware
             return true;
         }
 
+        // The gateway injects its internal key for Rental routes, so this lookup must stay private.
+        if (segments.Length >= 5 &&
+            segments[0].Equals("api", StringComparison.OrdinalIgnoreCase) &&
+            segments[1].Equals("v1", StringComparison.OrdinalIgnoreCase) &&
+            segments[2].Equals("rental", StringComparison.OrdinalIgnoreCase) &&
+            segments[3].Equals("internal", StringComparison.OrdinalIgnoreCase) &&
+            segments[4].Equals("owner-calendar", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
         // Các API Integrity nội bộ: /internal/v1/integrity/*
         if (segments.Length >= 4 &&
             segments[0].Equals("internal", StringComparison.OrdinalIgnoreCase) &&

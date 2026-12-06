@@ -124,14 +124,6 @@ export function useOwnOrdersController({
     return () => window.clearInterval(timer);
   }, [selectedOrder, pending]);
 
-  useEffect(() => {
-    if (!selectedOrder || !pending || action || isSubmitting) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void loadOrder(selectedOrder.subOrderId, true);
-    }, 30_000);
-    return () => window.clearInterval(timer);
-  }, [selectedOrder, pending, action, isSubmitting, loadOrder]);
-
   function openOrder(summary: SupplierOrderSummary) {
     if (submitting.current) return;
     selectedId.current = summary.subOrderId;

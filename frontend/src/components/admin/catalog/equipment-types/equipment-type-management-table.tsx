@@ -55,6 +55,7 @@ export function EquipmentTypeManagementTable({
     selectedEquipmentType,
     setIsCreateDrawerOpen,
     setPendingAction,
+    syncEquipmentTypeStatus,
   } = useAdminEquipmentTypesController({
     createEquipmentType,
     fetchEquipmentTypeDetail,
@@ -129,7 +130,7 @@ export function EquipmentTypeManagementTable({
       toast.success(t("common.actionSuccess"));
       pendingAction.refresh();
       setPendingAction(null);
-      refreshEquipmentTypeDetail();
+      syncEquipmentTypeStatus(result.data);
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -327,6 +328,14 @@ export function EquipmentTypeManagementTable({
         isSubmitting={isUpdatingEquipmentType}
         onOpenChange={(open) => !open && closeEquipmentTypeDetail()}
         onRefresh={refreshEquipmentTypeDetail}
+        onStatusAction={(action) => {
+          if (!equipmentTypeDetail) return;
+          setPendingAction({
+            action,
+            equipmentType: equipmentTypeDetail,
+            refresh: () => listRefreshRef.current?.(),
+          });
+        }}
         onSubmit={handleUpdateEquipmentType}
         open={Boolean(selectedEquipmentType)}
         selectedName={selectedEquipmentType?.name}

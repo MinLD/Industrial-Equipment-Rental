@@ -20,3 +20,16 @@ public interface IUnitOfWork
     void DiscardChanges();
     Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
 }
+
+
+public enum ReviewWriteConflict
+{
+    ExistingReview,
+    IdempotencyKey
+}
+
+public sealed class ReviewWriteConflictException(ReviewWriteConflict conflict, Exception innerException)
+    : Exception("The review write conflicts with existing data.", innerException)
+{
+    public ReviewWriteConflict Conflict { get; } = conflict;
+}
