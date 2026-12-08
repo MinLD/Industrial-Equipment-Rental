@@ -28,8 +28,8 @@ ACCOUNTS = {
     "site-renter": ("khachcongtruong", "Khách công trường mẫu"),
 }
 WAREHOUSES = {
-    "site": ("InduRental Công trường · Mẫu", "Phường Thủ Đức", "26824", 10.848, 106.758, 350000),
-    "tools": ("InduRental Dụng cụ · Mẫu", "Phường Bình Dương", "25760", 10.98, 106.651, 90000),
+    "site": ("InduRental Công trường · Mẫu", "Phường Thủ Đức", "26824", 10.848, 106.758),
+    "tools": ("InduRental Dụng cụ · Mẫu", "Phường Bình Dương", "25760", 10.98, 106.651),
 }
 
 
@@ -105,7 +105,7 @@ def seed_accounts(base_url, creds, creation_key):
 
 
 def seed_supplier(admin, owner, role, credentials, index):
-    name, ward, ward_code, lat, lng, fee = WAREHOUSES[role]
+    name, ward, ward_code, lat, lng = WAREHOUSES[role]
     slug = f"indurental-demo-{role}"
     org = owner.request("GET", f"{AUTH}/organizations/mine")
     if org is None:
@@ -141,12 +141,12 @@ def seed_supplier(admin, owner, role, credentials, index):
         })
     policy_path = f"{warehouse_path}/delivery-policy"
     policy = get_optional(owner, policy_path)
-    if not policy or not policy.get("deliveryZones"):
+    hours = {"openTime": "07:30", "closeTime": "17:30", "closedDays": [0]}
+    if not policy or policy.get("operatingHours") != hours or not policy.get("isPickupEnabled"):
         owner.request("PUT", policy_path, {
             "isPickupEnabled": True,
-            "operatingHours": {"openTime": "07:30", "closeTime": "17:30", "closedDays": [0]},
-            "deliveryZones": [{"provinceCode": "79", "wardCode": ward_code,
-                               "deliveryFeeVnd": fee, "returnFeeVnd": fee}],
+            "operatingHours": hours,
+            "deliveryZones": [],
             "expectedVersion": policy.get("version") if policy else None,
         })
     print(f"Organization and warehouse ready: {name}")
@@ -292,7 +292,7 @@ if __name__ == "__main__":
         request, _, payload = str(error).partition("\n")
         try:
             problem = json.loads(payload)
-            code = problem.get("code") or ",".join(problem.get("errors", {}))
+            code = problem.get("code") or ",".join(problem.get("errors", {})) or problem.get("title")
         except (ValueError, AttributeError):
             code = None
         print(f"Seed stopped: {request}" + (f" ({code})" if code else ""), file=sys.stderr)
