@@ -44,8 +44,8 @@ python3 -m unittest discover -s tests -v
 python3 scripts/scan-secrets.py
 ```
 
-`CI` chạy trên push/PR: kiểm tra frontend, cấu hình, secrets, build và test đầy đủ 11 dịch vụ trên các runner tách biệt có PostgreSQL/Kafka/Valkey/Meilisearch. Một số test nguồn tự tạo thêm container qua Testcontainers. CI còn build thử bốn image đại diện từ cùng manifest của Release: frontend, Auth API, Payment migrator và IntegrityHost; container frontend phải vượt qua healthcheck. CI không cần secrets production hoặc tên miền thật.
+`CI` kiểm tra PR và các nhánh khác `main`. Workflow kiểm tra frontend, cấu hình và secrets, đồng thời build và test 11 dịch vụ với PostgreSQL, Kafka, Valkey và Meilisearch. CI cũng kiểm tra các image frontend, Auth API, Payment migrator và IntegrityHost. Các kiểm tra này dùng cấu hình thử nghiệm.
 
-`Release` được chạy thủ công trên `main`: chạy lại CI, build và push 23 image ứng dụng/migrator lên GHCR với tag commit SHA. Tùy chọn `deploy` mặc định tắt; chỉ bật sau khi VPS và cấu hình production đã sẵn sàng. Khi bật, pipeline tải image, dừng tiến trình ghi, backup PostgreSQL/MinIO, chạy migration tuần tự và kiểm tra health trước khi ghi nhận release thành công.
+Mỗi push lên `main`, kể cả khi merge PR, tự khởi động `Release`. Workflow gọi `CI`, build và push image ứng dụng cùng migrator lên GHCR với tag commit SHA rồi triển khai VPS khi các bước trước thành công. VPS sao lưu PostgreSQL và MinIO, chạy migration tuần tự và kiểm tra URL công khai trước khi ghi nhận release thành công. Với lần chạy `Release` thủ công, chọn `deploy=true` để triển khai hoặc giữ `deploy=false` để chỉ kiểm tra và build image.
 
 Kết quả kiểm tra tại máy và các mục chưa xác nhận được ghi trong [VALIDATION.vi.md](docs/VALIDATION.vi.md). CI/CD được cấu hình trong repo; trạng thái chạy thật trên GitHub chỉ có sau khi push và chạy workflow.

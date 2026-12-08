@@ -1,6 +1,6 @@
 # Triển khai và vận hành
 
-Chạy Release sau khi hoàn tất [PREPARATION.vi.md](PREPARATION.vi.md) và CI chạy xanh. Ngày 01/12/2026 đã cài Docker Engine và Compose trên VPS Debian 12, tạo tài khoản `deploy` và kiểm tra đăng nhập bằng SSH key. VPS có khoảng 3,5 GB RAM khả dụng và 36 GB ổ đĩa trống trước khi cài Docker, chưa chạy ứng dụng.
+Sau khi hoàn tất [PREPARATION.vi.md](PREPARATION.vi.md), push hoặc merge vào `main` để GitHub Actions kiểm tra và triển khai VPS. VPS chạy Debian 12 với Docker Engine, Compose và tài khoản SSH `deploy`.
 
 Cấu hình Release dùng HTTPS với hai hostname. Nếu chưa có tên miền riêng, có thể dùng `indurental.103-252-137-121.sslip.io` và `api.indurental.103-252-137-121.sslip.io` tạm thời. Hai hostname đã phân giải về IP VPS. Kiểm tra từ ngoài VPS sau deploy để xác nhận HTTPS đã cấp chứng chỉ và frontend gọi được API.
 
@@ -16,7 +16,7 @@ VPS trong ảnh: Debian 12, 2 vCPU, 4 GB RAM, ổ 40 GB. Đây là stack 11 API 
 
 ## Chuẩn bị release và cấu hình
 
-Chạy workflow **Release** trên `main`, để `deploy=false`. CI kiểm tra toàn bộ code trước khi build/push 23 image. Tag của tất cả image là cùng một SHA đầy đủ; không sử dụng `latest`.
+Có thể chạy workflow **Release** thủ công trên `main` với `deploy=false` để kiểm tra và build image. CI kiểm tra toàn bộ code trước khi build và push image. Tất cả image của một release dùng cùng tag SHA đầy đủ.
 
 Chuẩn bị một checkout/bundle của **đúng commit** này để lấy các script. Trên VPS chạy:
 
@@ -37,7 +37,7 @@ RELEASE_SHA=<40-character-sha> python3 /path/to/checkout/scripts/preflight.py \
 
 ## Triển khai
 
-Chạy lại **Release** cùng commit trên `main`, lần này bật `deploy=true`. Workflow kiểm tra CI, build image và chuyển bundle đã checkout đúng commit qua SSH có kiểm tra host key. Mỗi lần chỉ có một deploy nhờ concurrency và khóa `flock` trên VPS.
+Push lên `main` sẽ tự chạy **Release** để triển khai. Khi chạy workflow bằng tay, bật `deploy=true` để triển khai commit hiện tại trên `main`. Workflow chạy CI, build image và chuyển bundle của đúng commit qua SSH có kiểm tra host key. GitHub Actions và khóa `flock` trên VPS chạy tuần tự các lần deploy.
 
 Trình tự script: preflight → đảm bảo có đủ image → dừng ứng dụng/Caddy để ngừng ghi → backup khi có bản đang chạy → khởi động hạ tầng → tạo các Kafka topic trong `deploy/kafka-topics.txt` nếu chưa có → provision database → migration từng DbContext → khởi động API/frontend/HTTPS → kiểm tra readiness. Có downtime trong lúc backup và migration. Database init không thay password của user đã tồn tại; đổi password cần quy trình xoay credentials riêng.
 

@@ -1,5 +1,7 @@
 name: Release
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy:
@@ -87,7 +89,7 @@ jobs:
             NEXT_PUBLIC_FIREBASE_APP_ID=${{ vars.FIREBASE_APP_ID }}
             NEXT_PUBLIC_SUPPORT_EMAIL=${{ vars.SUPPORT_EMAIL }}
   deploy:
-    if: inputs.deploy
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy)
     needs: [plan, images]
     runs-on: ubuntu-latest
     timeout-minutes: 30
