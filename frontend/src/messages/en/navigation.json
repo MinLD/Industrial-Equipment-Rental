@@ -10,11 +10,11 @@
   },
   "brand": {
     "homeAriaLabel": "InduRental - Home",
-    "tagline": "Construction Equipment Marketplace",
-    "taglineUpper": "CONSTRUCTION EQUIPMENT MARKETPLACE"
+    "tagline": "Industrial Equipment Rental Marketplace",
+    "taglineUpper": "INDUSTRIAL EQUIPMENT RENTAL MARKETPLACE"
   },
   "topBar": {
-    "tagline": "Construction equipment rental platform",
+    "tagline": "Industrial equipment rental marketplace",
     "orderLookup": "Track order",
     "partnerRegister": "Register organization"
   },

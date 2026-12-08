@@ -46,7 +46,7 @@ export const HOME_HERO_SLIDES: HomeHeroSlide[] = [
   {
     id: "construction-equipment",
     imageSrc: constructionBanner,
-    title: "Thuê thiết bị công trường",
+    title: "Thuê thiết bị công nghiệp",
     cta: { href: "/search", label: "Xem thiết bị cho thuê" },
   },
   {

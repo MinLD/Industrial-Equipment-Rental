@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "InduRental",
     "titleTemplate": "%s | InduRental",
-    "description": "Construction equipment rental platform by InduRental."
+    "description": "InduRental is an industrial equipment rental marketplace for job sites, workshops, and warehouses."
   },
   "actions": {
     "retry": "Try again",

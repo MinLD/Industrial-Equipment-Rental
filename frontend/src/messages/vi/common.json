@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "InduRental",
     "titleTemplate": "%s | InduRental",
-    "description": "Nền tảng cho thuê thiết bị công trường của InduRental."
+    "description": "InduRental là sàn cho thuê thiết bị công nghiệp cho công trường, nhà xưởng và kho vận."
   },
   "actions": {
     "retry": "Thử lại",

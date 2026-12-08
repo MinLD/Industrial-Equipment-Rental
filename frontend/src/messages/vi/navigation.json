@@ -10,11 +10,11 @@
   },
   "brand": {
     "homeAriaLabel": "InduRental - Trang chủ",
-    "tagline": "Sàn thiết bị công trường",
-    "taglineUpper": "SÀN THIẾT BỊ CÔNG TRƯỜNG"
+    "tagline": "Sàn cho thuê thiết bị công nghiệp",
+    "taglineUpper": "SÀN CHO THUÊ THIẾT BỊ CÔNG NGHIỆP"
   },
   "topBar": {
-    "tagline": "Nền tảng cho thuê thiết bị công trường",
+    "tagline": "Sàn cho thuê thiết bị công nghiệp",
     "orderLookup": "Tra cứu đơn hàng",
     "partnerRegister": "Đăng ký tổ chức"
   },
