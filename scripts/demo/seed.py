@@ -10,6 +10,7 @@ import re
 import runpy
 import secrets
 import sys
+import tempfile
 import uuid
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
@@ -17,7 +18,7 @@ from urllib.parse import urlencode, urlsplit
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 helpers = runpy.run_path(str(ROOT / "backend/CatalogService/scripts/seed-catalog.py"))
-Api, ApiError, upload = (helpers[name] for name in ("Api", "ApiError", "upload"))
+Api, ApiError, upload, upload_many = (helpers[name] for name in ("Api", "ApiError", "upload", "upload_many"))
 AUTH = "/api/v1/auth"
 CATALOG = "/api/v1/catalog"
 INVENTORY = "/api/v1/inventory"
@@ -25,13 +26,30 @@ ACCOUNTS = {
     "admin": ("admin", "Quản trị InduRental"),
     "site": ("congtruong", "Quản lý kho công trường"),
     "tools": ("dungcu", "Quản lý kho dụng cụ"),
+    "earth": ("khoanphutay", "Quản lý thiết bị thi công nền"),
+    "lift": ("khodongphuong", "Quản lý thiết bị nâng hạ"),
+    "power": ("khoviettan", "Quản lý thiết bị nguồn"),
+    "service": ("khominhvuc", "Quản lý thiết bị bảo trì"),
     "renter": ("khachthue", "Khách thuê mẫu"),
     "site-renter": ("khachcongtruong", "Khách công trường mẫu"),
 }
 WAREHOUSES = {
-    "site": ("InduRental Công trường", "Phường Thủ Đức", "26824", 10.848, 106.758),
-    "tools": ("InduRental Thiết bị công nghiệp", "Phường Bình Dương", "25760", 10.98, 106.651),
+    "site": ("Công ty Cổ phần Thiết bị Công trình Đan Trường", "Phường Thủ Đức", "26824", 10.848, 106.758),
+    "tools": ("Công ty TNHH Cơ điện Công nghiệp Nam Kết", "Phường Bình Dương", "25760", 10.98, 106.651),
+    "earth": ("Công ty TNHH Máy Công trình An Phú Tây", "Xã Hóc Môn", "27559", 10.885, 106.587),
+    "lift": ("Công ty TNHH Thiết bị Nâng hạ Đông Phương Khang", "Phường Bình Tân", "27442", 10.76, 106.595),
+    "power": ("Công ty Cổ phần Giải pháp Nguồn điện Việt Tân Phát", "Phường Tân Đông Hiệp", "25945", 10.912, 106.752),
+    "service": ("Công ty TNHH Kỹ thuật Công nghiệp Minh Vực", "Xã Nhà Bè", "27655", 10.672, 106.729),
 }
+SUPPLIER_DESCRIPTIONS = {
+    "site": "Máy đào, xúc lật và thiết bị phụ trợ dành cho thi công nền, đào móng và bốc xếp tại công trường.",
+    "tools": "Dụng cụ điện, máy hàn, máy bơm và thiết bị cơ động cho lắp đặt và bảo trì nhà xưởng.",
+    "earth": "Xe lu, đầm bàn đảo chiều, máy xúc lật và xe nâng phục vụ thi công nền và bãi tập kết vật liệu.",
+    "lift": "Xe nâng pallet, xe nâng kệ, sàn nâng cắt kéo và cần nâng người cho kho vận và thi công trên cao.",
+    "power": "Máy phát điện diesel và máy nén khí trục vít phục vụ các công trường cần nguồn lưu động.",
+    "service": "Máy bơm thoát nước, thiết bị cắt sàn và tổ hàn động cơ cho thi công, sửa chữa và bảo trì.",
+}
+GALLERY_VIEWS = ("side", "rear", "mechanical", "controls")
 
 
 class FileUpload:
@@ -52,6 +70,20 @@ def upload_file(api, path, purpose):
     return upload(api, file, purpose, str(key))
 
 
+def gallery_paths(item):
+    return [HERE / "images" / f"{item['image']}-{view}.webp" for view in GALLERY_VIEWS]
+
+
+def upload_gallery(api, item):
+    paths = gallery_paths(item)
+    if not all(path.is_file() for path in paths):
+        return []
+    files = [FileUpload(path).next(path.stem) for path in paths]
+    fingerprints = "/".join(hashlib.sha256(content).hexdigest() for _, _, content in files)
+    key = uuid.uuid5(uuid.NAMESPACE_URL, f"indurental/gallery/{item['image']}/{fingerprints}")
+    return upload_many(api, files, str(key))
+
+
 def get_optional(api, path):
     try:
         return api.request("GET", path)
@@ -62,22 +94,24 @@ def get_optional(api, path):
 
 
 def read_credentials(path, base_url):
+    accounts = {}
     if path.exists():
         if path.stat().st_mode & 0o077:
             raise SystemExit(f"Credential file must be private: {path}")
         data = json.loads(path.read_text())
         if data["baseUrl"] != base_url:
             raise SystemExit("Credentials belong to another deployment. Use a different file.")
-        return data["accounts"]
-
-    accounts = {
+        accounts = data["accounts"]
+    missing = {
         role: {"email": f"{local_part}@demo.indurental.example", "password": f"A9!{secrets.token_urlsafe(26)}"}
-        for role, (local_part, _) in ACCOUNTS.items()
+        for role, (local_part, _) in ACCOUNTS.items() if role not in accounts
     }
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w") as output:
-        json.dump({"baseUrl": base_url, "accounts": accounts}, output, indent=2)
-        output.write("\n")
+    if missing:
+        accounts.update(missing)
+        with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, prefix=f".{path.name}.", delete=False) as output:
+            json.dump({"baseUrl": base_url, "accounts": accounts}, output, indent=2)
+            output.write("\n")
+        os.replace(output.name, path)
     return accounts
 
 
@@ -117,8 +151,8 @@ def seed_supplier(admin, owner, role, credentials, index, contact):
             "taxCode": f"000000000{index}", "legalRepresentativeName": ACCOUNTS[role][1],
             "legalRepresentativeCitizenId": f"00000000000{index}",
             "contactEmail": credentials["email"], "contactPhone": f"000000000{index}",
-            "address": "Kho minh họa InduRental", "province": "Thành phố Hồ Chí Minh", "ward": ward,
-            "description": "Tổ chức mẫu dùng để minh họa danh mục và luồng thuê thiết bị InduRental.",
+            "address": contact.get("address", ward), "province": "Thành phố Hồ Chí Minh", "ward": ward,
+            "description": SUPPLIER_DESCRIPTIONS[role],
             "businessLicenseDocumentMediaId": document,
         })
         org = owner.request("GET", f"{AUTH}/organizations/mine")
@@ -133,16 +167,17 @@ def seed_supplier(admin, owner, role, credentials, index, contact):
     logo_id = org.get("logoMediaId")
     if not logo_id and logo_path.is_file():
         logo_id = upload_file(admin, logo_path, f"supplier-{role}")
+    current_address = org.get("address")
+    if current_address == "Kho minh họa InduRental":
+        current_address = ward
     profile = {
         "name": name, "logoMediaId": logo_id,
         "contactEmail": contact.get("email", org.get("contactEmail")),
         "contactPhone": contact.get("phone", org.get("contactPhone")),
-        "address": contact.get("address", org.get("address")),
+        "address": contact.get("address", current_address),
         "province": org.get("province"), "ward": org.get("ward"),
         "website": contact.get("website", org.get("website")),
-        "description": ("Thiết bị thi công nền, bốc xếp, nâng người và cấp điện tạm cho công trường."
-                        if role == "site" else
-                        "Thiết bị phục vụ gia công, bảo trì và lắp đặt cơ điện tại nhà xưởng."),
+        "description": SUPPLIER_DESCRIPTIONS[role],
     }
     if any(org.get(key) != value for key, value in profile.items()):
         admin.request("PUT", f"{AUTH}/admin/organizations/{org['id']}", profile)
@@ -156,7 +191,7 @@ def seed_supplier(admin, owner, role, credentials, index, contact):
     warehouse = get_optional(owner, warehouse_path)
     if not warehouse:
         owner.request("PUT", warehouse_path, {
-            "addressDetail": "Kho minh họa InduRental",
+            "addressDetail": f"Kho thiết bị, {ward}",
             "provinceCode": "79", "wardCode": ward_code,
             "latitude": lat, "longitude": lng, "initializeOnly": True,
         })
@@ -244,27 +279,62 @@ def seed_catalog(admin, products):
     return catalog_ids
 
 
+def owner_listings(sessions, roles=WAREHOUSES):
+    path = f"{INVENTORY}/equipment-listings?pageSize=50"
+    return {
+        role: {(item["name"], item["model"]): item for item in sessions[role].request("GET", path)["items"]}
+        for role in roles
+    }
+
+
+def attach_gallery(api, listing_path, listing, item):
+    existing_ids = [media["id"] for media in listing["media"]]
+    if len(existing_ids) >= 5:
+        return
+    gallery_ids = upload_gallery(api, item)
+    if gallery_ids:
+        all_ids = list(dict.fromkeys([*existing_ids, *gallery_ids]))
+        api.request("PATCH", listing_path, {"mediaIds": all_ids})
+
+
+def seed_galleries(sessions, products):
+    known = owner_listings(sessions, dict.fromkeys(item["owner"] for item in products))
+    for item in products:
+        owner = item["owner"]
+        api = sessions[owner]
+        listing = known[owner].get((item["name"], item["model"]))
+        if not listing:
+            raise SystemExit(f"Listing must exist before attaching its gallery: {item['name']}")
+        path = f"{INVENTORY}/equipment-listings/{listing['id']}"
+        attach_gallery(api, path, listing, item)
+        public = api.request("GET", f"{INVENTORY}/public/equipment-listings/{listing['id']}")
+        if not 5 <= len(public["media"]) <= 10:
+            raise SystemExit(f"Gallery has {len(public['media'])} public photos for {item['name']}")
+        print(f"Gallery ready: {item['name']} ({len(public['media'])} images)")
+
+
 def seed_listings(sessions, products, catalog):
     root = f"{INVENTORY}/equipment-listings"
-    known = {
-        role: {(item["name"], item["model"]): item for item in sessions[role].request("GET", f"{root}?pageSize=50")["items"]}
-        for role in WAREHOUSES
-    }
+    known = owner_listings(sessions)
     references = {}
     for item in products:
         api = sessions[item["owner"]]
         brand_id, type_id, version = catalog[item["image"]]
         spec_values = {key: value for key, _, _, value in item["specs"]}
-        listing = known[item["owner"]].get((item["name"], item["model"]))
+        identity = (item["name"], item["model"])
+        listing = known[item["owner"]].get(identity)
+        previous_owner = item.get("previousOwner")
+        previous = known.get(previous_owner, {}).get(identity)
         if not listing:
             photo = upload_file(api, HERE / "images" / (item["image"] + ".webp"), item["image"])
+            gallery_ids = upload_gallery(api, item)
             listing = api.request("POST", root, {
                 "equipmentTypeId": type_id, "brandId": brand_id,
                 "name": item["name"], "model": item["model"],
                 "description": item["description"],
                 "manufactureYear": item.get("year"), "schemaVersion": version,
                 "specValues": spec_values,
-                "mediaIds": [photo], "thumbnailMediaId": photo,
+                "mediaIds": [photo, *gallery_ids], "thumbnailMediaId": photo,
                 "rentalRate": {"dailyRate": item["daily"], "weeklyRate": item["weekly"],
                                "monthlyRate": item["monthly"], "currency": "VND"},
                 "depositAmount": item["deposit"], "createInitialUnit": False,
@@ -278,17 +348,27 @@ def seed_listings(sessions, products, catalog):
             changes.update({"specValues": spec_values, "schemaVersion": version})
         if changes:
             api.request("PATCH", listing_path, changes)
+        attach_gallery(api, listing_path, listing, item)
         assets = api.request("GET", f"{listing_path}/assets?pageSize=50")["items"]
         existing = {asset["serialNumber"] for asset in assets}
         expected = [f"IR-DEMO-{item['image'].upper()}-{index:02}" for index in range(1, item["units"] + 1)]
         missing = [{"serialNumber": serial} for serial in expected if serial not in existing]
         if missing:
             api.request("POST", f"{listing_path}/assets/batch", {"assets": missing})
-        if str(listing["status"]).lower() in {"1", "draft"}:
+        status = str(listing["status"]).lower()
+        activated = status in {"1", "draft"} or (previous_owner is not None and status in {"3", "inactive"})
+        if activated:
             api.request("PATCH", listing_path, {"status": "Active"})
         public = api.request("GET", f"{INVENTORY}/public/equipment-listings/{listing['id']}")
         if public["id"] != listing["id"]:
             raise RuntimeError(f"Public listing not confirmed for {item['name']}.")
+        if previous and str(previous["status"]).lower() in {"2", "active"}:
+            try:
+                sessions[previous_owner].request("PATCH", f"{root}/{previous['id']}", {"status": "Inactive"})
+            except ApiError:
+                if activated:
+                    api.request("PATCH", listing_path, {"status": "Inactive"})
+                raise
         references[listing["id"]] = {"source": item["reference"], "reviews": item["reviewScenarios"]}
         print(f"Listing ready: {item['name']} ({item['units']} units) | {listing['id']}")
     return references
@@ -303,6 +383,7 @@ def main():
     parser.add_argument("--supplier-contacts", type=Path, help="Approved public contact details keyed by site or tools")
     parser.add_argument("--references", type=Path, help="Export the public reference notes for seeded listings")
     parser.add_argument("--only-ready-images", action="store_true", help="Import products with available image files")
+    parser.add_argument("--galleries-only", action="store_true", help="Attach the four gallery views to existing listings")
     args = parser.parse_args()
     url = urlsplit(args.base_url)
     local = url.hostname in {"localhost", "127.0.0.1", "::1"}
@@ -312,7 +393,11 @@ def main():
         parser.error("Provide an HTTPS API origin or an HTTP loopback origin.")
     base_url = args.base_url.rstrip("/")
     products = json.loads((HERE / "industrial-equipment.json").read_text())
-    ready = [item for item in products if (HERE / "images" / (item["image"] + ".webp")).is_file()]
+    ready = [
+        item for item in products
+        if (HERE / "images" / (item["image"] + ".webp")).is_file()
+        and (not args.galleries_only or all(path.is_file() for path in gallery_paths(item)))
+    ]
     if len(ready) != len(products) and not args.only_ready_images:
         missing = sorted({item["image"] for item in products} - {item["image"] for item in ready})
         raise SystemExit(f"Missing equipment images: {', '.join(missing)}")
@@ -325,6 +410,9 @@ def main():
         parser.error("The administrator creation key was empty.")
     creds = read_credentials(args.credentials, base_url)
     sessions = seed_accounts(base_url, creds, creation_key)
+    if args.galleries_only:
+        seed_galleries(sessions, products)
+        return
     contacts = json.loads(args.supplier_contacts.read_text()) if args.supplier_contacts else {}
     for index, role in enumerate(WAREHOUSES, 1):
         seed_supplier(sessions["admin"], sessions[role], role, creds[role], index, contacts.get(role, {}))

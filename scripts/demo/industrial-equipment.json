@@ -644,7 +644,7 @@
     "monthly": 49680000,
     "deposit": 14850000,
     "units": 2,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "engine_power",
@@ -672,7 +672,8 @@
         "comment": "Nếu mang đầu công tác riêng, nên gửi thông số lưu lượng và kiểu khớp nối để chọn đúng bộ thủy lực."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "site"
   },
   {
     "image": "volvo-l60",
@@ -689,7 +690,7 @@
     "monthly": 85000000,
     "deposit": 26700000,
     "units": 1,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "operating_class",
@@ -717,7 +718,8 @@
         "comment": "Gầu dung tích lớn cho vật liệu nhẹ không đồng nghĩa xúc đầy đá nặng. Báo loại vật liệu trong phiếu đặt."
       }
     ],
-    "year": 2020
+    "year": 2020,
+    "previousOwner": "site"
   },
   {
     "image": "cat-950",
@@ -734,7 +736,7 @@
     "monthly": 106250000,
     "deposit": 40620000,
     "units": 1,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "operating_class",
@@ -762,7 +764,8 @@
         "comment": "Điều động máy lớn có chi phí riêng. Cần xác nhận tải cầu đường và khung giờ xe sàn đến."
       }
     ],
-    "year": 2021
+    "year": 2021,
+    "previousOwner": "site"
   },
   {
     "image": "mikasa-mvc80",
@@ -869,7 +872,7 @@
     "monthly": 13750000,
     "deposit": 4680000,
     "units": 2,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "weight",
@@ -897,7 +900,8 @@
         "comment": "Khối lượng máy cần xe nâng hoặc thiết bị nâng lúc nhận. Báo rõ bên nào chuẩn bị phương tiện nâng."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "site"
   },
   {
     "image": "mikasa-mtx60",
@@ -1004,7 +1008,7 @@
     "monthly": 27970000,
     "deposit": 9880000,
     "units": 2,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "drum_width",
@@ -1032,7 +1036,8 @@
         "comment": "Vòi phun và dung tích nước ảnh hưởng liên tục công việc. Kiểm tra khi giao, nhất là ca làm nóng."
       }
     ],
-    "year": 2022
+    "year": 2022,
+    "previousOwner": "site"
   },
   {
     "image": "hamm-hd12",
@@ -1049,7 +1054,7 @@
     "monthly": 32470000,
     "deposit": 9350000,
     "units": 2,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "drum_width",
@@ -1077,7 +1082,8 @@
         "comment": "Cổng đưa máy vào thấp thì hỏi cấu hình khung bảo vệ. Không nên đợi xe đến mới đo."
       }
     ],
-    "year": 2023
+    "year": 2023,
+    "previousOwner": "site"
   },
   {
     "image": "hamm-h20",
@@ -1094,7 +1100,7 @@
     "monthly": 76500000,
     "deposit": 27000000,
     "units": 1,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "drum_width",
@@ -1122,7 +1128,8 @@
         "comment": "Chuẩn bị đặc tính đất và yêu cầu đầm chặt để trao đổi về dạng trống, tải nền và dốc."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "site"
   },
   {
     "image": "cat-cs56",
@@ -1139,7 +1146,7 @@
     "monthly": 56640000,
     "deposit": 20800000,
     "units": 2,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "drum_width",
@@ -1167,7 +1174,8 @@
         "comment": "Cần chốt tiêu chuẩn nghiệm thu và khoảng cách đến hố kỹ thuật. Xem biểu đồ làm việc thay vì chỉ nhìn khối lượng."
       }
     ],
-    "year": 2020
+    "year": 2020,
+    "previousOwner": "site"
   },
   {
     "image": "toyota-8fbe",
@@ -1184,7 +1192,7 @@
     "monthly": 23000000,
     "deposit": 6880000,
     "units": 2,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "capacity",
@@ -1212,7 +1220,8 @@
         "comment": "Nếu thuê nhiều ca, hỏi thời gian sạc theo loại pin và điện đầu vào của bộ sạc đi kèm."
       }
     ],
-    "year": 2021
+    "year": 2021,
+    "previousOwner": "site"
   },
   {
     "image": "toyota-8fd50",
@@ -1229,7 +1238,7 @@
     "monthly": 41060000,
     "deposit": 12900000,
     "units": 1,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "capacity",
@@ -1257,7 +1266,8 @@
         "comment": "Cung cấp trọng lượng kiện có bao bì, chiều dài và điểm đặt càng. Nên đợi xác nhận tải trước khi hẹn xe."
       }
     ],
-    "year": 2022
+    "year": 2022,
+    "previousOwner": "site"
   },
   {
     "image": "komatsu-fd25",
@@ -1274,7 +1284,7 @@
     "monthly": 19550000,
     "deposit": 7480000,
     "units": 2,
-    "owner": "site",
+    "owner": "earth",
     "specs": [
       [
         "capacity",
@@ -1302,7 +1312,8 @@
         "comment": "Cột nâng không chỉ có chiều cao nâng. Có cổng thấp thì kiểm tra thêm chiều cao cột lúc hạ."
       }
     ],
-    "year": 2023
+    "year": 2023,
+    "previousOwner": "site"
   },
   {
     "image": "mitsubishi-fd30",
@@ -1319,7 +1330,7 @@
     "monthly": 23720000,
     "deposit": 7370000,
     "units": 2,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "capacity",
@@ -1347,7 +1358,8 @@
         "comment": "Cần biết chiều sâu thùng xe và loại càng; kiện dài hoặc lệch tâm làm thay đổi lượng nâng được."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "site"
   },
   {
     "image": "crown-wp",
@@ -1442,7 +1454,7 @@
     "monthly": 27540000,
     "deposit": 8910000,
     "units": 2,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "capacity",
@@ -1470,7 +1482,8 @@
         "comment": "Cần gửi yêu cầu cột nâng thật và kiểm tra tải còn lại ở cao độ cao nhất trước khi chốt xe."
       }
     ],
-    "year": 2022
+    "year": 2022,
+    "previousOwner": "site"
   },
   {
     "image": "jungheinrich-etv",
@@ -1487,7 +1500,7 @@
     "monthly": 29910000,
     "deposit": 10140000,
     "units": 2,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "capacity",
@@ -1515,7 +1528,8 @@
         "comment": "Cổng kho và khu sạc cần đủ chỗ. Xác nhận lối đi theo hàng dài nhất, không chỉ kích thước xe không tải."
       }
     ],
-    "year": 2023
+    "year": 2023,
+    "previousOwner": "site"
   },
   {
     "image": "genie-gs1932",
@@ -1532,7 +1546,7 @@
     "monthly": 14540000,
     "deposit": 5140000,
     "units": 3,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "platform_height",
@@ -1560,7 +1574,8 @@
         "comment": "Nên gửi ảnh cửa và kích thước hành lang. Kiểm tra khối lượng người và hộp dụng cụ với giới hạn tải sàn."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "site"
   },
   {
     "image": "skyjack-sj4632",
@@ -1577,7 +1592,7 @@
     "monthly": 22920000,
     "deposit": 6600000,
     "units": 2,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "platform_height",
@@ -1605,7 +1620,8 @@
         "comment": "Cần bên giao xác nhận chế độ làm việc và sơ đồ tải theo phiên bản. Chiều cao trên brochure có thể tùy thị trường."
       }
     ],
-    "year": 2020
+    "year": 2020,
+    "previousOwner": "site"
   },
   {
     "image": "genie-z45",
@@ -1622,7 +1638,7 @@
     "monthly": 36550000,
     "deposit": 12900000,
     "units": 2,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "platform_height",
@@ -1650,7 +1666,8 @@
         "comment": "Điểm quan trọng là tầm với khi vượt mái. Chụp từ chỗ đặt máy tới vị trí bảo trì để bên giao xác nhận."
       }
     ],
-    "year": 2021
+    "year": 2021,
+    "previousOwner": "site"
   },
   {
     "image": "jlg-450aj",
@@ -1667,7 +1684,7 @@
     "monthly": 40710000,
     "deposit": 14950000,
     "units": 2,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "platform_height",
@@ -1695,7 +1712,8 @@
         "comment": "Tính tải giỏ gồm cả người và vật tư. Nếu tầm với ngang gần giới hạn, nên đối chiếu biểu đồ vùng làm việc."
       }
     ],
-    "year": 2022
+    "year": 2022,
+    "previousOwner": "site"
   },
   {
     "image": "genie-s65",
@@ -1712,7 +1730,7 @@
     "monthly": 57040000,
     "deposit": 17050000,
     "units": 1,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "platform_height",
@@ -1740,7 +1758,8 @@
         "comment": "Cần xác định chướng ngại trên quỹ đạo quay và tải của giỏ. Đừng tính theo duy nhất chiều cao công tác."
       }
     ],
-    "year": 2023
+    "year": 2023,
+    "previousOwner": "site"
   },
   {
     "image": "jlg-660sj",
@@ -1757,7 +1776,7 @@
     "monthly": 63030000,
     "deposit": 19800000,
     "units": 1,
-    "owner": "site",
+    "owner": "lift",
     "specs": [
       [
         "platform_height",
@@ -1785,7 +1804,8 @@
         "comment": "Đo mặt nền và khoảng cách đến đường điện hoặc vật cản trước khi giao. Ca ngoài trời cần điều kiện gió phù hợp."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "site"
   },
   {
     "image": "denyo-dca45",
@@ -1802,7 +1822,7 @@
     "monthly": 17340000,
     "deposit": 6630000,
     "units": 2,
-    "owner": "site",
+    "owner": "power",
     "specs": [
       [
         "continuous_output",
@@ -1830,7 +1850,8 @@
         "comment": "Nên thống nhất tủ điện và chiều dài dây trước. Chỗ đặt máy cần chừa lối tiếp nhiên liệu và bảo trì."
       }
     ],
-    "year": 2020
+    "year": 2020,
+    "previousOwner": "site"
   },
   {
     "image": "denyo-dca60",
@@ -1847,7 +1868,7 @@
     "monthly": 22660000,
     "deposit": 7040000,
     "units": 2,
-    "owner": "site",
+    "owner": "power",
     "specs": [
       [
         "continuous_output",
@@ -1875,7 +1896,8 @@
         "comment": "Nếu vận hành cạnh xưởng có người làm việc, bố trí hướng thông gió và đi dây tránh lối xe."
       }
     ],
-    "year": 2021
+    "year": 2021,
+    "previousOwner": "site"
   },
   {
     "image": "atlas-qas60",
@@ -1892,7 +1914,7 @@
     "monthly": 26860000,
     "deposit": 8760000,
     "units": 2,
-    "owner": "site",
+    "owner": "power",
     "specs": [
       [
         "continuous_output",
@@ -1920,7 +1942,8 @@
         "comment": "Kiểm tra bản 50 Hz và sơ đồ đầu ra thực tế. Bộ cáp và tủ phân phối cần ghi riêng trong danh sách giao."
       }
     ],
-    "year": 2022
+    "year": 2022,
+    "previousOwner": "site"
   },
   {
     "image": "cummins-c55",
@@ -1937,7 +1960,7 @@
     "monthly": 27700000,
     "deposit": 9420000,
     "units": 2,
-    "owner": "site",
+    "owner": "power",
     "specs": [
       [
         "continuous_output",
@@ -1965,7 +1988,8 @@
         "comment": "Nên mô tả hệ thống chuyển nguồn hiện có để đội kỹ thuật xác nhận kết nối, thay vì chỉ gửi tổng kW."
       }
     ],
-    "year": 2023
+    "year": 2023,
+    "previousOwner": "site"
   },
   {
     "image": "denyo-dca125",
@@ -1982,7 +2006,7 @@
     "monthly": 36720000,
     "deposit": 11880000,
     "units": 1,
-    "owner": "site",
+    "owner": "power",
     "specs": [
       [
         "continuous_output",
@@ -2010,7 +2034,8 @@
         "comment": "Cần gửi nhóm tải khởi động lớn và vị trí tiếp đất. Hỏi rõ giá nhiên liệu, ca vận hành và phí kéo cáp."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "site"
   },
   {
     "image": "cummins-c110",
@@ -2027,7 +2052,7 @@
     "monthly": 40530000,
     "deposit": 13740000,
     "units": 1,
-    "owner": "site",
+    "owner": "power",
     "specs": [
       [
         "continuous_output",
@@ -2055,7 +2080,8 @@
         "comment": "Chuẩn bị phương án chuyển nguồn, đầu cáp và nhiên liệu dự kiến cho thời gian mất điện."
       }
     ],
-    "year": 2020
+    "year": 2020,
+    "previousOwner": "site"
   },
   {
     "image": "atlas-xas88",
@@ -2072,7 +2098,7 @@
     "monthly": 23740000,
     "deposit": 8380000,
     "units": 2,
-    "owner": "tools",
+    "owner": "power",
     "specs": [
       [
         "air_flow",
@@ -2100,7 +2126,8 @@
         "comment": "So lưu lượng ở áp cần dùng và chiều dài ống. Khớp nối thiếu đồng bộ dễ mất thời gian cả tổ."
       }
     ],
-    "year": 2021
+    "year": 2021,
+    "previousOwner": "tools"
   },
   {
     "image": "kaeser-m59",
@@ -2117,7 +2144,7 @@
     "monthly": 25790000,
     "deposit": 7420000,
     "units": 2,
-    "owner": "tools",
+    "owner": "power",
     "specs": [
       [
         "air_flow",
@@ -2145,7 +2172,8 @@
         "comment": "Để tránh sụt áp, cần trao đổi trước số đầu ra chạy đồng thời và chọn đường kính ống theo tải."
       }
     ],
-    "year": 2022
+    "year": 2022,
+    "previousOwner": "tools"
   },
   {
     "image": "airman-pds185",
@@ -2162,7 +2190,7 @@
     "monthly": 20570000,
     "deposit": 7260000,
     "units": 2,
-    "owner": "tools",
+    "owner": "power",
     "specs": [
       [
         "air_flow",
@@ -2190,7 +2218,8 @@
         "comment": "Nếu có dụng cụ nhạy nước, thêm yêu cầu lọc hoặc xả ngưng tụ vào đơn để giao đúng phụ kiện."
       }
     ],
-    "year": 2023
+    "year": 2023,
+    "previousOwner": "tools"
   },
   {
     "image": "airman-pds390",
@@ -2207,7 +2236,7 @@
     "monthly": 38940000,
     "deposit": 14300000,
     "units": 1,
-    "owner": "tools",
+    "owner": "power",
     "specs": [
       [
         "air_flow",
@@ -2235,7 +2264,8 @@
         "comment": "Chốt vị trí đỗ máy và tính hao hụt áp lực. Điều phối luồng xe sàn để không chặn cửa xưởng."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "tools"
   },
   {
     "image": "honda-wt30",
@@ -2252,7 +2282,7 @@
     "monthly": 7540000,
     "deposit": 2260000,
     "units": 3,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "inlet_size",
@@ -2280,7 +2310,8 @@
         "comment": "Đường hút cần kín và có lọc. Báo kích thước hạt lẫn trong nước, không chọn theo lưu lượng tối đa một mình."
       }
     ],
-    "year": 2020
+    "year": 2020,
+    "previousOwner": "tools"
   },
   {
     "image": "tsurumi-kth80",
@@ -2297,7 +2328,7 @@
     "monthly": 8400000,
     "deposit": 2640000,
     "units": 2,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "inlet_size",
@@ -2325,7 +2356,8 @@
         "comment": "Đo chênh cao rồi hỏi lưu lượng ở cột áp tương ứng. Nếu phải kéo ống xa, chọn cỡ ống trước."
       }
     ],
-    "year": 2021
+    "year": 2021,
+    "previousOwner": "tools"
   },
   {
     "image": "tsurumi-krs",
@@ -2342,7 +2374,7 @@
     "monthly": 8420000,
     "deposit": 3220000,
     "units": 2,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "motor_power",
@@ -2370,7 +2402,8 @@
         "comment": "Cần kiểm tra điện cấp theo đúng nhãn máy và có người phụ trách đấu nối. Phụ kiện ống xả ghi trong phiếu nhận."
       }
     ],
-    "year": 2022
+    "year": 2022,
+    "previousOwner": "tools"
   },
   {
     "image": "tsurumi-hs2",
@@ -2387,7 +2420,7 @@
     "monthly": 4250000,
     "deposit": 1320000,
     "units": 4,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "motor_power",
@@ -2415,7 +2448,8 @@
         "comment": "Nếu bơm qua tuyến xa, nên tính cột áp và nối ống kín trước khi lấy máy. Kiểm tra cáp nguồn ở vị trí ướt."
       }
     ],
-    "year": 2023
+    "year": 2023,
+    "previousOwner": "tools"
   },
   {
     "image": "husqvarna-k770",
@@ -2432,7 +2466,7 @@
     "monthly": 7270000,
     "deposit": 2370000,
     "units": 3,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "blade_diameter",
@@ -2460,7 +2494,8 @@
         "comment": "Chuẩn bị lưỡi đúng vật liệu và phương án kiểm soát bụi. Nên ghi lưỡi hao mòn tính ra sao khi nhận."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "tools"
   },
   {
     "image": "stihl-ts420",
@@ -2477,7 +2512,7 @@
     "monthly": 8020000,
     "deposit": 2730000,
     "units": 2,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "blade_diameter",
@@ -2505,7 +2540,8 @@
         "comment": "Đừng dùng số độ sâu tối đa cho mọi lưỡi. Mặt bích và loại lưỡi cần xác nhận trước."
       }
     ],
-    "year": 2020
+    "year": 2020,
+    "previousOwner": "tools"
   },
   {
     "image": "husqvarna-fs400",
@@ -2522,7 +2558,7 @@
     "monthly": 11050000,
     "deposit": 3580000,
     "units": 2,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "blade_diameter",
@@ -2550,7 +2586,8 @@
         "comment": "Nên hỏi lưỡi nào đi kèm và chuẩn bị chỗ cấp nước, thu nước thải theo quy định của khu vực."
       }
     ],
-    "year": 2021
+    "year": 2021,
+    "previousOwner": "tools"
   },
   {
     "image": "husqvarna-fs500",
@@ -2567,7 +2604,7 @@
     "monthly": 13810000,
     "deposit": 4680000,
     "units": 2,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "blade_diameter",
@@ -2595,7 +2632,8 @@
         "comment": "Kiểm tra khoảng cách từ tủ nguồn và khả năng thoát nước. Máy cần dây đúng tải khi kéo qua nhiều gian xưởng."
       }
     ],
-    "year": 2022
+    "year": 2022,
+    "previousOwner": "tools"
   },
   {
     "image": "lincoln-vantage",
@@ -2612,7 +2650,7 @@
     "monthly": 21710000,
     "deposit": 7670000,
     "units": 2,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "welding_current",
@@ -2634,7 +2672,8 @@
         "comment": "Chốt công nghệ hàn, dây và kẹp theo chiều dài thực tế. Nguồn điện phụ cần kiểm tra theo cấu hình giao."
       }
     ],
-    "year": 2023
+    "year": 2023,
+    "previousOwner": "tools"
   },
   {
     "image": "miller-bigblue",
@@ -2651,7 +2690,7 @@
     "monthly": 25400000,
     "deposit": 7320000,
     "units": 1,
-    "owner": "tools",
+    "owner": "service",
     "specs": [
       [
         "welding_current",
@@ -2673,6 +2712,7 @@
         "comment": "Khi dùng cả nguồn phụ cho dụng cụ, cần tính tổng tải theo tài liệu máy. Xác nhận dây và phụ kiện cấp dây ngay lúc hỏi thuê."
       }
     ],
-    "year": 2024
+    "year": 2024,
+    "previousOwner": "tools"
   }
 ]

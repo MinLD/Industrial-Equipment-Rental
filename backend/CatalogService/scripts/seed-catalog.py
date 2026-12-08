@@ -201,23 +201,38 @@ def upload(api, images, label, idempotency_key=None):
     """Uploads the next image and returns its mediaId, or None with --no-images."""
     if images is None:
         return None
-    filename, content_type, data = images.next(label)
+    return upload_many(api, [images.next(label)], idempotency_key)[0]
+
+
+def upload_many(api, files, idempotency_key=None):
+    """Upload an ordered batch and return its media IDs in the same order."""
     boundary = uuid.uuid4().hex
-    body = b"".join([
-        f'--{boundary}\r\nContent-Disposition: form-data; name="Files"; filename="{filename}"\r\n'
-        f"Content-Type: {content_type}\r\n\r\n".encode(),
-        data,
-        f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="Sha256Checksums"\r\n\r\n'
-        f"{hashlib.sha256(data).hexdigest()}\r\n--{boundary}--\r\n".encode(),
-    ])
-    results = api.request("POST", "/api/v1/media/uploads", body, {
+    parts = []
+    for filename, content_type, data in files:
+        parts.extend([
+            f'--{boundary}\r\nContent-Disposition: form-data; name="Files"; filename="{filename}"\r\n'
+            f"Content-Type: {content_type}\r\n\r\n".encode(),
+            data,
+            b"\r\n",
+        ])
+    for _, _, data in files:
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="Sha256Checksums"\r\n\r\n'
+            f"{hashlib.sha256(data).hexdigest()}\r\n".encode()
+        )
+    parts.append(f"--{boundary}--\r\n".encode())
+    results = api.request("POST", "/api/v1/media/uploads", b"".join(parts), {
         "Content-Type": f"multipart/form-data; boundary={boundary}",
         "Idempotency-Key": idempotency_key or str(uuid.uuid4()),
     })
-    result = results[0] if results else {}
-    if result.get("error") or not result.get("media"):
-        raise SystemExit(f"Upload of {filename} failed: {json.dumps(result, ensure_ascii=False)}")
-    return result["media"]["mediaId"]
+    if not isinstance(results, list) or len(results) != len(files):
+        raise SystemExit("The media service returned the wrong number of upload results.")
+    media_ids = []
+    for (filename, _, _), result in zip(files, results, strict=True):
+        if result.get("error") or not result.get("media"):
+            raise SystemExit(f"Upload of {filename} failed: {json.dumps(result, ensure_ascii=False)}")
+        media_ids.append(result["media"]["mediaId"])
+    return media_ids
 
 
 def create(api, path, payload, label):

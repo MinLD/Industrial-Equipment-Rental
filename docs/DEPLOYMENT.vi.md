@@ -66,7 +66,7 @@ Không xóa image release trước đó trước khi xác nhận bản mới. Th
 
 ## Dữ liệu mẫu InduRental
 
-Bộ dữ liệu danh mục gồm hai kho, 60 model thiết bị công nghiệp với ảnh, thông số theo nhóm, giá tham khảo theo ngày/tuần/tháng và serial phục vụ kiểm thử. Các tình huống nhận xét trong bộ dữ liệu độc lập với đánh giá từ đơn thuê. Hồ sơ pháp lý cần được bổ sung bằng tài liệu của nhà cung cấp trước khi dùng dữ liệu để nhận đơn thật.
+Bộ dữ liệu danh mục gồm sáu nhà cung cấp, mỗi bên có 10 model thiết bị công nghiệp. Mỗi bài có ảnh bìa, bốn ảnh góc máy hoặc chi tiết, thông số theo nhóm, giá tham khảo theo ngày/tuần/tháng và serial phục vụ kiểm thử. Các tình huống nhận xét trong bộ dữ liệu độc lập với đánh giá từ đơn thuê. Hồ sơ pháp lý cần được bổ sung bằng tài liệu của nhà cung cấp trước khi dùng dữ liệu để nhận đơn thật.
 
 Chạy `scripts/demo/seed.py` sau khi API ở trạng thái ready. Lần đầu, truyền khóa khởi tạo admin qua stdin và chỉ định một tệp mật khẩu riêng. Chạy lại với đúng tệp đã tạo để tiếp tục thao tác hoặc kiểm tra dữ liệu sau khi gián đoạn.
 
@@ -80,3 +80,5 @@ python3 scripts/demo/seed.py \
 Tệp mật khẩu được tạo với quyền 0600. Các lần chạy sau có thể bỏ `--bootstrap-key-stdin`. Script dùng API thông thường để tạo và duyệt tổ chức, nhập catalog, cấu hình kho và xuất bản thiết bị.
 
 Dùng `--references` để xuất nguồn thông số và tình huống đánh giá theo ID bài đăng. Dùng `--supplier-contacts` với JSON chứa thông tin liên hệ được phép công khai cho từng nhóm `site` và `tools`.
+
+Dùng `--galleries-only` để gắn thêm bốn ảnh vào bài đã mở thuê mà không nhập lại catalog. Khi phân lại nhà cung cấp, script mở bài dưới chủ mới rồi chuyển bài cũ sang trạng thái tạm dừng để giữ lịch sử.
