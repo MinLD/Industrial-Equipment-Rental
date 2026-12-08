@@ -1,23 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { DetailTabs } from "@/components/layout/detail-page";
 import { PRODUCT_DESCRIPTION_IMAGE_SIZES } from "@/config/product-images";
-import referenceNotes from "@/config/catalog-reference-notes.json";
 import type { ProductSpecification } from "@/utils/product-detail";
 import { ProductImage } from "../product-image";
 import type { EquipmentListingRentalRateResponse } from "@/types/inventory";
 import type { ReviewListPage, ReviewSummaryResponse } from "@/types/review";
 import { ProductRentalRateTable } from "./product-rental-rate-table";
 import { ProductReviewsTab } from "@/components/reviews/product-reviews-tab";
-
-const references: Partial<Record<string, {
-  source: string;
-  reviews: { context: string; comment: string; rating: number }[];
-}>> = referenceNotes;
 
 export function ProductDetailTabs({
   listingId,
@@ -42,7 +35,6 @@ export function ProductDetailTabs({
 }) {
   const t = useTranslations("products.detail.tabs");
   const [tab, setTab] = useState("description");
-  const reference = references[listingId];
   return (
     <DetailTabs
       value={tab}
@@ -57,9 +49,6 @@ export function ProductDetailTabs({
                 <p className="whitespace-pre-line break-words text-sm leading-7 text-muted-foreground">
                   {description || t("descriptionEmpty")}
                 </p>
-                {reference ? (
-                  <p className="text-xs leading-relaxed text-muted-foreground">{t("catalogReferenceNotice")}</p>
-                ) : null}
               </div>
               <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border">
                 <ProductImage
@@ -93,17 +82,6 @@ export function ProductDetailTabs({
                   </div>
                 ))}
               </dl>
-              {reference ? (
-                <a
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                  href={reference.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("manufacturerReference")}
-                  <ExternalLink aria-hidden="true" className="size-3.5" />
-                </a>
-              ) : null}
             </div>
           ),
         },
@@ -116,35 +94,13 @@ export function ProductDetailTabs({
           value: "reviews",
           label: t("reviews"),
           content: (
-            <div className="space-y-6">
-              {reference?.reviews.length ? (
-                <section aria-label={t("referenceReviews")} className="rounded-xl border border-border p-4 sm:p-6">
-                  <h3 className="font-semibold">{t("referenceReviews")}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">{t("referenceReviewsDescription")}</p>
-                  <ul className="mt-4 space-y-3">
-                    {reference.reviews.map(({ context, comment, rating }) => (
-                      <li key={context} className="rounded-lg border border-border bg-background p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm font-semibold">{context}</p>
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-                            <Star aria-hidden="true" className="size-3.5 fill-primary" />
-                            {rating}/5
-                          </span>
-                        </div>
-                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{comment}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-              <ProductReviewsTab
-                listingId={listingId}
-                listingName={name}
-                isAuthenticated={isAuthenticated}
-                initialSummary={initialReviewSummary}
-                initialReviews={initialReviews}
-              />
-            </div>
+            <ProductReviewsTab
+              listingId={listingId}
+              listingName={name}
+              isAuthenticated={isAuthenticated}
+              initialSummary={initialReviewSummary}
+              initialReviews={initialReviews}
+            />
           ),
         },
       ]}
