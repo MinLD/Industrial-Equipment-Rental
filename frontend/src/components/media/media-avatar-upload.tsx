@@ -202,7 +202,7 @@ export function MediaAvatarUpload({
                 : logoUploadLabel
           }
           className={cn(
-            "relative flex shrink-0 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed border-primary/40 bg-primary/5 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60",
+            "relative flex shrink-0 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed border-primary/40 bg-hover-accent text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-hover-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60",
             sizeClassName[size],
           )}
           disabled={disabled || isUploading}
@@ -217,7 +217,7 @@ export function MediaAvatarUpload({
               alt={logoPreviewAlt}
               className="size-full rounded-none bg-transparent"
               fallback="Logo"
-              fallbackClassName="rounded-none bg-primary/5 text-primary"
+              fallbackClassName="rounded-none bg-hover-accent text-primary"
               imageClassName="object-contain p-2"
               src={visiblePreviewUrls[0]}
             />
@@ -256,7 +256,7 @@ export function MediaAvatarUpload({
         <button
           aria-label={resolvedAvatarButtonLabel}
           className={cn(
-            "relative z-20 -ml-10 mt-auto inline-flex size-9 cursor-pointer items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover",
+            "relative z-20 -ml-10 mt-auto inline-flex size-9 cursor-pointer items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-hover-accent",
             "disabled:cursor-not-allowed disabled:opacity-70",
           )}
           disabled={disabled || isUploading}

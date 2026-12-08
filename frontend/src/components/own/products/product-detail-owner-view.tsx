@@ -274,7 +274,7 @@ export function ProductDetailOwnerView({
             onClick={() => setActiveTab("assets")}
             className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               activeTab === "assets"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-hover-accent text-hover-accent-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -289,7 +289,7 @@ export function ProductDetailOwnerView({
             onClick={() => setActiveTab("calendar")}
             className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               activeTab === "calendar"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-hover-accent text-hover-accent-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -302,7 +302,7 @@ export function ProductDetailOwnerView({
             onClick={() => setActiveTab("info")}
             className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               activeTab === "info"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-hover-accent text-hover-accent-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >

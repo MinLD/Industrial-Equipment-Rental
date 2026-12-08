@@ -155,7 +155,7 @@ export function RenterItemActions({
         {/* Declare Return Button */}
         {canDeclareReturn && (
           <Button
-            className="border-primary text-primary hover:bg-primary/5"
+            className="border-primary text-primary hover:bg-hover-accent"
             onClick={() => setIsReturnDialogOpen(true)}
             size="sm"
             type="button"

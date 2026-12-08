@@ -116,9 +116,9 @@ function NotificationInboxItem({
   return (
     <div
       className={cn(
-        "group relative flex flex-col justify-between gap-3 rounded-xl border p-5 transition-all cursor-pointer hover:shadow-xs",
+        "group relative flex flex-col justify-between gap-3 rounded-xl border p-5 transition-all cursor-pointer hover:bg-hover-accent hover:shadow-xs",
         !isRead
-          ? "bg-primary/[0.03] border-primary/30"
+          ? "bg-hover-accent border-border"
           : "bg-card border-border hover:border-border/80",
       )}
       onClick={() => onItemClick(item)}
@@ -141,7 +141,7 @@ function NotificationInboxItem({
             {formatVietnameseNotificationTime(item.occurredAt)}
           </span>
           {!isRead && (
-            <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+            <span className="inline-flex items-center rounded-full bg-hover-accent px-2 py-0.5 text-[11px] font-medium text-primary">
               {t("inbox.unreadBadge")}
             </span>
           )}
@@ -381,8 +381,8 @@ function NotificationInboxContent({
               className={cn(
                 "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 currentCategory === catVal
-                  ? "border-primary bg-primary/10 text-primary font-semibold"
-                  : "border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground",
+                  ? "border-primary bg-hover-accent text-primary font-semibold"
+                  : "border-border bg-background text-muted-foreground hover:bg-hover-accent hover:text-hover-accent-foreground",
               )}
             >
               {t(`categories.${catVal}`)}

@@ -155,7 +155,7 @@ export function AdminReturnRequestDetailDrawer({
             <div className="flex flex-wrap items-center gap-2">
               {isActionable && data && (
                 <Button
-                  className="bg-primary text-primary-foreground hover:bg-primary-hover"
+                  className="bg-primary text-primary-foreground hover:bg-hover-accent"
                   onClick={() => setIsResolveDialogOpen(true)}
                   size="sm"
                   type="button"
@@ -294,7 +294,7 @@ export function AdminReturnRequestDetailDrawer({
                         {entities?.renter?.avatarUrl ? (
                           <AvatarImage alt={entities.renter.name} src={entities.renter.avatarUrl} />
                         ) : null}
-                        <AvatarFallback className="rounded-full bg-primary/10 text-sm font-bold text-primary">
+                        <AvatarFallback className="rounded-full bg-hover-accent text-sm font-bold text-primary">
                           {entities?.renter?.name?.slice(0, 2).toUpperCase() || <User className="size-4" />}
                         </AvatarFallback>
                       </Avatar>
@@ -337,7 +337,7 @@ export function AdminReturnRequestDetailDrawer({
                         {entities?.supplier?.logoUrl ? (
                           <AvatarImage alt={entities.supplier.name} src={entities.supplier.logoUrl} />
                         ) : null}
-                        <AvatarFallback className="rounded-lg bg-primary/10 text-sm font-bold text-primary">
+                        <AvatarFallback className="rounded-lg bg-hover-accent text-sm font-bold text-primary">
                           {entities?.supplier?.name?.slice(0, 2).toUpperCase() || <Building2 className="size-4" />}
                         </AvatarFallback>
                       </Avatar>

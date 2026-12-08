@@ -267,7 +267,7 @@ export function ProductReviewsTab({
               variant="secondary"
               size="sm"
               onClick={() => setIsWriteDialogOpen(true)}
-              className="mt-4 text-xs border-primary text-primary hover:bg-primary/5"
+              className="mt-4 text-xs border-primary text-primary hover:bg-hover-accent"
             >
               {t("productTab.writeFirstReview")}
             </Button>

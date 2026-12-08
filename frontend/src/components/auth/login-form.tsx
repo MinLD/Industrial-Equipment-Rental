@@ -140,7 +140,7 @@ export function LoginForm({ returnTo = "/", loginRequired = false }: { returnTo?
           </div>
 
           <Button
-            className="w-full cursor-pointer uppercase hover:bg-primary/5"
+            className="w-full cursor-pointer uppercase hover:bg-hover-accent"
             disabled={isSubmitting || isSigningInWithGoogle}
             onClick={() => {
               void handleFirebaseGoogleLogin();

@@ -120,7 +120,7 @@ export function SupplierReviewsDialog({
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto p-6 sm:rounded-2xl">
         <DialogHeader className="space-y-1">
           <DialogTitle className="flex items-center gap-2 text-lg font-bold text-foreground">
-            <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span className="flex size-8 items-center justify-center rounded-full bg-hover-accent text-primary">
               <Building2 className="size-4" aria-hidden="true" />
             </span>
             <span>{t("supplierDialog.title", { name: supplierName })}</span>

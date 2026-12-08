@@ -37,7 +37,7 @@ export function ProductMobileFilters({
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <button
-          className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:hidden ${activeCount ? "border-primary bg-primary/5 text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
+          className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:hidden ${activeCount ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
           type="button"
         >
           <SlidersHorizontal aria-hidden="true" className="size-3.5" />
@@ -57,7 +57,7 @@ export function ProductMobileFilters({
             <Dialog.Close asChild>
               <button
                 aria-label={t("closeFiltersAria")}
-                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-primary/5"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-hover-accent"
                 type="button"
               >
                 <X aria-hidden="true" className="size-4" />

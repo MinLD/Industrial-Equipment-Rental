@@ -76,7 +76,7 @@ export function FormDrawer({
                     className={cn(
                       "min-h-11 shrink-0 whitespace-nowrap rounded px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:min-h-9",
                       isActive
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-hover-accent text-hover-accent-foreground"
                         : "text-muted-foreground hover:bg-hover-accent hover:text-hover-accent-foreground",
                     )}
                     key={tab.value}

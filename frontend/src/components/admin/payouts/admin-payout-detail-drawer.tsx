@@ -314,7 +314,7 @@ export function AdminPayoutDetailDrawer({
                 {entities?.supplier?.logoUrl ? (
                   <AvatarImage alt={entities.supplier.name} src={entities.supplier.logoUrl} />
                 ) : null}
-                <AvatarFallback className="rounded-xl bg-primary/10 text-sm font-bold text-primary">
+                <AvatarFallback className="rounded-xl bg-hover-accent text-sm font-bold text-primary">
                   {entities?.supplier?.name?.slice(0, 2).toUpperCase() || <Building2 className="size-5" />}
                 </AvatarFallback>
               </Avatar>
@@ -458,7 +458,7 @@ export function AdminPayoutDetailDrawer({
                   : "—"}
               </span>
             </div>
-            <div className="flex justify-between font-bold text-sm bg-primary/10 rounded-lg p-2 mt-1">
+            <div className="flex justify-between font-bold text-sm bg-hover-accent rounded-lg p-2 mt-1">
               <span className="text-foreground">{t("payouts.drawer.netTransferAmount")}</span>
               <span className="text-base tabular-nums text-emerald-600 dark:text-emerald-400">
                 {formatAdminCurrency(payout.amount, payout.currency || "VND", locale)}

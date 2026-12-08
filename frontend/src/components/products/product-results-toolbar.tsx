@@ -28,7 +28,7 @@ export function ProductResultsToolbar({
           <button
             aria-label={t("gridView")}
             aria-pressed={!filters.view}
-            className={`flex size-8 cursor-pointer items-center justify-center rounded transition-colors focus-visible:outline-2 focus-visible:outline-primary ${!filters.view ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-[#fff4ed] hover:text-primary"}`}
+            className={`flex size-8 cursor-pointer items-center justify-center rounded transition-colors focus-visible:outline-2 focus-visible:outline-primary ${!filters.view ? "bg-hover-accent text-hover-accent-foreground" : "text-muted-foreground hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
             disabled={isPending}
             onClick={() => navigate({ view: undefined, page: filters.page })}
             title={t("gridView")}
@@ -39,7 +39,7 @@ export function ProductResultsToolbar({
           <button
             aria-label={t("listView")}
             aria-pressed={filters.view === "list"}
-            className={`flex size-8 cursor-pointer items-center justify-center rounded transition-colors focus-visible:outline-2 focus-visible:outline-primary ${filters.view === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-[#fff4ed] hover:text-primary"}`}
+            className={`flex size-8 cursor-pointer items-center justify-center rounded transition-colors focus-visible:outline-2 focus-visible:outline-primary ${filters.view === "list" ? "bg-hover-accent text-hover-accent-foreground" : "text-muted-foreground hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
             disabled={isPending}
             onClick={() => navigate({ view: "list", page: filters.page })}
             title={t("listView")}

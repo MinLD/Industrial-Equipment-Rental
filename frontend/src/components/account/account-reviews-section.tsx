@@ -209,8 +209,8 @@ export function AccountReviewsSection({
           onClick={() => setActiveTab("written")}
           className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
             activeTab === "written"
-              ? "border-primary bg-primary text-primary-foreground shadow-xs"
-              : "border-border bg-card text-foreground hover:border-primary/40 hover:text-primary"
+              ? "border-primary bg-hover-accent text-hover-accent-foreground shadow-xs"
+              : "border-border bg-card text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground"
           }`}
         >
           <MessageSquare className="size-3.5" aria-hidden="true" />
@@ -224,8 +224,8 @@ export function AccountReviewsSection({
           onClick={() => setActiveTab("pending")}
           className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
             activeTab === "pending"
-              ? "border-primary bg-primary text-primary-foreground shadow-xs"
-              : "border-border bg-card text-foreground hover:border-primary/40 hover:text-primary"
+              ? "border-primary bg-hover-accent text-hover-accent-foreground shadow-xs"
+              : "border-border bg-card text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground"
           }`}
         >
           <Clock className="size-3.5" aria-hidden="true" />
@@ -312,7 +312,7 @@ export function AccountReviewsSection({
                   size="sm"
                   variant="secondary"
                   onClick={() => setActiveTab("pending")}
-                  className="mt-4 text-xs border-primary text-primary hover:bg-primary/5"
+                  className="mt-4 text-xs border-primary text-primary hover:bg-hover-accent"
                 >
                   {t("reviews.emptyWritten.viewPending", {
                     count: totalPendingCount,
@@ -390,7 +390,7 @@ export function AccountReviewsSection({
                       size="sm"
                       variant="secondary"
                       onClick={() => setWritingPendingItem(item)}
-                      className="border-primary text-xs text-primary hover:bg-primary/5"
+                      className="border-primary text-xs text-primary hover:bg-hover-accent"
                     >
                       <Star
                         className="mr-1.5 size-3.5 fill-amber-400 text-amber-400"

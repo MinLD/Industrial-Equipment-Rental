@@ -397,7 +397,7 @@ export function ReviewCreateDialog({
 
             {/* General continue button if review is created and has unattached files */}
             {createdReviewId && hasUnattachedFiles && (
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/20 bg-primary/5 p-2.5">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/20 bg-hover-accent p-2.5">
                 <span className="text-xs text-foreground">
                   {t("createDialog.remainingFiles", { count: files.filter((f) => f.status !== "attached").length })}
                 </span>

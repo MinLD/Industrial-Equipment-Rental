@@ -169,7 +169,7 @@ export function WarehouseDeliveryPolicyForm(props: WarehouseDeliveryPolicyFormPr
                     aria-label={t("warehouse.deliveryPolicy.closedDayAria", { day: label })}
                     className={cn("relative flex cursor-pointer items-center gap-2 rounded border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60",
                       isClosed
-                        ? "border-primary bg-primary/10 font-semibold text-primary"
+                        ? "border-primary bg-hover-accent font-semibold text-primary"
                         : "border-border bg-background text-muted-foreground hover:bg-hover-accent",
                     )}
                     disabled={isSubmitting}

@@ -56,7 +56,7 @@ export function EquipmentCatalogMenu({
         <SheetTrigger asChild>
           <button
             aria-label={t("openAriaLabel")}
-            className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded border border-primary bg-primary px-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
+            className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded border border-primary bg-primary px-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-hover-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
             type="button"
           >
             {t("allButton")} <ChevronDown aria-hidden="true" size={14} />

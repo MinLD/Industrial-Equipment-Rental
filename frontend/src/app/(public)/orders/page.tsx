@@ -131,28 +131,28 @@ export default async function RenterOrdersPage({
         <nav aria-label={t("list.filterAria")} className="mb-4 flex gap-2 overflow-x-auto pb-2">
           <Link
             aria-current={!selectedStatus && !selectedRefundState ? "page" : undefined}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${!selectedStatus && !selectedRefundState ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary hover:text-primary"}`}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${!selectedStatus && !selectedRefundState ? "border-primary bg-hover-accent text-hover-accent-foreground" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
             href={statusHref(null, null, 1, selectedSort)}
           >
             {t("list.all")}
           </Link>
           <Link
             aria-current={selectedRefundState === "REQUESTED" ? "page" : undefined}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedRefundState === "REQUESTED" ? "border-secondary/30 bg-secondary/10 text-foreground font-semibold" : "border-border bg-background hover:border-primary hover:text-primary"}`}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedRefundState === "REQUESTED" ? "border-secondary/30 bg-secondary/10 text-foreground font-semibold" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
             href={statusHref(null, "REQUESTED", 1, selectedSort)}
           >
             {t("list.refundRequestedShort")}
           </Link>
           <Link
             aria-current={selectedRefundState === "PENDING_TRANSFER" || selectedRefundState === "PENDING" ? "page" : undefined}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedRefundState === "PENDING_TRANSFER" || selectedRefundState === "PENDING" ? "border-warning/30 bg-warning/10 text-foreground font-semibold" : "border-border bg-background hover:border-primary hover:text-primary"}`}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedRefundState === "PENDING_TRANSFER" || selectedRefundState === "PENDING" ? "border-warning/30 bg-warning/10 text-foreground font-semibold" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
             href={statusHref(null, "PENDING_TRANSFER", 1, selectedSort)}
           >
             {t("list.refundPendingTransfer")}
           </Link>
           <Link
             aria-current={selectedRefundState === "COMPLETED" || selectedRefundState === "REFUNDED" ? "page" : undefined}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedRefundState === "COMPLETED" || selectedRefundState === "REFUNDED" ? "border-success/30 bg-success/10 text-foreground font-semibold" : "border-border bg-background hover:border-primary hover:text-primary"}`}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedRefundState === "COMPLETED" || selectedRefundState === "REFUNDED" ? "border-success/30 bg-success/10 text-foreground font-semibold" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
             href={statusHref(null, "COMPLETED", 1, selectedSort)}
           >
             {t("list.refundCompleted")}
@@ -160,7 +160,7 @@ export default async function RenterOrdersPage({
           {ORDER_STATUS_VALUES.map((statusValue) => (
             <Link
               aria-current={selectedStatus === statusValue ? "page" : undefined}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedStatus === statusValue ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary hover:text-primary"}`}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedStatus === statusValue ? "border-primary bg-hover-accent text-hover-accent-foreground" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
               href={statusHref(statusValue, null, 1, selectedSort)}
               key={statusValue}
             >

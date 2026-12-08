@@ -182,7 +182,7 @@ export function RegisterForm({ returnTo = "/" }: { returnTo?: string }) {
           </div>
 
           <Button
-            className="w-full cursor-pointer uppercase hover:bg-primary/5"
+            className="w-full cursor-pointer uppercase hover:bg-hover-accent"
             disabled={isSubmitting || isSigningInWithGoogle}
             onClick={() => {
               void handleFirebaseGoogleLogin();

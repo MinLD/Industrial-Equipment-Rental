@@ -83,7 +83,7 @@ export function MultiStepFormLayout({
                     className={cn(
                       "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs",
                       isActive
-                        ? "border-primary bg-primary text-primary-foreground"
+                        ? "border-primary bg-hover-accent text-hover-accent-foreground"
                         : isCompleted
                           ? "border-success bg-success text-white"
                           : "border-border/60 bg-slate-100 text-muted-foreground",

@@ -201,7 +201,7 @@ export function NotificationDropdown({
                 {t("dropdown.title")}
               </h2>
               {showBadge && (
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                <span className="rounded-full bg-hover-accent px-2 py-0.5 text-xs font-medium text-primary">
                   {t("dropdown.newCount", { count: unreadCount })}
                 </span>
               )}
@@ -302,8 +302,8 @@ export function NotificationDropdown({
                             }
                           }}
                           className={cn(
-                            "flex cursor-pointer items-start gap-3 p-3.5 transition-colors hover:bg-muted/40 text-left",
-                            !isRead && "bg-primary/5",
+                            "flex cursor-pointer items-start gap-3 p-3.5 transition-colors hover:bg-hover-accent text-left",
+                            !isRead && "bg-hover-accent",
                           )}
                         >
                           <div className="mt-0.5">

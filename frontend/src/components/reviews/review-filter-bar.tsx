@@ -48,8 +48,8 @@ export function ReviewFilterBar({
               className={cn(
                 "cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-colors",
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
+                  ? "bg-hover-accent text-hover-accent-foreground shadow-xs"
+                  : "bg-muted/60 text-muted-foreground hover:bg-hover-accent hover:text-hover-accent-foreground",
               )}
             >
               {chip.label} ({chip.count})
@@ -63,7 +63,7 @@ export function ReviewFilterBar({
         <select
           value={selectedSort}
           onChange={(e) => onSelectSort(e.target.value as ReviewSortOption)}
-          className="appearance-none cursor-pointer rounded-lg border border-border bg-background px-3.5 py-1.5 pr-8 text-xs font-medium text-foreground hover:bg-muted/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
+          className="appearance-none cursor-pointer rounded-lg border border-border bg-background px-3.5 py-1.5 pr-8 text-xs font-medium text-foreground hover:bg-hover-accent focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
           aria-label={t("filterBar.sortAria")}
         >
           <option value="newest">{t("filterBar.sortNewest")}</option>

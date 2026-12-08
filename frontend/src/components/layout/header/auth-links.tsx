@@ -13,7 +13,7 @@ export async function AuthLinks() {
         {t("register")}
       </Link>
       <Link
-        className="inline-flex h-8 items-center rounded bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="inline-flex h-8 items-center rounded bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-hover-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         href="/login"
       >
         {t("login")}

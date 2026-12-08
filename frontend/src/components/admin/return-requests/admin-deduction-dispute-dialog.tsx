@@ -363,7 +363,7 @@ export function AdminDeductionDisputeDialog({
                 {t("common.cancel")}
               </Button>
               <Button
-                className="bg-primary text-primary-foreground hover:bg-primary-hover"
+                className="bg-primary text-primary-foreground hover:bg-hover-accent"
                 disabled={isSubmitting || !decisionNote.trim() || !finalAmountStr}
                 type="submit"
               >

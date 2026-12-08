@@ -15,7 +15,7 @@ import type { PublicEquipmentListing } from "@/types/inventory";
 
 const SLIDE_CLASS_NAME = "basis-4/5 sm:basis-1/2 md:basis-1/3 lg:basis-1/4";
 const ARROW_CLASS_NAME =
-  "static size-8 translate-y-0 rounded border border-border bg-background text-foreground shadow-none backdrop-blur-none hover:bg-primary hover:text-primary-foreground";
+  "static size-8 translate-y-0 rounded border border-border bg-background text-foreground shadow-none backdrop-blur-none hover:bg-hover-accent hover:text-hover-accent-foreground";
 
 export function ProductRelatedCarousel({
   products,

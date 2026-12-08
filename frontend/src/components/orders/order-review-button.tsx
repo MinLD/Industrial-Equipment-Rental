@@ -41,7 +41,7 @@ export function OrderReviewButton({
         onClick={() => setOpen(true)}
         disabled={hasReviewed}
         className={cn(
-          "cursor-pointer border-primary text-primary hover:bg-primary/5 hover:text-primary transition-colors",
+          "cursor-pointer border-primary text-primary hover:bg-hover-accent hover:text-hover-accent-foreground transition-colors",
           hasReviewed && "border-emerald-500 bg-emerald-50 text-emerald-700 opacity-100",
           className,
         )}

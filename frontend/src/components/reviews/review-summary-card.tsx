@@ -82,7 +82,7 @@ export function ReviewSummaryCard({
             type="button"
             variant="secondary"
             onClick={onOpenWriteDialog}
-            className="h-10 cursor-pointer gap-2 rounded-lg border-primary text-primary hover:bg-primary/5 hover:text-primary font-medium px-5"
+            className="h-10 cursor-pointer gap-2 rounded-lg border-primary text-primary hover:bg-hover-accent hover:text-hover-accent-foreground font-medium px-5"
           >
             <Pencil className="size-4 text-primary" />
             <span>{t("summaryCard.writeReview")}</span>

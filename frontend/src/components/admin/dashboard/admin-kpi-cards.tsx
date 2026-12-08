@@ -94,7 +94,7 @@ export function AdminKpiCards({
             <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               {t("dashboard.kpi.gmv")}
             </span>
-            <div className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+            <div className="grid size-9 place-items-center rounded-lg bg-hover-accent text-primary">
               <TrendingUp className="size-4.5" />
             </div>
           </div>

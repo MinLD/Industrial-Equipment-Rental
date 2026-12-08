@@ -14,7 +14,6 @@
   --surface-foreground: var(--foreground);
 
   --primary: #ffd400;
-  --primary-hover: #edc100;
   --primary-foreground: #1d2634;
   --primary-ink: var(--foreground);
   --secondary: #0b2438;
@@ -46,8 +45,8 @@
 
 @theme inline {
   --color-primary: var(--primary);
+  --color-brand-yellow: var(--primary);
   --color-primary-ink: var(--primary-ink);
-  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -131,11 +130,7 @@
 }
 
 @utility price-highlight {
-  border-radius: 0.2em;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  padding-inline: 0.28em;
-  box-decoration-break: clone;
+  color: var(--primary);
 }
 
 @layer utilities {

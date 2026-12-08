@@ -307,7 +307,7 @@ export function AdminRefundDetailDrawer({
                 {entities?.renter?.avatarUrl ? (
                   <AvatarImage alt={entities.renter.name} src={entities.renter.avatarUrl} />
                 ) : null}
-                <AvatarFallback className="rounded-full bg-primary/10 text-sm font-bold text-primary">
+                <AvatarFallback className="rounded-full bg-hover-accent text-sm font-bold text-primary">
                   {entities?.renter?.name?.slice(0, 2).toUpperCase() || <User className="size-5" />}
                 </AvatarFallback>
               </Avatar>

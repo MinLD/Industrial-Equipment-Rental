@@ -65,7 +65,7 @@ export function AdminDateFilter({
           onClick={() => handlePreset("7d")}
           className={`min-h-11 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors md:min-h-8 ${
             is7d
-              ? "bg-primary text-primary-foreground shadow-xs"
+              ? "bg-hover-accent text-hover-accent-foreground shadow-xs"
               : "bg-muted/70 text-foreground hover:bg-muted"
           }`}
         >
@@ -76,7 +76,7 @@ export function AdminDateFilter({
           onClick={() => handlePreset("30d")}
           className={`min-h-11 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors md:min-h-8 ${
             is30d
-              ? "bg-primary text-primary-foreground shadow-xs"
+              ? "bg-hover-accent text-hover-accent-foreground shadow-xs"
               : "bg-muted/70 text-foreground hover:bg-muted"
           }`}
         >
@@ -87,7 +87,7 @@ export function AdminDateFilter({
           onClick={() => handlePreset("this-month")}
           className={`min-h-11 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors md:min-h-8 ${
             isThisMonth
-              ? "bg-primary text-primary-foreground shadow-xs"
+              ? "bg-hover-accent text-hover-accent-foreground shadow-xs"
               : "bg-muted/70 text-foreground hover:bg-muted"
           }`}
         >

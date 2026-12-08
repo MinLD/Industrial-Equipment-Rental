@@ -31,7 +31,7 @@ import { HomeBrandSkeleton } from "./home-brand-skeleton";
 type CarouselApi = Parameters<NonNullable<CarouselProps["setApi"]>>[0];
 const SLIDE_CLASS_NAME = "basis-1/2 pl-3 sm:basis-1/4 lg:basis-1/6";
 const ARROW_CLASS_NAME =
-  "static size-8 translate-y-0 rounded border-border bg-background text-foreground shadow-none backdrop-blur-none hover:bg-primary hover:text-primary-foreground";
+  "static size-8 translate-y-0 rounded border-border bg-background text-foreground shadow-none backdrop-blur-none hover:bg-hover-accent hover:text-hover-accent-foreground";
 
 export function HomeBrandCarousel({
   initialBrands,

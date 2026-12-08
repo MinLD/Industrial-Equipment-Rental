@@ -51,7 +51,7 @@ export function ProductBrandPopover({ filters, brands }: Props) {
     >
       <Popover.Trigger asChild>
         <button
-          className={`inline-flex h-9 max-w-44 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filters.brandId ? "border-primary bg-primary/5 text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
+          className={`inline-flex h-9 max-w-44 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filters.brandId ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
           type="button"
         >
           <span className="truncate">{selected?.name ?? t("brand")}</span>
@@ -84,7 +84,7 @@ export function ProductBrandPopover({ filters, brands }: Props) {
               </div>
               <div className="max-h-[min(55dvh,320px)] overflow-y-auto">
                 <button
-                  className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-2.5 text-left text-sm hover:bg-[#fff4ed] disabled:opacity-50"
+                  className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-2.5 text-left text-sm hover:bg-hover-accent disabled:opacity-50"
                   disabled={isPending}
                   onClick={() => select()}
                   type="button"
@@ -96,7 +96,7 @@ export function ProductBrandPopover({ filters, brands }: Props) {
                 </button>
                 {matches.map((brand) => (
                   <button
-                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded px-2 py-2.5 text-left text-sm hover:bg-[#fff4ed] disabled:opacity-50"
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded px-2 py-2.5 text-left text-sm hover:bg-hover-accent disabled:opacity-50"
                     disabled={isPending}
                     key={brand.id}
                     onClick={() => select(brand.id)}
@@ -126,7 +126,7 @@ export function ProductBrandPopover({ filters, brands }: Props) {
           )}
           <div className="mt-3 border-t border-[#f0e8e2] pt-3">
             <button
-              className="h-10 w-full cursor-pointer rounded-lg border border-[#eadfd8] text-sm font-semibold transition-colors hover:bg-[#fff4ed] disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 w-full cursor-pointer rounded-lg border border-[#eadfd8] text-sm font-semibold transition-colors hover:bg-hover-accent disabled:cursor-not-allowed disabled:opacity-50"
               disabled={isPending}
               onClick={() => {
                 resetFilters();

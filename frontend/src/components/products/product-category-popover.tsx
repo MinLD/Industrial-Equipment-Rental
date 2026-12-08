@@ -90,7 +90,7 @@ export function ProductCategoryPopover({
     <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger asChild>
         <button
-          className={`inline-flex h-9 max-w-52 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filters.categoryId ? "border-primary bg-primary/5 text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
+          className={`inline-flex h-9 max-w-52 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filters.categoryId ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
           type="button"
         >
           <span className="truncate">
@@ -135,7 +135,7 @@ export function ProductCategoryPopover({
                           ? hoveredCategoryId === category.id
                           : undefined
                       }
-                      className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-6 py-2 text-left text-sm transition-colors hover:bg-[#fff4ed] ${hoveredCategoryId === category.id ? "bg-[#fff4ed]" : ""}`}
+                      className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-6 py-2 text-left text-sm transition-colors hover:bg-hover-accent ${hoveredCategoryId === category.id ? "bg-[#fff4ed]" : ""}`}
                       disabled={isPending}
                       key={category.id}
                       onClick={(event) => {
@@ -177,7 +177,7 @@ export function ProductCategoryPopover({
               </div>
               <div className="border-t border-[#f0e8e2] p-3">
                 <button
-                  className="h-10 w-full cursor-pointer rounded-lg border border-[#eadfd8] text-sm font-semibold transition-colors hover:bg-[#fff4ed] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-10 w-full cursor-pointer rounded-lg border border-[#eadfd8] text-sm font-semibold transition-colors hover:bg-hover-accent disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isPending}
                   onClick={() => {
                     resetFilters();
@@ -197,7 +197,7 @@ export function ProductCategoryPopover({
             {hoveredCategory ? (
               <>
                 <button
-                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-6 py-2 text-left text-sm transition-colors hover:bg-[#fff4ed] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-6 py-2 text-left text-sm transition-colors hover:bg-hover-accent disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isPending}
                   onClick={() => selectCategory(hoveredCategory.id)}
                   type="button"
@@ -211,7 +211,7 @@ export function ProductCategoryPopover({
                 {equipmentTypes.success ? (
                   typesForCategory.map((type) => (
                     <button
-                      className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-6 py-2 text-left text-sm transition-colors hover:bg-[#fff4ed] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-6 py-2 text-left text-sm transition-colors hover:bg-hover-accent disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={isPending}
                       key={type.id}
                       onClick={() => selectCategory(hoveredCategory.id, type.id)}

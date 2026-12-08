@@ -149,7 +149,7 @@ export function ReviewReportDialog({
                     htmlFor={optionId}
                     className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-xs transition-colors ${
                       isChecked
-                        ? "border-primary bg-primary/5 font-medium text-foreground"
+                        ? "border-primary bg-hover-accent font-medium text-foreground"
                         : "border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground"
                     }`}
                   >
