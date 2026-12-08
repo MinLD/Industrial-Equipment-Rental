@@ -20,6 +20,10 @@ export function ProductOrganizationCard({
 }) {
   const t = useTranslations("products.detail.organization");
   const name = organization.name || t("defaultName");
+  const phone = organization.contactPhone?.trim();
+  const email = organization.contactEmail?.trim();
+  const hotline = phone && !/^0{6,}\d*$/.test(phone) ? phone : null;
+  const emailAddress = email && !email.toLowerCase().endsWith(".example") ? email : null;
   const initials = name
     .split(" ")
     .filter(Boolean)
@@ -74,9 +78,9 @@ export function ProductOrganizationCard({
                 {name}
               </h2>
               {hasRating ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                   <Star
-                    className="size-3.5 fill-amber-400 text-amber-400"
+                    className="size-3.5 fill-primary text-primary-foreground"
                     aria-hidden="true"
                   />
                   <span>{Number(summary.averageRating).toFixed(1)}</span>
@@ -88,7 +92,7 @@ export function ProductOrganizationCard({
             </div>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs text-muted-foreground">
-              {organization.contactPhone ? (
+              {hotline ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Phone
                     aria-hidden="true"
@@ -99,13 +103,13 @@ export function ProductOrganizationCard({
                   </strong>
                   <a
                     className="hover:text-primary hover:underline"
-                    href={`tel:${organization.contactPhone}`}
+                    href={`tel:${hotline}`}
                   >
-                    {organization.contactPhone}
+                    {hotline}
                   </a>
                 </span>
               ) : null}
-              {organization.contactEmail ? (
+              {emailAddress ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Mail
                     aria-hidden="true"
@@ -116,9 +120,9 @@ export function ProductOrganizationCard({
                   </strong>
                   <a
                     className="hover:text-primary hover:underline"
-                    href={`mailto:${organization.contactEmail}`}
+                    href={`mailto:${emailAddress}`}
                   >
-                    {organization.contactEmail}
+                    {emailAddress}
                   </a>
                 </span>
               ) : null}

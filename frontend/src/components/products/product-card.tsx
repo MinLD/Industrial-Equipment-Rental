@@ -120,14 +120,16 @@ export function ProductCard({
               <span className="text-[11px] font-medium uppercase text-muted-foreground sm:text-xs">
                 {t("card.rentalPriceLabel")}
               </span>
-              <span className="min-w-0 text-sm font-bold text-primary sm:text-base">
-                {product.rentalRate?.dailyRate != null
-                  ? formatRate(
-                      product.rentalRate.dailyRate,
-                      product.rentalRate.currency,
-                      intlLocale,
-                    )
-                  : t("common.contactPrice")}
+              <span className="min-w-0 text-sm font-bold sm:text-base">
+                <span className="price-highlight">
+                  {product.rentalRate?.dailyRate != null
+                    ? formatRate(
+                        product.rentalRate.dailyRate,
+                        product.rentalRate.currency,
+                        intlLocale,
+                      )
+                    : t("common.contactPrice")}
+                </span>
                 <span className="mt-0.5 block text-[11px] font-normal text-muted-foreground sm:ml-1 sm:mt-0 sm:inline sm:text-xs">
                   {t("common.perDay")}
                 </span>

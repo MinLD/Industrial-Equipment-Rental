@@ -169,7 +169,11 @@
       "specifications": "Specifications",
       "specificationsAria": "Equipment specifications",
       "rentalRates": "Rental rates",
-      "reviews": "Customer reviews"
+      "reviews": "Customer reviews",
+      "catalogReferenceNotice": "Catalog images, pricing, and configurations are for reference. Confirm the equipment and accessories before handover.",
+      "manufacturerReference": "Manufacturer reference",
+      "referenceReviews": "Reference assessments",
+      "referenceReviewsDescription": "Illustrative ratings based on operating scenarios. Rental customer reviews appear below."
     },
     "rateTable": {
       "ariaLabel": "Equipment rental rate table",

@@ -13,10 +13,10 @@
   --surface: var(--background);
   --surface-foreground: var(--foreground);
 
-  --primary: #f4c430;
-  --primary-hover: #e7b21b;
+  --primary: #ffd400;
+  --primary-hover: #edc100;
   --primary-foreground: #1d2634;
-  --primary-ink: #765700;
+  --primary-ink: var(--foreground);
   --secondary: #0b2438;
   --secondary-foreground: var(--background);
   --navy: #0b2438;
@@ -128,6 +128,14 @@
   .scrollbar-gutter-stable {
     scrollbar-gutter: stable;
   }
+}
+
+@utility price-highlight {
+  border-radius: 0.2em;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  padding-inline: 0.28em;
+  box-decoration-break: clone;
 }
 
 @layer utilities {

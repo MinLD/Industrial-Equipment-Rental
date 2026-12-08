@@ -17,7 +17,7 @@ const SELECTED_ZOOM = 15;
 // Use an inline icon so marker images do not depend on Leaflet's asset URL detection.
 const LOCATION_ICON = divIcon({
   className: "location-picker-marker",
-  html: '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44"><path d="M18 42S3 28 3 18a15 15 0 1 1 30 0c0 10-15 24-15 24Z" fill="#f4c430" stroke="white" stroke-width="2"/><circle cx="18" cy="18" r="5" fill="white"/></svg>',
+  html: '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44"><path d="M18 42S3 28 3 18a15 15 0 1 1 30 0c0 10-15 24-15 24Z" fill="#ffd400" stroke="white" stroke-width="2"/><circle cx="18" cy="18" r="5" fill="white"/></svg>',
   iconSize: [36, 44],
   iconAnchor: [18, 42],
 });

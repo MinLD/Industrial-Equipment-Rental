@@ -342,7 +342,7 @@ function CartRow({
         ) : null}
       </div>
       <div className="flex min-w-0 flex-col items-end justify-between gap-2 lg:items-end lg:justify-center">
-        <p className="whitespace-nowrap font-bold text-primary">
+        <p className="price-highlight whitespace-nowrap font-bold">
           {formatRate(item.estimatedRentalAmount, item.currency, intlLocale)}
         </p>
         <div className="flex items-center gap-2">
@@ -672,7 +672,7 @@ export function CartPage() {
                           <span className="text-xs text-muted-foreground">
                             {t("groupSubtotal")}
                           </span>
-                          <span className="ml-2 text-base font-bold text-primary">
+                          <span className="price-highlight ml-2 text-base font-bold">
                             {formatRate(group.subtotal, currency, intlLocale)}
                           </span>
                         </div>

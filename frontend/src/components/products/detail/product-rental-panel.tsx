@@ -151,8 +151,8 @@ export function ProductRentalPanel({
       className="min-w-0 lg:sticky lg:top-[calc(var(--site-header-height,8rem)+1.5rem)] lg:col-start-2 lg:row-start-1 lg:row-span-2"
     >
       <div className="mb-6">
-        <p className="text-2xl font-bold text-primary sm:text-3xl">
-          {hasDailyRate ? price(dailyRate) : tCommon("contactPrice")}
+        <p className="text-2xl font-bold sm:text-3xl">
+          <span className="price-highlight">{hasDailyRate ? price(dailyRate) : tCommon("contactPrice")}</span>
           <span className="ml-1 text-xs font-normal text-muted-foreground">
             {tCommon("perDay")}
           </span>
@@ -292,7 +292,7 @@ export function ProductRentalPanel({
             <dt className="font-semibold">{t("estimatedTotal")}</dt>
             <dd
               aria-live="polite"
-              className="text-lg font-bold text-primary"
+              className="price-highlight text-lg font-bold"
               data-testid="rental-total"
             >
               {price(estimate?.total)}
@@ -395,7 +395,7 @@ export function ProductRentalPanel({
             </div>
             <div className="flex justify-between gap-3 border-t border-border pt-3">
               <dt className="font-semibold">{t("estimatedTotal")}</dt>
-              <dd className="font-bold text-primary">
+              <dd className="price-highlight font-bold">
                 {price(estimate?.total)}
               </dd>
             </div>

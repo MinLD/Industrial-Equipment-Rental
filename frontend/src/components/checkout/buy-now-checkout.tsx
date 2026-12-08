@@ -1312,7 +1312,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-3 font-semibold">
                 <dt>{t("totalPayment")}</dt>
-                <dd className="ml-auto text-right text-base text-primary">
+                <dd className="price-highlight ml-auto text-right text-base">
                   {price(displayTotalAmount)}
                 </dd>
               </div>

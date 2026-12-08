@@ -169,7 +169,11 @@
       "specifications": "Thông số kỹ thuật",
       "specificationsAria": "Thông số kỹ thuật thiết bị",
       "rentalRates": "Bảng giá thuê",
-      "reviews": "Đánh giá khách hàng"
+      "reviews": "Đánh giá khách hàng",
+      "catalogReferenceNotice": "Ảnh, giá và cấu hình trong danh mục dùng để tham khảo. Xác nhận thiết bị và phụ kiện trước khi nhận bàn giao.",
+      "manufacturerReference": "Tài liệu thông số của hãng",
+      "referenceReviews": "Nhận xét tham khảo",
+      "referenceReviewsDescription": "Điểm số minh họa từ tình huống vận hành. Đánh giá của người đã thuê nằm bên dưới."
     },
     "rateTable": {
       "ariaLabel": "Bảng giá thuê thiết bị",

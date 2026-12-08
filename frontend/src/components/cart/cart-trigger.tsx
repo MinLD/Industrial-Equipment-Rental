@@ -88,12 +88,14 @@ export function CartTrigger() {
                         end: item.expectedEndDate,
                       })}
                     </p>
-                    <p className="text-xs font-semibold text-primary">
-                      {formatRate(
-                        item.estimatedRentalAmount,
-                        item.currency,
-                        intlLocale,
-                      )}
+                    <p className="text-xs font-semibold">
+                      <span className="price-highlight">
+                        {formatRate(
+                          item.estimatedRentalAmount,
+                          item.currency,
+                          intlLocale,
+                        )}
+                      </span>
                     </p>
                   </div>
                   <button

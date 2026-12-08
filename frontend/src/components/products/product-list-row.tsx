@@ -104,10 +104,12 @@ export function ProductListRow({
             />
             <span className="line-clamp-2">{area}</span>
           </p>
-          <p className="mt-3 font-bold text-primary lg:hidden">
-            {dailyRate != null
-              ? formatRate(dailyRate, product.rentalRate?.currency, intlLocale)
-              : t("common.contactPrice")}
+          <p className="mt-3 font-bold lg:hidden">
+            <span className="price-highlight">
+              {dailyRate != null
+                ? formatRate(dailyRate, product.rentalRate?.currency, intlLocale)
+                : t("common.contactPrice")}
+            </span>
             {dailyRate != null ? (
               <span className="ml-1 text-xs font-normal text-muted-foreground">
                 {t("common.perDay")}
@@ -116,10 +118,12 @@ export function ProductListRow({
           </p>
         </div>
         <div className="hidden self-start text-right lg:block">
-          <p className="text-lg font-bold text-primary">
-            {dailyRate != null
-              ? formatRate(dailyRate, product.rentalRate?.currency, intlLocale)
-              : t("common.contactPrice")}
+          <p className="text-lg font-bold">
+            <span className="price-highlight">
+              {dailyRate != null
+                ? formatRate(dailyRate, product.rentalRate?.currency, intlLocale)
+                : t("common.contactPrice")}
+            </span>
           </p>
           {dailyRate != null ? (
             <p className="text-xs text-muted-foreground">

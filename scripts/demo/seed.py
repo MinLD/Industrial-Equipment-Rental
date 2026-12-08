@@ -6,6 +6,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
 import runpy
 import secrets
 import sys
@@ -28,8 +29,8 @@ ACCOUNTS = {
     "site-renter": ("khachcongtruong", "Khách công trường mẫu"),
 }
 WAREHOUSES = {
-    "site": ("InduRental Công trường · Mẫu", "Phường Thủ Đức", "26824", 10.848, 106.758),
-    "tools": ("InduRental Dụng cụ · Mẫu", "Phường Bình Dương", "25760", 10.98, 106.651),
+    "site": ("InduRental Công trường", "Phường Thủ Đức", "26824", 10.848, 106.758),
+    "tools": ("InduRental Thiết bị công nghiệp", "Phường Bình Dương", "25760", 10.98, 106.651),
 }
 
 
@@ -104,8 +105,9 @@ def seed_accounts(base_url, creds, creation_key):
     return sessions
 
 
-def seed_supplier(admin, owner, role, credentials, index):
+def seed_supplier(admin, owner, role, credentials, index, contact):
     name, ward, ward_code, lat, lng = WAREHOUSES[role]
+    name = contact.get("name", name)
     slug = f"indurental-demo-{role}"
     org = owner.request("GET", f"{AUTH}/organizations/mine")
     if org is None:
@@ -126,6 +128,25 @@ def seed_supplier(admin, owner, role, credentials, index):
         admin.request("PATCH", f"{AUTH}/admin/organizations/{org['id']}/approve")
     elif str(org["status"]).lower() not in {"1", "active"}:
         raise SystemExit(f"Demo organization {slug} is in status {org['status']}.")
+
+    logo_path = HERE / "images" / f"supplier-{role}.webp"
+    logo_id = org.get("logoMediaId")
+    if not logo_id and logo_path.is_file():
+        logo_id = upload_file(admin, logo_path, f"supplier-{role}")
+    profile = {
+        "name": name, "logoMediaId": logo_id,
+        "contactEmail": contact.get("email", org.get("contactEmail")),
+        "contactPhone": contact.get("phone", org.get("contactPhone")),
+        "address": contact.get("address", org.get("address")),
+        "province": org.get("province"), "ward": org.get("ward"),
+        "website": contact.get("website", org.get("website")),
+        "description": ("Thiết bị thi công nền, bốc xếp, nâng người và cấp điện tạm cho công trường."
+                        if role == "site" else
+                        "Thiết bị phục vụ gia công, bảo trì và lắp đặt cơ điện tại nhà xưởng."),
+    }
+    if any(org.get(key) != value for key, value in profile.items()):
+        admin.request("PUT", f"{AUTH}/admin/organizations/{org['id']}", profile)
+
     owner.login(credentials["email"], credentials["password"])
     me = owner.request("GET", f"{AUTH}/users/me")
     if not any(org["slug"] == slug and org["roleName"].casefold() == "owner" for org in me["organizations"]):
@@ -160,22 +181,31 @@ def find_catalog_record(admin, endpoint, keyword, key, value):
 
 def seed_catalog(admin, products):
     categories = {c["name"]: c["id"] for c in admin.request("GET", f"{CATALOG}/categories")}
-    catalog_ids = {}
+    brand_ids, type_versions, catalog_ids = {}, {}, {}
     for item in products:
         brand = item["brand"]
         name = item["category"]
         code = "DEMO_" + item["code"]
         image = HERE / "images" / (item["image"] + ".webp")
-        brand_record = find_catalog_record(admin, f"{CATALOG}/admin/brands", brand, "code", brand)
-        if not brand_record:
-            brand_record = admin.request("POST", f"{CATALOG}/brands", {
-                "code": brand.upper(), "name": brand, "slug": brand.lower(),
-            })
-        image_id = upload_file(admin, image, item["image"])
+        if brand not in brand_ids:
+            slug = re.sub(r"[^a-z0-9]+", "-", brand.casefold()).strip("-")
+            brand_record = find_catalog_record(admin, f"{CATALOG}/admin/brands", brand, "name", brand)
+            if not brand_record:
+                brand_record = admin.request("POST", f"{CATALOG}/brands", {
+                    "code": slug.upper(), "name": brand, "slug": slug,
+                })
+            brand_ids[brand] = brand_record["id"]
+        if code in type_versions and name in categories:
+            catalog_ids[item["image"]] = (brand_ids[brand], *type_versions[code])
+            continue
+        image_id = None
         if name not in categories:
+            image_id = upload_file(admin, image, item["image"])
             category = admin.request("POST", f"{CATALOG}/categories", {
                 "name": name,
-                "description": " ".join(p["typeDescription"] for p in products if p["category"] == name),
+                "description": " ".join(dict.fromkeys(
+                    p["typeDescription"] for p in products if p["category"] == name
+                )),
                 "imageMediaId": image_id,
             })
             categories[name] = category["id"]
@@ -188,6 +218,7 @@ def seed_catalog(admin, products):
         types = f"{CATALOG}/equipment-types"
         item_type = find_catalog_record(admin, f"{CATALOG}/admin/equipment-types", code, "code", code)
         if not item_type:
+            image_id = image_id or upload_file(admin, image, item["image"])
             item_type = admin.request("POST", types, {
                 "code": code, "name": item["type"], "description": item["typeDescription"],
                 "categoryIds": [categories[name]],
@@ -207,7 +238,8 @@ def seed_catalog(admin, products):
             if str(item_type["status"]).lower() != "published":
                 admin.request("POST", f"{type_path}/publish")
             public_schema = admin.request("GET", f"{type_path}/schema")
-        catalog_ids[code] = (brand_record["id"], item_type["id"], public_schema["schemaVersion"])
+        type_versions[code] = (item_type["id"], public_schema["schemaVersion"])
+        catalog_ids[item["image"]] = (brand_ids[brand], *type_versions[code])
         print(f"Catalog ready: {item['type']}")
     return catalog_ids
 
@@ -218,20 +250,20 @@ def seed_listings(sessions, products, catalog):
         role: {(item["name"], item["model"]): item for item in sessions[role].request("GET", f"{root}?pageSize=50")["items"]}
         for role in WAREHOUSES
     }
+    references = {}
     for item in products:
         api = sessions[item["owner"]]
-        code = "DEMO_" + item["code"]
-        brand_id, type_id, version = catalog[code]
+        brand_id, type_id, version = catalog[item["image"]]
+        spec_values = {key: value for key, _, _, value in item["specs"]}
         listing = known[item["owner"]].get((item["name"], item["model"]))
         if not listing:
             photo = upload_file(api, HERE / "images" / (item["image"] + ".webp"), item["image"])
             listing = api.request("POST", root, {
                 "equipmentTypeId": type_id, "brandId": brand_id,
                 "name": item["name"], "model": item["model"],
-                "description": "Thiết bị minh họa. Ảnh do AI tạo. Giá, số lượng và tình trạng là dữ liệu mẫu.\n\n"
-                               + item["description"],
-                "manufactureYear": item["year"], "schemaVersion": version,
-                "specValues": {key: value for key, _, _, value in item["specs"]},
+                "description": item["description"],
+                "manufactureYear": item.get("year"), "schemaVersion": version,
+                "specValues": spec_values,
                 "mediaIds": [photo], "thumbnailMediaId": photo,
                 "rentalRate": {"dailyRate": item["daily"], "weeklyRate": item["weekly"],
                                "monthlyRate": item["monthly"], "currency": "VND"},
@@ -239,6 +271,13 @@ def seed_listings(sessions, products, catalog):
             })
 
         listing_path = f"{root}/{listing['id']}"
+        changes = {}
+        if listing.get("description") != item["description"]:
+            changes["description"] = item["description"]
+        if listing.get("specValues") != spec_values:
+            changes.update({"specValues": spec_values, "schemaVersion": version})
+        if changes:
+            api.request("PATCH", listing_path, changes)
         assets = api.request("GET", f"{listing_path}/assets?pageSize=50")["items"]
         existing = {asset["serialNumber"] for asset in assets}
         expected = [f"IR-DEMO-{item['image'].upper()}-{index:02}" for index in range(1, item["units"] + 1)]
@@ -250,7 +289,9 @@ def seed_listings(sessions, products, catalog):
         public = api.request("GET", f"{INVENTORY}/public/equipment-listings/{listing['id']}")
         if public["id"] != listing["id"]:
             raise RuntimeError(f"Public listing not confirmed for {item['name']}.")
+        references[listing["id"]] = {"source": item["reference"], "reviews": item["reviewScenarios"]}
         print(f"Listing ready: {item['name']} ({item['units']} units) | {listing['id']}")
+    return references
 
 
 def main():
@@ -259,6 +300,9 @@ def main():
     parser.add_argument("--credentials", type=Path, required=True, help="Private 0600 account file, created if absent")
     parser.add_argument("--bootstrap-key-stdin", action="store_true",
                         help="Read the administrator creation key from stdin on first run")
+    parser.add_argument("--supplier-contacts", type=Path, help="Approved public contact details keyed by site or tools")
+    parser.add_argument("--references", type=Path, help="Export the public reference notes for seeded listings")
+    parser.add_argument("--only-ready-images", action="store_true", help="Import products with available image files")
     args = parser.parse_args()
     url = urlsplit(args.base_url)
     local = url.hostname in {"localhost", "127.0.0.1", "::1"}
@@ -268,9 +312,11 @@ def main():
         parser.error("Provide an HTTPS API origin or an HTTP loopback origin.")
     base_url = args.base_url.rstrip("/")
     products = json.loads((HERE / "industrial-equipment.json").read_text())
-    for item in products:
-        if not (HERE / "images" / (item["image"] + ".webp")).is_file():
-            raise SystemExit(f"Missing equipment image: {item['image']}")
+    ready = [item for item in products if (HERE / "images" / (item["image"] + ".webp")).is_file()]
+    if len(ready) != len(products) and not args.only_ready_images:
+        missing = sorted({item["image"] for item in products} - {item["image"] for item in ready})
+        raise SystemExit(f"Missing equipment images: {', '.join(missing)}")
+    products = ready
 
     if not args.credentials.exists() and not args.bootstrap_key_stdin:
         parser.error("A new credential file requires --bootstrap-key-stdin.")
@@ -279,10 +325,13 @@ def main():
         parser.error("The administrator creation key was empty.")
     creds = read_credentials(args.credentials, base_url)
     sessions = seed_accounts(base_url, creds, creation_key)
+    contacts = json.loads(args.supplier_contacts.read_text()) if args.supplier_contacts else {}
     for index, role in enumerate(WAREHOUSES, 1):
-        seed_supplier(sessions["admin"], sessions[role], role, creds[role], index)
+        seed_supplier(sessions["admin"], sessions[role], role, creds[role], index, contacts.get(role, {}))
     catalog = seed_catalog(sessions["admin"], products)
-    seed_listings(sessions, products, catalog)
+    references = seed_listings(sessions, products, catalog)
+    if args.references:
+        args.references.write_text(json.dumps(references, ensure_ascii=False, indent=2) + "\n")
 
 
 if __name__ == "__main__":

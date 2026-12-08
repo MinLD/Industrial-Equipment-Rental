@@ -24,7 +24,7 @@ export function NoResultsIllustration() {
       />
       <path
         d="M82 83c1-17 14-30 31-30s30 13 31 30H82Z"
-        fill="#F4C430"
+        fill="#FFD400"
         stroke="#142D40"
         strokeWidth="2.5"
         strokeLinejoin="round"
@@ -78,7 +78,7 @@ export function NoResultsIllustration() {
       />
       <path
         d="M158 51c0-7 6-13 13-13h60c7 0 13 6 13 13v13h-86V51Z"
-        fill="#F4C430"
+        fill="#FFD400"
       />
       <path d="M158 64h86" stroke="#142D40" strokeWidth="3" />
       <path
@@ -110,7 +110,7 @@ export function NoResultsIllustration() {
       />
       <path
         d="M60 92c2-5 7-8 12-8"
-        stroke="#F4C430"
+        stroke="#FFD400"
         strokeWidth="3"
         strokeLinecap="round"
       />

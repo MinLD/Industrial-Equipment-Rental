@@ -8,16 +8,16 @@ export function ErrorIllustration() {
 
       <rect x="151" y="45" width="91" height="108" rx="12" fill="#DAE1E6" />
       <rect x="146" y="40" width="91" height="108" rx="12" fill="white" stroke="#142D40" strokeWidth="3" />
-      <path d="M147 53c0-7 5-12 12-12h66c7 0 12 5 12 12v14h-90V53Z" fill="#F4C430" />
+      <path d="M147 53c0-7 5-12 12-12h66c7 0 12 5 12 12v14h-90V53Z" fill="#FFD400" />
       <path d="M147 67h90" stroke="#142D40" strokeWidth="3" />
-      <circle cx="192" cy="99" r="17" fill="#FFF7D9" stroke="#F4C430" strokeWidth="3" />
-      <path d="M192 90v12" stroke="#F4C430" strokeLinecap="round" strokeWidth="4" />
-      <circle cx="192" cy="109" r="2" fill="#F4C430" />
+      <circle cx="192" cy="99" r="17" fill="#FFF7D9" stroke="#FFD400" strokeWidth="3" />
+      <path d="M192 90v12" stroke="#FFD400" strokeLinecap="round" strokeWidth="4" />
+      <circle cx="192" cy="109" r="2" fill="#FFD400" />
       <path d="M164 133h55" stroke="#DAE1E6" strokeLinecap="round" strokeWidth="3" />
 
       <path d="M92 156v13m37-13v13" stroke="#142D40" strokeWidth="7" strokeLinecap="round" />
       <path d="M78 98c0-20 15-35 35-35s35 15 35 35v48c0 11-9 20-20 20H98c-11 0-20-9-20-20V98Z" fill="#FFF7D9" stroke="#142D40" strokeWidth="3" />
-      <path d="M82 83c1-17 14-30 31-30s30 13 31 30H82Z" fill="#F4C430" stroke="#142D40" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M82 83c1-17 14-30 31-30s30 13 31 30H82Z" fill="#FFD400" stroke="#142D40" strokeWidth="2.5" strokeLinejoin="round" />
       <path d="M109 54c1-3 3-4 4-4s3 1 4 4l5 29h-18l5-29Z" fill="#F8D96C" stroke="#142D40" strokeWidth="2" strokeLinejoin="round" />
       <path d="M91 74c2-6 6-11 11-13" stroke="#FBE9A7" strokeWidth="3" strokeLinecap="round" />
       <path d="M79 82h68c3 0 5 3 5 6s-2 5-5 5H79c-3 0-5-2-5-5s2-6 5-6Z" fill="#E9B524" stroke="#142D40" strokeWidth="2.5" />

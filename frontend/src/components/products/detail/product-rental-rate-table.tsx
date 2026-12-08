@@ -72,10 +72,12 @@ export function ProductRentalRateTable({
                 >
                   {label}
                 </TableHead>
-                <TableCell className="text-right font-semibold text-primary">
-                  {amount != null && Number.isFinite(amount) && amount >= 0
-                    ? formatRate(amount, rentalRate?.currency, intlLocale)
-                    : tCommon("contactPrice")}
+                <TableCell className="text-right font-semibold">
+                  <span className="price-highlight">
+                    {amount != null && Number.isFinite(amount) && amount >= 0
+                      ? formatRate(amount, rentalRate?.currency, intlLocale)
+                      : tCommon("contactPrice")}
+                  </span>
                 </TableCell>
               </TableRow>
             ))}

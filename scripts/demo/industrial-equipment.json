@@ -1,66 +1,2678 @@
 [
   {
-    "image": "excavator", "category": "Máy đào và xúc", "type": "Máy đào bánh xích", "code": "MINI_EXCAVATOR", "brand": "Kubota", "model": "U35-4", "name": "Máy đào mini Kubota U35-4",
+    "image": "excavator",
+    "category": "Máy đào và xúc",
+    "type": "Máy đào bánh xích",
+    "code": "MINI_EXCAVATOR",
+    "brand": "Kubota",
+    "model": "U35-4",
+    "name": "Máy đào mini Kubota U35-4",
     "typeDescription": "Máy xúc đào bánh xích cỡ nhỏ dùng đào rãnh, đào móng và san lấp trong mặt bằng hạn chế.",
-    "description": "Máy đào mini cabin kín, dùng cho đào hố ga, rãnh kỹ thuật, móng nhà dân và chỉnh sửa mặt bằng. Thân quay gọn giúp làm việc ở lối ra vào hẹp. Cấu hình mẫu gồm gầu đào răng và đường thủy lực phụ. Khi lập kế hoạch, kiểm tra tải trọng mặt nền, bề rộng đường vào và vị trí quay đầu xe chở máy. Giá tham khảo tính theo ca ngày, phí vận chuyển và người vận hành tính riêng.",
-    "year": 2021, "daily": 1650000, "weekly": 9200000, "monthly": 31500000, "deposit": 12000000, "units": 2, "owner": "site",
-    "specs": [["engine_power", "Công suất động cơ", "hp", 24.8], ["operating_class", "Phân hạng khối lượng", "t", 3.5]],
-    "reference": "https://kubota.com.au/product/excavator-u35-4"
+    "description": "Máy đào mini cabin kín, dùng cho đào hố ga, rãnh kỹ thuật, móng nhà dân và chỉnh sửa mặt bằng. Thân quay gọn giúp làm việc ở lối ra vào hẹp. Cấu hình tham khảo gồm gầu đào răng và đường thủy lực phụ. Khi lập kế hoạch, kiểm tra tải trọng mặt nền, bề rộng đường vào và vị trí quay đầu xe chở máy. Giá tham khảo tính theo ca ngày, phí vận chuyển và người vận hành tính riêng.",
+    "daily": 1650000,
+    "weekly": 9200000,
+    "monthly": 31500000,
+    "deposit": 12000000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "engine_power",
+        "Công suất động cơ",
+        "hp",
+        24.8
+      ],
+      [
+        "operating_class",
+        "Phân hạng khối lượng",
+        "t",
+        3.5
+      ]
+    ],
+    "reference": "https://kubota.com.au/product/excavator-u35-4",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Đào một dãy hố ga trong sân có tường hai bên, loại máy gọn này hợp hơn việc đưa máy lớn vào rồi mất chỗ quay."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nếu lên lịch máy kèm xe chở, nên gửi chiều cao cổng và ảnh lối vào từ hôm trước để tránh phải đổi điểm hạ máy."
+      }
+    ],
+    "year": 2021
   },
   {
-    "image": "compactor", "category": "Thiết bị đầm nén", "type": "Máy đầm bàn", "code": "VIBRATORY_PLATE", "brand": "Mikasa", "model": "MVC-F60H", "name": "Máy đầm bàn Mikasa MVC-F60H",
+    "image": "compactor",
+    "category": "Thiết bị đầm nén",
+    "type": "Máy đầm bàn",
+    "code": "VIBRATORY_PLATE",
+    "brand": "Mikasa",
+    "model": "MVC-F60H",
+    "name": "Máy đầm bàn Mikasa MVC-F60H",
     "typeDescription": "Máy đầm rung tiến một chiều cho nền cát, đá mi và khu vực thi công nhỏ.",
-    "description": "Đầm bàn chạy xăng phù hợp cho các đoạn vỉa hè, lối đi và hoàn thiện nền sau khi lấp rãnh. Bàn đầm gọn, dễ bố trí ở góc hoặc sát mép thi công. Phụ kiện mẫu gồm bình nước tháo rời và dây giật khởi động. Kiểm tra độ ẩm nền và chia lớp đầm theo yêu cầu thiết kế của công trình. Có thể nhận máy tại kho mô phỏng hoặc chọn giao tới công trình.",
-    "year": 2023, "daily": 230000, "weekly": 1260000, "monthly": 3950000, "deposit": 1800000, "units": 4, "owner": "site",
-    "specs": [["weight", "Khối lượng vận hành", "kg", 65], ["centrifugal_force", "Lực ly tâm tối đa", "kN", 10.1]],
-    "reference": "https://www.mikasas.com/products/plate_compactor/mvc-f60/"
+    "description": "Đầm bàn chạy xăng phù hợp cho các đoạn vỉa hè, lối đi và hoàn thiện nền sau khi lấp rãnh. Bàn đầm gọn, dễ bố trí ở góc hoặc sát mép thi công. Phụ kiện có thể đi kèm gồm bình nước tháo rời và dây giật khởi động. Kiểm tra độ ẩm nền và chia lớp đầm theo yêu cầu thiết kế của công trình. Có thể nhận máy tại kho hoặc chọn giao tới công trình.",
+    "daily": 230000,
+    "weekly": 1260000,
+    "monthly": 3950000,
+    "deposit": 1800000,
+    "units": 4,
+    "owner": "site",
+    "specs": [
+      [
+        "weight",
+        "Khối lượng vận hành",
+        "kg",
+        65
+      ],
+      [
+        "centrifugal_force",
+        "Lực ly tâm tối đa",
+        "kN",
+        10.1
+      ]
+    ],
+    "reference": "https://www.mikasas.com/products/plate_compactor/mvc-f60/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Đầm phần đá mi trước lát vỉa hè, máy gọn để đi sát bó vỉa và kéo lại từng đoạn ngắn."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nếu phải chạy cả bãi rộng, nên hỏi thêm loại bàn lớn. Ưu điểm dễ luồn góc sẽ đổi lại bằng nhiều lượt đi hơn."
+      }
+    ],
+    "year": 2023
   },
   {
-    "image": "forklift", "category": "Thiết bị nâng hạ", "type": "Xe nâng hàng", "code": "FORKLIFT", "brand": "Toyota", "model": "8FD30", "name": "Xe nâng dầu Toyota 8FD30 3 tấn",
+    "image": "forklift",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng hàng",
+    "code": "FORKLIFT",
+    "brand": "Toyota",
+    "model": "8FD30",
+    "name": "Xe nâng dầu Toyota 8FD30 3 tấn",
     "typeDescription": "Xe nâng đối trọng cho bốc dỡ pallet và phục vụ kho bãi.",
-    "description": "Xe nâng diesel đối trọng dành cho khu vực kho thông thoáng, sân bãi và bốc dỡ pallet. Bộ càng tiêu chuẩn và khung bảo vệ người lái được mô phỏng trong cấu hình thuê. Tải nâng thực tế phụ thuộc chiều cao, tâm tải và phụ kiện gắn càng. Khi thuê, cần cung cấp kích thước kiện hàng, lối đi, chiều cao cửa kho và loại mặt nền để chọn cấu hình phù hợp.",
-    "year": 2019, "daily": 1300000, "weekly": 7200000, "monthly": 23500000, "deposit": 9500000, "units": 2, "owner": "site",
-    "specs": [["capacity", "Tải nâng danh định", "kg", 3000], ["load_center", "Tâm tải tham chiếu", "mm", 500]],
-    "reference": "https://www.toyotamaterialhandling-international.com/products/engine-counterbalance-trucks/8fg-d/8fd30--toyota-8-series-diesel-3-0t"
+    "description": "Xe nâng diesel đối trọng dành cho khu vực kho thông thoáng, sân bãi và bốc dỡ pallet. Bộ càng tiêu chuẩn và khung bảo vệ người lái được xác nhận theo cấu hình giao máy. Tải nâng thực tế phụ thuộc chiều cao, tâm tải và phụ kiện gắn càng. Khi thuê, cần cung cấp kích thước kiện hàng, lối đi, chiều cao cửa kho và loại mặt nền để chọn cấu hình phù hợp.",
+    "daily": 1300000,
+    "weekly": 7200000,
+    "monthly": 23500000,
+    "deposit": 9500000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "capacity",
+        "Tải nâng danh định",
+        "kg",
+        3000
+      ],
+      [
+        "load_center",
+        "Tâm tải tham chiếu",
+        "mm",
+        500
+      ]
+    ],
+    "reference": "https://www.toyotamaterialhandling-international.com/products/engine-counterbalance-trucks/8fg-d/8fd30--toyota-8-series-diesel-3-0t",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Nâng pallet linh kiện từ thùng xe xuống nền kho, mốc 3 tấn có ích khi biết cân nặng và tâm tải của từng kiện."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Pallet dài cần đối chiếu biểu đồ tải. Nên gửi kích thước kiện trước khi chốt cột nâng và càng."
+      }
+    ],
+    "year": 2019
   },
   {
-    "image": "generator", "category": "Nguồn điện công trường", "type": "Máy phát điện diesel", "code": "DIESEL_GENERATOR", "brand": "Denyo", "model": "DCA-25ESK", "name": "Máy phát điện Denyo DCA-25ESK 20 kVA",
+    "image": "generator",
+    "category": "Nguồn điện công trường",
+    "type": "Máy phát điện diesel",
+    "code": "DIESEL_GENERATOR",
+    "brand": "Denyo",
+    "model": "DCA-25ESK",
+    "name": "Máy phát điện Denyo DCA-25ESK 20 kVA",
     "typeDescription": "Máy phát điện diesel có vỏ che cho cấp điện tạm thời và dự phòng.",
-    "description": "Tổ máy phát điện có vỏ che dùng cấp điện tạm cho công trường nhỏ, xưởng và khu cắt gia công. Cấu hình mẫu là nguồn ba pha 50 Hz công suất liên tục 20 kVA. Báo trước tải khởi động, điện áp và chiều dài cáp để lựa chọn đầu nối và tủ phân phối thích hợp. Phí nhiên liệu, cáp dài và thi công đấu nối được tính riêng trong báo giá mẫu.",
-    "year": 2020, "daily": 780000, "weekly": 4250000, "monthly": 13800000, "deposit": 7000000, "units": 2, "owner": "site",
-    "specs": [["continuous_output", "Công suất liên tục ở 50 Hz", "kVA", 20], ["frequency", "Tần số tham chiếu", "Hz", 50]],
-    "reference": "https://www.denyo.co.jp/english/products/generator/three-phase-25kva/dca-25esk-5/"
+    "description": "Tổ máy phát điện có vỏ che dùng cấp điện tạm cho công trường nhỏ, xưởng và khu cắt gia công. Cấu hình tham khảo là nguồn ba pha 50 Hz công suất liên tục 20 kVA. Báo trước tải khởi động, điện áp và chiều dài cáp để lựa chọn đầu nối và tủ phân phối thích hợp. Phí nhiên liệu, cáp dài và thi công đấu nối được tính riêng trong báo giá.",
+    "daily": 780000,
+    "weekly": 4250000,
+    "monthly": 13800000,
+    "deposit": 7000000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "continuous_output",
+        "Công suất liên tục ở 50 Hz",
+        "kVA",
+        20
+      ],
+      [
+        "frequency",
+        "Tần số tham chiếu",
+        "Hz",
+        50
+      ]
+    ],
+    "reference": "https://www.denyo.co.jp/english/products/generator/three-phase-25kva/dca-25esk-5/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Nguồn 20 kVA phù hợp một tổ thi công nhỏ nếu đã lập danh sách tải và tách thời điểm khởi động mô tơ."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Điểm đặt máy và tủ điện có thể cách nhau khá xa. Nên báo trước tuyến kéo dây để chọn bộ cáp đi kèm."
+      }
+    ],
+    "year": 2020
   },
   {
-    "image": "welder", "category": "Dụng cụ thi công", "type": "Máy hàn que inverter", "code": "ARC_WELDER", "brand": "Jasic", "model": "ARC 200", "name": "Máy hàn que Jasic ARC 200",
+    "image": "welder",
+    "category": "Dụng cụ thi công",
+    "type": "Máy hàn que inverter",
+    "code": "ARC_WELDER",
+    "brand": "Jasic",
+    "model": "ARC 200",
+    "name": "Máy hàn que Jasic ARC 200",
     "typeDescription": "Nguồn hàn hồ quang inverter cho kết cấu và công việc sửa chữa thép.",
-    "description": "Máy hàn que inverter gọn dành cho sửa chữa bản mã, khung thép nhỏ và lắp đặt tại công trường. Bộ thuê mẫu gồm máy, kìm hàn và kẹp mass. Que hàn và vật tư bảo hộ dùng riêng theo công việc. Khi chọn nguồn điện cần tính tải, tiết diện cáp và dòng cài đặt dự kiến. Kiện máy nhỏ, phù hợp giao nhận cùng bộ dụng cụ thi công.",
-    "year": 2024, "daily": 180000, "weekly": 950000, "monthly": 2950000, "deposit": 1200000, "units": 3, "owner": "tools",
-    "specs": [["welding_current_class", "Phân hạng dòng hàn", "A", 200], ["input_voltage", "Điện áp cấu hình tham chiếu", "V", 220]],
-    "reference": "https://jasic.com.co/wp-content/uploads/2026/03/Catalogo-JASIC-.pdf.pdf"
+    "description": "Máy hàn que inverter gọn dành cho sửa chữa bản mã, khung thép nhỏ và lắp đặt tại công trường. Bộ thuê tham khảo gồm máy, kìm hàn và kẹp mass. Que hàn và vật tư bảo hộ dùng riêng theo công việc. Khi chọn nguồn điện cần tính tải, tiết diện cáp và dòng cài đặt dự kiến. Kiện máy nhỏ, phù hợp giao nhận cùng bộ dụng cụ thi công.",
+    "daily": 180000,
+    "weekly": 950000,
+    "monthly": 2950000,
+    "deposit": 1200000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "welding_current_class",
+        "Phân hạng dòng hàn",
+        "A",
+        200
+      ],
+      [
+        "input_voltage",
+        "Điện áp cấu hình tham chiếu",
+        "V",
+        220
+      ]
+    ],
+    "reference": "https://jasic.com.co/wp-content/uploads/2026/03/Catalogo-JASIC-.pdf.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Hàn khung thép nhẹ tại chỗ, máy inverter gọn để mang lần lượt giữa các vị trí gá."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cần kiểm tra ổ cắm và dây nối trước ca. Que hàn, dây kẹp và đồ bảo hộ nên được liệt kê trong phiếu giao nhận."
+      }
+    ],
+    "year": 2024
   },
   {
-    "image": "pump", "category": "Máy bơm công trường", "type": "Máy bơm nước chạy xăng", "code": "PETROL_WATER_PUMP", "brand": "Honda", "model": "WB30XT", "name": "Máy bơm nước Honda WB30XT 3 inch",
+    "image": "pump",
+    "category": "Máy bơm công trường",
+    "type": "Máy bơm nước chạy xăng",
+    "code": "PETROL_WATER_PUMP",
+    "brand": "Honda",
+    "model": "WB30XT",
+    "name": "Máy bơm nước Honda WB30XT 3 inch",
     "typeDescription": "Bơm ly tâm di động chạy xăng để dẫn hoặc thoát nước ít cặn.",
-    "description": "Bơm ly tâm di động cho thoát nước hố thu ít cặn và cấp nước tạm tại nơi chưa có điện. Khung thép tạo điểm nâng khi di chuyển. Bộ thuê mẫu có lưới lọc chân hút và ống hút 3 inch. Lưu lượng tại công trình giảm khi tăng chênh cao hoặc chiều dài ống. Báo trước tình trạng nước, chiều cao hút và phương án xả để chọn bơm phù hợp.",
-    "year": 2022, "daily": 310000, "weekly": 1680000, "monthly": 5250000, "deposit": 2500000, "units": 3, "owner": "tools",
-    "specs": [["inlet_size", "Đường kính họng hút", "inch", 3], ["max_flow", "Lưu lượng tối đa tham chiếu", "L/min", 1100]],
-    "reference": "https://powerequipment.honda.com.au/models/pumps/wb30"
+    "description": "Bơm ly tâm di động cho thoát nước hố thu ít cặn và cấp nước tạm tại nơi chưa có điện. Khung thép tạo điểm nâng khi di chuyển. Bộ thuê tham khảo có lưới lọc chân hút và ống hút 3 inch. Lưu lượng tại công trình giảm khi tăng chênh cao hoặc chiều dài ống. Báo trước tình trạng nước, chiều cao hút và phương án xả để chọn bơm phù hợp.",
+    "daily": 310000,
+    "weekly": 1680000,
+    "monthly": 5250000,
+    "deposit": 2500000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "inlet_size",
+        "Đường kính họng hút",
+        "inch",
+        3
+      ],
+      [
+        "max_flow",
+        "Lưu lượng tối đa tham chiếu",
+        "L/min",
+        1100
+      ]
+    ],
+    "reference": "https://powerequipment.honda.com.au/models/pumps/wb30",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Bơm từ hố gom ít cặn sang mương thoát, bộ máy xăng phù hợp ở điểm chưa kéo được điện."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nếu tuyến xả vòng xa, lưu lượng thực tế sẽ khác con số tối đa. Gửi chiều cao và chiều dài ống trước."
+      }
+    ],
+    "year": 2022
   },
   {
-    "image": "breaker", "category": "Dụng cụ thi công", "type": "Máy đục bê tông", "code": "DEMOLITION_HAMMER", "brand": "Bosch", "model": "GSH 11 E", "name": "Máy đục bê tông Bosch GSH 11 E",
+    "image": "breaker",
+    "category": "Dụng cụ thi công",
+    "type": "Máy đục bê tông",
+    "code": "DEMOLITION_HAMMER",
+    "brand": "Bosch",
+    "model": "GSH 11 E",
+    "name": "Máy đục bê tông Bosch GSH 11 E",
     "typeDescription": "Máy đục điện SDS max cho tháo dỡ bê tông và đá cục bộ.",
-    "description": "Máy đục điện cho mở rãnh và tháo dỡ bê tông cục bộ ở sàn hoặc tường. Cấu hình mẫu gồm tay cầm phụ, vali, mũi nhọn và mũi dẹt SDS max. Để lập dự toán, kiểm tra chiều dày cấu kiện, dây điện âm và ống kỹ thuật qua vị trí đục. Đơn giá mẫu tính theo ngày sử dụng, mũi hao mòn được kiểm tra khi giao nhận.",
-    "year": 2023, "daily": 280000, "weekly": 1500000, "monthly": 4550000, "deposit": 2200000, "units": 3, "owner": "tools",
-    "specs": [["power", "Công suất đầu vào", "W", 1500], ["impact_energy", "Năng lượng va đập", "J", 16.8]],
-    "reference": "https://www.bosch-professional.com/gh/en/products/gsh-11-e-06113168K0"
+    "description": "Máy đục điện cho mở rãnh và tháo dỡ bê tông cục bộ ở sàn hoặc tường. Cấu hình tham khảo gồm tay cầm phụ, vali, mũi nhọn và mũi dẹt SDS max. Để lập dự toán, kiểm tra chiều dày cấu kiện, dây điện âm và ống kỹ thuật qua vị trí đục. Đơn giá tham khảo tính theo ngày sử dụng, mũi hao mòn được kiểm tra khi giao nhận.",
+    "daily": 280000,
+    "weekly": 1500000,
+    "monthly": 4550000,
+    "deposit": 2200000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "power",
+        "Công suất đầu vào",
+        "W",
+        1500
+      ],
+      [
+        "impact_energy",
+        "Năng lượng va đập",
+        "J",
+        16.8
+      ]
+    ],
+    "reference": "https://www.bosch-professional.com/gh/en/products/gsh-11-e-06113168K0",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Mở một rãnh cục bộ trên sàn bê tông mà không cần bố trí máy lớn. Mũi nhọn mở mép và mũi dẹt hoàn thiện phần đục."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Giờ làm trong xưởng cần thống nhất vì có tiếng ồn. Đường dây, ống âm và vị trí cắt phải được rà lại trước."
+      }
+    ],
+    "year": 2023
   },
   {
-    "image": "scissor", "category": "Thiết bị nâng hạ", "type": "Xe nâng người cắt kéo", "code": "ELECTRIC_SCISSOR_LIFT", "brand": "JLG", "model": "1930ES", "name": "Xe nâng người cắt kéo JLG 1930ES",
+    "image": "scissor",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng người cắt kéo",
+    "code": "ELECTRIC_SCISSOR_LIFT",
+    "brand": "JLG",
+    "model": "1930ES",
+    "name": "Xe nâng người cắt kéo JLG 1930ES",
     "typeDescription": "Sàn nâng chạy điện cho bảo trì, lắp đặt và kiểm tra kỹ thuật trên cao trong nhà.",
-    "description": "Sàn nâng cắt kéo chạy điện phù hợp lắp máng cáp, bảo trì đèn và hệ thống cơ điện trong xưởng. Kích thước gọn thuận tiện đi qua lối kho, với điều kiện mặt sàn bằng phẳng và đáp ứng tải nền. Cấu hình mẫu gồm lan can, cửa sàn và bộ sạc. Khi lập phương án thuê cần cung cấp chiều cao làm việc, tải người và dụng cụ, cũng như bề rộng đường vào.",
-    "year": 2020, "daily": 820000, "weekly": 4500000, "monthly": 14800000, "deposit": 6500000, "units": 2, "owner": "tools",
-    "specs": [["platform_height", "Chiều cao sàn tối đa", "m", 5.72], ["platform_capacity", "Tải trọng sàn danh định", "kg", 230]],
-    "reference": "https://www.ttl-holdings.com/en/products/jlg-scissor-lift-es-series/"
+    "description": "Sàn nâng cắt kéo chạy điện phù hợp lắp máng cáp, bảo trì đèn và hệ thống cơ điện trong xưởng. Kích thước gọn thuận tiện đi qua lối kho, với điều kiện mặt sàn bằng phẳng và đáp ứng tải nền. Cấu hình tham khảo gồm lan can, cửa sàn và bộ sạc. Khi lập phương án thuê cần cung cấp chiều cao làm việc, tải người và dụng cụ, cũng như bề rộng đường vào.",
+    "daily": 820000,
+    "weekly": 4500000,
+    "monthly": 14800000,
+    "deposit": 6500000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "platform_height",
+        "Chiều cao sàn tối đa",
+        "m",
+        5.72
+      ],
+      [
+        "platform_capacity",
+        "Tải trọng sàn danh định",
+        "kg",
+        230
+      ]
+    ],
+    "reference": "https://www.ttl-holdings.com/en/products/jlg-scissor-lift-es-series/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Lắp máng cáp theo từng nhịp trong kho, sàn nâng điện phù hợp với lối đi nhỏ và làm việc trong nhà."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Có thể cần hạ lan can theo cấu hình khi qua cửa. Nên kiểm tra chiều cao cửa và mặt sàn ngay lúc đặt."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "kubota-kx057",
+    "category": "Máy đào và xúc",
+    "type": "Máy đào bánh xích",
+    "code": "MINI_EXCAVATOR",
+    "brand": "Kubota",
+    "model": "KX057-5",
+    "name": "Máy đào bánh xích Kubota KX057-5",
+    "typeDescription": "Máy đào bánh xích cỡ nhỏ dùng đào rãnh, đào móng và sửa nền trong mặt bằng hạn chế.",
+    "description": "Đào hố ga và móng băng ở lô đất đã có tường rào. Lưỡi san trước giúp sửa đáy sau khi đào.\n\nKhi đặt lịch\nChốt chiều rộng gầu và chiều cao đường vào để xe chở máy xuống tải thuận tiện.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2450000,
+    "weekly": 12980000,
+    "monthly": 41650000,
+    "deposit": 13480000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "engine_power",
+        "Công suất động cơ",
+        "hp",
+        47.6
+      ],
+      [
+        "operating_class",
+        "Phân hạng khối lượng",
+        "t",
+        5.5
+      ]
+    ],
+    "reference": "https://www.kubotausa.com/products/construction/compact-excavators/kx057-5",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Trên mặt bằng đã dựng rào, dùng gầu vừa cho móng băng giúp bớt dọn đất ở mép rãnh sau khi đào."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Độ cao mái cổng là điểm cần làm rõ. Xe hạ được máy ở đầu đường vẫn cần đủ nền ổn định để di chuyển vào."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "takeuchi-tb290",
+    "category": "Máy đào và xúc",
+    "type": "Máy đào bánh xích hạng trung",
+    "code": "CRAWLER_EXCAVATOR",
+    "brand": "Takeuchi",
+    "model": "TB290-2",
+    "name": "Máy đào bánh xích hạng trung Takeuchi TB290-2",
+    "typeDescription": "Máy xúc đào bánh xích cho đào đất, nạo vét và bốc xúc công trường.",
+    "description": "Phù hợp đào rãnh thoát nước và bốc đất trên tuyến đang mở, với khoảng trống quay máy hạn chế.\n\nKhi đặt lịch\nKiểm tra nền kê máy và xác nhận đường dầu phụ nếu yêu cầu gầu ngoạm.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 3100000,
+    "weekly": 16740000,
+    "monthly": 54870000,
+    "deposit": 18600000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "operating_mass",
+        "Khối lượng vận hành tham chiếu",
+        "t",
+        8.4
+      ],
+      [
+        "net_power",
+        "Công suất động cơ tham chiếu",
+        "kW",
+        51.6
+      ]
+    ],
+    "reference": "https://www.takeuchi-us.com/tb290-specs-and-dimensions/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Đào rãnh thoát nước dọc một tuyến hẹp, tầm với của máy hợp với nhịp xúc và quay về phía bãi đất."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Kịch bản có đổi sang gầu ngoạm thì kiểm tra đường dầu phụ và phụ kiện trước khi xe đến."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "komatsu-pc138",
+    "category": "Máy đào và xúc",
+    "type": "Máy đào bánh xích hạng trung",
+    "code": "CRAWLER_EXCAVATOR",
+    "brand": "Komatsu",
+    "model": "PC138USLC-11",
+    "name": "Máy đào bánh xích hạng trung Komatsu PC138USLC-11",
+    "typeDescription": "Máy xúc đào bánh xích cho đào đất, nạo vét và bốc xúc công trường.",
+    "description": "Thân quay gọn hỗ trợ đào hạ tầng trong hành lang thi công sát rào chắn và tuyến phố.\n\nKhi đặt lịch\nĐo hành lang quay đuôi và chọn dung tích gầu theo loại đất, độ ẩm và tải vận chuyển.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 3950000,
+    "weekly": 21720000,
+    "monthly": 72680000,
+    "deposit": 25680000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "operating_mass",
+        "Khối lượng vận hành tham chiếu",
+        "t",
+        15.68
+      ],
+      [
+        "net_power",
+        "Công suất động cơ tham chiếu",
+        "kW",
+        72.5
+      ]
+    ],
+    "reference": "https://www.komatsu.com/en-us/products/equipment/excavators/crawler-excavators/pc138uslc-11",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Hành lang thi công sát dải phân cách cần máy đuôi gọn để bố trí vị trí quay. Dòng này hợp khi công việc vượt khả năng của máy mini."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nên đo thực tế phạm vi xoay và vị trí kê xe ben. Gầu càng lớn càng cần cân nhắc đất ướt và tốc độ bốc."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "cat-320",
+    "category": "Máy đào và xúc",
+    "type": "Máy đào bánh xích hạng trung",
+    "code": "CRAWLER_EXCAVATOR",
+    "brand": "Caterpillar",
+    "model": "320",
+    "name": "Máy đào bánh xích hạng trung Caterpillar 320",
+    "typeDescription": "Máy xúc đào bánh xích cho đào đất, nạo vét và bốc xúc công trường.",
+    "description": "Máy đào hạng trung cho bóc lớp đất, đào hố móng lớn và xúc đất lên xe ben.\n\nKhi đặt lịch\nBố trí luồng xe ben đi một chiều và xác nhận cấu hình gầu, xích trước khi bố trí sà lan hoặc xe sàn.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 5500000,
+    "weekly": 30800000,
+    "monthly": 105050000,
+    "deposit": 30250000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "operating_mass",
+        "Khối lượng vận hành tham chiếu",
+        "t",
+        22.6
+      ],
+      [
+        "net_power",
+        "Công suất động cơ tham chiếu",
+        "kW",
+        128.5
+      ]
+    ],
+    "reference": "https://www.cat.com/en_US/products/new/equipment/excavators/medium-excavators.html",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Sắp máy đào chạy theo nhịp hai xe ben ở hố móng rộng giúp tận dụng cỡ máy này hơn dùng cho rãnh nhỏ."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Giá ca máy sẽ rõ hơn khi tách tài xế, dầu và vận chuyển. Nên chốt phương án xe ben cùng lúc."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "volvo-ec220",
+    "category": "Máy đào và xúc",
+    "type": "Máy đào bánh xích hạng trung",
+    "code": "CRAWLER_EXCAVATOR",
+    "brand": "Volvo CE",
+    "model": "EC220E",
+    "name": "Máy đào bánh xích hạng trung Volvo CE EC220E",
+    "typeDescription": "Máy xúc đào bánh xích cho đào đất, nạo vét và bốc xúc công trường.",
+    "description": "Dùng cho đào khối lượng lớn, mở taluy và bốc vật liệu ở công trường dân dụng, hạ tầng.\n\nKhi đặt lịch\nXác nhận biến thể động cơ, kích cỡ gầu và tải nền tại vị trí đứng máy.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 5700000,
+    "weekly": 30210000,
+    "monthly": 96900000,
+    "deposit": 34200000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "operating_mass",
+        "Khối lượng vận hành tham chiếu",
+        "t",
+        22
+      ],
+      [
+        "net_power",
+        "Công suất động cơ tham chiếu",
+        "kW",
+        129
+      ]
+    ],
+    "reference": "https://www.volvoce.com/europe/en/products/excavators/ec220e/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Cho một đợt đào đắp liên tục, chọn gầu phù hợp và bố trí chỗ đứng máy trước có tác dụng hơn chỉ so công suất."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Hố đào có mép yếu cần khảo sát nền đặt xích. Yêu cầu chụp nhãn cấu hình trước khi vận chuyển ra công trường."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "bobcat-s650",
+    "category": "Máy đào và xúc",
+    "type": "Máy xúc lật nhỏ gọn",
+    "code": "COMPACT_LOADER",
+    "brand": "Bobcat",
+    "model": "S650",
+    "name": "Máy xúc lật nhỏ gọn Bobcat S650",
+    "typeDescription": "Máy xúc lật nhỏ gọn cho vận chuyển vật liệu và chuẩn bị mặt bằng.",
+    "description": "Xe xúc lật bánh lốp nhỏ gọn để thu dọn phế liệu, xúc đá cấp phối và chuyển bao vật liệu trong sân kho.\n\nKhi đặt lịch\nChọn gầu xúc hoặc càng pallet trước khi giao. Khảo sát bề rộng cửa và bề mặt để chọn lốp thích hợp.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2150000,
+    "weekly": 11610000,
+    "monthly": 38060000,
+    "deposit": 13980000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "engine_power",
+        "Công suất động cơ",
+        "hp",
+        74
+      ],
+      [
+        "rated_capacity",
+        "Tải vận hành danh định",
+        "kg",
+        1220
+      ]
+    ],
+    "reference": "https://www.bobcat.com/na/en/equipment/loaders/skid-steer-loaders/s650",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Dùng ở sân kho để đổi giữa gom đá và chuyển pallet, ưu tiên xác nhận đầu công tác để không mất nửa ca chờ phụ kiện."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Lốp hợp nền cứng. Nếu trong tuyến có đoạn bùn lún, báo trước để so với loại bánh xích."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "cat-259d3",
+    "category": "Máy đào và xúc",
+    "type": "Máy xúc lật nhỏ gọn",
+    "code": "COMPACT_LOADER",
+    "brand": "Caterpillar",
+    "model": "259D3",
+    "name": "Máy xúc lật nhỏ gọn Caterpillar 259D3",
+    "typeDescription": "Máy xúc lật nhỏ gọn cho vận chuyển vật liệu và chuẩn bị mặt bằng.",
+    "description": "Xúc lật bánh xích dùng trải đất và chuyển vật liệu trên bề mặt ướt hoặc nền chưa ổn định.\n\nKhi đặt lịch\nHẹn xác nhận loại xích, phụ kiện và lưu lượng thủy lực khi công việc dùng đầu công tác riêng.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2700000,
+    "weekly": 14850000,
+    "monthly": 49680000,
+    "deposit": 14850000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "engine_power",
+        "Công suất động cơ",
+        "hp",
+        74.3
+      ],
+      [
+        "rated_capacity",
+        "Tải vận hành danh định",
+        "kg",
+        915
+      ]
+    ],
+    "reference": "https://www.cat.com/en_US/products/new/equipment/compact-track-and-multi-terrain-loaders/compact-track-loaders.html",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Khi chuẩn bị sân sau mưa, bánh xích có lợi ở vùng nền mềm nhưng vẫn kiểm tra tải và lối lên xe sàn."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nếu mang đầu công tác riêng, nên gửi thông số lưu lượng và kiểu khớp nối để chọn đúng bộ thủy lực."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "volvo-l60",
+    "category": "Máy đào và xúc",
+    "type": "Máy xúc lật bánh lốp",
+    "code": "WHEEL_LOADER",
+    "brand": "Volvo CE",
+    "model": "L60H",
+    "name": "Máy xúc lật bánh lốp Volvo CE L60H",
+    "typeDescription": "Máy xúc lật khớp lái dùng bốc xếp vật liệu rời tại trạm trộn, kho bãi và mỏ.",
+    "description": "Bốc cát, đá và vật liệu rời ở trạm trộn hoặc bãi tập kết vừa. Khớp lái giữa thân hỗ trợ đổi hướng trong bãi.\n\nKhi đặt lịch\nBáo mật độ vật liệu và chiều cao thùng xe để chọn gầu với tải phù hợp.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 4450000,
+    "weekly": 24920000,
+    "monthly": 85000000,
+    "deposit": 26700000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "operating_class",
+        "Phân hạng khối lượng",
+        "t",
+        13.6
+      ],
+      [
+        "bucket_capacity",
+        "Dung tích gầu tham chiếu",
+        "m³",
+        2.1
+      ]
+    ],
+    "reference": "https://www.volvoce.com/-/media/volvoce/global/products/wheel-loaders/wheel-loaders/brochures/l60h-l70h-l90h/product_guide_l60h_t4f_en_22_20062173_a.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Cấp liệu từ đống cát sang phễu trộn, cỡ máy hợp bãi vừa nếu đo chiều cao đổ ngay từ đầu."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Gầu dung tích lớn cho vật liệu nhẹ không đồng nghĩa xúc đầy đá nặng. Báo loại vật liệu trong phiếu đặt."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "cat-950",
+    "category": "Máy đào và xúc",
+    "type": "Máy xúc lật bánh lốp",
+    "code": "WHEEL_LOADER",
+    "brand": "Caterpillar",
+    "model": "950",
+    "name": "Máy xúc lật bánh lốp Caterpillar 950",
+    "typeDescription": "Máy xúc lật khớp lái dùng bốc xếp vật liệu rời tại trạm trộn, kho bãi và mỏ.",
+    "description": "Dùng bốc cấp phối công suất cao, cấp liệu trạm và gom vật liệu tại bãi có mặt bằng mở.\n\nKhi đặt lịch\nKiểm tra chiều cao đổ, giới hạn tải cầu đường và tuyến vận chuyển máy trước khi điều động.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 6250000,
+    "weekly": 33120000,
+    "monthly": 106250000,
+    "deposit": 40620000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "operating_class",
+        "Phân hạng khối lượng",
+        "t",
+        19
+      ],
+      [
+        "bucket_capacity",
+        "Dung tích gầu tham chiếu",
+        "m³",
+        3.3
+      ]
+    ],
+    "reference": "https://www.cat.com/en_US/products/new/equipment/wheel-loaders/medium-wheel-loaders.html",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Để bốc đống cấp phối lên xe tải theo nhiều chuyến, cần mặt bằng quay đủ rộng và lối xe tách khỏi khu tập kết."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Điều động máy lớn có chi phí riêng. Cần xác nhận tải cầu đường và khung giờ xe sàn đến."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "mikasa-mvc80",
+    "category": "Thiết bị đầm nén",
+    "type": "Máy đầm bàn",
+    "code": "VIBRATORY_PLATE",
+    "brand": "Mikasa",
+    "model": "MVC-F80H",
+    "name": "Máy đầm bàn Mikasa MVC-F80H",
+    "typeDescription": "Máy đầm rung tiến một chiều cho nền cát, đá mi và khu vực thi công nhỏ.",
+    "description": "Đầm lớp đá mi và nền lát ở đường dạo, bãi nhỏ và các mép khu vực xe lu khó vào.\n\nKhi đặt lịch\nXác nhận biến thể bình nước, lớp đệm và kích thước bàn theo bề mặt hoàn thiện.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 285000,
+    "weekly": 1540000,
+    "monthly": 5040000,
+    "deposit": 1570000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "weight",
+        "Khối lượng vận hành",
+        "kg",
+        80
+      ],
+      [
+        "centrifugal_force",
+        "Lực ly tâm tối đa",
+        "kN",
+        13.7
+      ]
+    ],
+    "reference": "https://www.mikasas.com/products/plate_compactor/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Dùng trước khi lát đá khu lối vào, loại đầm bàn nhiều lực hơn cỡ nhỏ giảm việc phải xử lý lại chỗ nền nhả."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Chuyển từ nền cấp phối sang bề mặt gạch thì nhớ đặt thêm thảm đệm, thống nhất trước khi tính phụ kiện."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "bomag-bvp18",
+    "category": "Thiết bị đầm nén",
+    "type": "Máy đầm bàn",
+    "code": "VIBRATORY_PLATE",
+    "brand": "BOMAG",
+    "model": "BVP 18/45",
+    "name": "Máy đầm bàn BOMAG BVP 18/45",
+    "typeDescription": "Máy đầm rung tiến một chiều cho nền cát, đá mi và khu vực thi công nhỏ.",
+    "description": "Máy đầm bàn cho lớp đá dăm ở vỉa hè, mép bó vỉa và khu vực nhỏ trước khi lát gạch.\n\nKhi đặt lịch\nKiểm tra độ dày từng lớp và hỏi thêm thảm cao su khi thao tác trên gạch lát.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 365000,
+    "weekly": 2010000,
+    "monthly": 6720000,
+    "deposit": 2190000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "weight",
+        "Khối lượng vận hành",
+        "kg",
+        91
+      ],
+      [
+        "centrifugal_force",
+        "Lực ly tâm tối đa",
+        "kN",
+        18
+      ]
+    ],
+    "reference": "https://www.bomag.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Chọn loại đầm nặng vừa cho dải vỉa hè rộng, đủ gọn để xoay tại ngách thông vào bãi xe."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Thảm cao su và bình nước có thể khác theo cấu hình. Kiểm tra cả hai trước khi nhận."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "wacker-dpu",
+    "category": "Thiết bị đầm nén",
+    "type": "Máy đầm bàn đảo chiều",
+    "code": "REVERSIBLE_PLATE",
+    "brand": "Wacker Neuson",
+    "model": "DPU 6555",
+    "name": "Máy đầm bàn đảo chiều Wacker Neuson DPU 6555",
+    "typeDescription": "Máy đầm bàn tiến lùi cho cấp phối và lớp vật liệu hạt dày hơn.",
+    "description": "Đầm bàn hai chiều dùng cho nền cấp phối khu vực vừa, nhất là chỗ khó xoay máy.\n\nKhi đặt lịch\nMáy nặng cần phương án cẩu hoặc xe nâng khi giao nhận; xác nhận bề rộng bàn theo cấu hình.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 720000,
+    "weekly": 4030000,
+    "monthly": 13750000,
+    "deposit": 4680000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "weight",
+        "Khối lượng vận hành",
+        "kg",
+        495
+      ],
+      [
+        "centrifugal_force",
+        "Lực ly tâm tối đa",
+        "kN",
+        65
+      ]
+    ],
+    "reference": "https://www.wackerneuson.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Đầm một ô nền có tường bao, chức năng tiến lùi giúp xử lý đường đầm cuối mà không phải nâng xoay máy."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Khối lượng máy cần xe nâng hoặc thiết bị nâng lúc nhận. Báo rõ bên nào chuẩn bị phương tiện nâng."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "mikasa-mtx60",
+    "category": "Thiết bị đầm nén",
+    "type": "Máy đầm cóc",
+    "code": "TAMPING_RAMMER",
+    "brand": "Mikasa",
+    "model": "MTX-60",
+    "name": "Máy đầm cóc Mikasa MTX-60",
+    "typeDescription": "Máy đầm thân đứng dùng cho rãnh hẹp, mép móng và các hạng mục lấp đất.",
+    "description": "Đầm đất dọc thành móng và hố ga, tập trung lực ở mặt chân nhỏ để xử lý vị trí góc.\n\nKhi đặt lịch\nChọn chiều dày lớp lấp theo yêu cầu nghiệm thu và kiểm tra bề rộng chân máy khi nhận.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 275000,
+    "weekly": 1460000,
+    "monthly": 4680000,
+    "deposit": 1510000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "weight",
+        "Khối lượng vận hành",
+        "kg",
+        64
+      ],
+      [
+        "shoe_width",
+        "Bề rộng chân đầm",
+        "mm",
+        265
+      ]
+    ],
+    "reference": "https://www.mikasas.com/products/tamping_rammer/",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Lấp đất dọc ống nước, chân đầm hẹp hữu dụng ở cạnh giếng van và đoạn sát mép hố."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Duyệt chiều dày mỗi lớp lấp và khoảng cách tới ống. Đầm theo phương án của tổ thi công thay vì chọn theo lực tác động tối đa."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "wacker-bs60",
+    "category": "Thiết bị đầm nén",
+    "type": "Máy đầm cóc",
+    "code": "TAMPING_RAMMER",
+    "brand": "Wacker Neuson",
+    "model": "BS60-4",
+    "name": "Máy đầm cóc Wacker Neuson BS60-4",
+    "typeDescription": "Máy đầm thân đứng dùng cho rãnh hẹp, mép móng và các hạng mục lấp đất.",
+    "description": "Đầm cóc 4 thì dùng hoàn thổ rãnh ống và gia cố đất ở mép cột. Phần tay cầm tạo khoảng đứng điều khiển gọn.\n\nKhi đặt lịch\nKiểm tra khoảng cách đến ống đã đặt và đối chiếu tình trạng chân đầm trước ca.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 310000,
+    "weekly": 1670000,
+    "monthly": 5490000,
+    "deposit": 1860000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "weight",
+        "Khối lượng vận hành",
+        "kg",
+        72
+      ],
+      [
+        "shoe_width",
+        "Bề rộng chân đầm",
+        "mm",
+        280
+      ]
+    ],
+    "reference": "https://www.wackerneuson.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Đầm hoàn thổ đoạn rãnh dài, loại bốn thì phù hợp khi di chuyển theo nhịp của tổ lấp đất."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Xác nhận chân máy và điều kiện chống rung cho người vận hành. Cần tính lối di chuyển giữa các hố."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "bomag-bw120",
+    "category": "Thiết bị đầm nén",
+    "type": "Xe lu hai bánh thép",
+    "code": "TANDEM_ROLLER",
+    "brand": "BOMAG",
+    "model": "BW 120 AD-5",
+    "name": "Xe lu hai bánh thép BOMAG BW 120 AD-5",
+    "typeDescription": "Xe lu rung hai trống dùng đầm mặt đường và các lớp asphalt.",
+    "description": "Lu hai trống cỡ nhỏ để hoàn thiện lớp asphalt ở đường nội bộ, bãi xe và đường dân sinh.\n\nKhi đặt lịch\nChốt đường cấp nước phun trống, tải xe sàn và số lượt lu theo phương án nghiệm thu.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1520000,
+    "weekly": 8360000,
+    "monthly": 27970000,
+    "deposit": 9880000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "drum_width",
+        "Bề rộng trống lu",
+        "mm",
+        1200
+      ],
+      [
+        "operating_class",
+        "Phân hạng khối lượng",
+        "t",
+        2.7
+      ]
+    ],
+    "reference": "https://www.bomag.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Lu lại lớp asphalt đoạn đường nội bộ hẹp, kích cỡ 1,2 m phù hợp để đi sát mép mà vẫn bố trí được đường quay."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Vòi phun và dung tích nước ảnh hưởng liên tục công việc. Kiểm tra khi giao, nhất là ca làm nóng."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "hamm-hd12",
+    "category": "Thiết bị đầm nén",
+    "type": "Xe lu hai bánh thép",
+    "code": "TANDEM_ROLLER",
+    "brand": "HAMM",
+    "model": "HD 12i VV",
+    "name": "Xe lu hai bánh thép HAMM HD 12i VV",
+    "typeDescription": "Xe lu rung hai trống dùng đầm mặt đường và các lớp asphalt.",
+    "description": "Xe lu tandem cho bề mặt nhựa ở mặt bằng hạn chế; hai trống hẹp dễ bố trí hành trình.\n\nKhi đặt lịch\nXác nhận có thể gập khung bảo vệ khi đi qua cổng thấp theo tài liệu cấu hình.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1700000,
+    "weekly": 9520000,
+    "monthly": 32470000,
+    "deposit": 9350000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "drum_width",
+        "Bề rộng trống lu",
+        "mm",
+        1200
+      ],
+      [
+        "operating_class",
+        "Phân hạng khối lượng",
+        "t",
+        2.7
+      ]
+    ],
+    "reference": "https://www.wirtgen-group.com/binary/full/o8619v83_HD_12i_VV_H251_Datasheet_enGB.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Chọn xe lu tandem cho bãi xe sau khi rải nhựa, thuận hơn khi lên lịch cùng tổ rải và kiểm tra cao độ trước lượt lu."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cổng đưa máy vào thấp thì hỏi cấu hình khung bảo vệ. Không nên đợi xe đến mới đo."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "hamm-h20",
+    "category": "Thiết bị đầm nén",
+    "type": "Xe lu rung một trống",
+    "code": "SOIL_ROLLER",
+    "brand": "HAMM",
+    "model": "H 20i",
+    "name": "Xe lu rung một trống HAMM H 20i",
+    "typeDescription": "Xe lu một trống thép dùng đầm đất và cấp phối ở mặt bằng rộng.",
+    "description": "Lu một trống hạng nặng cho nền đường và lớp đắp tại sân bãi lớn.\n\nKhi đặt lịch\nChốt trống trơn hay chân cừu theo loại đất và kiểm tra tình trạng dốc, mép nền.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 4500000,
+    "weekly": 23850000,
+    "monthly": 76500000,
+    "deposit": 27000000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "drum_width",
+        "Bề rộng trống lu",
+        "mm",
+        2140
+      ],
+      [
+        "operating_class",
+        "Phân hạng khối lượng",
+        "t",
+        20
+      ]
+    ],
+    "reference": "https://www.wirtgen-group.com/binary/full/o8593v83_H_20i_H268_enGB.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Đầm các lớp đắp trên mặt bằng lớn, cỡ 20 tấn hợp khi đã có tuyến chạy thẳng và đoạn quay đủ rộng."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Chuẩn bị đặc tính đất và yêu cầu đầm chặt để trao đổi về dạng trống, tải nền và dốc."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "cat-cs56",
+    "category": "Thiết bị đầm nén",
+    "type": "Xe lu rung một trống",
+    "code": "SOIL_ROLLER",
+    "brand": "Caterpillar",
+    "model": "CS56B",
+    "name": "Xe lu rung một trống Caterpillar CS56B",
+    "typeDescription": "Xe lu một trống thép dùng đầm đất và cấp phối ở mặt bằng rộng.",
+    "description": "Đầm nền đất và cấp phối ở đoạn đường mở rộng hoặc chuẩn bị sân kho.\n\nKhi đặt lịch\nCung cấp chỉ tiêu độ chặt, độ dốc và bề rộng làm việc để lập phương án lu.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 3200000,
+    "weekly": 17280000,
+    "monthly": 56640000,
+    "deposit": 20800000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "drum_width",
+        "Bề rộng trống lu",
+        "mm",
+        2134
+      ],
+      [
+        "operating_class",
+        "Phân hạng khối lượng",
+        "t",
+        11
+      ]
+    ],
+    "reference": "https://www.cat.com/en_US/products/new/equipment/compactors/vibratory-soil-compactors.html",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Chuẩn bị nền sân kho bằng nhiều lượt, một trống rung phù hợp với cấp phối trước khi chuyển qua hoàn thiện mặt."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cần chốt tiêu chuẩn nghiệm thu và khoảng cách đến hố kỹ thuật. Xem biểu đồ làm việc thay vì chỉ nhìn khối lượng."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "toyota-8fbe",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng hàng",
+    "code": "FORKLIFT",
+    "brand": "Toyota",
+    "model": "8FBE20",
+    "name": "Xe nâng hàng Toyota 8FBE20",
+    "typeDescription": "Xe nâng đối trọng cho bốc dỡ pallet và phục vụ kho bãi.",
+    "description": "Xe nâng điện ba bánh cho kho linh kiện và nhà xưởng có lối quay đầu hẹp.\n\nKhi đặt lịch\nXác nhận loại pin, nguồn sạc và chiều cao cột nâng theo kích thước pallet.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1250000,
+    "weekly": 6880000,
+    "monthly": 23000000,
+    "deposit": 6880000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "capacity",
+        "Tải nâng danh định",
+        "kg",
+        2000
+      ],
+      [
+        "load_center",
+        "Tâm tải tham chiếu",
+        "mm",
+        500
+      ]
+    ],
+    "reference": "https://toyotamaterialhandling-international.com/products/electric-counterbalance-trucks/8fbe/8fbe20--toyota-8-series-3-wheel-electric-cb-2-0t",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Luân chuyển pallet linh kiện trong kho kín, xe ba bánh dễ quay đầu hơn ở lối giữa hai hàng kệ."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nếu thuê nhiều ca, hỏi thời gian sạc theo loại pin và điện đầu vào của bộ sạc đi kèm."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "toyota-8fd50",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng hàng",
+    "code": "FORKLIFT",
+    "brand": "Toyota",
+    "model": "8FD50",
+    "name": "Xe nâng hàng Toyota 8FD50",
+    "typeDescription": "Xe nâng đối trọng cho bốc dỡ pallet và phục vụ kho bãi.",
+    "description": "Xe nâng dầu tải lớn phục vụ dỡ máy, kiện thép và pallet nặng ở sân xưởng.\n\nKhi đặt lịch\nCung cấp tâm tải và kích thước kiện. Kiểm tra biểu đồ tải của cột nâng và phụ kiện càng được giao.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2150000,
+    "weekly": 12040000,
+    "monthly": 41060000,
+    "deposit": 12900000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "capacity",
+        "Tải nâng danh định",
+        "kg",
+        5000
+      ],
+      [
+        "load_center",
+        "Tâm tải tham chiếu",
+        "mm",
+        600
+      ]
+    ],
+    "reference": "https://www.toyotamaterialhandling-international.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Dỡ một kiện máy công nghiệp từ sàn xe tải xuống sân, giới hạn 5 tấn chỉ áp dụng khi tâm tải và cấu hình đúng."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cung cấp trọng lượng kiện có bao bì, chiều dài và điểm đặt càng. Nên đợi xác nhận tải trước khi hẹn xe."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "komatsu-fd25",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng hàng",
+    "code": "FORKLIFT",
+    "brand": "Komatsu",
+    "model": "FD25T-17",
+    "name": "Xe nâng hàng Komatsu FD25T-17",
+    "typeDescription": "Xe nâng đối trọng cho bốc dỡ pallet và phục vụ kho bãi.",
+    "description": "Xe nâng hàng 2,5 tấn cho kho vật tư và khu xuất nhập hàng thông thoáng.\n\nKhi đặt lịch\nXác nhận chiều cao cửa, chiều dài càng và mặt nền bãi khi chọn xe.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1150000,
+    "weekly": 6100000,
+    "monthly": 19550000,
+    "deposit": 7480000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "capacity",
+        "Tải nâng danh định",
+        "kg",
+        2500
+      ],
+      [
+        "load_center",
+        "Tâm tải tham chiếu",
+        "mm",
+        500
+      ]
+    ],
+    "reference": "https://www.komatsu.com/en-us/products/equipment/forklifts/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Bốc hàng trong kho vật tư có cửa ra sân, tải danh định đáp ứng nhóm pallet cỡ thường đã được cân."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cột nâng không chỉ có chiều cao nâng. Có cổng thấp thì kiểm tra thêm chiều cao cột lúc hạ."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "mitsubishi-fd30",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng hàng",
+    "code": "FORKLIFT",
+    "brand": "Mitsubishi Forklift",
+    "model": "FD30N",
+    "name": "Xe nâng hàng Mitsubishi Forklift FD30N",
+    "typeDescription": "Xe nâng đối trọng cho bốc dỡ pallet và phục vụ kho bãi.",
+    "description": "Xe nâng đối trọng diesel cho chuyển pallet đóng bao và đặt hàng lên thùng tải.\n\nKhi đặt lịch\nChuẩn bị ảnh pallet, chiều cao bệ bốc và thông tin tải lệch tâm nếu kiện hàng bất đối xứng.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1340000,
+    "weekly": 7240000,
+    "monthly": 23720000,
+    "deposit": 7370000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "capacity",
+        "Tải nâng danh định",
+        "kg",
+        3000
+      ],
+      [
+        "load_center",
+        "Tâm tải tham chiếu",
+        "mm",
+        500
+      ]
+    ],
+    "reference": "https://www.mitsubishiforklifts.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Đưa các kiện đóng bao vào thùng xe trên sàn bãi bằng, dòng 3 tấn hợp kiểu công việc giao nhận theo đợt."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cần biết chiều sâu thùng xe và loại càng; kiện dài hoặc lệch tâm làm thay đổi lượng nâng được."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "crown-wp",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng pallet điện",
+    "code": "POWERED_PALLET",
+    "brand": "Crown",
+    "model": "WP 3210",
+    "name": "Xe nâng pallet điện Crown WP 3210",
+    "typeDescription": "Xe nâng pallet đi bộ điều khiển để luân chuyển hàng ở tầng sàn.",
+    "description": "Xe nâng pallet điện điều khiển bằng tay dắt để luân chuyển hàng trên sàn kho từ khu nhận tới khu soạn.\n\nKhi đặt lịch\nĐo khoảng lọt càng dưới pallet và chuẩn bị ổ sạc phù hợp khi thuê nhiều ca.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 410000,
+    "weekly": 2260000,
+    "monthly": 7540000,
+    "deposit": 2460000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "capacity",
+        "Tải danh định",
+        "kg",
+        1600
+      ]
+    ],
+    "reference": "https://www.crown.com/content/dam/crown/pdfs/en-uk/specs/pallet-truck-wp3200-spec-GB.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Chuyển pallet từ khu nhận đến bàn đóng gói trên sàn phẳng giúp giảm thao tác đẩy tay ở mỗi lượt."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Kiểm tra khoảng gầm pallet và độ gờ nối sàn. Nếu kho nhiều ram dốc, cần xác nhận theo hướng dẫn của xe."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "jungheinrich-eje",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng pallet điện",
+    "code": "POWERED_PALLET",
+    "brand": "Jungheinrich",
+    "model": "EJE 116",
+    "name": "Xe nâng pallet điện Jungheinrich EJE 116",
+    "typeDescription": "Xe nâng pallet đi bộ điều khiển để luân chuyển hàng ở tầng sàn.",
+    "description": "Xe kéo pallet điện cỡ nhỏ cho khu đóng gói, kho phân phối và xe thùng có bàn nâng theo tải cho phép.\n\nKhi đặt lịch\nKiểm tra chiều dài càng và kích thước phần quay ở khoang lên xuống.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 460000,
+    "weekly": 2580000,
+    "monthly": 8790000,
+    "deposit": 2990000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "capacity",
+        "Tải danh định",
+        "kg",
+        1600
+      ]
+    ],
+    "reference": "https://www.jungheinrich.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Dùng gom đơn giữa các dãy kệ thấp và khu staging, thiết kế tay dắt hợp khi người đi bộ điều khiển."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Khoang xe thùng nhỏ cần tính bán kính quay và vị trí lên xuống, nhất là khi đi qua bửng nâng."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "crown-esr",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng reach truck",
+    "code": "REACH_TRUCK",
+    "brand": "Crown",
+    "model": "ESR 5260-35",
+    "name": "Xe nâng reach truck Crown ESR 5260-35",
+    "typeDescription": "Xe nâng điện khung vươn dùng lấy và đặt pallet trên kệ cao trong kho.",
+    "description": "Xe reach để đưa pallet lên kệ sâu trong kho tiêu chuẩn, thân hẹp có trụ tiến.\n\nKhi đặt lịch\nGửi chiều cao đỉnh kệ, lối đi và tâm tải pallet để đối chiếu cột, càng và góc quay.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1620000,
+    "weekly": 8590000,
+    "monthly": 27540000,
+    "deposit": 8910000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "capacity",
+        "Tải nâng danh định",
+        "kg",
+        1600
+      ],
+      [
+        "load_center",
+        "Tâm tải tham chiếu",
+        "mm",
+        600
+      ]
+    ],
+    "reference": "https://www.crown.com/content/dam/crown/pdfs/en-us/brochures/reach-trucks/esr-5200-specifications.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Xếp pallet lên kệ cao trong kho có lối đi được quy hoạch, kiểu trụ vươn hỗ trợ đặt pallet sâu."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cần gửi yêu cầu cột nâng thật và kiểm tra tải còn lại ở cao độ cao nhất trước khi chốt xe."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "jungheinrich-etv",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng reach truck",
+    "code": "REACH_TRUCK",
+    "brand": "Jungheinrich",
+    "model": "ETV 216",
+    "name": "Xe nâng reach truck Jungheinrich ETV 216",
+    "typeDescription": "Xe nâng điện khung vươn dùng lấy và đặt pallet trên kệ cao trong kho.",
+    "description": "Xe nâng điện reach cho luồng xuất nhập kệ cao, thao tác ổn định trên sàn kho bằng phẳng.\n\nKhi đặt lịch\nXác nhận tải suy giảm theo chiều cao và kiểm tra ổ sạc, mặt sàn tại cửa kho.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1690000,
+    "weekly": 9130000,
+    "monthly": 29910000,
+    "deposit": 10140000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "capacity",
+        "Tải nâng danh định",
+        "kg",
+        1600
+      ],
+      [
+        "load_center",
+        "Tâm tải tham chiếu",
+        "mm",
+        600
+      ]
+    ],
+    "reference": "https://www.jungheinrich.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Điều phối pallet từ lối soạn vào kệ cao, xe điện phù hợp ca làm trong kho có nền ổn định."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cổng kho và khu sạc cần đủ chỗ. Xác nhận lối đi theo hàng dài nhất, không chỉ kích thước xe không tải."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "genie-gs1932",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng người cắt kéo",
+    "code": "ELECTRIC_SCISSOR_LIFT",
+    "brand": "Genie",
+    "model": "GS-1932",
+    "name": "Xe nâng người cắt kéo Genie GS-1932",
+    "typeDescription": "Sàn nâng chạy điện cho bảo trì, lắp đặt và kiểm tra kỹ thuật trên cao trong nhà.",
+    "description": "Xe nâng người điện thân hẹp cho bảo trì đèn, lắp camera và máng cáp trong kho có lối nhỏ.\n\nKhi đặt lịch\nKiểm tra kích thước cửa, khả năng chịu tải của sàn và chỗ sạc pin cuối ngày.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 790000,
+    "weekly": 4340000,
+    "monthly": 14540000,
+    "deposit": 5140000,
+    "units": 3,
+    "owner": "site",
+    "specs": [
+      [
+        "platform_height",
+        "Chiều cao sàn tối đa",
+        "m",
+        5.85
+      ],
+      [
+        "platform_capacity",
+        "Tải trọng sàn danh định",
+        "kg",
+        227
+      ]
+    ],
+    "reference": "https://www.genielift.com/docs/default-source/product-specifications/slab-scissor-lifts-%28ansi%29-or-electric-and-bi-energy-lifts-%28ce%29/en-au/2024/gs-1932-product-specifications-2024.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Thay dãy đèn ở kho có lối hẹp, xe cắt kéo thân nhỏ thuận tiện đưa tới từng vị trí theo ca."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nên gửi ảnh cửa và kích thước hành lang. Kiểm tra khối lượng người và hộp dụng cụ với giới hạn tải sàn."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "skyjack-sj4632",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng người cắt kéo",
+    "code": "ELECTRIC_SCISSOR_LIFT",
+    "brand": "Skyjack",
+    "model": "SJIII 4632",
+    "name": "Xe nâng người cắt kéo Skyjack SJIII 4632",
+    "typeDescription": "Sàn nâng chạy điện cho bảo trì, lắp đặt và kiểm tra kỹ thuật trên cao trong nhà.",
+    "description": "Sàn nâng cắt kéo cho bảo trì trần nhà xưởng cao với không gian mang vật tư và bộ dụng cụ.\n\nKhi đặt lịch\nĐo chiều cao làm việc và tải sàn, chốt chế độ trong nhà theo phiên bản xe.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1200000,
+    "weekly": 6720000,
+    "monthly": 22920000,
+    "deposit": 6600000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "platform_height",
+        "Chiều cao sàn tối đa",
+        "m",
+        9.75
+      ],
+      [
+        "platform_capacity",
+        "Tải trọng sàn danh định",
+        "kg",
+        318
+      ]
+    ],
+    "reference": "https://www.skyjack.com/sites/default/files/specifications/SJ4626_32.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Bảo trì trần xưởng cao cần một sàn rộng để mang vật tư, dòng này phù hợp khi mặt sàn bằng và chịu tải."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cần bên giao xác nhận chế độ làm việc và sơ đồ tải theo phiên bản. Chiều cao trên brochure có thể tùy thị trường."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "genie-z45",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng người cần gập",
+    "code": "ARTICULATING_BOOM",
+    "brand": "Genie",
+    "model": "Z-45/25J",
+    "name": "Xe nâng người cần gập Genie Z-45/25J",
+    "typeDescription": "Xe nâng cần gập dùng tiếp cận các vị trí cao bị che bởi chướng ngại.",
+    "description": "Cần gập giúp tiếp cận ở phía trên kết cấu mái hiên hoặc vòng qua ống công nghệ.\n\nKhi đặt lịch\nCung cấp độ cao chướng ngại, tầm với đến vị trí làm việc và điều kiện nền dưới bánh.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2150000,
+    "weekly": 11400000,
+    "monthly": 36550000,
+    "deposit": 12900000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "platform_height",
+        "Chiều cao sàn tối đa",
+        "m",
+        13.87
+      ],
+      [
+        "horizontal_reach",
+        "Tầm với ngang tối đa",
+        "m",
+        7.65
+      ]
+    ],
+    "reference": "https://www.genielift.com/en/aerial-lifts/articulated-boom-lifts/z4525jdc",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Tiếp cận mặt đứng bên trong mái chìa, cần gập giúp tổ kỹ thuật lên vị trí sau chướng ngại."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Điểm quan trọng là tầm với khi vượt mái. Chụp từ chỗ đặt máy tới vị trí bảo trì để bên giao xác nhận."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "jlg-450aj",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng người cần gập",
+    "code": "ARTICULATING_BOOM",
+    "brand": "JLG",
+    "model": "450AJ",
+    "name": "Xe nâng người cần gập JLG 450AJ",
+    "typeDescription": "Xe nâng cần gập dùng tiếp cận các vị trí cao bị che bởi chướng ngại.",
+    "description": "Xe nâng cần gập cho bảo trì vách xưởng và lắp đặt đường ống có điểm vươn trên chướng ngại.\n\nKhi đặt lịch\nKiểm tra tầm với hữu dụng với tải giỏ thực tế, đừng chỉ dựa vào chiều cao vươn tối đa.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2300000,
+    "weekly": 12420000,
+    "monthly": 40710000,
+    "deposit": 14950000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "platform_height",
+        "Chiều cao sàn tối đa",
+        "m",
+        13.72
+      ],
+      [
+        "horizontal_reach",
+        "Tầm với ngang tối đa",
+        "m",
+        7.62
+      ]
+    ],
+    "reference": "https://dam.jlg.com/DigizuiteCore/LegacyService/api/assetstream/129779",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Làm đường ống ở vách nhà xưởng, cơ cấu gập hữu ích khi không thể đặt máy ngay dưới vị trí thao tác."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Tính tải giỏ gồm cả người và vật tư. Nếu tầm với ngang gần giới hạn, nên đối chiếu biểu đồ vùng làm việc."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "genie-s65",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng người cần thẳng",
+    "code": "TELESCOPIC_BOOM",
+    "brand": "Genie",
+    "model": "S-65 XC",
+    "name": "Xe nâng người cần thẳng Genie S-65 XC",
+    "typeDescription": "Xe nâng cần ống lồng cho tiếp cận mặt đứng và thi công trên cao ngoài trời.",
+    "description": "Cần thẳng ống lồng tiếp cận mặt đứng lớn hoặc khung thép ngoài trời từ khoảng cách xa.\n\nKhi đặt lịch\nXác nhận biểu đồ vùng làm việc theo tải giỏ và khu vực quay cần đã được giải phóng.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 3100000,
+    "weekly": 17050000,
+    "monthly": 57040000,
+    "deposit": 17050000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "platform_height",
+        "Chiều cao sàn tối đa",
+        "m",
+        19.81
+      ],
+      [
+        "horizontal_reach",
+        "Tầm với ngang tối đa",
+        "m",
+        16.51
+      ]
+    ],
+    "reference": "https://www.genielift.com/docs/default-source/product-specifications/telescopic-booms/de/2024/s-65-xc-s-65-trax-produktspezifikationen-2024.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Sơn một đoạn mặt đứng rộng ngoài trời, cần thẳng tiện dịch chuyển điểm tiếp cận từ vị trí đặt ở xa."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cần xác định chướng ngại trên quỹ đạo quay và tải của giỏ. Đừng tính theo duy nhất chiều cao công tác."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "jlg-660sj",
+    "category": "Thiết bị nâng hạ",
+    "type": "Xe nâng người cần thẳng",
+    "code": "TELESCOPIC_BOOM",
+    "brand": "JLG",
+    "model": "660SJ",
+    "name": "Xe nâng người cần thẳng JLG 660SJ",
+    "typeDescription": "Xe nâng cần ống lồng cho tiếp cận mặt đứng và thi công trên cao ngoài trời.",
+    "description": "Thiết bị nâng người cần ống lồng cho sửa mái kho, lắp đường ống và sơn bảo trì ngoài trời.\n\nKhi đặt lịch\nGửi kích thước mặt bằng để chọn vị trí đứng máy, đối chiếu gió và độ dốc với hướng dẫn vận hành.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 3300000,
+    "weekly": 18480000,
+    "monthly": 63030000,
+    "deposit": 19800000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "platform_height",
+        "Chiều cao sàn tối đa",
+        "m",
+        20.12
+      ],
+      [
+        "horizontal_reach",
+        "Tầm với ngang tối đa",
+        "m",
+        17.4
+      ]
+    ],
+    "reference": "https://www.jlg.com/en/equipment/engine-powered-boom-lifts/telescopic/600-series/660sj",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Bảo trì mái kho từ sân ngoài, cần ống lồng cho phép tiếp cận phía trước mà không đặt máy dưới mái."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Đo mặt nền và khoảng cách đến đường điện hoặc vật cản trước khi giao. Ca ngoài trời cần điều kiện gió phù hợp."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "denyo-dca45",
+    "category": "Nguồn điện công trường",
+    "type": "Máy phát điện diesel",
+    "code": "DIESEL_GENERATOR",
+    "brand": "Denyo",
+    "model": "DCA-45ESY",
+    "name": "Máy phát điện diesel Denyo DCA-45ESY",
+    "typeDescription": "Máy phát điện diesel có vỏ che cho cấp điện tạm thời và dự phòng.",
+    "description": "Máy phát có vỏ che cho cắt gia công, chiếu sáng thi công và cấp tải xưởng nhỏ.\n\nKhi đặt lịch\nCần danh sách tải chạy đồng thời, điện áp và dòng khởi động trước khi chọn cáp.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1020000,
+    "weekly": 5410000,
+    "monthly": 17340000,
+    "deposit": 6630000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "continuous_output",
+        "Công suất liên tục ở 50 Hz",
+        "kVA",
+        37
+      ],
+      [
+        "frequency",
+        "Tần số tham chiếu",
+        "Hz",
+        50
+      ]
+    ],
+    "reference": "https://www.denyo.co.jp/english/wp/wp-content/uploads/2026/09/DCA-Series_eng_2026.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Kéo điện chiếu sáng và nhóm máy gia công trong một ca xây lắp, cỡ này hợp khi đã tách tải khởi động."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nên thống nhất tủ điện và chiều dài dây trước. Chỗ đặt máy cần chừa lối tiếp nhiên liệu và bảo trì."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "denyo-dca60",
+    "category": "Nguồn điện công trường",
+    "type": "Máy phát điện diesel",
+    "code": "DIESEL_GENERATOR",
+    "brand": "Denyo",
+    "model": "DCA-60ESI2",
+    "name": "Máy phát điện diesel Denyo DCA-60ESI2",
+    "typeDescription": "Máy phát điện diesel có vỏ che cho cấp điện tạm thời và dự phòng.",
+    "description": "Tổ máy 50 kVA liên tục phù hợp cấp điện tạm thời cho nhóm thiết bị ba pha phân tán.\n\nKhi đặt lịch\nChốt tủ phân phối, chiều dài dây và vị trí thông thoáng, tách khí xả khỏi khu làm việc.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1280000,
+    "weekly": 6910000,
+    "monthly": 22660000,
+    "deposit": 7040000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "continuous_output",
+        "Công suất liên tục ở 50 Hz",
+        "kVA",
+        50
+      ],
+      [
+        "frequency",
+        "Tần số tham chiếu",
+        "Hz",
+        50
+      ]
+    ],
+    "reference": "https://www.denyo.co.jp/english/wp/wp-content/uploads/2026/09/DCA-Series_eng_2026.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Cấp nguồn ba pha cho nhiều tủ phụ ở công trường, dùng theo bảng tải sẽ dễ ước lượng nhiên liệu hơn."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nếu vận hành cạnh xưởng có người làm việc, bố trí hướng thông gió và đi dây tránh lối xe."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "atlas-qas60",
+    "category": "Nguồn điện công trường",
+    "type": "Máy phát điện diesel công suất prime",
+    "code": "PRIME_DIESEL_GENERATOR",
+    "brand": "Atlas Copco",
+    "model": "QAS 60",
+    "name": "Máy phát điện diesel Atlas Copco QAS 60",
+    "typeDescription": "Tổ máy phát diesel có công suất prime công bố để cấp tải biến thiên.",
+    "description": "Máy phát cơ động cho các ca công trường cần cấp nguồn linh hoạt theo khu vực.\n\nKhi đặt lịch\nXác nhận công suất prime theo tần số, cấu hình đầu ra và phương án tiếp địa tại điểm sử dụng.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1460000,
+    "weekly": 8030000,
+    "monthly": 26860000,
+    "deposit": 8760000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "continuous_output",
+        "Công suất prime ở 50 Hz",
+        "kVA",
+        60
+      ],
+      [
+        "frequency",
+        "Tần số tham chiếu",
+        "Hz",
+        50
+      ]
+    ],
+    "reference": "https://www.atlascopco.com/en-uk/construction-equipment/products/power-diesel-generators/mobile-europe/qas",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Ca thi công đổi điểm dọc tuyến, kiểu máy phát cơ động giúp thu gom nguồn và chuyển vị trí theo tổ."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Kiểm tra bản 50 Hz và sơ đồ đầu ra thực tế. Bộ cáp và tủ phân phối cần ghi riêng trong danh sách giao."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "cummins-c55",
+    "category": "Nguồn điện công trường",
+    "type": "Máy phát điện diesel công suất prime",
+    "code": "PRIME_DIESEL_GENERATOR",
+    "brand": "Cummins",
+    "model": "C55D5",
+    "name": "Máy phát điện diesel Cummins C55D5",
+    "typeDescription": "Tổ máy phát diesel có công suất prime công bố để cấp tải biến thiên.",
+    "description": "Máy phát điện dự phòng cho nhà xưởng và kho vận. Công suất prime ở 50 Hz phù hợp với tải vận hành kéo dài đã tính toán.\n\nKhi đặt lịch\nCần kỹ thuật xác nhận điện đầu ra, tủ chuyển nguồn và mức tải khởi động.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1450000,
+    "weekly": 8120000,
+    "monthly": 27700000,
+    "deposit": 9420000,
+    "units": 2,
+    "owner": "site",
+    "specs": [
+      [
+        "continuous_output",
+        "Công suất prime ở 50 Hz",
+        "kVA",
+        50
+      ],
+      [
+        "frequency",
+        "Tần số tham chiếu",
+        "Hz",
+        50
+      ]
+    ],
+    "reference": "https://www.cummins.com/sites/default/files/2025-09/china-50hz-model-range-2025.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Nguồn dự phòng cho một khu vực gia công, cỡ 50 kVA prime đủ khi tải thực đã đo và quy định mức khởi động."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nên mô tả hệ thống chuyển nguồn hiện có để đội kỹ thuật xác nhận kết nối, thay vì chỉ gửi tổng kW."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "denyo-dca125",
+    "category": "Nguồn điện công trường",
+    "type": "Máy phát điện diesel",
+    "code": "DIESEL_GENERATOR",
+    "brand": "Denyo",
+    "model": "DCA-125SPK",
+    "name": "Máy phát điện diesel Denyo DCA-125SPK",
+    "typeDescription": "Máy phát điện diesel có vỏ che cho cấp điện tạm thời và dự phòng.",
+    "description": "Đáp ứng điện công trường quy mô vừa, cấp cho nhóm máy thi công và tủ phân phối đầu nguồn.\n\nKhi đặt lịch\nTính công suất khởi động động cơ, hiện tượng lệch pha và điều kiện thông gió trước khi lên ca.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2160000,
+    "weekly": 11450000,
+    "monthly": 36720000,
+    "deposit": 11880000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "continuous_output",
+        "Công suất liên tục ở 50 Hz",
+        "kVA",
+        100
+      ],
+      [
+        "frequency",
+        "Tần số tham chiếu",
+        "Hz",
+        50
+      ]
+    ],
+    "reference": "https://www.denyo.co.jp/english/products/generator/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Tổ điện công trường quy mô vừa có nhiều nhánh nguồn, phân tải hợp lý giúp dùng tổ máy ổn định qua ca."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cần gửi nhóm tải khởi động lớn và vị trí tiếp đất. Hỏi rõ giá nhiên liệu, ca vận hành và phí kéo cáp."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "cummins-c110",
+    "category": "Nguồn điện công trường",
+    "type": "Máy phát điện diesel công suất prime",
+    "code": "PRIME_DIESEL_GENERATOR",
+    "brand": "Cummins",
+    "model": "C110D5",
+    "name": "Máy phát điện diesel Cummins C110D5",
+    "typeDescription": "Tổ máy phát diesel có công suất prime công bố để cấp tải biến thiên.",
+    "description": "Tổ máy diesel 100 kVA prime dùng nguồn dự phòng cho kho và nhà xưởng.\n\nKhi đặt lịch\nKhảo sát hệ thống chuyển nguồn, dòng ngắn mạch và lượng nhiên liệu cần để duy trì ca.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2290000,
+    "weekly": 12370000,
+    "monthly": 40530000,
+    "deposit": 13740000,
+    "units": 1,
+    "owner": "site",
+    "specs": [
+      [
+        "continuous_output",
+        "Công suất prime ở 50 Hz",
+        "kVA",
+        100
+      ],
+      [
+        "frequency",
+        "Tần số tham chiếu",
+        "Hz",
+        50
+      ]
+    ],
+    "reference": "https://www.cummins.com/sites/default/files/2025-09/europe-50hz-model-range-2025.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Dùng làm nguồn dự phòng cho kho có quạt và cửa cuốn, chọn theo tải đồng thời thay vì cộng toàn bộ công suất ghi trên nhãn."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Chuẩn bị phương án chuyển nguồn, đầu cáp và nhiên liệu dự kiến cho thời gian mất điện."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "atlas-xas88",
+    "category": "Máy nén khí công nghiệp",
+    "type": "Máy nén khí trục vít di động",
+    "code": "MOBILE_COMPRESSOR",
+    "brand": "Atlas Copco",
+    "model": "XAS 88",
+    "name": "Máy nén khí trục vít di động Atlas Copco XAS 88",
+    "typeDescription": "Máy nén khí trục vít chạy diesel dùng cấp khí cho dụng cụ và dây chuyền lưu động.",
+    "description": "Máy nén khí kéo di động cho súng hơi, vệ sinh bụi và một số đầu đục khí nén.\n\nKhi đặt lịch\nCộng lưu lượng từng dụng cụ chạy đồng thời và xác nhận loại khớp nối, áp làm việc tại đầu ống.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1290000,
+    "weekly": 7100000,
+    "monthly": 23740000,
+    "deposit": 8380000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "air_flow",
+        "Lưu lượng khí tự do tham chiếu",
+        "m³/phút",
+        5
+      ],
+      [
+        "pressure",
+        "Áp suất làm việc tham chiếu",
+        "bar",
+        7
+      ]
+    ],
+    "reference": "https://www.atlascopco.com/en-us/construction-equipment/products/mobile-air-compressors",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Cấp khí cho tổ vệ sinh và dùng dụng cụ cầm tay, dạng kéo gọn thuận lợi khi chia công việc theo nhiều điểm."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "So lưu lượng ở áp cần dùng và chiều dài ống. Khớp nối thiếu đồng bộ dễ mất thời gian cả tổ."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "kaeser-m59",
+    "category": "Máy nén khí công nghiệp",
+    "type": "Máy nén khí trục vít di động",
+    "code": "MOBILE_COMPRESSOR",
+    "brand": "KAESER",
+    "model": "M59",
+    "name": "Máy nén khí trục vít di động KAESER M59",
+    "typeDescription": "Máy nén khí trục vít chạy diesel dùng cấp khí cho dụng cụ và dây chuyền lưu động.",
+    "description": "Máy nén khí di động phù hợp các tổ sửa chữa công trình phải đổi điểm trong ngày.\n\nKhi đặt lịch\nGửi áp suất yêu cầu và chiều dài ống để chọn cấu hình đầu ra của đúng phiên bản.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1350000,
+    "weekly": 7560000,
+    "monthly": 25790000,
+    "deposit": 7420000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "air_flow",
+        "Lưu lượng khí tự do tham chiếu",
+        "m³/phút",
+        5.5
+      ],
+      [
+        "pressure",
+        "Áp suất làm việc tham chiếu",
+        "bar",
+        7
+      ]
+    ],
+    "reference": "https://us.kaeser.com/landingpages/portable-compressor-m59pe.aspx",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Một nhóm sửa chữa phải chuyển điểm qua từng nhịp, dạng máy cơ động giúp gom nguồn khí gần khu vực đang làm."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Để tránh sụt áp, cần trao đổi trước số đầu ra chạy đồng thời và chọn đường kính ống theo tải."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "airman-pds185",
+    "category": "Máy nén khí công nghiệp",
+    "type": "Máy nén khí trục vít di động",
+    "code": "MOBILE_COMPRESSOR",
+    "brand": "AIRMAN",
+    "model": "PDS185S",
+    "name": "Máy nén khí trục vít di động AIRMAN PDS185S",
+    "typeDescription": "Máy nén khí trục vít chạy diesel dùng cấp khí cho dụng cụ và dây chuyền lưu động.",
+    "description": "Máy nén khí trục vít cho bộ dụng cụ khí nén tại hiện trường và vệ sinh đường ống.\n\nKhi đặt lịch\nChốt yêu cầu lọc nước hoặc dầu ngay khi dự trù thiết bị để kèm bộ xử lý phù hợp.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1210000,
+    "weekly": 6410000,
+    "monthly": 20570000,
+    "deposit": 7260000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "air_flow",
+        "Lưu lượng khí tự do tham chiếu",
+        "m³/phút",
+        5.2
+      ],
+      [
+        "pressure",
+        "Áp suất làm việc tham chiếu",
+        "bar",
+        7
+      ]
+    ],
+    "reference": "https://www.airman.co.jp/en/product/category-1/series-1/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Dùng cho nhóm dụng cụ khí nén lưu động, lưu lượng cỡ 5 m³/phút có ý nghĩa khi so theo áp làm việc."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nếu có dụng cụ nhạy nước, thêm yêu cầu lọc hoặc xả ngưng tụ vào đơn để giao đúng phụ kiện."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "airman-pds390",
+    "category": "Máy nén khí công nghiệp",
+    "type": "Máy nén khí trục vít di động",
+    "code": "MOBILE_COMPRESSOR",
+    "brand": "AIRMAN",
+    "model": "PDS390S",
+    "name": "Máy nén khí trục vít di động AIRMAN PDS390S",
+    "typeDescription": "Máy nén khí trục vít chạy diesel dùng cấp khí cho dụng cụ và dây chuyền lưu động.",
+    "description": "Máy nén lưu lượng lớn cho nhiều cửa khí sử dụng đồng thời hoặc tuyến khí dài trong xưởng tạm.\n\nKhi đặt lịch\nTính tổn thất áp suất qua ống, xác nhận chuẩn kết nối và chỗ đặt có khoảng trống bảo trì.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 2200000,
+    "weekly": 11880000,
+    "monthly": 38940000,
+    "deposit": 14300000,
+    "units": 1,
+    "owner": "tools",
+    "specs": [
+      [
+        "air_flow",
+        "Lưu lượng khí tự do tham chiếu",
+        "m³/phút",
+        11
+      ],
+      [
+        "pressure",
+        "Áp suất làm việc tham chiếu",
+        "bar",
+        7
+      ]
+    ],
+    "reference": "https://www.airman.co.jp/en/product/category-1/series-1/product-42/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Nhiều trạm dùng khí cùng lúc tại xưởng tạm, chọn máy lớn thay vì kéo dài tuyến từ nguồn nhỏ ở xa."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Chốt vị trí đỗ máy và tính hao hụt áp lực. Điều phối luồng xe sàn để không chặn cửa xưởng."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "honda-wt30",
+    "category": "Máy bơm công trường",
+    "type": "Máy bơm nước lẫn cặn",
+    "code": "TRASH_PUMP",
+    "brand": "Honda",
+    "model": "WT30",
+    "name": "Máy bơm nước lẫn cặn Honda WT30",
+    "typeDescription": "Máy bơm ly tâm chạy xăng với buồng bơm có thể vệ sinh, dùng cho nước lẫn cặn phù hợp.",
+    "description": "Thoát nước lẫn cặn ở hố công trường nhờ buồng bơm có cửa mở vệ sinh.\n\nKhi đặt lịch\nChọn lưới chân hút phù hợp với giới hạn hạt, dùng ống hút gia cường và tính tổng cột áp.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 410000,
+    "weekly": 2260000,
+    "monthly": 7540000,
+    "deposit": 2260000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "inlet_size",
+        "Đường kính họng hút",
+        "inch",
+        3
+      ],
+      [
+        "max_flow",
+        "Lưu lượng tối đa tham chiếu",
+        "L/min",
+        1200
+      ]
+    ],
+    "reference": "https://powerequipment.honda.com/pumps/models/wt30",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Hạ mực nước hố công trường có lẫn cặn phù hợp, buồng bơm có cửa vệ sinh tiện khi kết thúc ca."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Đường hút cần kín và có lọc. Báo kích thước hạt lẫn trong nước, không chọn theo lưu lượng tối đa một mình."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "tsurumi-kth80",
+    "category": "Máy bơm công trường",
+    "type": "Máy bơm nước lẫn cặn",
+    "code": "TRASH_PUMP",
+    "brand": "Koshin",
+    "model": "KTH-80X",
+    "name": "Máy bơm nước lẫn cặn Koshin KTH-80X",
+    "typeDescription": "Máy bơm ly tâm chạy xăng với buồng bơm có thể vệ sinh, dùng cho nước lẫn cặn phù hợp.",
+    "description": "Bơm di động chạy xăng cho hố nước lẫn cặn kích thước phù hợp ở vị trí thiếu nguồn điện.\n\nKhi đặt lịch\nChốt cỡ ống, chênh cao và đường xả. Kiểm tra tài liệu đường đặc tính của phiên bản giao nhận.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 440000,
+    "weekly": 2460000,
+    "monthly": 8400000,
+    "deposit": 2640000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "inlet_size",
+        "Đường kính họng hút",
+        "inch",
+        3
+      ],
+      [
+        "max_flow",
+        "Lưu lượng tối đa tham chiếu",
+        "L/min",
+        1340
+      ]
+    ],
+    "reference": "https://www.koshin-ltd.jp/data/kfiles/21700/692e35786b25a.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Ở điểm thiếu nguồn điện, dạng máy xăng phù hợp phương án dẫn nước từ hố gom ra tuyến xả tạm."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Đo chênh cao rồi hỏi lưu lượng ở cột áp tương ứng. Nếu phải kéo ống xa, chọn cỡ ống trước."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "tsurumi-krs",
+    "category": "Máy bơm công trường",
+    "type": "Bơm chìm thoát nước",
+    "code": "SUBMERSIBLE_PUMP",
+    "brand": "Tsurumi",
+    "model": "KRS2-80",
+    "name": "Bơm chìm thoát nước Tsurumi KRS2-80",
+    "typeDescription": "Máy bơm điện đặt chìm dùng hạ nước tại hố thu, tầng hầm và rãnh kỹ thuật.",
+    "description": "Bơm chìm cho giếng thu của tầng hầm hoặc hố móng, phù hợp vận hành khi có nguồn điện tại chỗ.\n\nKhi đặt lịch\nXác nhận số pha và điện áp trên nhãn máy; chọn ống xả đúng kích thước và giải pháp bảo vệ điện.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 495000,
+    "weekly": 2620000,
+    "monthly": 8420000,
+    "deposit": 3220000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "motor_power",
+        "Công suất động cơ",
+        "kW",
+        4
+      ],
+      [
+        "outlet_diameter",
+        "Đường kính xả",
+        "mm",
+        80
+      ]
+    ],
+    "reference": "https://tsurumi-global.vn/wp-content/uploads/2023/04/50Hz_KRSSlurry_KRS2-80_5.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Hạ nước giếng thu ở tầng hầm, bơm chìm được chọn sau khi xác định độ sâu và tuyến xả lên mặt đất."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Cần kiểm tra điện cấp theo đúng nhãn máy và có người phụ trách đấu nối. Phụ kiện ống xả ghi trong phiếu nhận."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "tsurumi-hs2",
+    "category": "Máy bơm công trường",
+    "type": "Bơm chìm thoát nước",
+    "code": "SUBMERSIBLE_PUMP",
+    "brand": "Tsurumi",
+    "model": "HS2.4S",
+    "name": "Bơm chìm thoát nước Tsurumi HS2.4S",
+    "typeDescription": "Máy bơm điện đặt chìm dùng hạ nước tại hố thu, tầng hầm và rãnh kỹ thuật.",
+    "description": "Bơm chìm gọn dùng hạ nước ở hố gom nhỏ và rãnh kỹ thuật gần nguồn điện một pha phù hợp.\n\nKhi đặt lịch\nKiểm tra cột áp, chiều dài cáp và vị trí bố trí lưới để loại trừ rác lớn.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 240000,
+    "weekly": 1300000,
+    "monthly": 4250000,
+    "deposit": 1320000,
+    "units": 4,
+    "owner": "tools",
+    "specs": [
+      [
+        "motor_power",
+        "Công suất động cơ",
+        "kW",
+        0.4
+      ],
+      [
+        "outlet_diameter",
+        "Đường kính xả",
+        "mm",
+        50
+      ]
+    ],
+    "reference": "https://www.tsurumipump.com/assets/62/e7/62e7b1b7-1447-485c-a3f6-e5977dacb238/HS2.4S-62.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Đặt bơm gọn trong hố gom của rãnh đang thi công, không cần chiếm diện tích trên bờ hố."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nếu bơm qua tuyến xa, nên tính cột áp và nối ống kín trước khi lấy máy. Kiểm tra cáp nguồn ở vị trí ướt."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "husqvarna-k770",
+    "category": "Dụng cụ thi công",
+    "type": "Máy cắt cầm tay",
+    "code": "POWER_CUTTER",
+    "brand": "Husqvarna",
+    "model": "K 770",
+    "name": "Máy cắt cầm tay Husqvarna K 770",
+    "typeDescription": "Máy cắt cầm tay dùng lưỡi đĩa cho bê tông, đá hoặc kim loại theo loại lưỡi.",
+    "description": "Máy cắt cầm tay cho cắt mở ga, cắt chỉnh bó vỉa hoặc cấu kiện tại nơi khó kéo điện.\n\nKhi đặt lịch\nXác nhận lưỡi phù hợp từng vật liệu và chọn phương án hạn chế bụi cho địa điểm thi công.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 395000,
+    "weekly": 2170000,
+    "monthly": 7270000,
+    "deposit": 2370000,
+    "units": 3,
+    "owner": "tools",
+    "specs": [
+      [
+        "blade_diameter",
+        "Đường kính lưỡi tham chiếu",
+        "mm",
+        350
+      ],
+      [
+        "cut_depth",
+        "Độ sâu cắt tối đa tham chiếu",
+        "mm",
+        125
+      ]
+    ],
+    "reference": "https://www.husqvarnaconstruction.com/us/power-cutters/k770/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Cắt chỉnh một số cấu kiện bê tông ở sân chưa có điện, máy xăng gọn hỗ trợ đi theo từng vị trí thao tác."
+      },
+      {
+        "rating": 3,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Chuẩn bị lưỡi đúng vật liệu và phương án kiểm soát bụi. Nên ghi lưỡi hao mòn tính ra sao khi nhận."
+      }
+    ],
+    "year": 2024
+  },
+  {
+    "image": "stihl-ts420",
+    "category": "Dụng cụ thi công",
+    "type": "Máy cắt cầm tay",
+    "code": "POWER_CUTTER",
+    "brand": "STIHL",
+    "model": "TS 420",
+    "name": "Máy cắt cầm tay STIHL TS 420",
+    "typeDescription": "Máy cắt cầm tay dùng lưỡi đĩa cho bê tông, đá hoặc kim loại theo loại lưỡi.",
+    "description": "Máy cắt đĩa 350 mm dùng cắt bê tông, ống hoặc kim loại khi có lưỡi đúng chuẩn.\n\nKhi đặt lịch\nĐộ sâu cắt thay đổi theo lưỡi và mặt bích. Báo chủng loại vật liệu trước khi chốt lưỡi kèm máy.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 420000,
+    "weekly": 2350000,
+    "monthly": 8020000,
+    "deposit": 2730000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "blade_diameter",
+        "Đường kính lưỡi tham chiếu",
+        "mm",
+        350
+      ],
+      [
+        "cut_depth",
+        "Độ sâu cắt tối đa tham chiếu",
+        "mm",
+        125
+      ]
+    ],
+    "reference": "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-370-8321-D_ZBA_03_01.pdf",
+    "reviewScenarios": [
+      {
+        "rating": 4,
+        "context": "Tình huống sử dụng",
+        "comment": "Cắt mở đoạn ống hoặc bó vỉa theo vạch, lưỡi 350 mm phù hợp sau khi đối chiếu chiều sâu thực tế."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Đừng dùng số độ sâu tối đa cho mọi lưỡi. Mặt bích và loại lưỡi cần xác nhận trước."
+      }
+    ],
+    "year": 2020
+  },
+  {
+    "image": "husqvarna-fs400",
+    "category": "Dụng cụ thi công",
+    "type": "Máy cắt sàn bê tông",
+    "code": "FLOOR_SAW",
+    "brand": "Husqvarna",
+    "model": "FS 400 LV",
+    "name": "Máy cắt sàn bê tông Husqvarna FS 400 LV",
+    "typeDescription": "Máy cắt sàn đẩy tay cho khe co giãn, sửa mặt sàn và cắt mở rãnh.",
+    "description": "Máy cắt sàn đẩy tay cho cắt ron, chia khu vực sửa mặt sàn và mở rãnh trên bê tông.\n\nKhi đặt lịch\nKiểm tra chiều sâu đường cắt, loại lưỡi và nguồn nước trước bàn giao.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 650000,
+    "weekly": 3440000,
+    "monthly": 11050000,
+    "deposit": 3580000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "blade_diameter",
+        "Đường kính lưỡi tối đa",
+        "mm",
+        450
+      ],
+      [
+        "cut_depth",
+        "Độ sâu cắt tối đa tham chiếu",
+        "mm",
+        162
+      ]
+    ],
+    "reference": "https://www.husqvarnaconstruction.com/us/floor-saws/fs400lv/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Cắt ron thẳng theo tuyến đánh dấu trên sàn, máy đẩy tay giúp đi ổn định qua các đoạn bê tông dài."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Nên hỏi lưỡi nào đi kèm và chuẩn bị chỗ cấp nước, thu nước thải theo quy định của khu vực."
+      }
+    ],
+    "year": 2021
+  },
+  {
+    "image": "husqvarna-fs500",
+    "category": "Dụng cụ thi công",
+    "type": "Máy cắt sàn bê tông",
+    "code": "FLOOR_SAW",
+    "brand": "Husqvarna",
+    "model": "FS 500 E",
+    "name": "Máy cắt sàn bê tông Husqvarna FS 500 E",
+    "typeDescription": "Máy cắt sàn đẩy tay cho khe co giãn, sửa mặt sàn và cắt mở rãnh.",
+    "description": "Máy cắt sàn điện cho hạng mục trong nhà xưởng, nơi cần tránh khí thải từ động cơ xăng.\n\nKhi đặt lịch\nXác nhận nguồn điện ba pha, tiết diện cáp và phương án thoát nước khi cắt ướt.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 780000,
+    "weekly": 4210000,
+    "monthly": 13810000,
+    "deposit": 4680000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "blade_diameter",
+        "Đường kính lưỡi tối đa",
+        "mm",
+        500
+      ],
+      [
+        "cut_depth",
+        "Độ sâu cắt tối đa tham chiếu",
+        "mm",
+        187
+      ]
+    ],
+    "reference": "https://www.husqvarnaconstruction.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Sửa một dải mặt sàn trong nhà, loại điện hợp khi cần làm gần khu sản xuất và có điện ba pha."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Kiểm tra khoảng cách từ tủ nguồn và khả năng thoát nước. Máy cần dây đúng tải khi kéo qua nhiều gian xưởng."
+      }
+    ],
+    "year": 2022
+  },
+  {
+    "image": "lincoln-vantage",
+    "category": "Dụng cụ thi công",
+    "type": "Máy hàn động cơ diesel",
+    "code": "ENGINE_WELDER",
+    "brand": "Lincoln Electric",
+    "model": "Vantage 400",
+    "name": "Máy hàn động cơ diesel Lincoln Electric Vantage 400",
+    "typeDescription": "Tổ hàn chạy diesel cho kết cấu thép, đường ống và bảo trì ngoài hiện trường.",
+    "description": "Tổ máy hàn diesel độc lập phù hợp các ca hàn kết cấu thép và sửa chữa ngoài hiện trường.\n\nKhi đặt lịch\nChốt quy trình hàn, chu kỳ tải và chiều dài dây trước khi giao; nguồn phụ kiểm tra theo nhãn thiết bị.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1180000,
+    "weekly": 6490000,
+    "monthly": 21710000,
+    "deposit": 7670000,
+    "units": 2,
+    "owner": "tools",
+    "specs": [
+      [
+        "welding_current",
+        "Dòng hàn cực đại tham chiếu",
+        "A",
+        400
+      ]
+    ],
+    "reference": "https://www.lincolnelectric.com/",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Hàn kết cấu tại vị trí chưa kéo điện lưới, tổ máy chạy diesel cho phép bố trí ca độc lập với xưởng."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Chốt công nghệ hàn, dây và kẹp theo chiều dài thực tế. Nguồn điện phụ cần kiểm tra theo cấu hình giao."
+      }
+    ],
+    "year": 2023
+  },
+  {
+    "image": "miller-bigblue",
+    "category": "Dụng cụ thi công",
+    "type": "Máy hàn động cơ diesel",
+    "code": "ENGINE_WELDER",
+    "brand": "Miller",
+    "model": "Big Blue 400 Pro",
+    "name": "Máy hàn động cơ diesel Miller Big Blue 400 Pro",
+    "typeDescription": "Tổ hàn chạy diesel cho kết cấu thép, đường ống và bảo trì ngoài hiện trường.",
+    "description": "Máy hàn động cơ diesel cho tổ cơ khí lưu động làm kết cấu, bảo trì và lắp ống tại nơi thiếu điện lưới.\n\nKhi đặt lịch\nLựa chọn dây dẫn, kẹp mass và phụ kiện theo công nghệ hàn. Làm rõ yêu cầu nguồn phụ cho thiết bị khác.\n\nGiá hiển thị là giá thuê tham khảo. Phụ kiện, người vận hành và chi phí vận chuyển được xác nhận theo địa điểm và thời gian thuê.",
+    "daily": 1330000,
+    "weekly": 7450000,
+    "monthly": 25400000,
+    "deposit": 7320000,
+    "units": 1,
+    "owner": "tools",
+    "specs": [
+      [
+        "welding_current",
+        "Dòng hàn cực đại tham chiếu",
+        "A",
+        400
+      ]
+    ],
+    "reference": "https://www.millerwelds.com/en-us/equipment/work-truck-solutions/big-blue",
+    "reviewScenarios": [
+      {
+        "rating": 5,
+        "context": "Tình huống sử dụng",
+        "comment": "Tổ cơ khí lưu động sửa kết cấu thép ở sân, bộ hàn động cơ phù hợp khi phải làm theo nhiều khu vực."
+      },
+      {
+        "rating": 4,
+        "context": "Lưu ý trước khi nhận máy",
+        "comment": "Khi dùng cả nguồn phụ cho dụng cụ, cần tính tổng tải theo tài liệu máy. Xác nhận dây và phụ kiện cấp dây ngay lúc hỏi thuê."
+      }
+    ],
+    "year": 2024
   }
 ]
