@@ -18,37 +18,37 @@ export function NoResultsIllustration() {
       />
       <path
         d="M78 98c0-20 15-35 35-35s35 15 35 35v48c0 11-9 20-20 20H98c-11 0-20-9-20-20V98Z"
-        fill="#FFF1E9"
+        fill="#FFF7D9"
         stroke="#142D40"
         strokeWidth="3"
       />
       <path
         d="M82 83c1-17 14-30 31-30s30 13 31 30H82Z"
-        fill="#FF6B2A"
+        fill="#F4C430"
         stroke="#142D40"
         strokeWidth="2.5"
         strokeLinejoin="round"
       />
       <path
         d="M109 54c1-3 3-4 4-4s3 1 4 4l5 29h-18l5-29Z"
-        fill="#FF9C62"
+        fill="#F8D96C"
         stroke="#142D40"
         strokeWidth="2"
         strokeLinejoin="round"
       />
       <path
         d="M91 74c2-6 6-11 11-13"
-        stroke="#FFD1B4"
+        stroke="#FBE9A7"
         strokeWidth="3"
         strokeLinecap="round"
       />
       <path
         d="M79 82h68c3 0 5 3 5 6s-2 5-5 5H79c-3 0-5-2-5-5s2-6 5-6Z"
-        fill="#FF762F"
+        fill="#E9B524"
         stroke="#142D40"
         strokeWidth="2.5"
       />
-      <path d="M85 87h56" stroke="#FFB48B" strokeWidth="2" strokeLinecap="round" />
+      <path d="M85 87h56" stroke="#FAE58F" strokeWidth="2" strokeLinecap="round" />
       <path
         d="M78 104 64 111m84-7 13 7"
         stroke="#142D40"
@@ -63,8 +63,8 @@ export function NoResultsIllustration() {
         strokeWidth="2.5"
         strokeLinecap="round"
       />
-      <circle cx="93" cy="124" r="6" fill="#FFC8B1" opacity=".8" />
-      <circle cx="133" cy="124" r="6" fill="#FFC8B1" opacity=".8" />
+      <circle cx="93" cy="124" r="6" fill="#F7DEA6" opacity=".8" />
+      <circle cx="133" cy="124" r="6" fill="#F7DEA6" opacity=".8" />
       <rect x="162" y="42" width="88" height="111" rx="14" fill="#DAE1E6" />
       <rect
         x="157"
@@ -78,7 +78,7 @@ export function NoResultsIllustration() {
       />
       <path
         d="M158 51c0-7 6-13 13-13h60c7 0 13 6 13 13v13h-86V51Z"
-        fill="#FF6B2A"
+        fill="#F4C430"
       />
       <path d="M158 64h86" stroke="#142D40" strokeWidth="3" />
       <path
@@ -110,7 +110,7 @@ export function NoResultsIllustration() {
       />
       <path
         d="M60 92c2-5 7-8 12-8"
-        stroke="#FF6B2A"
+        stroke="#F4C430"
         strokeWidth="3"
         strokeLinecap="round"
       />

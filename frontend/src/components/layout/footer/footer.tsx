@@ -119,13 +119,13 @@ export async function Footer() {
                     <span className="block text-xs text-navy-foreground/70">
                       {t("footer.supportEmailLabel")}
                     </span>
-                    <span className="mt-1 block break-all text-sm font-medium transition-colors group-hover:text-primary">
+                    <span className="mt-1 block break-all text-sm font-medium transition-colors group-hover:text-primary-ink">
                       {SUPPORT_EMAIL}
                     </span>
                   </span>
                   <ArrowUpRight
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-navy-foreground/40 transition-colors group-hover:text-primary"
+                    className="size-4 shrink-0 text-navy-foreground/40 transition-colors group-hover:text-primary-ink"
                   />
                 </a>
               </section>

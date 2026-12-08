@@ -79,7 +79,7 @@ export const TimelineMiniCalendar = memo(function TimelineMiniCalendar({
               className={cn(
                 "mx-auto grid size-7 cursor-pointer place-items-center rounded-full tabular-nums transition-colors hover:bg-slate-100",
                 date === today
-                  ? "bg-primary font-semibold text-white hover:bg-primary-hover"
+                  ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
                   : date === anchor
                     ? "bg-slate-900 font-semibold text-white hover:bg-slate-700"
                     : date >= from && date <= to

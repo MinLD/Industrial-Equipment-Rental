@@ -5,28 +5,24 @@
     "nextBanner": "Next banner",
     "slides": {
       "construction-equipment": {
-        "title": "Construction Equipment Rental – Flexible solutions for every job site",
-        "ctaLabel": "Explore construction equipment"
+        "title": "Construction equipment rental",
+        "ctaLabel": "Browse rental equipment"
       },
-      "equipment-selection": {
-        "title": "Wide Range of Machinery – Built for every requirement",
-        "ctaLabel": "Discover rental equipment"
+      "earthworks": {
+        "title": "Earthmoving equipment",
+        "ctaLabel": "Find excavators"
       },
-      "cost-optimization": {
-        "title": "Optimize Costs – Maximize project efficiency",
-        "ctaLabel": "Find the right equipment"
-      },
-      "genuine-equipment": {
-        "title": "Genuine Machinery – Reliable site performance",
-        "ctaLabel": "Browse genuine equipment"
+      "workshop": {
+        "title": "Power for your job site",
+        "ctaLabel": "Find generators"
       }
     },
     "promotions": {
       "compactor": {
-        "title": "Plate & Soil Compactors"
+        "title": "Compaction equipment"
       },
-      "welding-and-cutting": {
-        "title": "Welding & Steel Cutting Machines"
+      "lifting": {
+        "title": "Lifting equipment"
       }
     }
   },

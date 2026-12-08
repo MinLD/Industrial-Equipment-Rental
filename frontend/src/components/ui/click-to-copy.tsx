@@ -47,7 +47,7 @@ export function ClickToCopy({
         copied ? (
           <Check className="size-3 shrink-0 text-emerald-600" />
         ) : (
-          <Copy className="size-3 shrink-0 text-muted-foreground opacity-40 transition-opacity group-hover/copy:opacity-100 group-hover/copy:text-primary" />
+          <Copy className="size-3 shrink-0 text-muted-foreground opacity-40 transition-opacity group-hover/copy:opacity-100 group-hover/copy:text-primary-ink" />
         )
       ) : null}
     </button>

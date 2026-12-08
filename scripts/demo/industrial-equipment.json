@@ -1,0 +1,66 @@
+[
+  {
+    "image": "excavator", "category": "Máy đào và xúc", "type": "Máy đào bánh xích", "code": "MINI_EXCAVATOR", "brand": "Kubota", "model": "U35-4", "name": "Máy đào mini Kubota U35-4",
+    "typeDescription": "Máy xúc đào bánh xích cỡ nhỏ dùng đào rãnh, đào móng và san lấp trong mặt bằng hạn chế.",
+    "description": "Máy đào mini cabin kín, dùng cho đào hố ga, rãnh kỹ thuật, móng nhà dân và chỉnh sửa mặt bằng. Thân quay gọn giúp làm việc ở lối ra vào hẹp. Cấu hình mẫu gồm gầu đào răng và đường thủy lực phụ. Khi lập kế hoạch, kiểm tra tải trọng mặt nền, bề rộng đường vào và vị trí quay đầu xe chở máy. Giá tham khảo tính theo ca ngày, phí vận chuyển và người vận hành tính riêng.",
+    "year": 2021, "daily": 1650000, "weekly": 9200000, "monthly": 31500000, "deposit": 12000000, "units": 2, "owner": "site",
+    "specs": [["engine_power", "Công suất động cơ", "hp", 24.8], ["operating_class", "Phân hạng khối lượng", "t", 3.5]],
+    "reference": "https://kubota.com.au/product/excavator-u35-4"
+  },
+  {
+    "image": "compactor", "category": "Thiết bị đầm nén", "type": "Máy đầm bàn", "code": "VIBRATORY_PLATE", "brand": "Mikasa", "model": "MVC-F60H", "name": "Máy đầm bàn Mikasa MVC-F60H",
+    "typeDescription": "Máy đầm rung tiến một chiều cho nền cát, đá mi và khu vực thi công nhỏ.",
+    "description": "Đầm bàn chạy xăng phù hợp cho các đoạn vỉa hè, lối đi và hoàn thiện nền sau khi lấp rãnh. Bàn đầm gọn, dễ bố trí ở góc hoặc sát mép thi công. Phụ kiện mẫu gồm bình nước tháo rời và dây giật khởi động. Kiểm tra độ ẩm nền và chia lớp đầm theo yêu cầu thiết kế của công trình. Có thể nhận máy tại kho mô phỏng hoặc chọn giao tới công trình.",
+    "year": 2023, "daily": 230000, "weekly": 1260000, "monthly": 3950000, "deposit": 1800000, "units": 4, "owner": "site",
+    "specs": [["weight", "Khối lượng vận hành", "kg", 65], ["centrifugal_force", "Lực ly tâm tối đa", "kN", 10.1]],
+    "reference": "https://www.mikasas.com/products/plate_compactor/mvc-f60/"
+  },
+  {
+    "image": "forklift", "category": "Thiết bị nâng hạ", "type": "Xe nâng hàng", "code": "FORKLIFT", "brand": "Toyota", "model": "8FD30", "name": "Xe nâng dầu Toyota 8FD30 3 tấn",
+    "typeDescription": "Xe nâng đối trọng cho bốc dỡ pallet và phục vụ kho bãi.",
+    "description": "Xe nâng diesel đối trọng dành cho khu vực kho thông thoáng, sân bãi và bốc dỡ pallet. Bộ càng tiêu chuẩn và khung bảo vệ người lái được mô phỏng trong cấu hình thuê. Tải nâng thực tế phụ thuộc chiều cao, tâm tải và phụ kiện gắn càng. Khi thuê, cần cung cấp kích thước kiện hàng, lối đi, chiều cao cửa kho và loại mặt nền để chọn cấu hình phù hợp.",
+    "year": 2019, "daily": 1300000, "weekly": 7200000, "monthly": 23500000, "deposit": 9500000, "units": 2, "owner": "site",
+    "specs": [["capacity", "Tải nâng danh định", "kg", 3000], ["load_center", "Tâm tải tham chiếu", "mm", 500]],
+    "reference": "https://www.toyotamaterialhandling-international.com/products/engine-counterbalance-trucks/8fg-d/8fd30--toyota-8-series-diesel-3-0t"
+  },
+  {
+    "image": "generator", "category": "Nguồn điện công trường", "type": "Máy phát điện diesel", "code": "DIESEL_GENERATOR", "brand": "Denyo", "model": "DCA-25ESK", "name": "Máy phát điện Denyo DCA-25ESK 20 kVA",
+    "typeDescription": "Máy phát điện diesel có vỏ che cho cấp điện tạm thời và dự phòng.",
+    "description": "Tổ máy phát điện có vỏ che dùng cấp điện tạm cho công trường nhỏ, xưởng và khu cắt gia công. Cấu hình mẫu là nguồn ba pha 50 Hz công suất liên tục 20 kVA. Báo trước tải khởi động, điện áp và chiều dài cáp để lựa chọn đầu nối và tủ phân phối thích hợp. Phí nhiên liệu, cáp dài và thi công đấu nối được tính riêng trong báo giá mẫu.",
+    "year": 2020, "daily": 780000, "weekly": 4250000, "monthly": 13800000, "deposit": 7000000, "units": 2, "owner": "site",
+    "specs": [["continuous_output", "Công suất liên tục ở 50 Hz", "kVA", 20], ["frequency", "Tần số tham chiếu", "Hz", 50]],
+    "reference": "https://www.denyo.co.jp/english/products/generator/three-phase-25kva/dca-25esk-5/"
+  },
+  {
+    "image": "welder", "category": "Dụng cụ thi công", "type": "Máy hàn que inverter", "code": "ARC_WELDER", "brand": "Jasic", "model": "ARC 200", "name": "Máy hàn que Jasic ARC 200",
+    "typeDescription": "Nguồn hàn hồ quang inverter cho kết cấu và công việc sửa chữa thép.",
+    "description": "Máy hàn que inverter gọn dành cho sửa chữa bản mã, khung thép nhỏ và lắp đặt tại công trường. Bộ thuê mẫu gồm máy, kìm hàn và kẹp mass. Que hàn và vật tư bảo hộ dùng riêng theo công việc. Khi chọn nguồn điện cần tính tải, tiết diện cáp và dòng cài đặt dự kiến. Kiện máy nhỏ, phù hợp giao nhận cùng bộ dụng cụ thi công.",
+    "year": 2024, "daily": 180000, "weekly": 950000, "monthly": 2950000, "deposit": 1200000, "units": 3, "owner": "tools",
+    "specs": [["welding_current_class", "Phân hạng dòng hàn", "A", 200], ["input_voltage", "Điện áp cấu hình tham chiếu", "V", 220]],
+    "reference": "https://jasic.com.co/wp-content/uploads/2026/03/Catalogo-JASIC-.pdf.pdf"
+  },
+  {
+    "image": "pump", "category": "Máy bơm công trường", "type": "Máy bơm nước chạy xăng", "code": "PETROL_WATER_PUMP", "brand": "Honda", "model": "WB30XT", "name": "Máy bơm nước Honda WB30XT 3 inch",
+    "typeDescription": "Bơm ly tâm di động chạy xăng để dẫn hoặc thoát nước ít cặn.",
+    "description": "Bơm ly tâm di động cho thoát nước hố thu ít cặn và cấp nước tạm tại nơi chưa có điện. Khung thép tạo điểm nâng khi di chuyển. Bộ thuê mẫu có lưới lọc chân hút và ống hút 3 inch. Lưu lượng tại công trình giảm khi tăng chênh cao hoặc chiều dài ống. Báo trước tình trạng nước, chiều cao hút và phương án xả để chọn bơm phù hợp.",
+    "year": 2022, "daily": 310000, "weekly": 1680000, "monthly": 5250000, "deposit": 2500000, "units": 3, "owner": "tools",
+    "specs": [["inlet_size", "Đường kính họng hút", "inch", 3], ["max_flow", "Lưu lượng tối đa tham chiếu", "L/min", 1100]],
+    "reference": "https://powerequipment.honda.com.au/models/pumps/wb30"
+  },
+  {
+    "image": "breaker", "category": "Dụng cụ thi công", "type": "Máy đục bê tông", "code": "DEMOLITION_HAMMER", "brand": "Bosch", "model": "GSH 11 E", "name": "Máy đục bê tông Bosch GSH 11 E",
+    "typeDescription": "Máy đục điện SDS max cho tháo dỡ bê tông và đá cục bộ.",
+    "description": "Máy đục điện cho mở rãnh và tháo dỡ bê tông cục bộ ở sàn hoặc tường. Cấu hình mẫu gồm tay cầm phụ, vali, mũi nhọn và mũi dẹt SDS max. Để lập dự toán, kiểm tra chiều dày cấu kiện, dây điện âm và ống kỹ thuật qua vị trí đục. Đơn giá mẫu tính theo ngày sử dụng, mũi hao mòn được kiểm tra khi giao nhận.",
+    "year": 2023, "daily": 280000, "weekly": 1500000, "monthly": 4550000, "deposit": 2200000, "units": 3, "owner": "tools",
+    "specs": [["power", "Công suất đầu vào", "W", 1500], ["impact_energy", "Năng lượng va đập", "J", 16.8]],
+    "reference": "https://www.bosch-professional.com/gh/en/products/gsh-11-e-06113168K0"
+  },
+  {
+    "image": "scissor", "category": "Thiết bị nâng hạ", "type": "Xe nâng người cắt kéo", "code": "ELECTRIC_SCISSOR_LIFT", "brand": "JLG", "model": "1930ES", "name": "Xe nâng người cắt kéo JLG 1930ES",
+    "typeDescription": "Sàn nâng chạy điện cho bảo trì, lắp đặt và kiểm tra kỹ thuật trên cao trong nhà.",
+    "description": "Sàn nâng cắt kéo chạy điện phù hợp lắp máng cáp, bảo trì đèn và hệ thống cơ điện trong xưởng. Kích thước gọn thuận tiện đi qua lối kho, với điều kiện mặt sàn bằng phẳng và đáp ứng tải nền. Cấu hình mẫu gồm lan can, cửa sàn và bộ sạc. Khi lập phương án thuê cần cung cấp chiều cao làm việc, tải người và dụng cụ, cũng như bề rộng đường vào.",
+    "year": 2020, "daily": 820000, "weekly": 4500000, "monthly": 14800000, "deposit": 6500000, "units": 2, "owner": "tools",
+    "specs": [["platform_height", "Chiều cao sàn tối đa", "m", 5.72], ["platform_capacity", "Tải trọng sàn danh định", "kg", 230]],
+    "reference": "https://www.ttl-holdings.com/en/products/jlg-scissor-lift-es-series/"
+  }
+]

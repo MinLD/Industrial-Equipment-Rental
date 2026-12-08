@@ -156,7 +156,7 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
         <label className="sr-only" htmlFor={id}>
           {t("formAriaLabel")}
         </label>
-        <div className="flex min-w-0 flex-1 items-center gap-1 px-1 text-muted-foreground focus-within:text-primary md:gap-2 md:px-3">
+        <div className="flex min-w-0 flex-1 items-center gap-1 px-1 text-muted-foreground focus-within:text-primary-ink md:gap-2 md:px-3">
           <button
             aria-label={t("submitAriaLabel")}
             className="flex h-full w-9 shrink-0 cursor-pointer items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:size-5"

@@ -5,28 +5,24 @@
     "nextBanner": "Banner tiếp theo",
     "slides": {
       "construction-equipment": {
-        "title": "Thuê thiết bị công trường – Giải pháp linh hoạt cho mọi công trình",
-        "ctaLabel": "Xem thiết bị công trường"
+        "title": "Thuê thiết bị công trường",
+        "ctaLabel": "Xem thiết bị cho thuê"
       },
-      "equipment-selection": {
-        "title": "Đa dạng thiết bị – Đáp ứng mọi nhu cầu",
-        "ctaLabel": "Khám phá các thiết bị cho thuê"
+      "earthworks": {
+        "title": "Máy thi công nền",
+        "ctaLabel": "Tìm máy đào"
       },
-      "cost-optimization": {
-        "title": "Tối ưu chi phí – Hiệu quả công trình",
-        "ctaLabel": "Tìm thiết bị phù hợp"
-      },
-      "genuine-equipment": {
-        "title": "Thiết bị chính hãng – Vận hành bền bỉ",
-        "ctaLabel": "Xem thiết bị chính hãng"
+      "workshop": {
+        "title": "Nguồn điện cho công trường",
+        "ctaLabel": "Tìm máy phát điện"
       }
     },
     "promotions": {
       "compactor": {
         "title": "Máy đầm nền"
       },
-      "welding-and-cutting": {
-        "title": "Máy hàn và cắt sắt"
+      "lifting": {
+        "title": "Thiết bị nâng hạ"
       }
     }
   },

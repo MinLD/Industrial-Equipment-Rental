@@ -18,7 +18,7 @@ export function HomeProductsTabs({ children, userId }: { children: ReactNode; us
       >
         {HOME_PRODUCTS_TABS.map((tab) => (
           <Tabs.Trigger
-            className="shrink-0 cursor-pointer whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-bold uppercase tracking-wide text-muted-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary data-[state=active]:border-primary data-[state=active]:text-primary sm:py-4 sm:text-base"
+            className="shrink-0 cursor-pointer whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-bold uppercase tracking-wide text-muted-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary data-[state=active]:border-primary data-[state=active]:text-primary-ink sm:py-4 sm:text-base"
             key={tab.value}
             value={tab.value}
           >

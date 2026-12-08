@@ -63,3 +63,18 @@ Sao lưu `.env`, JWT keys, khóa AES, khóa ECDSA và Firebase credentials qua n
 Nếu migration hoặc health thất bại, script trả exit code lỗi và không ghi nhận SHA mới thành công. Không tự restore database hoặc rollback schema. Xem log của container cụ thể qua `bash scripts/compose.sh logs --tail 100 <service>` và xử lý lỗi. Chỉ chạy lại image cũ khi schema còn tương thích; migration mới có thể làm image cũ không chạy được. Với migration không tương thích, cần dừng stack, chọn đúng backup và thực hiện restore PostgreSQL/MinIO/khóa đồng bộ có kiểm chứng. Việc restore ghi đè dữ liệu phải được người vận hành quyết định; không chạy `docker compose down -v` trên production.
 
 Không xóa image release trước đó trước khi xác nhận bản mới. Theo dõi disk 40 GB và di chuyển backup cũ ra offsite trước khi dọn. Chưa cấu hình tự động xóa dữ liệu, volume, backup hay image trong các script production.
+
+## Dữ liệu mẫu InduRental
+
+Bộ mẫu gồm hai kho, tám mẫu thiết bị với ảnh, thông số, giá theo ngày/tuần/tháng và serial. Mỗi hồ sơ tổ chức và bài đăng đều ghi rõ đây là dữ liệu minh họa. Tệp PDF đính kèm là trang mô tả hồ sơ mẫu, không có giá trị pháp lý.
+
+Chạy `scripts/demo/seed.py` sau khi API ở trạng thái ready. Lần đầu, truyền khóa khởi tạo admin qua stdin và chỉ định một tệp mật khẩu riêng. Chạy lại với đúng tệp đã tạo để tiếp tục thao tác hoặc kiểm tra dữ liệu sau khi gián đoạn.
+
+```bash
+python3 scripts/demo/seed.py \
+  --base-url https://<API_DOMAIN> \
+  --credentials secrets/indurental-demo-accounts.json \
+  --bootstrap-key-stdin < /path/to/private/bootstrap-key
+```
+
+Tệp mật khẩu được tạo với quyền 0600. Các lần chạy sau có thể bỏ `--bootstrap-key-stdin`. Script dùng API thông thường để tạo và duyệt tổ chức, nhập catalog, cấu hình kho và xuất bản thiết bị.

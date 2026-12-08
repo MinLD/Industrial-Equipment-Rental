@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -41,16 +42,25 @@ export async function HomeHeroSection({ promotions, slides }: HomeHeroSectionPro
               <CarouselItem key={slide.id}>
                 <Link
                   aria-label={ctaLabel}
-                  className="block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                  className="group relative flex aspect-[2.6] min-h-52 items-center overflow-hidden bg-navy px-5 text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-12"
                   href={slide.cta.href}
                 >
                   <Image
-                    alt={title}
-                    className="h-auto w-full object-contain"
-                    priority={slide.id === slides[0]?.id}
+                    alt=""
+                    className="object-cover object-right"
+                    fill
+                    preload={slide.id === slides[0]?.id}
                     sizes="(min-width: 1280px) 816px, (min-width: 1024px) 68vw, (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)"
                     src={slide.imageSrc}
                   />
+                  <span aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-[#101b26] via-[#101b26]/65 to-transparent" />
+                  <div className="relative flex max-w-[70%] flex-col items-start gap-3 sm:max-w-[58%] sm:gap-5">
+                    <h2 className="text-pretty text-2xl leading-tight font-bold sm:text-3xl xl:text-5xl">{title}</h2>
+                    <span className="inline-flex items-center gap-2 rounded bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground group-hover:bg-primary-hover sm:text-sm">
+                      {ctaLabel}
+                      <ArrowRight aria-hidden="true" className="size-4" />
+                    </span>
+                  </div>
                 </Link>
               </CarouselItem>
             );
@@ -68,16 +78,22 @@ export async function HomeHeroSection({ promotions, slides }: HomeHeroSectionPro
           return (
             <Link
               aria-label={title}
-              className="block overflow-hidden rounded border border-border bg-background shadow-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              href="/search"
+              className="group relative flex min-h-24 items-end overflow-hidden rounded border border-border bg-navy p-3 text-white shadow-sm hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:aspect-[2.57] lg:px-5 lg:py-4"
+              href={promotion.href}
               key={promotion.id}
             >
               <Image
-                alt={title}
-                className="h-auto w-full object-contain"
+                alt=""
+                className="object-cover object-right"
+                fill
                 sizes="(min-width: 1280px) 389px, (min-width: 1024px) 32vw, 50vw"
                 src={promotion.imageSrc}
               />
+              <span aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-[#101b26]/95 via-[#101b26]/60 to-transparent" />
+              <span className="relative flex max-w-[78%] items-center gap-2 text-sm font-bold lg:text-lg">
+                {title}
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-[var(--primary)] group-hover:translate-x-1 motion-safe:transition-transform" />
+              </span>
             </Link>
           );
         })}

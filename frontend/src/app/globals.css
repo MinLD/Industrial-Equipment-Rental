@@ -13,9 +13,10 @@
   --surface: var(--background);
   --surface-foreground: var(--foreground);
 
-  --primary: #f26522;
-  --primary-hover: var(--primary);
-  --primary-foreground: var(--background);
+  --primary: #f4c430;
+  --primary-hover: #e7b21b;
+  --primary-foreground: #1d2634;
+  --primary-ink: #765700;
   --secondary: #0b2438;
   --secondary-foreground: var(--background);
   --navy: #0b2438;
@@ -45,6 +46,7 @@
 
 @theme inline {
   --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -129,6 +131,16 @@
 }
 
 @layer utilities {
+  .text-primary {
+    color: var(--primary-ink);
+  }
+
+  @media (hover: hover) {
+    .hover\:text-primary:hover {
+      color: var(--primary-ink);
+    }
+  }
+
   /* Management tables share one typeface and text size, including IDs and badges. */
   [data-slot="data-table"] [data-slot="table"],
   [data-slot="data-table"] [data-slot="table"] :where(th, td, th *, td *):not(:where(svg, svg *, input, select, textarea)) {

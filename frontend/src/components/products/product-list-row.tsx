@@ -81,7 +81,7 @@ export function ProductListRow({
           />
         </div>
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-foreground group-hover:text-primary sm:text-base">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-foreground group-hover:text-primary-ink sm:text-base">
             {name}
           </h3>
           {equipmentTypeName || brandName ? (

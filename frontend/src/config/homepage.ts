@@ -1,11 +1,10 @@
 import type { StaticImageData } from "next/image";
 
-import constructionBanner from "../../public/banners/banner-01-thue-thiet-bi-cong-truong.png";
-import equipmentSelectionBanner from "../../public/banners/banner-02-da-dang-thiet-bi.png";
-import costOptimizationBanner from "../../public/banners/banner-03-toi-uu-chi-phi.png";
-import genuineEquipmentBanner from "../../public/banners/banner-04-thiet-bi-chinh-hang.png";
-import compactorBanner from "../../public/banners/childs/child1.png";
-import weldingAndCuttingBanner from "../../public/banners/childs/child2.png";
+import constructionBanner from "../../public/banners/indurental-construction.webp";
+import earthworksBanner from "../../public/banners/indurental-earthworks.webp";
+import workshopBanner from "../../public/banners/indurental-workshop.webp";
+import compactorBanner from "../../public/banners/indurental-compaction.webp";
+import liftingBanner from "../../public/banners/indurental-lifting.webp";
 
 export const HOME_BRANDS_PAGE_SIZE = 12;
 
@@ -34,10 +33,10 @@ export type HomeHeroSlide = {
   id: string;
   imageSrc: StaticImageData;
   title: string;
-  secondaryCta?: HomeHeroAction;
 };
 
 export type HomePromoBanner = {
+  href: string;
   id: string;
   imageSrc: StaticImageData;
   title: string;
@@ -45,42 +44,22 @@ export type HomePromoBanner = {
 
 export const HOME_HERO_SLIDES: HomeHeroSlide[] = [
   {
-    cta: {
-      href: "/search",
-      label: "Xem thiết bị công trường",
-    },
-
     id: "construction-equipment",
     imageSrc: constructionBanner,
-    title: "Thuê thiết bị công trường – Giải pháp linh hoạt cho mọi công trình",
+    title: "Thuê thiết bị công trường",
+    cta: { href: "/search", label: "Xem thiết bị cho thuê" },
   },
   {
-    cta: {
-      href: "/search",
-      label: "Khám phá các thiết bị cho thuê",
-    },
-
-    id: "equipment-selection",
-    imageSrc: equipmentSelectionBanner,
-    title: "Đa dạng thiết bị – Đáp ứng mọi nhu cầu",
+    id: "earthworks",
+    imageSrc: earthworksBanner,
+    title: "Máy thi công nền",
+    cta: { href: "/search?q=Kubota", label: "Tìm máy đào" },
   },
   {
-    cta: {
-      href: "/search",
-      label: "Tìm thiết bị phù hợp",
-    },
-    id: "cost-optimization",
-    imageSrc: costOptimizationBanner,
-    title: "Tối ưu chi phí – Hiệu quả công trình",
-  },
-  {
-    cta: {
-      href: "/search",
-      label: "Xem thiết bị chính hãng",
-    },
-    id: "genuine-equipment",
-    imageSrc: genuineEquipmentBanner,
-    title: "Thiết bị chính hãng – Vận hành bền bỉ",
+    id: "workshop",
+    imageSrc: workshopBanner,
+    title: "Nguồn điện cho công trường",
+    cta: { href: "/search?q=Denyo", label: "Tìm máy phát điện" },
   },
 ];
 
@@ -89,10 +68,12 @@ export const HOME_PROMO_BANNERS: HomePromoBanner[] = [
     id: "compactor",
     imageSrc: compactorBanner,
     title: "Máy đầm nền",
+    href: "/search?q=đầm",
   },
   {
-    id: "welding-and-cutting",
-    imageSrc: weldingAndCuttingBanner,
-    title: "Máy hàn và cắt sắt",
+    id: "lifting",
+    imageSrc: liftingBanner,
+    title: "Thiết bị nâng hạ",
+    href: "/search?q=nâng",
   },
 ];

@@ -142,7 +142,8 @@ class Api:
 
     def request(self, method, path, body=None, headers=None):
         headers = dict(headers or {})
-        headers["Authorization"] = f"Bearer {self.token}"
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
         headers["User-Agent"] = USER_AGENT
         if isinstance(body, dict):
             body = json.dumps(body).encode()
@@ -196,7 +197,7 @@ class Images:
         return path.name, mimetypes.guess_type(path.name)[0] or "application/octet-stream", path.read_bytes()
 
 
-def upload(api, images, label):
+def upload(api, images, label, idempotency_key=None):
     """Uploads the next image and returns its mediaId, or None with --no-images."""
     if images is None:
         return None
@@ -211,7 +212,7 @@ def upload(api, images, label):
     ])
     results = api.request("POST", "/api/v1/media/uploads", body, {
         "Content-Type": f"multipart/form-data; boundary={boundary}",
-        "Idempotency-Key": str(uuid.uuid4()),
+        "Idempotency-Key": idempotency_key or str(uuid.uuid4()),
     })
     result = results[0] if results else {}
     if result.get("error") or not result.get("media"):

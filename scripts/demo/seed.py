@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Load the InduRental demo accounts and catalog through the normal product APIs."""
+
+import argparse
+import hashlib
+import json
+import mimetypes
+import os
+import runpy
+import secrets
+import sys
+import uuid
+from pathlib import Path
+from urllib.parse import urlencode, urlsplit
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+helpers = runpy.run_path(str(ROOT / "backend/CatalogService/scripts/seed-catalog.py"))
+Api, ApiError, upload = (helpers[name] for name in ("Api", "ApiError", "upload"))
+AUTH = "/api/v1/auth"
+CATALOG = "/api/v1/catalog"
+INVENTORY = "/api/v1/inventory"
+ACCOUNTS = {
+    "admin": ("admin", "Quản trị InduRental"),
+    "site": ("congtruong", "Quản lý kho công trường"),
+    "tools": ("dungcu", "Quản lý kho dụng cụ"),
+    "renter": ("khachthue", "Khách thuê mẫu"),
+    "site-renter": ("khachcongtruong", "Khách công trường mẫu"),
+}
+WAREHOUSES = {
+    "site": ("InduRental Công trường · Mẫu", "Phường Thủ Đức", "26824", 10.848, 106.758, 350000),
+    "tools": ("InduRental Dụng cụ · Mẫu", "Phường Bình Dương", "25760", 10.98, 106.651, 90000),
+}
+
+
+class FileUpload:
+    """Adapt a named demo asset to the catalog seeder's multipart uploader."""
+
+    def __init__(self, path):
+        self.path = path
+        self.content = path.read_bytes()
+
+    def next(self, label):
+        return self.path.name, mimetypes.guess_type(self.path)[0], self.content
+
+
+def upload_file(api, path, purpose):
+    file = FileUpload(path)
+    checksum = hashlib.sha256(file.content).hexdigest()
+    key = uuid.uuid5(uuid.NAMESPACE_URL, f"indurental/demo/{purpose}/{checksum}")
+    return upload(api, file, purpose, str(key))
+
+
+def get_optional(api, path):
+    try:
+        return api.request("GET", path)
+    except ApiError as error:
+        if error.status != 404:
+            raise
+        return None
+
+
+def read_credentials(path, base_url):
+    if path.exists():
+        if path.stat().st_mode & 0o077:
+            raise SystemExit(f"Credential file must be private: {path}")
+        data = json.loads(path.read_text())
+        if data["baseUrl"] != base_url:
+            raise SystemExit("Credentials belong to another deployment. Use a different file.")
+        return data["accounts"]
+
+    accounts = {
+        role: {"email": f"{local_part}@demo.indurental.example", "password": f"A9!{secrets.token_urlsafe(26)}"}
+        for role, (local_part, _) in ACCOUNTS.items()
+    }
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as output:
+        json.dump({"baseUrl": base_url, "accounts": accounts}, output, indent=2)
+        output.write("\n")
+    return accounts
+
+
+def seed_accounts(base_url, creds, creation_key):
+    sessions = {}
+    for role, (_, name) in ACCOUNTS.items():
+        api = Api(base_url)
+        credentials = creds[role]
+        if role != "admin" or creation_key:
+            path = f"{AUTH}/admins" if role == "admin" else f"{AUTH}/register"
+            headers = {"X-Admin-Creation-Key": creation_key} if role == "admin" else None
+            try:
+                api.request("POST", path, {**credentials, "fullName": name}, headers)
+            except ApiError as error:
+                if error.status != 409:
+                    raise
+        api.login(credentials["email"], credentials["password"])
+        me = api.request("GET", f"{AUTH}/users/me")
+        if role == "admin" and "admin" not in me["roles"]:
+            raise SystemExit("Seed admin is missing the platform administrator role.")
+        if role != "admin" and "admin" in me["roles"]:
+            raise SystemExit(f"Unexpected administrator role for {role}.")
+        print(f"Account ready: {role}")
+        sessions[role] = api
+    return sessions
+
+
+def seed_supplier(admin, owner, role, credentials, index):
+    name, ward, ward_code, lat, lng, fee = WAREHOUSES[role]
+    slug = f"indurental-demo-{role}"
+    org = owner.request("GET", f"{AUTH}/organizations/mine")
+    if org is None:
+        document = upload_file(owner, HERE / "sample-profile.pdf", "profile")
+        owner.request("POST", f"{AUTH}/organizations/register", {
+            "name": name, "slug": slug, "type": 1,
+            "taxCode": f"000000000{index}", "legalRepresentativeName": ACCOUNTS[role][1],
+            "legalRepresentativeCitizenId": f"00000000000{index}",
+            "contactEmail": credentials["email"], "contactPhone": f"000000000{index}",
+            "address": "Kho minh họa InduRental", "province": "Thành phố Hồ Chí Minh", "ward": ward,
+            "description": "Tổ chức mẫu dùng để minh họa danh mục và luồng thuê thiết bị InduRental.",
+            "businessLicenseDocumentMediaId": document,
+        })
+        org = owner.request("GET", f"{AUTH}/organizations/mine")
+    if org["slug"] != slug:
+        raise SystemExit(f"Owner {role} is attached to a different organization.")
+    if str(org["status"]).lower() in {"0", "pending"}:
+        admin.request("PATCH", f"{AUTH}/admin/organizations/{org['id']}/approve")
+    elif str(org["status"]).lower() not in {"1", "active"}:
+        raise SystemExit(f"Demo organization {slug} is in status {org['status']}.")
+    owner.login(credentials["email"], credentials["password"])
+    me = owner.request("GET", f"{AUTH}/users/me")
+    if not any(org["slug"] == slug and org["roleName"].casefold() == "owner" for org in me["organizations"]):
+        raise SystemExit(f"Owner membership could not be verified for {slug}.")
+
+    warehouse_path = f"{INVENTORY}/warehouse/me"
+    warehouse = get_optional(owner, warehouse_path)
+    if not warehouse:
+        owner.request("PUT", warehouse_path, {
+            "addressDetail": "Kho minh họa InduRental",
+            "provinceCode": "79", "wardCode": ward_code,
+            "latitude": lat, "longitude": lng, "initializeOnly": True,
+        })
+    policy_path = f"{warehouse_path}/delivery-policy"
+    policy = get_optional(owner, policy_path)
+    if not policy or not policy.get("deliveryZones"):
+        owner.request("PUT", policy_path, {
+            "isPickupEnabled": True,
+            "operatingHours": {"openTime": "07:30", "closeTime": "17:30", "closedDays": [0]},
+            "deliveryZones": [{"provinceCode": "79", "wardCode": ward_code,
+                               "deliveryFeeVnd": fee, "returnFeeVnd": fee}],
+            "expectedVersion": policy.get("version") if policy else None,
+        })
+    print(f"Organization and warehouse ready: {name}")
+
+
+def find_catalog_record(admin, endpoint, keyword, key, value):
+    params = urlencode({"keyword": keyword, "pageSize": 50})
+    items = admin.request("GET", f"{endpoint}?{params}")["items"]
+    return next((item for item in items if item[key].casefold() == value.casefold()), None)
+
+
+def seed_catalog(admin, products):
+    categories = {c["name"]: c["id"] for c in admin.request("GET", f"{CATALOG}/categories")}
+    catalog_ids = {}
+    for item in products:
+        brand = item["brand"]
+        name = item["category"]
+        code = "DEMO_" + item["code"]
+        image = HERE / "images" / (item["image"] + ".webp")
+        brand_record = find_catalog_record(admin, f"{CATALOG}/admin/brands", brand, "code", brand)
+        if not brand_record:
+            brand_record = admin.request("POST", f"{CATALOG}/brands", {
+                "code": brand.upper(), "name": brand, "slug": brand.lower(),
+            })
+        image_id = upload_file(admin, image, item["image"])
+        if name not in categories:
+            category = admin.request("POST", f"{CATALOG}/categories", {
+                "name": name,
+                "description": " ".join(p["typeDescription"] for p in products if p["category"] == name),
+                "imageMediaId": image_id,
+            })
+            categories[name] = category["id"]
+
+        fields = [
+            {"key": key, "label": label, "unit": unit, "dataType": "number", "min": 0,
+             "required": True, "filterable": True, "primary": i == 0, "displayOrder": i}
+            for i, (key, label, unit, _) in enumerate(item["specs"])
+        ]
+        types = f"{CATALOG}/equipment-types"
+        item_type = find_catalog_record(admin, f"{CATALOG}/admin/equipment-types", code, "code", code)
+        if not item_type:
+            item_type = admin.request("POST", types, {
+                "code": code, "name": item["type"], "description": item["typeDescription"],
+                "categoryIds": [categories[name]],
+                "media": [{"mediaId": image_id, "displayOrder": 0, "isThumbnail": True}],
+                "specSchema": {"fields": fields},
+            })
+        type_path = f"{types}/{item_type['id']}"
+        public_schema = get_optional(admin, f"{type_path}/schema")
+        if not public_schema:
+            schemas = admin.request("GET", f"{type_path}/spec-schemas")
+            published = next((s for s in schemas if s["status"].lower() == "published"), None)
+            if not published:
+                draft = next((s for s in schemas if s["status"].lower() == "draft"), None)
+                if not draft:
+                    draft = admin.request("POST", f"{type_path}/spec-schemas", {"fields": fields})
+                admin.request("POST", f"{type_path}/spec-schemas/{draft['version']}/publish")
+            if str(item_type["status"]).lower() != "published":
+                admin.request("POST", f"{type_path}/publish")
+            public_schema = admin.request("GET", f"{type_path}/schema")
+        catalog_ids[code] = (brand_record["id"], item_type["id"], public_schema["schemaVersion"])
+        print(f"Catalog ready: {item['type']}")
+    return catalog_ids
+
+
+def seed_listings(sessions, products, catalog):
+    root = f"{INVENTORY}/equipment-listings"
+    known = {
+        role: {(item["name"], item["model"]): item for item in sessions[role].request("GET", f"{root}?pageSize=50")["items"]}
+        for role in WAREHOUSES
+    }
+    for item in products:
+        api = sessions[item["owner"]]
+        code = "DEMO_" + item["code"]
+        brand_id, type_id, version = catalog[code]
+        listing = known[item["owner"]].get((item["name"], item["model"]))
+        if not listing:
+            photo = upload_file(api, HERE / "images" / (item["image"] + ".webp"), item["image"])
+            listing = api.request("POST", root, {
+                "equipmentTypeId": type_id, "brandId": brand_id,
+                "name": item["name"], "model": item["model"],
+                "description": "Thiết bị minh họa. Ảnh do AI tạo. Giá, số lượng và tình trạng là dữ liệu mẫu.\n\n"
+                               + item["description"],
+                "manufactureYear": item["year"], "schemaVersion": version,
+                "specValues": {key: value for key, _, _, value in item["specs"]},
+                "mediaIds": [photo], "thumbnailMediaId": photo,
+                "rentalRate": {"dailyRate": item["daily"], "weeklyRate": item["weekly"],
+                               "monthlyRate": item["monthly"], "currency": "VND"},
+                "depositAmount": item["deposit"], "createInitialUnit": False,
+            })
+
+        listing_path = f"{root}/{listing['id']}"
+        assets = api.request("GET", f"{listing_path}/assets?pageSize=50")["items"]
+        existing = {asset["serialNumber"] for asset in assets}
+        expected = [f"IR-DEMO-{item['image'].upper()}-{index:02}" for index in range(1, item["units"] + 1)]
+        missing = [{"serialNumber": serial} for serial in expected if serial not in existing]
+        if missing:
+            api.request("POST", f"{listing_path}/assets/batch", {"assets": missing})
+        if str(listing["status"]).lower() in {"1", "draft"}:
+            api.request("PATCH", listing_path, {"status": "Active"})
+        public = api.request("GET", f"{INVENTORY}/public/equipment-listings/{listing['id']}")
+        if public["id"] != listing["id"]:
+            raise RuntimeError(f"Public listing not confirmed for {item['name']}.")
+        print(f"Listing ready: {item['name']} ({item['units']} units) | {listing['id']}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-url", required=True, help="API origin, e.g. https://api.example.net")
+    parser.add_argument("--credentials", type=Path, required=True, help="Private 0600 account file, created if absent")
+    parser.add_argument("--bootstrap-key-stdin", action="store_true",
+                        help="Read the administrator creation key from stdin on first run")
+    args = parser.parse_args()
+    url = urlsplit(args.base_url)
+    local = url.hostname in {"localhost", "127.0.0.1", "::1"}
+    if not url.hostname or url.path.rstrip("/") or url.username or url.query or url.fragment or (
+        url.scheme != "https" and not (local and url.scheme == "http")
+    ):
+        parser.error("Provide an HTTPS API origin or an HTTP loopback origin.")
+    base_url = args.base_url.rstrip("/")
+    products = json.loads((HERE / "industrial-equipment.json").read_text())
+    for item in products:
+        if not (HERE / "images" / (item["image"] + ".webp")).is_file():
+            raise SystemExit(f"Missing equipment image: {item['image']}")
+
+    if not args.credentials.exists() and not args.bootstrap_key_stdin:
+        parser.error("A new credential file requires --bootstrap-key-stdin.")
+    creation_key = sys.stdin.readline().strip() if args.bootstrap_key_stdin else None
+    if args.bootstrap_key_stdin and not creation_key:
+        parser.error("The administrator creation key was empty.")
+    creds = read_credentials(args.credentials, base_url)
+    sessions = seed_accounts(base_url, creds, creation_key)
+    for index, role in enumerate(WAREHOUSES, 1):
+        seed_supplier(sessions["admin"], sessions[role], role, creds[role], index)
+    catalog = seed_catalog(sessions["admin"], products)
+    seed_listings(sessions, products, catalog)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except ApiError as error:
+        request, _, payload = str(error).partition("\n")
+        try:
+            problem = json.loads(payload)
+            code = problem.get("code") or ",".join(problem.get("errors", {}))
+        except (ValueError, AttributeError):
+            code = None
+        print(f"Seed stopped: {request}" + (f" ({code})" if code else ""), file=sys.stderr)
+        raise SystemExit(1) from None
