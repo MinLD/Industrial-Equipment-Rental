@@ -361,7 +361,7 @@ function WarehouseAddressForm({
   return (
     <div className="space-y-6">
       <section className="flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-4 md:p-5">
-        <span className="rounded-lg bg-hover-accent p-2.5 text-primary">
+        <span className="rounded-lg p-2.5 text-primary">
           <WarehouseIcon aria-hidden="true" className="size-5" />
         </span>
         <div className="min-w-0 flex-1 space-y-2">

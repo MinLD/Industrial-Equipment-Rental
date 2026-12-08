@@ -106,7 +106,7 @@ export function MobileMenu({ user }: MobileMenuProps) {
         <div className="shrink-0 space-y-3 border-t border-border p-4">
           {user ? (
             <button
-              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-hover-accent disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
               disabled={isLoggingOut}
               onClick={handleLogout}
               type="button"
@@ -114,7 +114,7 @@ export function MobileMenu({ user }: MobileMenuProps) {
               {isLoggingOut ? tAuth("loggingOut") : tAuth("logout")}
             </button>
           ) : (
-            <Link className="inline-flex min-h-11 w-full items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-hover-accent" href="/login" onClick={() => setIsOpen(false)}>
+            <Link className="inline-flex min-h-11 w-full items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href="/login" onClick={() => setIsOpen(false)}>
               {tAuth("loginOrRegister")}
             </Link>
           )}

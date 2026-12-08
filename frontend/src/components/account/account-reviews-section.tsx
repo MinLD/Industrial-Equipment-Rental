@@ -209,7 +209,7 @@ export function AccountReviewsSection({
           onClick={() => setActiveTab("written")}
           className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
             activeTab === "written"
-              ? "border-primary bg-hover-accent text-hover-accent-foreground shadow-xs"
+              ? "border-primary text-hover-accent-foreground shadow-xs"
               : "border-border bg-card text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground"
           }`}
         >
@@ -224,7 +224,7 @@ export function AccountReviewsSection({
           onClick={() => setActiveTab("pending")}
           className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
             activeTab === "pending"
-              ? "border-primary bg-hover-accent text-hover-accent-foreground shadow-xs"
+              ? "border-primary text-hover-accent-foreground shadow-xs"
               : "border-border bg-card text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground"
           }`}
         >

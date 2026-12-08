@@ -126,7 +126,7 @@ export function AccountProfileForm({
               aria-current={initialSection === section ? "page" : undefined}
               className={cn(
                 "flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded px-3 py-2.5 text-sm font-medium transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground lg:gap-3 lg:whitespace-normal",
-                initialSection === section ? "bg-hover-accent font-semibold text-hover-accent-foreground" : "text-foreground",
+                initialSection === section ? "font-semibold text-foreground" : "text-foreground",
               )}
               href={withReturnTo(section === "profile" ? "/account" : `/account?section=${section}`, returnTo)}
               key={section}

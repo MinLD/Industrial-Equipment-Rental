@@ -610,7 +610,7 @@ export function EquipmentTimeline({
                         className={cn(
                           "min-h-8 cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
                           mode === item
-                            ? "bg-hover-accent text-hover-accent-foreground shadow-sm"
+                            ? "outline outline-1 -outline-offset-1 outline-primary text-hover-accent-foreground shadow-sm"
                             : "text-slate-500 hover:text-slate-800",
                         )}
                         key={item}

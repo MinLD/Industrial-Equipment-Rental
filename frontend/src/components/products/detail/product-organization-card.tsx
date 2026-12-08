@@ -67,7 +67,7 @@ export function ProductOrganizationCard({
             {organization.logoUrl ? (
               <AvatarImage alt={name} src={organization.logoUrl} />
             ) : null}
-            <AvatarFallback className="rounded-xl bg-hover-accent text-base font-bold text-primary sm:text-lg">
+            <AvatarFallback className="rounded-xl text-base font-bold text-primary sm:text-lg">
               {initials || <Building2 className="size-6" />}
             </AvatarFallback>
           </Avatar>
@@ -78,7 +78,7 @@ export function ProductOrganizationCard({
                 {name}
               </h2>
               {hasRating ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-hover-accent px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                   <Star
                     className="size-3.5 fill-primary text-primary-foreground"
                     aria-hidden="true"

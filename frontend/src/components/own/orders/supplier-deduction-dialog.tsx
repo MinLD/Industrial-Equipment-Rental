@@ -352,7 +352,7 @@ export function SupplierDeductionDialog({
               {t("common.cancel")}
             </Button>
             <Button
-              className="bg-primary text-primary-foreground hover:bg-hover-accent"
+              className="bg-primary text-primary-foreground hover:bg-primary-hover"
               disabled={
                 isSubmitting ||
                 !description.trim() ||

@@ -10,13 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground hover:bg-hover-accent focus-visible:outline-primary",
+          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:outline-primary",
         secondary:
-          "border border-border bg-background text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground focus-visible:outline-primary",
+          "border border-border bg-background text-foreground hover:border-primary hover:text-primary focus-visible:outline-primary",
         ghost:
           "text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground focus-visible:outline-primary",
         default:
-          "text-foreground hover:bg-hover-accent hover:text-hover-accent-foreground focus-visible:outline-primary",
+          "text-foreground hover:text-primary focus-visible:outline-primary",
       },
       size: {
         sm: "min-h-11 px-3 py-2 text-xs md:min-h-8 md:py-1",

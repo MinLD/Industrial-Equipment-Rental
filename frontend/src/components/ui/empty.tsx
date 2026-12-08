@@ -30,7 +30,7 @@ export function EmptyMedia({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="empty-media"
       className={cn(
-        "flex size-14 items-center justify-center rounded-xl bg-hover-accent text-primary [&_svg]:size-7",
+        "flex size-14 items-center justify-center rounded-xl text-primary [&_svg]:size-7",
         className,
       )}
       {...props}

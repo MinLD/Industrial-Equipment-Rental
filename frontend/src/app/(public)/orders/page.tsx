@@ -131,7 +131,7 @@ export default async function RenterOrdersPage({
         <nav aria-label={t("list.filterAria")} className="mb-4 flex gap-2 overflow-x-auto pb-2">
           <Link
             aria-current={!selectedStatus && !selectedRefundState ? "page" : undefined}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${!selectedStatus && !selectedRefundState ? "border-primary bg-hover-accent text-hover-accent-foreground" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${!selectedStatus && !selectedRefundState ? "border-primary text-hover-accent-foreground" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
             href={statusHref(null, null, 1, selectedSort)}
           >
             {t("list.all")}
@@ -160,7 +160,7 @@ export default async function RenterOrdersPage({
           {ORDER_STATUS_VALUES.map((statusValue) => (
             <Link
               aria-current={selectedStatus === statusValue ? "page" : undefined}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedStatus === statusValue ? "border-primary bg-hover-accent text-hover-accent-foreground" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedStatus === statusValue ? "border-primary text-hover-accent-foreground" : "border-border bg-background hover:bg-hover-accent hover:text-hover-accent-foreground"}`}
               href={statusHref(statusValue, null, 1, selectedSort)}
               key={statusValue}
             >

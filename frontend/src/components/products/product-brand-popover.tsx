@@ -51,7 +51,7 @@ export function ProductBrandPopover({ filters, brands }: Props) {
     >
       <Popover.Trigger asChild>
         <button
-          className={`inline-flex h-9 max-w-44 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filters.brandId ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
+          className={`inline-flex h-9 max-w-44 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filters.brandId ? "border-primary text-primary" : "border-[#eadfd8] bg-background text-foreground"}`}
           type="button"
         >
           <span className="truncate">{selected?.name ?? t("brand")}</span>

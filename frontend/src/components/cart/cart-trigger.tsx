@@ -118,7 +118,7 @@ export function CartTrigger() {
           )}
           <Link
             href="/cart"
-            className="mt-3 flex h-9 items-center justify-center rounded bg-primary text-sm font-semibold text-primary-foreground hover:bg-hover-accent"
+            className="mt-3 flex h-9 items-center justify-center rounded bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             {t("viewCart")}
           </Link>

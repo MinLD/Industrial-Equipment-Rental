@@ -153,7 +153,7 @@ export function DetailTabs({
       >
         {items.map((item) => (
           <Tabs.Trigger
-            className="shrink-0 cursor-pointer border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-muted-foreground outline-none transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground focus-visible:ring-2 focus-visible:ring-primary data-[state=active]:border-primary data-[state=active]:bg-hover-accent data-[state=active]:text-hover-accent-foreground"
+            className="shrink-0 cursor-pointer border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-muted-foreground outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary data-[state=active]:border-primary data-[state=active]:text-primary-ink"
             key={item.value}
             value={item.value}
           >

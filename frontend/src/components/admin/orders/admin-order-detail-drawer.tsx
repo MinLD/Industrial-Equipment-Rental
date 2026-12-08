@@ -363,7 +363,7 @@ export function AdminOrderDetailDrawer({
                       {entities?.renter?.avatarUrl ? (
                         <AvatarImage alt={entities.renter.name} src={entities.renter.avatarUrl ?? undefined} />
                       ) : null}
-                      <AvatarFallback className="rounded-full bg-hover-accent text-sm font-bold text-primary">
+                      <AvatarFallback className="rounded-full text-sm font-bold text-primary">
                         {entities?.renter?.name?.slice(0, 2).toUpperCase() || <User className="size-4" />}
                       </AvatarFallback>
                     </Avatar>
@@ -448,7 +448,7 @@ export function AdminOrderDetailDrawer({
                               src={entities.suppliersMap[subOrder.supplierId].logoUrl ?? undefined}
                             />
                           ) : null}
-                          <AvatarFallback className="rounded-lg bg-hover-accent text-sm font-bold text-primary">
+                          <AvatarFallback className="rounded-lg text-sm font-bold text-primary">
                             {entities?.suppliersMap?.[subOrder.supplierId]?.name?.slice(0, 2).toUpperCase() || (
                               <Building2 className="size-3.5" />
                             )}

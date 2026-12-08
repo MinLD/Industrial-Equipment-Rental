@@ -118,7 +118,7 @@ export function ProductDetailTabs({
           content: (
             <div className="space-y-6">
               {reference?.reviews.length ? (
-                <section aria-label={t("referenceReviews")} className="rounded-xl border border-border bg-hover-accent p-4 sm:p-6">
+                <section aria-label={t("referenceReviews")} className="rounded-xl border border-border p-4 sm:p-6">
                   <h3 className="font-semibold">{t("referenceReviews")}</h3>
                   <p className="mt-1 text-xs text-muted-foreground">{t("referenceReviewsDescription")}</p>
                   <ul className="mt-4 space-y-3">

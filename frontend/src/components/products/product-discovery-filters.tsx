@@ -97,7 +97,7 @@ export function ProductDiscoveryFilters({
         >
           <button
             aria-pressed={!selectedArea.provinceCode}
-            className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground disabled:opacity-50 ${!selectedArea.provinceCode ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8]"}`}
+            className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground disabled:opacity-50 ${!selectedArea.provinceCode ? "border-primary text-primary" : "border-[#eadfd8]"}`}
             disabled={isApplyingArea}
             onClick={() => selectArea(ALL_PUBLIC_AREAS)}
             type="button"
@@ -110,7 +110,7 @@ export function ProductDiscoveryFilters({
                 selectedArea.provinceCode === province.code &&
                 !selectedArea.wardCode
               }
-              className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground disabled:opacity-50 ${selectedArea.provinceCode === province.code && !selectedArea.wardCode ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8]"}`}
+              className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground disabled:opacity-50 ${selectedArea.provinceCode === province.code && !selectedArea.wardCode ? "border-primary text-primary" : "border-[#eadfd8]"}`}
               disabled={isApplyingArea}
               key={province.code}
               onClick={() =>
@@ -123,7 +123,7 @@ export function ProductDiscoveryFilters({
           ))}
           <button
             aria-pressed={hasDetailedArea}
-            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground ${hasDetailedArea ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8]"}`}
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-hover-accent hover:text-hover-accent-foreground ${hasDetailedArea ? "border-primary text-primary" : "border-[#eadfd8]"}`}
             onClick={openPicker}
             type="button"
           >
@@ -189,7 +189,7 @@ export function ProductDiscoveryFilters({
                   >
                     <button
                       aria-pressed={filters.categoryId === category.id}
-                      className={`${CATEGORY_TILE_CLASS_NAME} w-full cursor-pointer disabled:opacity-50 ${filters.categoryId === category.id ? "bg-hover-accent text-primary" : ""}`}
+                      className={`${CATEGORY_TILE_CLASS_NAME} w-full cursor-pointer disabled:opacity-50 ${filters.categoryId === category.id ? "text-primary" : ""}`}
                       disabled={isPending}
                       onClick={() => selectCategory(category.id)}
                       type="button"

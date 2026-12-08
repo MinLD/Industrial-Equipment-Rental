@@ -202,7 +202,7 @@ function ReviewEditDialogContent({
       <DialogContent className="max-w-lg p-6 sm:rounded-2xl">
         <DialogHeader className="space-y-1">
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-            <span className="flex size-8 items-center justify-center rounded-full bg-hover-accent text-primary">
+            <span className="flex size-8 items-center justify-center rounded-full text-primary">
               <Pencil className="size-4" aria-hidden="true" />
             </span>
             <span>{t("editDialog.title")}</span>

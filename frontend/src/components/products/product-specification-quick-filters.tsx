@@ -141,7 +141,7 @@ export function ProductSpecificationQuickFilters({
                   return (
                     <button
                       aria-pressed={active}
-                      className={`${chipClassName} ${active ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8]"}`}
+                      className={`${chipClassName} ${active ? "border-primary text-primary" : "border-[#eadfd8]"}`}
                       disabled={isPending}
                       key={String(option.value)}
                       onClick={() =>
@@ -410,7 +410,7 @@ function NumericSpecificationPopover({
       <Popover.Trigger asChild>
         <button
           aria-label={t("specFilterAria", { label })}
-          className={`${chipClassName} ${applied.length ? "border-primary bg-hover-accent text-primary" : "border-[#eadfd8] text-foreground"}`}
+          className={`${chipClassName} ${applied.length ? "border-primary text-primary" : "border-[#eadfd8] text-foreground"}`}
           disabled={isPending}
           type="button"
         >
@@ -541,7 +541,7 @@ function NumericSpecificationPopover({
               {tCommon("clearFilter")}
             </button>
             <button
-              className="h-9 cursor-pointer rounded-lg bg-primary text-xs font-semibold text-primary-foreground transition-colors hover:bg-hover-accent disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-9 cursor-pointer rounded-lg bg-primary text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               disabled={isPending || (!hasDraftSelection && !applied.length)}
               onClick={apply}
               type="button"

@@ -53,7 +53,7 @@ export function PublicAreaSelector() {
       <button
         aria-haspopup="dialog"
         aria-label={t("ariaLabel", { label })}
-        className="inline-flex max-w-40 shrink-0 cursor-pointer items-center gap-1.5 bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-hover-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-4"
+        className="inline-flex max-w-40 shrink-0 cursor-pointer items-center gap-1.5 bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-4"
         onClick={openPicker}
         title={label}
         type="button"

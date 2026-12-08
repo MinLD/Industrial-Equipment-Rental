@@ -48,7 +48,7 @@ export function ReviewFilterBar({
               className={cn(
                 "cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-colors",
                 isActive
-                  ? "bg-hover-accent text-hover-accent-foreground shadow-xs"
+                  ? "outline outline-1 -outline-offset-1 outline-primary text-hover-accent-foreground shadow-xs"
                   : "bg-muted/60 text-muted-foreground hover:bg-hover-accent hover:text-hover-accent-foreground",
               )}
             >

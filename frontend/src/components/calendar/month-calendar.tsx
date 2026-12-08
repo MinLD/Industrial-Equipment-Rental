@@ -158,7 +158,7 @@ export function MonthCalendar({
                           className={cn(
                             "inline-flex size-7 items-center justify-center rounded-full text-sm font-medium tabular-nums",
                             date === today
-                              ? "bg-hover-accent font-semibold text-hover-accent-foreground"
+                              ? "font-semibold text-hover-accent-foreground"
                               : "text-foreground/90",
                           )}
                         >

@@ -287,7 +287,7 @@ export function OrderDetailDrawer({
             <div className="flex flex-wrap items-center gap-2">
               {isAwaitingHandover && (
                 <Button
-                  className="bg-primary text-primary-foreground hover:bg-hover-accent"
+                  className="bg-primary text-primary-foreground hover:bg-primary-hover"
                   disabled={isLoading || isSubmitting}
                   onClick={() => setIsHandoverOpen(true)}
                   size="sm"
@@ -311,7 +311,7 @@ export function OrderDetailDrawer({
                     <XCircle className="mr-1.5 size-4" /> {t("orders.detailDrawer.actions.reject")}
                   </Button>
                   <Button
-                    className="bg-primary text-primary-foreground hover:bg-hover-accent"
+                    className="bg-primary text-primary-foreground hover:bg-primary-hover"
                     disabled={!canDecide || isSubmitting}
                     onClick={onAccept}
                     size="sm"
@@ -1058,7 +1058,7 @@ export function OrderDetailDrawer({
                         </div>
                         {canProposeDeduction && (
                           <Button
-                            className="bg-primary text-primary-foreground hover:bg-hover-accent"
+                            className="bg-primary text-primary-foreground hover:bg-primary-hover"
                             onClick={() => {
                               setDeductionItem(item);
                               setIsDeductionOpen(true);

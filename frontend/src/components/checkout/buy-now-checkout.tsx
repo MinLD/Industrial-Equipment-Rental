@@ -269,7 +269,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
 
         {otherAttempt && otherAttempt.reference?.id && (
           <div
-            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-hover-accent p-4 text-foreground"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 p-4 text-foreground"
             role="status"
           >
             <div>
@@ -910,7 +910,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
                           <span>{t("saveContactLabel")}</span>
                           {Boolean(trimmedWatchedPhone) &&
                             trimmedWatchedPhone !== trimmedUserPhone && (
-                              <span className="rounded bg-hover-accent px-1.5 py-0.5 text-sm font-medium text-primary">
+                              <span className="rounded px-1.5 py-0.5 text-sm font-medium text-primary">
                                 {trimmedUserPhone
                                   ? t("saveContactUpdateFromTo", {
                                       from: trimmedUserPhone,
@@ -1366,7 +1366,7 @@ export function BuyNowCheckout(props: BuyNowCheckoutProps) {
               </p>
             )}
 
-            <div className="mt-4 rounded-lg border border-primary/20 bg-hover-accent p-3.5 text-sm text-muted-foreground space-y-1.5">
+            <div className="mt-4 rounded-lg border border-primary/20 p-3.5 text-sm text-muted-foreground space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold text-primary">
                 <Clock className="size-3.5" />
                 <span>{t("approvalProcessTitle")}</span>

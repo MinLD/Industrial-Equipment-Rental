@@ -56,7 +56,7 @@ export async function HomeHeroSection({ promotions, slides }: HomeHeroSectionPro
                   <span aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-[#101b26] via-[#101b26]/65 to-transparent" />
                   <div className="relative flex max-w-[70%] flex-col items-start gap-3 sm:max-w-[58%] sm:gap-5">
                     <h2 className="text-pretty text-2xl leading-tight font-bold sm:text-3xl xl:text-5xl">{title}</h2>
-                    <span className="inline-flex items-center gap-2 rounded bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground group-hover:bg-hover-accent sm:text-sm">
+                    <span className="inline-flex items-center gap-2 rounded bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground group-hover:bg-primary-hover sm:text-sm">
                       {ctaLabel}
                       <ArrowRight aria-hidden="true" className="size-4" />
                     </span>

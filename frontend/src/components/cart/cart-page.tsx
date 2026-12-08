@@ -523,7 +523,7 @@ export function CartPage() {
                 {t("emptyDescription")}
               </p>
               <Link
-                className="mt-5 inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-hover-accent"
+                className="mt-5 inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
                 href="/search"
               >
                 {t("browseEquipment")} <ArrowRight className="size-4" />
