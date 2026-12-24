@@ -226,7 +226,7 @@ function LoadingProductImage({
         key={`${currentSrc}-${retryAttempt}-${useDirectOriginal}`}
         alt={name}
         className={cn(
-          "object-cover transition-[opacity,transform,translate,scale,rotate] duration-300 group-hover:scale-105 motion-reduce:transition-none",
+          "object-contain transition-opacity duration-300 motion-reduce:transition-none",
           status === "loaded" ? "opacity-100" : "opacity-0",
           imageClassName,
         )}

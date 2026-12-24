@@ -37,6 +37,7 @@
     "emptyAria": "No image for {name}"
   },
   "card": {
+    "unavailable": "Out of stock",
     "model": "Model",
     "manufactureYear": "Year of manufacture",
     "availableQuantity": "Available quantity",

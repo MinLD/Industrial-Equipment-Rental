@@ -37,6 +37,7 @@
     "emptyAria": "Chưa có ảnh {name}"
   },
   "card": {
+    "unavailable": "Hết máy",
     "model": "Model",
     "manufactureYear": "Năm sản xuất",
     "availableQuantity": "Số lượng sẵn sàng",

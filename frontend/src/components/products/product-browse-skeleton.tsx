@@ -43,7 +43,7 @@ export function ProductListSkeleton() {
       <span className="sr-only">{t("loadingProductsSr")}</span>
       {Array.from({ length: 5 }, (_, index) => (
         <div className="flex gap-3 p-3 sm:gap-5 sm:p-4" key={index}>
-          <Skeleton className="aspect-square w-24 shrink-0 rounded sm:aspect-[4/3] sm:w-48" />
+          <Skeleton className="aspect-[16/10] w-[104px] shrink-0 rounded sm:w-[184px] lg:w-[210px]" />
           <div className="flex flex-1 flex-col gap-3 py-1">
             <Skeleton className="h-5 w-3/5" />
             <Skeleton className="h-3 w-2/5" />

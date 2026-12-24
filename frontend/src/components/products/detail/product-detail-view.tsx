@@ -147,7 +147,6 @@ export async function ProductDetailView({
             <ProductGallery
               images={getProductDetailImages(product)}
               name={name}
-              model={product.model}
             />
             <div className="mt-7 space-y-3">
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">

@@ -23,23 +23,20 @@ import { ProductImage } from "../product-image";
 export function ProductGallery({
   images,
   name,
-  model,
 }: {
   images: EquipmentListingMedia[];
   name: string;
-  model?: string | null;
 }) {
   const t = useTranslations("products.detail.gallery");
   const [index, setIndex] = useState(0);
   const selected = images[index];
   return (
     <section aria-label={t("sectionAria", { name })}>
-      <div className="relative aspect-[3/2] overflow-hidden rounded-lg border border-border">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-lg border border-border bg-muted/30">
         <ProductImage
           src={selected?.url}
           name={name}
           role="large"
-          imageClassName="object-contain"
           sizes={PRODUCT_GALLERY_IMAGE_SIZES}
           loading="eager"
           fetchPriority="high"
@@ -80,8 +77,7 @@ export function ProductGallery({
                         src={image.url}
                         name={t("imageAlt", { name, index: imageIndex + 1 })}
                         role="thumbnail"
-                        imageClassName="object-contain group-hover:scale-100"
-                        sizes="76px"
+                        sizes="(min-width: 640px) 76px, 56px"
                       />
                     </button>
                   ))}
@@ -92,7 +88,6 @@ export function ProductGallery({
                     previewSrc={selected.url}
                     name={t("imageAlt", { name, index: index + 1 })}
                     role="large"
-                    imageClassName="object-contain"
                     sizes={PRODUCT_ZOOM_IMAGE_SIZES}
                     loading="eager"
                   />
@@ -101,11 +96,6 @@ export function ProductGallery({
             </DialogContent>
           </Dialog>
         ) : null}
-        {model ? (
-          <span className="absolute bottom-3 left-3 rounded bg-primary px-3 py-1.5 text-[10px] font-bold uppercase text-primary-foreground">
-            {model}
-          </span>
-        ) : null}
       </div>
       {images.length ? (
         <div className="mt-3 flex w-full min-w-0 gap-2 overflow-x-auto py-1">
@@ -113,7 +103,7 @@ export function ProductGallery({
             <button
               aria-label={t("viewImageAria", { index: imageIndex + 1 })}
               aria-pressed={imageIndex === index}
-              className={`relative aspect-[16/9] w-32 shrink-0 cursor-pointer overflow-hidden rounded border-2 bg-muted/30 outline-none focus-visible:ring-2 focus-visible:ring-primary ${imageIndex === index ? "border-primary" : "border-transparent"}`}
+              className={`relative aspect-[16/10] w-24 shrink-0 cursor-pointer overflow-hidden rounded border-2 bg-muted/30 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-32 ${imageIndex === index ? "border-primary" : "border-transparent"}`}
               key={`${image.id}-${imageIndex}`}
               onClick={() => setIndex(imageIndex)}
               type="button"
@@ -122,8 +112,7 @@ export function ProductGallery({
                 src={image.url}
                 name={t("imageAlt", { name, index: imageIndex + 1 })}
                 role="thumbnail"
-                imageClassName="object-contain group-hover:scale-100"
-                sizes="128px"
+                sizes="(min-width: 640px) 128px, 96px"
               />
             </button>
           ))}

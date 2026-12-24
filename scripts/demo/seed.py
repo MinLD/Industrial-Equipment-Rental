@@ -50,6 +50,10 @@ SUPPLIER_DESCRIPTIONS = {
     "service": "Máy bơm thoát nước, thiết bị cắt sàn và tổ hàn động cơ cho thi công, sửa chữa và bảo trì.",
 }
 GALLERY_VIEWS = ("side", "rear", "mechanical", "controls")
+SOLD_OUT_MODELS = {
+    "excavator", "forklift", "welder", "mikasa-mvc80", "wacker-dpu",
+    "hamm-hd12", "genie-gs1932", "denyo-dca60", "airman-pds185", "honda-wt30",
+}
 
 
 class FileUpload:
@@ -315,7 +319,11 @@ def seed_galleries(sessions, products):
 
 def seed_listings(sessions, products, catalog):
     root = f"{INVENTORY}/equipment-listings"
-    known = owner_listings(sessions)
+    known = owner_listings(sessions, dict.fromkeys(
+        role for item in products
+        for role in (item["owner"], item.get("previousOwner"))
+        if role
+    ))
     references = {}
     for item in products:
         api = sessions[item["owner"]]
@@ -351,7 +359,8 @@ def seed_listings(sessions, products, catalog):
         attach_gallery(api, listing_path, listing, item)
         assets = api.request("GET", f"{listing_path}/assets?pageSize=50")["items"]
         existing = {asset["serialNumber"] for asset in assets}
-        expected = [f"IR-DEMO-{item['image'].upper()}-{index:02}" for index in range(1, item["units"] + 1)]
+        serial_key = item.get("serialKey", item["image"]).upper()
+        expected = [f"IR-DEMO-{serial_key}-{index:02}" for index in range(1, item["units"] + 1)]
         missing = [{"serialNumber": serial} for serial in expected if serial not in existing]
         if missing:
             api.request("POST", f"{listing_path}/assets/batch", {"assets": missing})
@@ -359,9 +368,24 @@ def seed_listings(sessions, products, catalog):
         activated = status in {"1", "draft"} or (previous_owner is not None and status in {"3", "inactive"})
         if activated:
             api.request("PATCH", listing_path, {"status": "Active"})
+        if item.get("soldOut"):
+            assets = api.request("GET", f"{listing_path}/assets?pageSize=50")["items"]
+            if {asset["serialNumber"] for asset in assets} != set(expected):
+                raise RuntimeError(f"Unexpected assets on the demo lot for {item['name']}.")
+            for asset in assets:
+                if asset["acceptingBookings"]:
+                    api.request("PATCH", f"{INVENTORY}/assets/{asset['id']}/accepting-bookings", {
+                        "acceptingBookings": False,
+                        "reason": "Kho tạm ngừng nhận lịch thuê cho lô thiết bị này.",
+                    })
         public = api.request("GET", f"{INVENTORY}/public/equipment-listings/{listing['id']}")
         if public["id"] != listing["id"]:
             raise RuntimeError(f"Public listing not confirmed for {item['name']}.")
+        if item.get("soldOut"):
+            if public["availableQuantity"] != 0:
+                raise RuntimeError(f"Expected zero units available for {item['name']}.")
+            if not 5 <= len(public["media"]) <= 10:
+                raise RuntimeError(f"Expected 5–10 public images for {item['name']}.")
         if previous and str(previous["status"]).lower() in {"2", "active"}:
             try:
                 sessions[previous_owner].request("PATCH", f"{root}/{previous['id']}", {"status": "Inactive"})
@@ -370,8 +394,39 @@ def seed_listings(sessions, products, catalog):
                     api.request("PATCH", listing_path, {"status": "Inactive"})
                 raise
         references[listing["id"]] = {"source": item["reference"], "reviews": item["reviewScenarios"]}
-        print(f"Listing ready: {item['name']} ({item['units']} units) | {listing['id']}")
+        print(f"Listing ready: {item['name']} ({public['availableQuantity']} rentable units) | {listing['id']}")
     return references
+
+
+def seed_sold_out_lots(base_url, credentials, products):
+    templates = [item for item in products if item["image"] in SOLD_OUT_MODELS]
+    if {item["image"] for item in templates} != SOLD_OUT_MODELS:
+        raise SystemExit("Missing templates for the sold-out lots.")
+    sessions = {}
+    for role in dict.fromkeys(item["owner"] for item in templates):
+        api = Api(base_url)
+        api.login(credentials[role]["email"], credentials[role]["password"])
+        org = api.request("GET", f"{AUTH}/organizations/mine")
+        if not org or org["slug"] != f"indurental-demo-{role}":
+            raise SystemExit(f"Could not verify the demo organization for {role}.")
+        sessions[role] = api
+    known = owner_listings(sessions, sessions)
+    catalog = {}
+    lots = []
+    for item in templates:
+        template = known[item["owner"]].get((item["name"], item["model"]))
+        if not template:
+            raise SystemExit(f"Listing must exist before duplicating its equipment configuration: {item['name']}")
+        catalog[item["image"]] = (template["brandId"], template["equipmentTypeId"], template["schemaVersion"])
+        lots.append({
+            **item,
+            "name": f"{item['name']} – Lô B",
+            "units": 1,
+            "serialKey": f"{item['image']}-LOT-B",
+            "soldOut": True,
+            "previousOwner": None,
+        })
+    seed_listings(sessions, lots, catalog)
 
 
 def main():
@@ -383,7 +438,9 @@ def main():
     parser.add_argument("--supplier-contacts", type=Path, help="Approved public contact details keyed by site or tools")
     parser.add_argument("--references", type=Path, help="Export the public reference notes for seeded listings")
     parser.add_argument("--only-ready-images", action="store_true", help="Import products with available image files")
-    parser.add_argument("--galleries-only", action="store_true", help="Attach the four gallery views to existing listings")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--galleries-only", action="store_true", help="Attach the four gallery views to existing listings")
+    mode.add_argument("--sold-out-only", action="store_true", help="Add ten public demo lots with zero rentable units")
     args = parser.parse_args()
     url = urlsplit(args.base_url)
     local = url.hostname in {"localhost", "127.0.0.1", "::1"}
@@ -409,6 +466,9 @@ def main():
     if args.bootstrap_key_stdin and not creation_key:
         parser.error("The administrator creation key was empty.")
     creds = read_credentials(args.credentials, base_url)
+    if args.sold_out_only:
+        seed_sold_out_lots(base_url, creds, products)
+        return
     sessions = seed_accounts(base_url, creds, creation_key)
     if args.galleries_only:
         seed_galleries(sessions, products)

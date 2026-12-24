@@ -28,6 +28,7 @@ import { PublicAreaSelector } from "./public-area-selector";
 export function EquipmentSearch({ userId }: { userId: string | null }) {
   const t = useTranslations("navigation.search");
   const tCommon = useTranslations("common.actions");
+  const tCard = useTranslations("products.card");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -42,7 +43,7 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
   const ref = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const optionRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const optionRefs = useRef<Array<HTMLElement | null>>([]);
   const isKeyboardNavigation = useRef(false);
   const id = useId();
   const listId = `${id}-suggestions`;
@@ -133,6 +134,7 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
       );
     } else if (event.key === "Enter" && showPanel && activeSuggestion) {
       event.preventDefault();
+      if (activeSuggestion.availableQuantity <= 0) return;
       close();
       router.push(`/products/${encodeURIComponent(activeSuggestion.id)}`);
     }
@@ -271,6 +273,30 @@ export function EquipmentSearch({ userId }: { userId: string | null }) {
             {suggestions.map((product, index) => {
               const name = getEquipmentListingName(product);
               const src = getProductThumbnailSrc(product);
+              if (product.availableQuantity <= 0) {
+                return (
+                  <li key={product.id} role="presentation">
+                    <div
+                      aria-disabled="true"
+                      aria-selected={index === activeIndex}
+                      className="flex items-center gap-3 px-3.5 py-2.5"
+                      id={`${id}-option-${index}`}
+                      ref={(element) => {
+                        optionRefs.current[index] = element;
+                      }}
+                      role="option"
+                    >
+                      <div className="relative size-12 shrink-0 overflow-hidden rounded border border-border bg-muted/30">
+                        <ProductImage compact name={name} role="thumbnail" sizes="48px" src={src} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">{name}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{tCard("unavailable")}</p>
+                      </div>
+                    </div>
+                  </li>
+                );
+              }
               return (
                 <li key={product.id} role="presentation">
                   <Link
