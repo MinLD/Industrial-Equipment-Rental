@@ -129,6 +129,23 @@
   .scrollbar-gutter-stable {
     scrollbar-gutter: stable;
   }
+
+  /* Use opaque cell backgrounds so sticky headers and actions cover scrolled content. */
+  [data-column-stripes] > thead > tr > th {
+    background-color: #f8fafc;
+  }
+
+  [data-column-stripes] > thead > tr > th:nth-child(even) {
+    background-color: #eef2f6;
+  }
+
+  [data-column-stripes] > tbody > tr > td {
+    background-color: var(--background);
+  }
+
+  [data-column-stripes] > tbody > tr > td:nth-child(even):not([colspan]) {
+    background-color: #f5f7f9;
+  }
 }
 
 @utility price-highlight {

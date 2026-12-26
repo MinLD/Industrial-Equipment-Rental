@@ -613,6 +613,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
           >
             <Table
               className="min-w-full table-fixed"
+              data-column-stripes
               style={{ minWidth: tableMinWidth }}
             >
               <colgroup>
@@ -633,7 +634,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
                   {sizedColumns.map((column) => (
                     <TableHead
                       className={cn(
-                        "sticky top-0 z-20 whitespace-nowrap bg-[#f8fafc]",
+                        "sticky top-0 z-20 whitespace-nowrap",
                         column.headerClassName,
                       )}
                       key={column.id}
@@ -653,7 +654,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
                   ))}
                   {hasActions ? (
                     <TableHead
-                      className="sticky top-0 right-0 z-30 whitespace-nowrap bg-[#f8fafc] text-right"
+                      className="sticky top-0 right-0 z-30 whitespace-nowrap text-right"
                       style={{
                         width: resolvedActionsWidth,
                         minWidth: resolvedActionsWidth,
@@ -744,7 +745,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
                       ))}
                       {hasActions ? (
                         <TableCell
-                          className="sticky right-0 z-10 whitespace-nowrap bg-background text-right group-hover:bg-[#f1f5f9] group-data-[state=selected]:bg-[#e2e8f0]"
+                          className="sticky right-0 z-10 whitespace-nowrap text-right"
                           style={{
                             width: resolvedActionsWidth,
                             minWidth: resolvedActionsWidth,

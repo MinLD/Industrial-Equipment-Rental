@@ -150,14 +150,14 @@ export function DataTableRowsSkeleton({
   const totalColumns = columnCount + (showActions ? 1 : 0);
 
   return (
-    <Table className="min-w-[980px]">
+    <Table className="min-w-[980px]" data-column-stripes>
       {showHeader ? (
         <TableHeader>
           <TableRow>
             {Array.from({ length: totalColumns }, (_, index) => (
               <TableHead
                 className={cn(
-                  "sticky top-0 z-20 bg-[#f8fafc]",
+                  "sticky top-0 z-20",
                   showActions &&
                     index === totalColumns - 1 &&
                     "sticky right-0 z-30 whitespace-nowrap text-right",
@@ -229,7 +229,7 @@ export function DataTableBodySkeletonRows({
           ))}
           {showActions ? (
             <TableCell
-              className="sticky right-0 z-10 whitespace-nowrap bg-background text-right"
+              className="sticky right-0 z-10 whitespace-nowrap text-right"
               style={{ width: actionsWidth, minWidth: actionsWidth }}
             >
               <div className="inline-flex w-max items-center justify-end">
