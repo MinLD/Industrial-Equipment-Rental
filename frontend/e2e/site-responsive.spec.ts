@@ -1276,6 +1276,23 @@ for (const locale of ["vi", "en"]) {
   }
 }
 
+test("management table keeps alternating columns when a row is hovered", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page, context, "adm");
+  await page.goto("/admin/users");
+
+  const row = page.locator("[data-column-stripes] tbody tr").first();
+  const first = row.locator("td").nth(0);
+  const second = row.locator("td").nth(1);
+  await page.mouse.move(1, 1);
+  await expect(first).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(second).toHaveCSS("background-color", "rgb(245, 247, 249)");
+
+  await second.hover();
+  await expect(first).toHaveCSS("background-color", "rgb(241, 245, 249)");
+  await expect(second).toHaveCSS("background-color", "rgb(232, 238, 244)");
+});
+
 for (const width of [320, 390, 768, 1440]) {
   for (const route of routes) {
     test(`${width}px/data ${route.path}`, async ({ page, context }, testInfo) => {

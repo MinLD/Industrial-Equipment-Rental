@@ -145,6 +145,8 @@
 
   [data-column-stripes] > tbody > tr > td:nth-child(even):not([colspan]) {
     background-color: #f5f7f9;
+    --table-cell-hover: #e8eef4;
+    --table-cell-selected: #d9e2ee;
   }
 }
 
