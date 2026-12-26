@@ -150,7 +150,7 @@ export function DataTableRowsSkeleton({
   const totalColumns = columnCount + (showActions ? 1 : 0);
 
   return (
-    <Table className="min-w-[980px]" data-column-stripes>
+    <Table className="min-w-[980px]" data-row-stripes>
       {showHeader ? (
         <TableHeader>
           <TableRow>

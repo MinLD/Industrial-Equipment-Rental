@@ -1279,21 +1279,27 @@ for (const locale of ["vi", "en"]) {
 test.describe("management table desktop pointer", () => {
   test.use({ hasTouch: false, isMobile: false });
 
-  test("keeps alternating columns when a row is hovered", async ({ page, context }) => {
+  test("alternates full rows and highlights the hovered row", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await prepare(page, context, "adm");
-    await page.goto("/admin/users");
+    await page.goto("/test-responsive?view=table");
 
-    const row = page.locator("[data-column-stripes] tbody tr").first();
-    const first = row.locator("td").nth(0);
-    const second = row.locator("td").nth(1);
+    const rows = page.locator("[data-row-stripes] tbody tr");
+    const first = rows.nth(0).locator("td");
+    const second = rows.nth(1).locator("td");
+    await expect(rows).toHaveCount(12);
     await page.mouse.move(1, 1);
-    await expect(first).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await expect(second).toHaveCSS("background-color", "rgb(245, 247, 249)");
+    for (const cell of await first.all()) {
+      await expect(cell).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    }
+    for (const cell of await second.all()) {
+      await expect(cell).toHaveCSS("background-color", "rgb(245, 247, 249)");
+    }
 
-    await second.hover();
-    await expect(first).toHaveCSS("background-color", "rgb(241, 245, 249)");
-    await expect(second).toHaveCSS("background-color", "rgb(232, 238, 244)");
+    await second.first().hover();
+    for (const cell of await second.all()) {
+      await expect(cell).toHaveCSS("background-color", "rgb(241, 245, 249)");
+    }
+    await expect(first.first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
   });
 });
 

@@ -49,7 +49,7 @@ function TableRow({ className, ...props }: ComponentProps<"tr">) {
   return (
     <tr
       className={cn(
-        "border-b border-border transition-none hover:[&>td]:bg-[var(--table-cell-hover,#f1f5f9)] data-[state=selected]:[&>td]:bg-[var(--table-cell-selected,#e2e8f0)]",
+        "border-b border-border transition-none hover:[&>td]:bg-[#f1f5f9] data-[state=selected]:[&>td]:bg-[#e2e8f0]",
         className,
       )}
       data-slot="table-row"

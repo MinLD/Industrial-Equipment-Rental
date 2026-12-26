@@ -613,7 +613,7 @@ export function DataTable<TData, TFilters = Record<string, unknown>>({
           >
             <Table
               className="min-w-full table-fixed"
-              data-column-stripes
+              data-row-stripes
               style={{ minWidth: tableMinWidth }}
             >
               <colgroup>
