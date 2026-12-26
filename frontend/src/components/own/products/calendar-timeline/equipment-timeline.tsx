@@ -752,8 +752,10 @@ export function EquipmentTimeline({
             <div
               className={TIMELINE_SCROLL_CLASS}
               aria-busy={result.isFetching || undefined}
-              inert={result.isPlaceholderData || undefined}
+              aria-label={t("timelineLabel")}
               data-testid="timeline-scroll"
+              role="region"
+              tabIndex={0}
             >
               {result.isPending ? (
                 <div role="status" aria-label={t("loadingCalendar")}>
@@ -777,6 +779,7 @@ export function EquipmentTimeline({
                   scale={gridScale}
                   mode={mode}
                   collapsed={collapsed}
+                  inert={result.isPlaceholderData}
                   onToggleGroup={toggleGroup}
                   onToggleAll={toggleAllGroups}
                   onBlockAsset={blockAsset}

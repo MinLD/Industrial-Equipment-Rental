@@ -332,6 +332,28 @@ for (const width of [320, 1440]) {
   });
 }
 
+test("owner calendar product timeline stays tall and scrolls in both directions on a short desktop", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1366, height: 680 });
+  await prepareCalendar(page, context, { productQuantity: 25 });
+  await page.goto(`/own/products/${uuid(6)}`);
+  await page.getByRole("button", { name: "Lịch sử dụng", exact: true }).click();
+
+  const timeline = page.getByTestId("equipment-timeline");
+  const scroll = timeline.getByTestId("timeline-scroll");
+  await expect(scroll.locator("[data-asset-id]")).toHaveCount(20);
+  await timeline.getByRole("button", { name: "Tháng", exact: true }).click();
+  await expect(scroll).not.toHaveAttribute("aria-busy", "true");
+  expect((await scroll.boundingBox())!.height).toBeGreaterThanOrEqual(380);
+
+  await scroll.scrollIntoViewIfNeeded();
+  await scroll.hover({ position: { x: 350, y: 110 } });
+  expect(await scroll.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
+  await page.mouse.wheel(0, 290);
+  await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.mouse.wheel(260, 0);
+  await expect.poll(() => scroll.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+});
+
 for (const settings of [{ calendarApiFailure: 503 }, { invalidCalendarResponse: true }]) {
   test(`owner calendar distinguishes API failure from empty warehouse ${JSON.stringify(settings)}`, async ({ page, context }) => {
     const profile = await prepareCalendar(page, context, settings);
@@ -624,7 +646,7 @@ test("owner calendar keeps previous rows and dates while changing filters and th
   await profile.configure({ ownerCalendarDelay: 1500 });
   await timeline.getByRole("combobox", { name: "Lọc theo trạng thái" }).selectOption("blocked");
   await expect(scroll).toHaveAttribute("aria-busy", "true");
-  await expect(scroll).toHaveAttribute("inert", "");
+  await expect(scroll.locator(":scope > [inert]")).toHaveCount(1);
   await expect(timeline.locator("[data-asset-id]")).toHaveCount(8);
   await expect(timeline.locator('[data-slot="skeleton"]')).toHaveCount(0);
   await expect(timeline.locator("[data-asset-id]")).toHaveCount(inspectionDate <= to ? 2 : 1);

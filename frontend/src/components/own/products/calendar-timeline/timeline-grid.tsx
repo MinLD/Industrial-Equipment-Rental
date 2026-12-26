@@ -55,6 +55,7 @@ type Props = {
   scale: TimelineScale;
   mode: TimelineMode;
   collapsed: ReadonlySet<string>;
+  inert: boolean;
   onToggleGroup: (id: string) => void;
   onToggleAll: () => void;
   onBlockAsset: (id: string) => void;
@@ -74,6 +75,7 @@ export const TimelineGrid = memo(function TimelineGrid({
   scale,
   mode,
   collapsed,
+  inert,
   onToggleGroup,
   onToggleAll,
   onBlockAsset,
@@ -249,7 +251,7 @@ export const TimelineGrid = memo(function TimelineGrid({
 
   return (
     <TimelinePopoverProvider scope={`${from}:${to}:${anchor}:${mode}`}>
-      <div style={{ minWidth: minimumWidth }}>
+      <div inert={inert || undefined} style={{ minWidth: minimumWidth }}>
         <div
           className="sticky top-0 z-30 grid h-14 border-b border-slate-200 bg-slate-50"
           style={rowStyle}
