@@ -64,16 +64,6 @@ export function EquipmentTypeManagementTable({
   const isPublishAction = pendingAction?.action === "publish";
 
   const columns = useMemo(() => getEquipmentTypeColumns(t), [t]);
-  const equipmentTypeSortOptions = useMemo(
-    () =>
-      [
-        { label: t("common.sortDefault"), value: "" },
-        { label: t("common.sortNewest"), value: "newest" },
-        { label: t("common.sortNameAsc"), value: "name_asc" },
-        { label: t("common.sortNameDesc"), value: "name_desc" },
-      ] as const,
-    [t],
-  );
 
   useEffect(() => {
     let isMounted = true;
@@ -230,23 +220,6 @@ export function EquipmentTypeManagementTable({
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={t("catalog.equipmentTypes.sortAria")}
-              className="h-10 w-full cursor-pointer rounded border border-input bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary sm:w-44"
-              onChange={(event) => {
-                setFilters({
-                  ...filters,
-                  sort: event.target.value || undefined,
-                });
-              }}
-              value={filters.sort ?? ""}
-            >
-              {equipmentTypeSortOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
                 </option>
               ))}
             </select>
